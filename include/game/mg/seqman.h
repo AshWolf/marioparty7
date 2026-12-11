@@ -81,6 +81,7 @@ void MgSeqModeDelaySet(s16 mode, s16 delay);
 u32 MgSeqModeHookAdd(s16 mode, MGSEQ_FUNC func);
 void MgSeqModeHookReset(s16 mode);
 u32 MgSeqFrameNoGet();
+void MgSeqFrameNoSet(u32 frameNo);
 GAMEMESID MgSeqTimerGMesIDGet();
 void MgSeqMaxTimeSet(s16 maxTime); // Mario Party 5 name; Mario Party 7 has MgSeqTimerKill (same size) at this spot
 void MgSeqStatSet(u16 bit);

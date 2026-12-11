@@ -133,6 +133,16 @@ extern s32 lbl_1_bss_C58;
 extern OMOBJMAN *lbl_1_bss_C54;
 extern s32 lbl_1_data_150;
 extern s32 lbl_1_data_154;
+extern HuVecF lbl_1_data_D4;
+extern HuVecF lbl_1_data_E0[2];
+extern HuVecF lbl_1_data_F8[3];
+extern HuVecF lbl_1_data_11C[4];
+extern char lbl_1_data_244[];
+extern char lbl_1_data_263[];
+extern char lbl_1_data_27E[];
+
+// Mario Party 7 keeps a 32-bit decathlon score at 0x34 of GW_PLAYER
+#define M703_GW_DECASCORE(playerNo) (*(s32 *)&GwPlayer[playerNo].capsuleUseNum)
 extern s32 lbl_1_bss_40;
 extern OMOBJ *lbl_1_bss_C4C;
 extern OMOBJ *lbl_1_bss_C50;
@@ -1610,5 +1620,201 @@ void fn_1_6DC4(s16 mode, s16 frameNo)
         else if ((players[0]->unk24 && players[1]->unk24 && players[2]->unk24 && players[3]->unk24) || lbl_1_bss_C == 3) {
             MgSeqModeNext();
         }
+    }
+}
+
+void fn_1_73BC(s16 mode, s16 frameNo)
+{
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        MgPlayerAttrSet(lbl_1_bss_C28[i], 1);
+    }
+    if (frameNo == 0) {
+        HuAudSStreamFadeOut(lbl_1_data_154, 1000);
+        if (lbl_1_bss_D0[4].unk1C != -1) {
+            HuAudFXStop(lbl_1_bss_D0[4].unk1C);
+        }
+        if (lbl_1_bss_D0[6].unk1C != -1) {
+            HuAudFXStop(lbl_1_bss_D0[6].unk1C);
+        }
+        lbl_1_bss_C1C.speed = 0.0f;
+        lbl_1_bss_C1C.unk0 = 0;
+        lbl_1_bss_C00.unk4 = 0;
+        lbl_1_bss_C00.speed = 0.0f;
+        lbl_1_bss_C00.state = 0;
+    }
+}
+
+void fn_1_74DC(s16 mode, s16 frameNo)
+{
+    s32 i;
+    s32 j;
+    s32 score;
+    s32 playerNo;
+    float limit;
+    M703_PLAYER *players[4];
+
+    for (i = 0; i < 4; i++) {
+        players[i] = lbl_1_bss_C3C[i]->data;
+    }
+    MgSeqModeChangeOff();
+    for (i = 0; i < 4; i++) {
+        MgPlayerAttrSet(lbl_1_bss_C28[i], 1);
+    }
+    if (lbl_1_bss_C58) {
+        if (frameNo == 0) {
+            OSReport(lbl_1_data_244);
+            for (i = 0; i < 4; i++) {
+                OSReport(lbl_1_data_263, i, fn_1_8108(i));
+                score = fn_1_8108(i);
+                M703_GW_DECASCORE(i) = score;
+            }
+            OSReport(lbl_1_data_27E);
+        }
+        else if (frameNo == 180) {
+            MgSeqModeSet(9);
+            MgSeqModeChangeOn();
+        }
+    }
+    else if (!lbl_1_bss_0) {
+        limit = 20.0f;
+        if (((lbl_1_bss_C28[0]->actor->pos.z > limit && lbl_1_bss_C28[0]->actor->pos.y >= -1000.0)
+                || (lbl_1_bss_C28[1]->actor->pos.z > limit && lbl_1_bss_C28[1]->actor->pos.y >= -1000.0)
+                || (lbl_1_bss_C28[2]->actor->pos.z > limit && lbl_1_bss_C28[2]->actor->pos.y >= -1000.0)
+                || (lbl_1_bss_C28[3]->actor->pos.z > limit && lbl_1_bss_C28[3]->actor->pos.y >= -1000.0)
+                || 0.0f != lbl_1_bss_C28[0]->actor->velY || 0.0f != lbl_1_bss_C28[1]->actor->velY
+                || 0.0f != lbl_1_bss_C28[2]->actor->velY || 0.0f != lbl_1_bss_C28[3]->actor->velY)
+            && frameNo < 240) {
+            MgSeqModeChangeOff();
+        }
+        else {
+            MgSeqModeChangeOn();
+            MgSeqFrameNoSet(0);
+            lbl_1_bss_0 = 1;
+        }
+    }
+    else if (frameNo == 60) {
+        if (lbl_1_bss_C != 4) {
+            WipeCreate(WIPE_MODE_OUT, WIPE_TYPE_NORMAL, 60);
+        }
+    }
+    else if (frameNo == 120) {
+        if (lbl_1_data_150 == -1) {
+            s32 win[4] = { -1, -1, -1, -1 };
+            lbl_1_bss_8 = 0;
+            for (i = 0; i < 4; i++) {
+                if (!players[i]->unk24) {
+                    win[lbl_1_bss_8] = i;
+                    lbl_1_bss_8++;
+                }
+            }
+            lbl_1_data_150 = lbl_1_bss_8;
+            if (lbl_1_data_150) {
+                MgSeqWinSet(win[0] == -1 ? -1 : players[win[0]]->charNo, win[1] == -1 ? -1 : players[win[1]]->charNo,
+                    win[2] == -1 ? -1 : players[win[2]]->charNo, win[3] == -1 ? -1 : players[win[3]]->charNo);
+            }
+            else {
+                MgSeqWinSet(-1, -1, -1, -1);
+            }
+            if (lbl_1_data_150) {
+                for (i = 0; i < 4; i++) {
+                    if (win[i] != -1) {
+                        playerNo = players[win[i]]->no;
+                        if (!_CheckFlag(0x10010)) {
+                            GwPlayer[playerNo].unk32 = 10;
+                        }
+                    }
+                }
+            }
+        }
+        if (lbl_1_bss_C != 4) {
+            omCameraViewSet(&lbl_1_data_20[2]);
+            for (i = 0; i < 32; i++) {
+                Hu3DModelPosSet(lbl_1_bss_210[i].mdlId[2], 0.0f, 0.0f, 0.0f);
+                Hu3DModelPosSet(lbl_1_bss_210[i].mdlId[3], 0.0f, 0.0f, 0.0f);
+                lbl_1_bss_210[i].unk0 = 0;
+            }
+            for (i = 0; i < 4; i++) {
+                if (players[i]->unk24) {
+                    Hu3DModelPosSetV(lbl_1_bss_C28[i]->omObj->mdlId[0], &lbl_1_data_A4[players[i]->unk28]);
+                }
+                CharMotionShiftSet(lbl_1_bss_C28[i]->charNo, lbl_1_bss_C28[i]->omObj->mtnId[0], 0.0f, 0.0f, 0x40000001);
+                Hu3DModelAttrSet(lbl_1_bss_1D0[i].mdlId, 0x40000002);
+                Hu3DMotionTimeSet(lbl_1_bss_1D0[i].mdlId, 0.0f);
+            }
+        }
+    }
+    else if (frameNo == 121) {
+        switch (lbl_1_bss_8) {
+            case 1:
+                for (i = 0; i < 4; i++) {
+                    if (!players[i]->unk24) {
+                        MgActorPosSet(lbl_1_bss_C28[i]->actor, &lbl_1_data_D4);
+                        break;
+                    }
+                }
+                break;
+            case 2:
+                for (i = 0, j = 0; i < 4; i++) {
+                    if (!players[i]->unk24) {
+                        MgActorPosSet(lbl_1_bss_C28[i]->actor, &lbl_1_data_E0[j]);
+                        j++;
+                    }
+                }
+                break;
+            case 3:
+                for (i = 0, j = 0; i < 4; i++) {
+                    if (!players[i]->unk24) {
+                        MgActorPosSet(lbl_1_bss_C28[i]->actor, &lbl_1_data_F8[j]);
+                        j++;
+                    }
+                }
+                break;
+            case 4:
+                for (i = 0, j = 0; i < 4; i++) {
+                    if (!players[i]->unk24) {
+                        MgActorPosSet(lbl_1_bss_C28[i]->actor, &lbl_1_data_11C[j]);
+                        j++;
+                    }
+                }
+                break;
+        }
+        if (lbl_1_bss_C != 4) {
+            WipeCreate(WIPE_MODE_IN, 5, 60);
+        }
+    }
+    else if (frameNo == 180) {
+        MgSeqModeChangeOn();
+        MgSeqModeNext();
+    }
+}
+
+void fn_1_7E98(s16 mode, s16 frameNo)
+{
+}
+
+void fn_1_7E9C(s16 mode, s16 frameNo)
+{
+    if (frameNo >= 60) {
+        MgSeqModeNext();
+    }
+}
+
+void fn_1_7ECC(s16 mode, s16 frameNo)
+{
+    s32 ret = 1;
+
+    MgSeqModeNext();
+    HuAudAllStop();
+    Hu3DModelAllKill();
+    Hu3DLightAllKill();
+    omOvlReturnEx(ret, 1);
+}
+
+void fn_1_7F10(s16 mode, s16 frameNo)
+{
+    if (lbl_1_bss_C58) {
+        fn_1_7FB0();
     }
 }
