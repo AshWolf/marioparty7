@@ -819,6 +819,344 @@ void fn_1_3D30(void)
     }
 }
 
+void fn_1_45D0(M758_FISH *fish)
+{
+    HuVecF pos;
+    s32 hitF;
+    s32 action;
+
+    hitF = FALSE;
+    if (fish->unk4C < 0) {
+        return;
+    }
+    if (fish->unk54 == -1) {
+        fish->unk50 = 10;
+    }
+    if (fish->unk44 == 0 && fish->unk50 != -1 && fish->unk50 < 10) {
+        if (fish->unk50 == 5) {
+            action = 2;
+        }
+        else {
+            action = frandmod(3);
+            if (lbl_1_bss_4C8) {
+                action = 2;
+            }
+        }
+        if (action == 0) {
+            if (fish->unk50 != 0) {
+                fish->unk50 = 0;
+            }
+            else {
+                fish->unk50 = frandmod(2) ? 1 : 2;
+            }
+        }
+        else if (action == 1) {
+            if (fish->unk50 != 1) {
+                fish->unk50 = 1;
+            }
+            else {
+                fish->unk50 = frandmod(2) ? 0 : 2;
+            }
+        }
+        else {
+            if (fish->unk50 != 2) {
+                fish->unk50 = 2;
+            }
+            else {
+                fish->unk50 = frandmod(2) ? 0 : 1;
+            }
+            if (lbl_1_bss_4C8) {
+                fish->unk50 = 2;
+            }
+        }
+    }
+    switch (fish->unk50) {
+        case -1:
+            MgActorColAttrSet(fish->actor, 2);
+            fish->actor->velY = 0.0f;
+            fish->actor->pos.y = 100.0f;
+            if (++fish->unk44 >= 20) {
+                if (MgActorVecChaseAlways(fish->actor, &fish->end, 10.0f, 10.0f)) {
+                    fish->unk50 = 0;
+                    fish->unk44 = 0;
+                    fish->unk88 = 0;
+                    fish->unk8C = 0;
+                    MgActorColAttrReset(fish->actor, 2);
+                    if (++lbl_1_bss_4E8 == 5) {
+                        lbl_1_bss_4E4++;
+                        lbl_1_bss_4E8 = 0;
+                    }
+                    lbl_1_bss_30[fish->cellNo].unk0 = 0;
+                }
+            }
+            break;
+        case 0:
+            if (fish->unk44 == 0) {
+                Hu3DMotionShiftSet(fish->mdlId, fish->motId[0], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                fish->unk44 = 45;
+            }
+            else {
+                fish->unk44--;
+            }
+            break;
+        case 1:
+            if (fish->unk44 == 0) {
+                Hu3DMotionShiftSet(fish->mdlId, fish->motId[3], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                fish->unk44 = frandmod(121) + 60;
+                fish->rotSpeed = frandmod(2) ? 1 : -1;
+            }
+            else {
+                fish->rotY += fish->rotSpeed;
+                fish->actor->rotY = fish->rotY;
+                fish->unk44--;
+                if (fish->unk44 == 0) {
+                    fish->rotSpeed = 1.0f;
+                }
+            }
+            break;
+        case 2:
+            if (fish->unk44 == 0) {
+                fish->moveF = frandmod(2);
+                if (fish->moveF) {
+                    Hu3DMotionShiftSet(fish->mdlId, fish->motId[1], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                    fish->speed = 2.0f;
+                }
+                else {
+                    Hu3DMotionShiftSet(fish->mdlId, fish->motId[2], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                    fish->speed = 4.0f;
+                }
+                if (fish->rotSpeed == 0.0f) {
+                    fish->unk58 = frandmod(2) ? 1 : -1;
+                    fish->unk50 = 3;
+                    fish->unk48 = 10;
+                    fish->rotSpeed = 30.0f + frandmod(150);
+                    fish->rotSpeed = fish->rotSpeed / fish->unk48;
+                }
+                fish->unk44 = frandmod(181) + 120;
+                fish->unk10 = 0;
+                if (frandmod(2)) {
+                    fish->unk10 = frandmod(fish->unk44 - 60) + 30;
+                }
+                if (lbl_1_bss_4C8) {
+                    Hu3DMotionShiftSet(fish->mdlId, fish->motId[2], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                    fish->unk44 = 216000;
+                    fish->unk10 = 0;
+                    fish->unk50 = 2;
+                    fish->rotSpeed = 0.0f;
+                }
+            }
+            else {
+                fish->unk44--;
+                if (fish->unk88) {
+                    if (fish->actor->pos.x > 540.0f) {
+                        fish->actor->pos.x = 540.0f;
+                        hitF = TRUE;
+                    }
+                    if (fish->actor->pos.x < -540.0f) {
+                        fish->actor->pos.x = -540.0f;
+                        hitF = TRUE;
+                    }
+                    if (fish->actor->pos.z > 540.0f) {
+                        fish->actor->pos.z = 540.0f;
+                        hitF = TRUE;
+                    }
+                    if (fish->actor->pos.z < -540.0f) {
+                        fish->actor->pos.z = -540.0f;
+                        hitF = TRUE;
+                    }
+                }
+                if ((fish->actor->colGroundAttr & 0xBF80) || fish->unk54 != 0 || hitF) {
+                    if (fish->rotY >= -45.0f && fish->rotY < 45.0f) {
+                        if (fish->rotY < 0.0f) {
+                            fish->unk58 = -1;
+                        }
+                        else {
+                            fish->unk58 = 1;
+                        }
+                    }
+                    else if (fish->rotY >= 45.0f && fish->rotY < 135.0f) {
+                        if (fish->rotY < 90.0f) {
+                            fish->unk58 = -1;
+                        }
+                        else {
+                            fish->unk58 = 1;
+                        }
+                    }
+                    else if (fish->rotY < -45.0f && fish->rotY >= -135.0f) {
+                        if (fish->rotY < -90.0f) {
+                            fish->unk58 = -1;
+                        }
+                        else {
+                            fish->unk58 = 1;
+                        }
+                    }
+                    else if (fish->rotY > 0.0f) {
+                        fish->unk58 = -1;
+                    }
+                    else {
+                        fish->unk58 = 1;
+                    }
+                    fish->unk50 = 3;
+                    fish->unk48 = (fish->unk54 == 2) ? 40 : 20;
+                    if (lbl_1_bss_4C8) {
+                        fish->unk48 = 8;
+                    }
+                    fish->rotSpeed = 90.0f + frandmod(90);
+                    fish->rotSpeed = fish->rotSpeed / fish->unk48;
+                }
+                else {
+                    fish->unk58 = 0;
+                }
+                if (fish->unk10 > 0 && fish->unk44 == fish->unk10) {
+                    if (fish->moveF) {
+                        Hu3DMotionShiftSet(fish->mdlId, fish->motId[2], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                        fish->speed = 4.0f;
+                    }
+                    else {
+                        Hu3DMotionShiftSet(fish->mdlId, fish->motId[1], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                        fish->speed = 2.0f;
+                    }
+                    fish->unk10 = -1;
+                }
+            }
+            break;
+        case 3:
+            if (fish->unk58 < 0) {
+                fish->rotY -= fish->rotSpeed;
+                if (fish->rotY < -180.0f) {
+                    fish->rotY += 360.0f;
+                }
+            }
+            else {
+                fish->rotY += fish->rotSpeed;
+                if (fish->rotY > 180.0f) {
+                    fish->rotY -= 360.0f;
+                }
+            }
+            if (--fish->unk48 == 0) {
+                fish->unk50 = 2;
+                fish->rotSpeed = 0.0f;
+                if (fish->unk54 == 2) {
+                    fish->unk44 = 0;
+                }
+            }
+            fish->actor->rotY = fish->rotY;
+            break;
+        case 10:
+            Hu3DModelAttrSet(fish->mdlId, HU3D_MOTATTR_PAUSE);
+            Hu3DModelAttrReset(fish->mdlId, HU3D_ATTR_DISPOFF);
+            fish->unk64 = 0;
+            fish->unk5C = 0;
+            fish->unk44 = 45;
+            fish->unk50++;
+            break;
+        case 11:
+            Hu3DModelAttrSet(fish->mdlId, HU3D_MOTATTR_PAUSE);
+            fish->unk44--;
+            if (fish->unk44 == 2) {
+                Hu3DModelAttrReset(fish->mdlId2, HU3D_ATTR_DISPOFF);
+                Hu3DModelAttrReset(fish->mdlId2, HU3D_MOTATTR_PAUSE);
+                Hu3DMotionTimeSet(fish->mdlId2, 0.0f);
+                pos = fish->actor->pos;
+                pos.y -= 30.0f;
+                pos.z += 30.0f;
+                Hu3DModelPosSetV(fish->mdlId2, &pos);
+            }
+            else if (fish->unk44 == 0) {
+                fn_1_653C(fn_1_63AC(fish), fish);
+                MgPlayerSpawnSet(fish->actor, &fish->pos);
+                Hu3DModelScaleSet(fish->mdlId, 1.0f, 1.0f, 1.0f);
+                Hu3DModelAttrReset(fish->mdlId, HU3D_MOTATTR_PAUSE);
+                Hu3DModelAttrSet(fish->mdlId, HU3D_ATTR_DISPOFF);
+            }
+            else if (fish->unk44 == -15) {
+                Hu3DMotionSet(fish->mdlId, fish->motId[2]);
+                Hu3DModelAttrReset(fish->mdlId, HU3D_ATTR_DISPOFF);
+                fish->unk44 = 0;
+                fish->unk4C = -1;
+                fish->unk50 = -1;
+                fish->unk68 = lbl_1_bss_4EC;
+                if (++lbl_1_bss_4F0 == 5) {
+                    lbl_1_bss_4EC++;
+                    lbl_1_bss_4F0 = 0;
+                }
+            }
+            break;
+    }
+    if (fish->unk50 < 10) {
+        switch (fish->unk5C) {
+            case 0:
+                if (fish->unk60 == -2) {
+                    Hu3DMotionShiftSet(fish->mdlId, fish->motId[1], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                    fish->unk64 = 8;
+                    fish->unk60 = 0;
+                    fish->unk5C++;
+                }
+                break;
+            case 1:
+                if (fish->unk64 % 2 == 0) {
+                    Hu3DModelAttrSet(fish->mdlId, HU3D_ATTR_DISPOFF);
+                }
+                else {
+                    Hu3DModelAttrReset(fish->mdlId, HU3D_ATTR_DISPOFF);
+                }
+                Hu3DModelScaleSet(fish->mdlId, 1.0f, 0.5f + 0.0625f * fish->unk64, 1.0f);
+                if (--fish->unk64 < 0) {
+                    fish->unk64 = 90;
+                    fish->unk5C++;
+                }
+                break;
+            case 2:
+                if (fish->unk64 % 2 == 0) {
+                    Hu3DModelAttrSet(fish->mdlId, HU3D_ATTR_DISPOFF);
+                }
+                else {
+                    Hu3DModelAttrReset(fish->mdlId, HU3D_ATTR_DISPOFF);
+                }
+                if (--fish->unk64 == 0) {
+                    fish->unk64 = 8;
+                    fish->unk5C++;
+                }
+                break;
+            case 3:
+                if (fish->unk64 % 2 == 0) {
+                    Hu3DModelAttrSet(fish->mdlId, HU3D_ATTR_DISPOFF);
+                }
+                else {
+                    Hu3DModelAttrReset(fish->mdlId, HU3D_ATTR_DISPOFF);
+                }
+                Hu3DModelScaleSet(fish->mdlId, 1.0f, 1.0f - 0.0625f * fish->unk64, 1.0f);
+                if (--fish->unk64 < 0) {
+                    Hu3DModelAttrReset(fish->mdlId, HU3D_ATTR_DISPOFF);
+                    fish->unk64 = 0;
+                    fish->unk60 = 0;
+                    fish->unk5C = 0;
+                    if (fish->moveF) {
+                        Hu3DMotionShiftSet(fish->mdlId, fish->motId[1], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                        fish->speed = 2.0f;
+                    }
+                    else {
+                        Hu3DMotionShiftSet(fish->mdlId, fish->motId[2], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                        fish->speed = 4.0f;
+                    }
+                }
+                break;
+        }
+        if (fish->unk5C > 0) {
+            fish->speed = 1.0f;
+        }
+    }
+    if (fish->unk50 == 2) {
+        fish->actor->rotY = fish->rotY;
+        fish->actor->push.x = fish->actor->push.y = 0.0f;
+        if (lbl_1_bss_4C8) {
+            fish->speed = 10.0f + lbl_1_bss_4B8;
+        }
+        fish->actor->push.z = fish->speed;
+    }
+    fish->unk54 = 0;
+}
+
 s32 fn_1_63AC(M758_FISH *fish)
 {
     s32 cellTbl[26];

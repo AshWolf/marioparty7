@@ -74,17 +74,17 @@ typedef struct M758_FISH_s {
     HuVecF target; // 0x2C
     HuVecF end; // 0x38
     s32 unk44; // 0x44
-    u8 unk48[0x4C - 0x48];
+    s32 unk48; // 0x48
     s32 unk4C; // 0x4C
     s32 unk50; // 0x50
     s32 unk54; // 0x54
     s32 unk58; // 0x58
     s32 unk5C; // 0x5C
     s32 unk60; // 0x60
-    u8 unk64[0x68 - 0x64];
+    s32 unk64; // 0x64
     s32 unk68; // 0x68
     float rotY; // 0x6C
-    u8 unk70[0x74 - 0x70];
+    float speed; // 0x70
     float rotSpeed; // 0x74
     s16 mdlId2; // 0x78
     u8 unk7A[0x7C - 0x7A];
