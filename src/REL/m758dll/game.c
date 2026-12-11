@@ -15,6 +15,8 @@ void fn_1_7C88(s32 no);
 s32 fn_1_63AC(M758_FISH *fish);
 void fn_1_653C(s32 cellNo, M758_FISH *fish);
 int fn_1_70FC(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+s32 fn_1_9540(s32 seNo, s16 mdlId, s16 camNo, s32 seId);
+s32 fn_1_9684(s32 seNo, s16 mdlId, s16 camNo, s32 seId);
 void fn_1_2B1C(void);
 void fn_1_3D30(void);
 void fn_1_7490(void);
@@ -802,6 +804,46 @@ void fn_1_653C(s32 cellNo, M758_FISH *fish)
             break;
     }
 }
+
+int fn_1_70FC(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b)
+{
+    HuVecF vel;
+
+    PSVECAdd(&a->normPos, &b->normPos, &vel);
+    PSVECScale(&vel, &vel, 0.3f);
+    vel.y = a->normPos.y;
+    a->normPos = vel;
+    lbl_1_bss_4F8[a->paramB].unk54 = (b->type != 0) ? 1 : 2;
+    if (b->type == 0) {
+        if (lbl_1_bss_1408[b->paramB].player->mode == 5) {
+            s16 motId = (b->paramB == 0) ? 0x1E : 0x35;
+            if (motId == Hu3DMotionIDGet(lbl_1_bss_1408[b->paramB].mdlId) && Hu3DMotionTimeGet(lbl_1_bss_1408[b->paramB].mdlId) >= 12.0f
+                && lbl_1_bss_1408[b->paramB].player->actor->pos.y > 10.0f) {
+                if (lbl_1_bss_4F8[a->paramB].unk8C == 0) {
+                    s32 seNo = (a->paramB == 25) ? 0x6AE : 0x6AC;
+                    lbl_1_bss_8 = fn_1_9540(seNo, lbl_1_bss_4F8[a->paramB].mdlId, 1, -1);
+                    fn_1_9684(-1, lbl_1_bss_4F8[a->paramB].mdlId, 1, lbl_1_bss_8);
+                }
+                lbl_1_bss_4F8[a->paramB].unk54 = -1;
+                lbl_1_bss_4F8[a->paramB].unk8C = 1;
+                Hu3DModelScaleSet(lbl_1_bss_4F8[a->paramB].mdlId, 1.0f, 0.1f, 1.0f);
+                Hu3DModelAttrSet(lbl_1_bss_4F8[a->paramB].mdlId, HU3D_MOTATTR_PAUSE);
+                MgPlayerDespawnSet(lbl_1_bss_4F8[a->paramB].actor);
+                lbl_1_bss_1408[b->paramB].score += (a->paramB < 25) ? 1 : 3;
+            }
+        }
+        else if (lbl_1_bss_1408[b->paramB].player->mode == 1 || lbl_1_bss_1408[b->paramB].player->mode == 2) {
+            if (a->colResult == 1) {
+                lbl_1_bss_4F8[a->paramB].unk60 = -2;
+            }
+        }
+    }
+    return 1;
+}
+
+void fn_1_7C80(void) { }
+
+void fn_1_7C84(void) { }
 
 void fn_1_7490(void)
 {
