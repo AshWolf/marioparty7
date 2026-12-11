@@ -9,7 +9,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
    `python3 tools/setup_orig.py path/to/GP7E01-orig.zip` (unpacks into gitignored `orig/`,
    checks all 130 hashes). Never commit, push or share these files.
 3. `python3 configure.py && ninja` (downloads compilers and tools; ~20 s). `build/GP7E01/ok`
-   must say `130 files OK`.
+   must say `130 files OK`. Before every commit run `tools/check_all.sh`: it fails when ninja
+   fails. Counting OK lines alone passed on a stale .rel after a failed REL link, and m740
+   was pushed broken that way (fixed the next run).
 4. Pick the next REL: `python3 tools/rel_queue.py` lists the unstarted m7xx RELs by .text
    size; take the first (m718 has no REL).
 5. `python3 tools/new_rel.py <Rel> "Minigame <name>"` (after a plain `ninja`, so the auto
@@ -196,6 +198,14 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   m705's "unpooled 10.0f" and m785's leftovers are probably the same thing: re-split
   them when there is time.
 - Shared types, macros, externs and prototypes for a split REL go in `include/REL/<Rel>.h`.
+- A later file whose asm uses literals from main.c's pool (m740 game.s used main's 40f, 23f,
+  360f, 0.5f, link error "Failed to find symbol lbl_1_rodata_XXX"): give those values names
+  in main.c as one-element arrays, `const float lbl_1_rodata_3FC[1] = { 40.0f };`, used as
+  `[0]` (a scalar `const float` is folded back into a literal). Define them where the pool
+  entry sits; for one that must follow the user's pool, declare `extern` before and define
+  it after with `__declspec(section ".rodata")` (otherwise the extern-first object lands in .data).
+- secdiff `.bss` too: target symbol sizes include unreferenced tail space (m740 bss_30 0x14,
+  bss_44 0x10, bss_1A5C 0x1C); add dummy arrays at those spots in the reverse-order list.
 - math.h's `sqrtf` has static 0.5/3.0 doubles that land at the top of .rodata of every file
   that includes math.h (via humath.h), used or not; inlined calls use separate 0.5/3.0
   literals in the caller's pool. A file without the statics must skip math.h: define

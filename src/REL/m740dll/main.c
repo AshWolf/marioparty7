@@ -109,10 +109,13 @@ extern HuVecF lbl_1_data_470[2];
 
 s32 lbl_1_bss_1A84[2];
 u16 lbl_1_bss_1A78[6];
+u8 lbl_1_bss_1A60[0x18];
 M740_STAGE *lbl_1_bss_1A5C;
 M740_LEAF lbl_1_bss_94[150];
 M740_SCORE lbl_1_bss_54[4];
+u8 lbl_1_bss_48[0xC];
 M740_CAMERA *lbl_1_bss_44;
+u8 lbl_1_bss_40[4];
 M740_PLAYER *lbl_1_bss_30[4];
 s32 lbl_1_bss_2C;
 s32 lbl_1_bss_28;
@@ -390,6 +393,19 @@ void fn_1_444(void)
 {
 }
 
+const float lbl_1_rodata_3DC[1] = { 316.0f };
+const float lbl_1_rodata_3E0[1] = { 16.0f };
+const float lbl_1_rodata_3E4[1] = { 48.0f };
+const float lbl_1_rodata_3E8[1] = { 300.0f };
+const float lbl_1_rodata_3EC[1] = { 624.0f };
+const float lbl_1_rodata_3F0[1] = { 324.0f };
+const float lbl_1_rodata_3F4[1] = { 64.0f };
+const float lbl_1_rodata_3F8[1] = { 400.0f };
+const float lbl_1_rodata_3FC[1] = { 40.0f };
+const float lbl_1_rodata_400[1] = { 104.0f };
+const float lbl_1_rodata_404[1] = { 23.0f };
+const float lbl_1_rodata_408[1] = { 360.0f };
+
 void fn_1_448(s16 cameraBit, HuVecF *pos, s16 seId)
 {
     HuVecF pos2D;
@@ -398,31 +414,32 @@ void fn_1_448(s16 cameraBit, HuVecF *pos, s16 seId)
 
     Hu3D3Dto2D(pos, cameraBit, &pos2D);
     if (cameraBit == 1) {
-        if (pos2D.x > 316.0f) {
+        if (pos2D.x > lbl_1_rodata_3DC[0]) {
             pan = 64;
-        } else if (pos2D.x < 16.0f) {
+        } else if (pos2D.x < lbl_1_rodata_3E0[0]) {
             pan = 48;
         } else {
-            pan = 48.0f + 16.0f * (pos2D.x - 16.0f) / 300.0f;
+            pan = lbl_1_rodata_3E4[0] + lbl_1_rodata_3E0[0] * (pos2D.x - lbl_1_rodata_3E0[0]) / lbl_1_rodata_3E8[0];
         }
     } else {
-        if (pos2D.x > 624.0f) {
+        if (pos2D.x > lbl_1_rodata_3EC[0]) {
             pan = 80;
-        } else if (pos2D.x < 324.0f) {
+        } else if (pos2D.x < lbl_1_rodata_3F0[0]) {
             pan = 64;
         } else {
-            pan = 64.0f + 16.0f * (pos2D.x - 324.0f) / 300.0f;
+            pan = lbl_1_rodata_3F4[0] + lbl_1_rodata_3E0[0] * (pos2D.x - lbl_1_rodata_3F0[0]) / lbl_1_rodata_3E8[0];
         }
     }
-    if (pos2D.x > 400.0f) {
+    if (pos2D.x > lbl_1_rodata_3F8[0]) {
         vol = 127;
-    } else if (pos2D.x < 40.0f) {
+    } else if (pos2D.x < lbl_1_rodata_3FC[0]) {
         vol = 104;
     } else {
-        vol = 104.0f + 23.0f * (pos2D.y - 40.0f) / 360.0f;
+        vol = lbl_1_rodata_400[0] + lbl_1_rodata_404[0] * (pos2D.y - lbl_1_rodata_3FC[0]) / lbl_1_rodata_408[0];
     }
     HuAudFXPlayVolPan(seId, vol, pan);
 }
+
 
 void fn_1_668(int seNo)
 {
@@ -503,6 +520,8 @@ void fn_1_A04(OMOBJ *obj)
     }
 }
 
+extern const float lbl_1_rodata_430[1];
+
 void fn_1_B20(OMOBJ *obj)
 {
     M740_MAIN *work = obj->data;
@@ -535,7 +554,7 @@ void fn_1_B20(OMOBJ *obj)
                     lbl_1_bss_24 = 0;
                 } else if (pos0.z > pos1.z) {
                     lbl_1_bss_24 = 1;
-                } else if (frandf() >= 0.5f) {
+                } else if (frandf() >= lbl_1_rodata_430[0]) {
                     lbl_1_bss_24 = 0;
                 } else {
                     lbl_1_bss_24 = 1;
@@ -578,6 +597,8 @@ void fn_1_B20(OMOBJ *obj)
         return;
     }
 }
+
+__declspec(section ".rodata") const float lbl_1_rodata_430[1] = { 0.5f };
 
 void fn_1_1014(OMOBJ *obj)
 {
