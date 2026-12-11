@@ -668,6 +668,18 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m762dll",  # Minigame m762
+        objects=[
+            Object(NonMatching, "REL/m762dll/main.c"),
+            Object(
+                Matching,
+                "REL/m762dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
