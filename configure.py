@@ -891,6 +891,25 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m768dll",  # Minigame m768
+        objects=[
+            Object(NonMatching, "REL/m768dll/main.c"),
+            Object(NonMatching, "REL/m768dll/model.c"),
+            Object(NonMatching, "REL/m768dll/camera.c"),
+            Object(NonMatching, "REL/m768dll/player.c"),
+            Object(NonMatching, "REL/m768dll/object.c"),
+            Object(NonMatching, "REL/m768dll/event.c"),
+            Object(NonMatching, "REL/m768dll/chara.c"),
+            Object(NonMatching, "REL/m768dll/effect.c"),
+            Object(
+                Matching,
+                "REL/m768dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 

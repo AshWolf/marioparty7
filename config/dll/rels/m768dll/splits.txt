@@ -5,3 +5,52 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m768dll/main.c:
+	.text       start:0x000000A0 end:0x000025F8
+	.rodata     start:0x00000000 end:0x00000110
+	.data       start:0x00000000 end:0x00000070
+	.bss        start:0x00000000 end:0x00000010
+
+REL/m768dll/model.c:
+	.text       start:0x000025F8 end:0x00003488
+	.rodata     start:0x00000110 end:0x00000160
+	.data       start:0x00000070 end:0x00000098
+
+REL/m768dll/camera.c:
+	.text       start:0x00003488 end:0x00004A50
+	.rodata     start:0x00000160 end:0x000001E0
+	.data       start:0x00000098 end:0x000000E0
+
+REL/m768dll/player.c:
+	.text       start:0x00004A50 end:0x000087A4
+	.rodata     start:0x000001E0 end:0x000003E0
+	.data       start:0x000000E0 end:0x00000160
+
+REL/m768dll/object.c:
+	.text       start:0x000087A4 end:0x0000AB3C
+	.rodata     start:0x000003E0 end:0x00000460
+	.data       start:0x00000160 end:0x000001C0
+
+REL/m768dll/event.c:
+	.text       start:0x0000AB3C end:0x0000B954
+	.rodata     start:0x00000460 end:0x00000568
+	.data       start:0x000001C0 end:0x00000260
+
+REL/m768dll/chara.c:
+	.text       start:0x0000B954 end:0x0000C948
+	.rodata     start:0x00000568 end:0x00000638
+	.data       start:0x00000260 end:0x000002B0
+
+REL/m768dll/effect.c:
+	.text       start:0x0000C948 end:0x0000DCD4
+	.rodata     start:0x00000638 end:0x000006B8
+	.data       start:0x000002B0 end:0x000002E8
+	.bss        start:0x00000010 end:0x00000034
+
+REL/m768dll/runtime.c:
+	.text       start:0x0000DCD4 end:0x0000E718
+	.rodata     start:0x000006B8 end:0x000006D0
