@@ -10,8 +10,8 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
    checks all 130 hashes). Never commit, push or share these files.
 3. `python3 configure.py && ninja` (downloads compilers and tools; ~20 s). `build/GP7E01/ok`
    must say `130 files OK`.
-4. Pick the next REL: smallest `.text` in `docs/minigame_log.md`'s queue that isn't done
-   (skip m718: it doesn't exist).
+4. Pick the next REL: `python3 tools/rel_queue.py` lists the unstarted m7xx RELs by .text
+   size; take the first (m718 has no REL).
 5. `python3 tools/new_rel.py <Rel> "Minigame <name>"` (after a plain `ninja`, so the auto
    asm exists). Check its split plan, then `python3 configure.py && ninja`; the build must
    still say 130 OK with the new C files NonMatching (they link from asm).
