@@ -23,15 +23,16 @@ typedef struct MgScore_s {
     u8 r;
     u8 g;
     u8 b;
-    int value;
-    int maxDigit;
-    HUSPRID *sprId;
+    float value; //0x38
+    int maxDigit; //0x3C
+    int unk40; //0x40
+    HUSPRID *sprId; //0x44
     HUSPR_GROUPID grpId;
     s16 prio;
     BOOL dispF;
     BOOL validF;
     BOOL dispLeadZeroF;
-    ANIMDATA *digitAnim;
+    ANIMDATA *digitAnim; //0x58
     HUPROCESS * proc;
 } MGSCORE;
 
