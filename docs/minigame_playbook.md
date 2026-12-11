@@ -77,6 +77,16 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - First .data object is often an unreferenced 0x38-byte table of
   `DATA_MAKE_NUM(charDir, 0)` (one per character), still part of main.c.
 
+## C++ RELs (skipped for now)
+
+- RELs whose .data has "Sequence Manager Example ObjectSetup" are C++: `new` through a
+  small allocator function, delete-style `if (p) dtor(p, 1)`, pointer-to-member tables
+  `{0, -1, fn}` in .data, and one `__sinit` per file listed in .ctors (so .ctors must be
+  split per file in splits.txt). Matching them needs mangled names in symbols.txt and
+  .cpp objects, which nothing here does yet. m712dll is split (main, sub1-sub5, 130 OK)
+  but not started. Others: m704, m713, m717, m723, m724, m733, m747, m750, m754.
+  Take the next C REL from the queue instead.
+
 ## Compiler quirks / matching tricks
 
 - Register allocation mostly follows declaration order, but use counts matter too: in
