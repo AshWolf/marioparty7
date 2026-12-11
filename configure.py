@@ -894,7 +894,8 @@ config.libs = [
     Rel(
         "m768dll",  # Minigame m768
         objects=[
-            Object(NonMatching, "REL/m768dll/main.c"),
+            Object(Matching, "REL/m768dll/main.c"),
+            Object(Matching, "REL/m768dll/stage.c"),
             Object(NonMatching, "REL/m768dll/model.c"),
             Object(NonMatching, "REL/m768dll/camera.c"),
             Object(NonMatching, "REL/m768dll/player.c"),
