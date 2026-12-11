@@ -25,9 +25,17 @@ struct M714_PLAYER_s {
     s16 unk90; // 0x90
     s16 unk92; // 0x92
     s32 unk94; // 0x94
-    u8 unk98[0x38];
+    float unk98; // 0x98
+    u8 unk9C[0x8];
+    HuVecF unkA4; // 0xA4
+    float unkB0; // 0xB0
+    u8 unkB4[0x4];
+    float unkB8; // 0xB8
+    u8 unkBC[0x14];
     MGACTOR* actor; // 0xD0
-    u8 unkD4[0x28];
+    u8 unkD4[0x1C];
+    u32 unkF0; // 0xF0
+    u8 unkF4[0x8];
 }; // M714_PLAYER size 0xFC
 
 struct M714_KART_s {
@@ -107,7 +115,9 @@ s32 lbl_1_bss_453C;
 s32 lbl_1_bss_4540;
 s16 lbl_1_bss_4544;
 s16 lbl_1_bss_4546;
+s16 lbl_1_bss_48DA[4];
 
+#pragma auto_inline on
 float fn_1_380(float angle)
 {
     if (angle > M_PI) {
@@ -182,8 +192,6 @@ void fn_1_724(s16 pan, s16 seId)
     HuAudFXPlayVolPan(seId, 127, pan);
 }
 
-#pragma push
-#pragma auto_inline on
 void fn_1_758(s32 no)
 {
     s32 i;
@@ -471,7 +479,6 @@ void fn_1_C44(OMOBJ *obj)
         }
     }
 }
-#pragma pop
 
 void fn_1_2434(OMOBJ *obj)
 {
@@ -603,6 +610,7 @@ void fn_1_29AC(OMOBJ *obj)
     fn_1_140(obj, fn_1_2B18);
 }
 
+#pragma auto_inline off
 void fn_1_2B18(OMOBJ *obj)
 {
     M714_MAIN *work;
@@ -735,4 +743,79 @@ void fn_1_2FC8(OMOBJ *obj)
         WipeCreate(WIPE_MODE_IN, 5, 60);
     }
     work->unk38++;
+}
+#pragma auto_inline on
+
+/* math.h's sqrtf without its static doubles: game.c has only the 0.5/3.0 literals. */
+static inline float fn_1_sqrtf(float x)
+{
+    volatile float y;
+    if (x > 0.0f) {
+        double guess = __frsqrte((double)x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        y = (float)(x * guess);
+        return y;
+    }
+    return x;
+}
+
+static inline float fn_1_AngleGet(HuVecF *a, HuVecF *b)
+{
+    float dz = b->z - a->z;
+    return atan2(dz, b->x - a->x);
+}
+
+static inline float fn_1_AngleGet2(float x1, float z1, float x2, float z2)
+{
+    return atan2(z2 - z1, x2 - x1);
+}
+
+void fn_1_31D4(s32 no1, s32 no2)
+{
+    float distSq;
+    float ax;
+    float az;
+    float bx;
+    float bz;
+    float angle1;
+    float angle2;
+    float diff;
+    HuVecF pos1;
+    HuVecF pos2;
+
+    ax = lbl_1_bss_38[no1]->unkB0;
+    az = lbl_1_bss_38[no1]->unkB8;
+    bx = lbl_1_bss_38[no2]->unkB0;
+    bz = lbl_1_bss_38[no2]->unkB8;
+    distSq = (bx - ax) * (bx - ax) + (bz - az) * (bz - az);
+    if (distSq > 36.0f) {
+        if (MgSeqModeGet() == 5) {
+            if (lbl_1_bss_48DA[no1] == 0) {
+                fn_1_3D4(1, &lbl_1_bss_38[no1]->unkA4, 0x573);
+                lbl_1_bss_48DA[no1] = 30;
+            }
+            if (lbl_1_bss_38[no1]->unkF0 == 0) {
+                omVibrate(lbl_1_bss_38[no1]->unk2, 8.0f + fn_1_sqrtf(distSq) / 16.0f, 7, 3);
+                lbl_1_bss_38[no1]->unkF0 = 45;
+            }
+            if (lbl_1_bss_38[no2]->unkF0 == 0) {
+                omVibrate(lbl_1_bss_38[no2]->unk2, 8.0f + fn_1_sqrtf(distSq) / 16.0f, 7, 3);
+                lbl_1_bss_38[no2]->unkF0 = 45;
+            }
+        }
+        pos1 = lbl_1_bss_38[no1]->unkA4;
+        pos2 = lbl_1_bss_38[no2]->unkA4;
+        angle1 = fn_1_AngleGet(&pos1, &pos2);
+        angle2 = fn_1_AngleGet2(ax, az, bx, bz);
+        diff = fn_1_380(angle2 - angle1);
+        if (diff > 0.0f) {
+            lbl_1_bss_38[no1]->unk98 += 0.061086523819801536;
+        } else {
+            lbl_1_bss_38[no1]->unk98 -= 0.061086523819801536;
+        }
+        lbl_1_bss_38[no1]->unkB0 = 0.45f * ax + 0.55f * bx;
+        lbl_1_bss_38[no1]->unkB8 = 0.45f * az + 0.55f * bz;
+    }
 }
