@@ -248,6 +248,19 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   literal (`0x2B0000`). `x &= ~PAD_BUTTON_A` gives `rlwinm 24,22`.
 - An unused trailing param still matches (`fn(player, s32 (*tbl)[4])`): add it when callers
   load an extra argument register (m719 fn_1_55F0).
+- By-value struct params (HuVecF) are passed as pointers to caller-made copies (copied
+  right to left into stack temps). Write the callee with `HuVecF pos` params; no inline
+  wrapper needed (m734 fn_1_1134, 97E0).
+- `stfs/lfs` through a stack slot with no named local is `sqrtf` from math.h; if the static
+  `_half/_three` doubles would add .rodata, copy m746's local `static inline` sqrtf under a
+  new name (math.h's `extern inline` clashes) (m734 fn_1_824C).
+- An HuAudFX play/stop whose result goes through a fresh saved register at each site: wrap
+  it in a `static inline` helper under `#pragma auto_inline on` (m734 fn_1_9C5C).
+- A discarded compare `work->time > (s16)60;` gives xor/srawi/and/subf/srwi.
+- An `hsf->root->mesh.child[i]` walk with `strcmp(name, child->name)` reads HSF_OBJECT
+  fields at 0x14 (childNum), 0x18 (child), 0x20 (base.pos.y).
+- Swapping two loop counters (`i`/`j`) between nested loops changes the GPR order: try
+  that before restructuring (m734 fn_1_824C).
 - A switch whose last case returns and another case falls into it: the order of
   `case 4: return; case 7: ...` changes which branch targets the epilogue. m719 fn_1_68F8
   still has its case-4 beq going to the epilogue in the target; not solved.
@@ -381,7 +394,7 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   a compound literal (`x = (HuVecF){...};`) or a struct passed by value.
 - (m743) A pointer-returning function whose NULL path has no `li r3,0`: `if (p == NULL) {
   return; } { ... } return p;`. A switch needs an explicit `case 0: break;` when the target
-  has one. `a = b = 0;` stores one `li r0,0` twice.
+  has one. `a = b = 0;` stores one `li r0,0` twice (floats too: one `lfs`, m734).
 - (m743) A double constant like 0x3FC99999A0000000 is a float literal in a double
   expression (`4.0 + 0.2f * sin(..)`), not `0.2`; the instructions are the same, only
   secdiff .rodata shows it.
