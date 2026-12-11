@@ -429,12 +429,12 @@ void fn_1_F58(s32 no)
     lbl_1_bss_8[no] = 0;
 }
 
-s32 fn_1_F74(void)
+s32 fn_1_F74(s32 no)
 {
     return 0xFFFF;
 }
 
-s32 fn_1_F80(void)
+s32 fn_1_F80(s32 no)
 {
     return 15;
 }

@@ -137,8 +137,8 @@ s32 fn_1_F0C(s32 team);
 s32 fn_1_F24(s32 no);
 void fn_1_F3C(s32 no);
 void fn_1_F58(s32 no);
-s32 fn_1_F74(void);
-s32 fn_1_F80(void);
+s32 fn_1_F74(s32 no);
+s32 fn_1_F80(s32 no);
 s32 fn_1_F88(void);
 s32 fn_1_F98(void);
 s32 fn_1_FD4(void);
@@ -303,12 +303,96 @@ struct M738Col_s {
             s32 mdlId;
         } map;
     } u;
+    u8 unkD8[0xF0 - 0xD8];
 };
 
 typedef struct M738ColWork_s {
     M738_COL *actor[11];
     M738_COL *obj[20];
 } M738_COLWORK;
+
+
+/* Player body shared by c.c (players) and d.c (stage objects); fields named from use */
+typedef struct M738Player_s {
+    M738_COL col;
+    u8 unkF0[0x100 - 0xF0];
+    u32 camBit; /* 0x100 */
+    HuVecF pos; /* 0x104 */
+    HuVecF vel; /* 0x110 */
+    HuVecF rot; /* 0x11C */
+    HuVecF camPos; /* 0x128 */
+    s32 unk134;
+    s32 motNo; /* 0x138 */
+    s32 motTime; /* 0x13C */
+    u8 unk140[0x1F0 - 0x140];
+} M738_PLAYER;
+
+typedef struct M738MotData_s {
+    s32 dataNum;
+    float shift;
+    u32 attr;
+} M738_MOTDATA;
+
+typedef struct M738ObjData_s {
+    s32 num;
+    s32 local;
+    s32 kind;
+    s16 noBase;
+    s16 layer;
+    u32 attr;
+    s32 shadow;
+    s32 dataNum;
+    M738_MOTDATA *mot;
+    HuVecF *pos;
+    float rotY;
+    OMOBJ_FUNC func;
+} M738_OBJDATA;
+
+typedef struct M738ObjWork_s {
+    M738_PLAYER player;
+    M738_OBJDATA *data; /* 0x1F0 */
+    s32 no; /* 0x1F4 */
+    s32 time; /* 0x1F8 */
+    HuVecF basePos; /* 0x1FC */
+    s32 unk208;
+    s32 mode; /* 0x20C */
+    s32 timer; /* 0x210 */
+    s32 unk214;
+    s32 unk218;
+    s32 loopSet; /* 0x21C */
+    s32 unk220;
+    float rate; /* 0x224 */
+    float dir; /* 0x228 */
+    u8 unk22C[0x2C8 - 0x22C];
+    s32 seNo; /* 0x2C8 */
+    s32 active; /* 0x2CC */
+} M738_OBJWORK;
+
+/* Collision header plus its poly part, used to set up the stage walls */
+typedef struct M738ColPolyInit_s {
+    u32 flags;
+    u32 mask;
+    u32 id;
+    s32 no;
+    s32 type;
+    void *user;
+    void *owner;
+    void (*func)(void *user);
+    s32 hit;
+    s32 axis;
+    s32 init;
+    s32 closed;
+    float unk30;
+    M738_COLSEG *seg;
+    s32 segNum;
+    HuVecF unk3C;
+    HuVecF unk48;
+    HuVecF unk54;
+} M738_COLPOLYINIT;
+
+s32 fn_1_4B64(s32 dataNum);
+s32 fn_1_4C6C(s32 mdlId, s32 dataNum);
+void fn_1_856C(M738_COL *col, M738_COL *other);
 
 void fn_1_DD0C(OMOBJMAN *objman);
 void fn_1_DD94(void);
