@@ -980,7 +980,7 @@ config.libs = [
         "m773Dll",  # Minigame m773
         objects=[
             Object(Matching, "REL/m773Dll/main.c"),
-            Object(NonMatching, "REL/m773Dll/b.c"),
+            Object(Matching, "REL/m773Dll/b.c"),
             Object(NonMatching, "REL/m773Dll/player.c"),
             Object(NonMatching, "REL/m773Dll/stageobj.c", extra_cflags=["-inline auto"]),
             Object(Matching, "REL/m773Dll/effect.c"),
@@ -1006,6 +1006,23 @@ config.libs = [
             Object(
                 Matching,
                 "REL/m738Dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
+    Rel(
+        "m770Dll",  # Minigame m770
+        objects=[
+            Object(NonMatching, "REL/m770Dll/main.c"),
+            Object(Matching, "REL/m770Dll/b.c"),
+            Object(NonMatching, "REL/m770Dll/c.c"),
+            Object(NonMatching, "REL/m770Dll/d.c"),
+            Object(NonMatching, "REL/m770Dll/e.c"),
+            Object(NonMatching, "REL/m770Dll/f.c"),
+            Object(
+                Matching,
+                "REL/m770Dll/runtime.c",
                 source="Runtime.PPCEABI.H/runtime.c",
                 mw_version=config.linker_version,
             ),

@@ -417,19 +417,22 @@ inline void fn_1_1CB4(OMOBJ *obj, s32 bit, s32 camNo)
     cam->view.zoom = CZoomM[camNo];
 }
 
+static inline float CamLibTanf(float x)
+{
+    return tan(x);
+}
+
 void fn_1_2098(u32 camBit, HuVecF *dir, HuVecF *target, float fov, float dist)
 {
     static const HuVecF upTbl[2] = { { 0.0f, 1.0f, 0.0f }, { 0.0f, 0.0f, 1.0f } };
     const HuVecF *up;
     float rad;
     float len;
-    float tanVal;
     HuVecF pos;
     HuVecF dirN;
     up = upTbl;
     rad = (M_PI * (fov / 2.0f)) / 180.0;
-    tanVal = tan(rad);
-    len = dist / tanVal;
+    len = dist / CamLibTanf(rad);
     VECNormalize(dir, &dirN);
     VECScale(&dirN, &pos, len);
     VECSubtract(target, &pos, &pos);

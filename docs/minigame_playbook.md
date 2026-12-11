@@ -144,7 +144,10 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   segment-distance helpers) appears in m742, m770, m706, m769, m771, m772, m773, m774. Spot
   it by function-size signature in the auto asm (first sizes 48,1,1,66,22,25,45,10,26,26
   instructions). m773 has 73 (two extra small ones). Port src/REL/m738Dll/b.c rather than
-  rewriting; check each REL's constants and extras.
+  rewriting: `python3 tools/libmatch.py m773Dll b <Rel> main --map m.json` finds it and
+  maps functions and data; `python3 tools/libport.py src/REL/m773Dll/b.c m.json out.c
+  [--extern-bss]` renames everything (m770: 73/73 on the first build). Types are in
+  include/REL/camlib.h. The `tan` in the shadow setup is an inline `tanf` wrapper.
 
 ## C++ RELs (skipped for now)
 
@@ -557,6 +560,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - Non-static `inline` functions are emitted only if a call comes before the definition.
   When the target has the function out-of-line AND inlined later, define it normally and
   add a `static inline` copy (`fn_i`) for the later callers (tools/inline_dup.py does it).
+- A float function result held in a register above an inline's temps (`frsp f27` after
+  `bl tan`) is an inline wrapper's return value: `len = dist / tanf(rad)` with
+  `static inline float tanf(float x) { return tan(x); }` (m738 fn_1_2314).
 - Odd float constants: 0x3C23D70B is `0.1f * 0.1f` (folded), and double 0x3FB99999A0000000
   is `0.1f` promoted (e.g. `fabs(x) < 0.1f`).
 - A clamp that evaluates the inner min twice is `MAX(MIN(x, 1.0f), 0.0f)` with macros
