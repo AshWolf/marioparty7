@@ -1,6 +1,8 @@
 #include "REL/nomath.h"
 #include "REL/m789Dll.h"
 
+s16 fn_1_5540(HU3D_MODELID modelId);
+
 void fn_1_4D04(OMOBJ *obj);
 
 void fn_1_4AF0(OMOBJ *obj)

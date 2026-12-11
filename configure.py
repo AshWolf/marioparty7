@@ -572,7 +572,7 @@ config.libs = [
     Rel(
         "m789Dll",  # Minigame m789
         objects=[
-            Object(NonMatching, "REL/m789Dll/main.c"),
+            Object(Matching, "REL/m789Dll/main.c", cflags=cflags_rel_opt),
             Object(Matching, "REL/m789Dll/player.c", cflags=cflags_rel_opt),
             Object(Matching, "REL/m789Dll/camera.c"),
             Object(Matching, "REL/m789Dll/stage.c"),

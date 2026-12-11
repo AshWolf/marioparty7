@@ -168,12 +168,46 @@ void fn_1_4220(M789_PLAYER *player);
 void fn_1_4370(M789_PLAYER *player, HuVecF *out);
 void fn_1_6308(M789_PROP *work);
 
-s16 fn_1_5540(HU3D_MODELID modelId);
 s16 fn_1_5624(HU3D_MODELID modelId);
 void fn_1_5708(HU3D_MODELID modelId, HU3D_LLIGHTID lightId);
 extern OMOBJ *lbl_1_bss_258;
 
 extern OM_CAMERA_VIEW lbl_1_data_838[5];
 extern M789_CAMERA_POS lbl_1_data_8C4[5];
+
+typedef struct M789_EFFECT_s {
+    HU3D_MODELID model0;
+    HU3D_MODELID model1;
+    float floorHeight;
+    s32 count;
+} M789_EFFECT;
+
+typedef struct M789_PARTICLE_s {
+    s32 active;
+    s32 landed;
+    HuVecF pos;
+    HuVecF vel;
+    HuVecF rot;
+    HuVecF angVel;
+    GXColor color;
+    s32 landedFrames;
+} M789_PARTICLE;
+
+extern M789_EFFECT lbl_1_bss_270;
+extern M789_PARTICLE lbl_1_bss_27C[300];
+extern HuVecF lbl_1_data_A50;
+
+void fn_1_446C(s32 no);
+void fn_1_46CC(s32 no, s16 moveType, s16 time);
+void fn_1_4828(void);
+void fn_1_52F4(void);
+void fn_1_5738(void);
+void fn_1_5CD4(M789_PROP *work, HuVecF *target);
+void fn_1_5F0C(M789_PROP *work, s32 mode);
+void fn_1_60AC(M789_PROP *work, HuVecF *start, HuVecF *end, s32 time);
+void fn_1_64A8(void);
+void fn_1_6584(void);
+void fn_1_66CC(void);
+void fn_1_6708(HuVecF *origin, s32 count);
 
 #endif

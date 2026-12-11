@@ -2,26 +2,7 @@
 #include "REL/m789Dll.h"
 #include "game/hsfformat.h"
 
-typedef struct M789_EFFECT_s {
-    HU3D_MODELID model0;
-    HU3D_MODELID model1;
-    float floorHeight;
-    s32 count;
-} M789_EFFECT;
 
-typedef struct M789_PARTICLE_s {
-    s32 active;
-    s32 landed;
-    HuVecF pos;
-    HuVecF vel;
-    HuVecF rot;
-    HuVecF angVel;
-    GXColor color;
-    s32 landedFrames;
-} M789_PARTICLE;
-
-extern M789_EFFECT lbl_1_bss_270;
-extern M789_PARTICLE lbl_1_bss_27C[300];
 
 GXColor lbl_1_data_A78[4] = {
     { 255, 64, 64, 255 }, { 255, 255, 0, 255 },

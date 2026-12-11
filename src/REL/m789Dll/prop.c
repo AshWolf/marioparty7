@@ -1,6 +1,8 @@
 #include "REL/nomath.h"
 #include "REL/m789Dll.h"
 
+s16 fn_1_5540(HU3D_MODELID modelId);
+
 HuVecF lbl_1_data_A50 = { 0.0f, 1000.0f, 0.0f };
 s32 lbl_1_data_A5C[2] = { 0xA70003, 0xA70004 };
 float lbl_1_data_A64 = 0.6f;

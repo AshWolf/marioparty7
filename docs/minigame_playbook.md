@@ -45,10 +45,13 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   numbers ignored) before register numbering.
 - Register or stack-slot swaps: `python3 tools/permute.py <Rel> <file> <line> <count> <fn>`
   tries every order of `<count>` consecutive declaration lines and keeps the best (m757:
-  fixed 4 functions in minutes). Order isn't always the answer: a pointer/counter swap in
+  fixed 4 functions in minutes). It rebuilds only the one .o, so 720 orders take minutes.
+- Fast loop: `ninja build/GP7E01/src/REL/<Rel>/<file>.o` (0.14 s) then fchk/fdiff; run the
+  full `ninja` only before a commit. Order isn't always the answer: a pointer/counter swap in
   fn_1_3090 needed `*p = x; p++; n++;` instead of `*p++ = x; n++;`.
 - No m2c: the `m2c` package on PyPI is an unrelated project (not the decompiler); don't
-  install it. Hand-decompile; MP7 REL code is `-O0`, so it is close to 1:1 with the asm.
+  install it. Hand-decompile; most MP7 REL code is `-O0` and close to 1:1 with the asm
+  (see "Optimized files" for the rest).
 
 ## Build layout facts
 
@@ -158,6 +161,39 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - Unsolved: `switch` whose empty cases compile to `cmpwi` with no `beq` (m707 fn_1_45AC), and
   `add r0, r0, rX` operand order for `tbl[grp * 2 + side]` (m707 fn_1_79C).
 - Bitfields are MSB first: `extrwi rD, rS, n, b` reads bits starting at 32-b-n.
+
+## Optimized files (-O4,p)
+
+- Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
+  in `mtctr`/`bdnz`, values kept in r28-r31 across calls, few stack reloads.
+  `python3 tools/optscan.py <Rel>` guesses per function. Build such a file with
+  `Object(..., cflags=cflags_rel_opt)` (-O4,p -schedule off -opt nopeephole). m789 mixes
+  them: camera/stage/light are -O0, main/player/prop/effect are optimized.
+  tools/optlevel.py rebuilds flags wrongly for cflags_rel_opt files: ignore it there.
+- Stack slots go in reverse declaration order (last declared gets the lowest offset).
+  Registers still follow declaration order; permute.py fixes most swaps.
+- When declaration order changes nothing, the variable itself is the fix: use another
+  counter (`j`, `k`) for one loop, or reuse a variable for a later value. m789 fn_1_16E8
+  needed a brute-force over which name holds the counter/count/player number in each loop
+  (script it: three nested shell loops over names, keep the one where fchk says OK).
+- Init order shows as `li rA,0; mr rB,rA`: the `li` one was assigned first.
+  `for (i = 0, num = 0; ...)` vs `num = 0; for (i = 0; ...)` swaps them.
+- `int i` instead of `s32 i` dropped the initial guard of an unrolled loop.
+- `s32 x = frame - 251;` makes the compare signed (cmpw); keep the expression inline for cmplw.
+- Index `tbl[(u32)(i + 1) % 5]` in an unrolled loop: the unsigned modulo keeps the base
+  register of the folded index separate (signed `%` CSEs it into the wrong register).
+- A call whose result is stored with `extsh` before `sth`: the prototype returns s32/int at
+  that call site. If another (-O0) file needs the s16 prototype, declare it per file, not
+  in the shared header.
+- A call result used in a compare with an inline (sqrtf): put the call in a temp first.
+- A small function that callers repeat inline (with `-inline noauto`): write the loop
+  out in each caller and keep the function as a normal one.
+- Split .data starts must be 8-aligned (MWCC objects have .data align 8); otherwise the REL
+  grows by 8 bytes and the hash fails (129 OK). Move the boundary and make the object extern.
+- Strings and string-pointer tables that nobody references still belong to main.c; put
+  them after the last function so they land after the jump tables.
+- Filler .bss gaps (a 4-byte hole between known variables): define unreferenced dummies in
+  the right place in the reverse-order list.
 
 ## Header notes
 
