@@ -616,7 +616,7 @@ config.libs = [
     Rel(
         "m780Dll",  # Minigame m780
         objects=[
-            Object(NonMatching, "REL/m780Dll/main.c", extra_cflags=["-inline auto"]),
+            Object(Matching, "REL/m780Dll/main.c", extra_cflags=["-inline auto"]),
             Object(NonMatching, "REL/m780Dll/sub.c", extra_cflags=["-inline auto"]),
             Object(
                 Matching,

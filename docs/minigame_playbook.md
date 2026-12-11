@@ -189,6 +189,25 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   `add r0, r0, rX` operand order for `tbl[grp * 2 + side]` (m707 fn_1_79C).
 - Bitfields are MSB first: `extrwi rD, rS, n, b` reads bits starting at 32-b-n.
 
+- `-inline auto` files (m715, m780): a static inline helper with by-value `HuVecF` params
+  explains a temp built at one stack slot and word-copied to another (`lwz/stw` x3) before
+  per-field use. A pointer kept in a saved register only to be passed (`addi r28,r1,X;
+  mr r3,r28`): pass through a local pointer (`M780_RAIN *p = &tmp;`).
+- Unused-call results: an `mr rX, r3` after a call can mean the prototype returns a value
+  (m780: `MgSeq8PWinSet` returns u16). Fix the header, then recheck other users.
+- A float call result held across a second call in one expression lands in the lowest saved
+  float register: write the whole expression inline, not via a named local.
+- Bool copied (`mr r25,r26; cmpwi r25`): `end = expr; end2 = end; if (!end2)`.
+- `fabs(f)` gives `fabs; fmr`; `fabsf` adds frsp. Unused initialized float locals are
+  still stored (folded constants) while the code uses literals (m780 RK4 `dt` locals).
+- A double constant one ulp off (…1eb9 vs …1eb8): it was a folded division like `0.9 / 60.0`.
+- `lbz; clrrwi 8; clrlwi 24; stb` is `field &= ~0xFF` on a u8 field, not `= 0`.
+- A literal initializer `HuVecF v = {a, b, c}` is a template copy; per-field `lfs/stfs` from
+  separate literals means `v.x = a; v.y = b; v.z = c;`.
+- Unsolved (m780 sub.c fn_1_7274): target puts `frsp` before storing plain float locals
+  x/z to the GX FIFO (computed args and y don't get it). Double params or double locals
+  make it worse.
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
