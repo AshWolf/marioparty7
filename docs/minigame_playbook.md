@@ -143,6 +143,18 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - `x = Max * frandf()` with Max evaluated first: keep Max in a float variable first.
 - Two initialized local arrays where the second copy restarts register numbering: put the
   second in its own nested `{ }` block.
+- A cos() result held in a saved FPR is a compiler temp from one inline expression
+  (`mag * sin(a) / cos(a)`, cos evaluated first), not a local (m762 fn_1_1B1C).
+- `x / 4.0f` gives `fmuls x, 0.25` (x first); `x * 0.25f` loads the constant first.
+- Viewport/scissor floats kept on the stack, not in FPRs: they were float arrays
+  (`float vpXW[2], vpYH[2]`).
+- A param passed through `clrlwi 16` is u16 (MgPlayerCreate camBit). `extsh` means s16.
+- A local initialized before a local array's template copy: declare it with its initializer
+  before the array (`s32 count = 0;` above `HuVecF tbl[3] = {...}`, m762 fn_1_51F8).
+- An "uninitialized local" theory is usually wrong: `fdiff -s` (ignore stack offsets) showed
+  the target just reloaded `player->actor`. int-to-float inside sin() needs `(float)x` for fsubs.
+- File-scope `static const` objects (GXColor, float[3]) placed before the first function land
+  right after the math.h doubles at the top of .rodata.
 - A struct local filled from an all-zero .rodata template, then every field stored: write
   `MGACTOR_PARAM param = { 0 };` and assign the fields; put `work = obj->data` in the
   declaration so its load comes before the template copy.

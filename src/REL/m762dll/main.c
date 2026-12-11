@@ -75,45 +75,36 @@ typedef struct M762_UNK64_s {
     u8 unk28[0x2C - 0x28];
 } M762_UNK64; // size 0x2C
 
-extern MGSEQ_PARAM lbl_1_data_0;
-extern s32 lbl_1_data_28[2];
-extern s32 lbl_1_data_30[6];
-extern HuVecF lbl_1_data_3FC[28];
-extern HuVecF lbl_1_data_54C[];
-extern HuVecF lbl_1_data_624[];
-extern char lbl_1_data_660[];
-extern char lbl_1_data_66B[];
-extern HuVecF lbl_1_data_24C;
+HUPROCESS *lbl_1_bss_380;
+MGTIMER *lbl_1_bss_37C;
+HU3D_LIGHTID lbl_1_bss_378;
+HuVecF lbl_1_bss_36C;
+HuVecF lbl_1_bss_360;
+GXColor lbl_1_bss_35C;
+s32 lbl_1_bss_350[3];
+OM_CAMERA_VIEW lbl_1_bss_318[2];
+float lbl_1_bss_314;
+M762_PLAYER lbl_1_bss_1EC[2];
+M762_UNK15C lbl_1_bss_15C[2];
+s16 lbl_1_bss_EC[28][2];
+s32 lbl_1_bss_E8;
+M762_UNK64 lbl_1_bss_64[3];
+s32 lbl_1_bss_60;
+s32 lbl_1_bss_5C;
+s32 lbl_1_bss_58;
+s32 lbl_1_bss_54;
+s32 lbl_1_bss_50;
+s32 lbl_1_bss_4C;
+float lbl_1_bss_44[2];
+s16 lbl_1_bss_36[2][3];
+s16 lbl_1_bss_34;
+s16 lbl_1_bss_20[2][5];
+s32 lbl_1_bss_1C;
+s32 lbl_1_bss_18;
+s32 lbl_1_bss_8[4];
+OMOBJMAN *lbl_1_bss_4;
+s32 lbl_1_bss_0;
 
-extern s32 lbl_1_bss_0;
-extern OMOBJMAN *lbl_1_bss_4;
-extern s32 lbl_1_bss_8[4];
-extern s32 lbl_1_bss_18;
-extern s32 lbl_1_bss_1C;
-extern s16 lbl_1_bss_34;
-extern s16 lbl_1_bss_20[2][5];
-extern s16 lbl_1_bss_36[2][3];
-extern float lbl_1_bss_44[2];
-extern s32 lbl_1_bss_4C;
-extern s32 lbl_1_bss_50;
-extern s32 lbl_1_bss_54;
-extern s32 lbl_1_bss_58;
-extern s32 lbl_1_bss_5C;
-extern s32 lbl_1_bss_60;
-extern M762_UNK64 lbl_1_bss_64[3];
-extern s32 lbl_1_bss_E8;
-extern s16 lbl_1_bss_EC[28][2];
-extern M762_UNK15C lbl_1_bss_15C[2];
-extern M762_PLAYER lbl_1_bss_1EC[2];
-extern float lbl_1_bss_314;
-extern OM_CAMERA_VIEW lbl_1_bss_318[2];
-extern s32 lbl_1_bss_350[3];
-extern GXColor lbl_1_bss_35C;
-extern HuVecF lbl_1_bss_360;
-extern HuVecF lbl_1_bss_36C;
-extern HU3D_LIGHTID lbl_1_bss_378;
-extern MGTIMER *lbl_1_bss_37C;
-extern HUPROCESS *lbl_1_bss_380;
 
 void fn_1_2B0(void);
 BOOL fn_1_3C0(void);
@@ -145,6 +136,147 @@ void fn_1_51D8(void);
 s32 fn_1_51F8(HU3D_MODELID *mdlP);
 void fn_1_60DC(void);
 void fn_1_9480(void);
+
+void fn_1_D8(s16 mode, s16 frameNo);
+void fn_1_150(s16 mode, s16 frameNo);
+void fn_1_184(s16 mode, s16 frameNo);
+void fn_1_1A4(s16 mode, s16 frameNo);
+void fn_1_1E0(s16 mode, s16 frameNo);
+void fn_1_200(s16 mode, s16 frameNo);
+void fn_1_234(s16 mode, s16 frameNo);
+void fn_1_254(s16 mode, s16 frameNo);
+void fn_1_274(s16 mode, s16 frameNo);
+
+MGSEQ_PARAM lbl_1_data_0 = { 0, 0, fn_1_D8, fn_1_150, fn_1_184, fn_1_1A4, fn_1_1E0, fn_1_200, fn_1_234, fn_1_254, fn_1_274 };
+s32 lbl_1_data_28[2] = { 1, 2 };
+s32 lbl_1_data_30[6] = { 0x00B00000, 0x00B00001, 0x00B00006, 0x00AA0031, 0x00B00022, 0x00AA00BB };
+HuVecF lbl_1_data_48[11][3] = {
+    { { -150.0f, 0.0f, 400.0f }, { 150.0f, 0.0f, 400.0f }, { 0.0f, 0.0f, 0.0f } },
+    { { -300.0f, 0.0f, 600.0f }, { 0.0f, 0.0f, 600.0f }, { 300.0f, 0.0f, 600.0f } },
+    { { -150.0f, 0.0f, 800.0f }, { 150.0f, 0.0f, 800.0f }, { 0.0f, 0.0f, 0.0f } },
+    { { -300.0f, 0.0f, 1000.0f }, { 0.0f, 0.0f, 1000.0f }, { 300.0f, 0.0f, 1000.0f } },
+    { { -150.0f, 0.0f, 1200.0f }, { 150.0f, 0.0f, 1200.0f }, { 0.0f, 0.0f, 0.0f } },
+    { { -225.0f, 0.0f, 1600.0f }, { 225.0f, 0.0f, 1600.0f }, { 0.0f, 0.0f, 0.0f } },
+    { { 0.0f, 0.0f, 1850.0f }, { 300.0f, 0.0f, 1850.0f }, { 0.0f, 0.0f, 0.0f } },
+    { { -300.0f, 0.0f, 2100.0f }, { 0.0f, 0.0f, 2100.0f }, { 0.0f, 0.0f, 0.0f } },
+    { { -300.0f, 0.0f, 2350.0f }, { 300.0f, 0.0f, 2350.0f }, { 0.0f, 0.0f, 0.0f } },
+    { { 150.0f, 0.0f, 2600.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } },
+    { { 0.0f, 0.0f, 2850.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } }
+};
+HuVecF lbl_1_data_1D4[10] = {
+    { 0.0f, 0.0f, 5160.0f },
+    { 0.0f, 0.0f, 4825.0f },
+    { 0.0f, 0.0f, 4475.0f },
+    { 0.0f, 0.0f, 4150.0f },
+    { 0.0f, 0.0f, 3950.0f },
+    { 0.0f, 0.0f, 3625.0f },
+    { 0.0f, 0.0f, 3275.0f },
+    { 0.0f, 0.0f, 2925.0f },
+    { 0.0f, 0.0f, 2575.0f },
+    { 0.0f, 0.0f, 2250.0f }
+};
+HuVecF lbl_1_data_24C = { 0.0f, 0.0f, 1900.0f };
+HuVecF lbl_1_data_258[11] = {
+    { 0.0f, 0.0f, -2090.0f },
+    { 0.0f, 0.0f, -2400.0f },
+    { 0.0f, 0.0f, -3100.0f },
+    { 0.0f, 0.0f, -3350.0f },
+    { 0.0f, 0.0f, -3800.0f },
+    { 0.0f, 0.0f, -4050.0f },
+    { 0.0f, 0.0f, -4350.0f },
+    { 0.0f, 0.0f, -4700.0f },
+    { 0.0f, 0.0f, -4950.0f },
+    { 0.0f, 0.0f, -5150.0f },
+    { 0.0f, 0.0f, -5950.0f }
+};
+HuVecF lbl_1_data_2DC[24] = {
+    { -225.0f, 0.0f, -5970.0f },
+    { 225.0f, 0.0f, -5970.0f },
+    { -225.0f, 0.0f, -6275.0f },
+    { 225.0f, 0.0f, -6275.0f },
+    { -225.0f, 0.0f, -6325.0f },
+    { 225.0f, 0.0f, -6325.0f },
+    { -225.0f, 0.0f, -6675.0f },
+    { 225.0f, 0.0f, -6675.0f },
+    { -225.0f, 0.0f, -6725.0f },
+    { 225.0f, 0.0f, -6725.0f },
+    { -225.0f, 0.0f, -7100.0f },
+    { 225.0f, 0.0f, -7100.0f },
+    { -225.0f, 0.0f, -7300.0f },
+    { 225.0f, 0.0f, -7300.0f },
+    { -225.0f, 0.0f, -7625.0f },
+    { 225.0f, 0.0f, -7625.0f },
+    { -225.0f, 0.0f, -7675.0f },
+    { 225.0f, 0.0f, -7675.0f },
+    { -225.0f, 0.0f, -8025.0f },
+    { 225.0f, 0.0f, -8025.0f },
+    { -225.0f, 0.0f, -8075.0f },
+    { 225.0f, 0.0f, -8075.0f },
+    { -225.0f, 0.0f, -8450.0f },
+    { 225.0f, 0.0f, -8450.0f }
+};
+HuVecF lbl_1_data_3FC[28] = {
+    { -300.0f, 0.0f, 400.0f },
+    { 0.0f, 0.0f, 400.0f },
+    { 300.0f, 0.0f, 400.0f },
+    { -150.0f, 0.0f, 600.0f },
+    { 150.0f, 0.0f, 600.0f },
+    { -300.0f, 0.0f, 800.0f },
+    { 0.0f, 0.0f, 800.0f },
+    { 300.0f, 0.0f, 800.0f },
+    { -150.0f, 0.0f, 1000.0f },
+    { 150.0f, 0.0f, 1000.0f },
+    { -300.0f, 0.0f, 1200.0f },
+    { 0.0f, 0.0f, 1200.0f },
+    { 300.0f, 0.0f, 1200.0f },
+    { -75.0f, 0.0f, 1600.0f },
+    { 75.0f, 0.0f, 1600.0f },
+    { -300.0f, 0.0f, 1850.0f },
+    { -150.0f, 0.0f, 1850.0f },
+    { 150.0f, 0.0f, 1850.0f },
+    { -150.0f, 0.0f, 2100.0f },
+    { 150.0f, 0.0f, 2100.0f },
+    { 300.0f, 0.0f, 2100.0f },
+    { -150.0f, 0.0f, 2350.0f },
+    { 0.0f, 0.0f, 2350.0f },
+    { 150.0f, 0.0f, 2350.0f },
+    { -300.0f, 0.0f, 2600.0f },
+    { -150.0f, 0.0f, 2600.0f },
+    { 0.0f, 0.0f, 2600.0f },
+    { 300.0f, 0.0f, 2600.0f }
+};
+HuVecF lbl_1_data_54C[18] = {
+    { 0.0f, 0.0f, 8450.0f },
+    { 0.0f, 0.0f, -9250.0f },
+    { 0.0f, 40.0f, -9450.0f },
+    { 0.0f, 0.0f, 8350.0f },
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 5100.0f },
+    { 0.0f, 0.0f, 3950.0f },
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 1850.0f },
+    { -100.0f, -100.0f, -1950.0f },
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, -2850.0f },
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, -6050.0f },
+    { 0.0f, 0.0f, -7300.0f },
+    { 0.0f, 0.0f, -8600.0f }
+};
+HuVecF lbl_1_data_624[5] = {
+    { 0.0f, 0.0f, 8750.0f },
+    { 0.0f, 0.0f, 5400.0f },
+    { 0.0f, 0.0f, 2100.0f },
+    { 0.0f, 0.0f, -2550.0f },
+    { 0.0f, 0.0f, -5750.0f }
+};
+char lbl_1_data_660[] = "itemhook_I";
+char lbl_1_data_66B[] = "itemhook1";
+
+static const GXColor lbl_1_rodata_10 = { 255, 255, 255, 0 };
+static const float lbl_1_rodata_14[3] = { 0.8f, 0.8f, 0.8f };
 
 void ObjectSetup(void)
 {
@@ -577,8 +709,6 @@ void fn_1_1638(void)
     HuPrcKill(lbl_1_bss_380);
 }
 
-static const GXColor lbl_1_rodata_10 = { 255, 255, 255, 0 };
-static const float lbl_1_rodata_14[3] = { 0.8f, 0.8f, 0.8f };
 
 void fn_1_1664(void)
 {
