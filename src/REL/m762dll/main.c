@@ -28,14 +28,23 @@ typedef struct M762_PLAYER_s {
     s16 unk16; // 0x16
     s32 playerNo; // 0x18
     s32 unk1C; // 0x1C
-    u8 unk20[0x38 - 0x20];
+    s32 unk20; // 0x20
+    s32 unk24; // 0x24
+    s32 unk28; // 0x28
+    u8 unk2C[0x38 - 0x2C];
     HuVecF pos; // 0x38
     u8 unk44[0x50 - 0x44];
     float camY; // 0x50
-    u8 unk54[0x74 - 0x54];
+    u8 unk54[0x5C - 0x54];
+    s32 padNo; // 0x5C
+    s16 mdlId2; // 0x60
+    s16 motId2; // 0x62
+    HuVecF pos2; // 0x64
+    u8 unk70[0x74 - 0x70];
     s16 unk74; // 0x74
     s16 unk76; // 0x76
-    u8 unk78[0x84 - 0x78];
+    u8 unk78[0x80 - 0x78];
+    s32 unk80; // 0x80
     s32 unk84; // 0x84
     s32 unk88; // 0x88
     s32 winF; // 0x8C
@@ -43,9 +52,15 @@ typedef struct M762_PLAYER_s {
 } M762_PLAYER; // size 0x94
 
 typedef struct M762_UNK15C_s {
-    s32 unk0;
-    s32 unk4;
-    u8 unk8[0x48 - 0x8];
+    s32 comDif;
+    s32 type;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
+    s32 unk1C;
+    u8 unk20[0x48 - 0x20];
 } M762_UNK15C; // size 0x48
 
 typedef struct M762_UNK64_s {
@@ -55,6 +70,7 @@ typedef struct M762_UNK64_s {
 
 extern MGSEQ_PARAM lbl_1_data_0;
 extern s32 lbl_1_data_28[2];
+extern s32 lbl_1_data_30[6];
 extern HuVecF lbl_1_data_54C[];
 
 extern s32 lbl_1_bss_0;
@@ -347,7 +363,7 @@ void fn_1_9BC(void)
         if (lbl_1_bss_1EC[i].unk1C == -1 || lbl_1_bss_1EC[i].unk1C > 5) {
             MgPlayerAttrSet(lbl_1_bss_1EC[i].player, 1);
         }
-        lbl_1_bss_15C[i].unk4 = 0;
+        lbl_1_bss_15C[i].type = 0;
     }
     MgActorExec();
 }
@@ -719,4 +735,166 @@ void fn_1_1B1C(s32 mode, s32 playerNo)
     lbl_1_bss_318[playerNo].center = target;
     lbl_1_bss_318[playerNo].rot = rot;
     lbl_1_bss_318[playerNo].zoom = zoom;
+}
+
+BOOL fn_1_24BC(s32 mode)
+{
+    s32 i;
+    s32 y;
+    s32 x;
+    s32 xOfs;
+    BOOL ret;
+    float aspect;
+    float h;
+    float w;
+    float vpXW[2];
+    float vpYH[2];
+
+    ret = FALSE;
+    x = 1;
+    xOfs = x * 2;
+    if (mode == -1) {
+        w = 640.0f;
+        h = 480.0f;
+        aspect = 1.2f;
+        if (lbl_1_bss_1EC[0].winF) {
+            vpXW[0] = 0.0f;
+            vpYH[0] = 0.0f;
+            vpXW[1] = 16.0f + w;
+            vpYH[1] = 40.0f + h;
+            Hu3DCameraScissorSet(lbl_1_data_28[0], x, 0, w - xOfs, h);
+            Hu3DCameraPerspectiveSet(lbl_1_data_28[0], 20.0f, 20.0f, 30000.0f, aspect);
+            Hu3DCameraViewportSet(lbl_1_data_28[0], vpXW[0], vpYH[0], vpXW[1], vpYH[1], 0.0f, 1.0f);
+            Hu3DCameraKill(lbl_1_data_28[1]);
+        }
+        else {
+            vpXW[0] = 0.0f;
+            vpYH[0] = 0.0f;
+            vpXW[1] = 16.0f + w;
+            vpYH[1] = 40.0f + h;
+            Hu3DCameraScissorSet(lbl_1_data_28[1], x, 0, w - xOfs, h);
+            Hu3DCameraPerspectiveSet(lbl_1_data_28[1], 20.0f, 20.0f, 30000.0f, aspect);
+            Hu3DCameraViewportSet(lbl_1_data_28[1], vpXW[0], vpYH[0], vpXW[1], vpYH[1], 0.0f, 1.0f);
+            Hu3DCameraKill(lbl_1_data_28[0]);
+        }
+    }
+    else {
+        w = 640.0f - 5.3333335f * lbl_1_bss_314;
+        h = 480.0f;
+        aspect = 1.2f - 0.010000001f * lbl_1_bss_314;
+        for (i = 0; i < 2; i++) {
+            if (lbl_1_data_28[i] == 1) {
+                vpXW[0] = 0.0f;
+                vpYH[0] = 0.0f;
+                vpXW[1] = 16.0f + w;
+                vpYH[1] = 40.0f + h;
+                Hu3DCameraScissorSet(lbl_1_data_28[i], x, 0, w - xOfs, h);
+            }
+            else if (lbl_1_data_28[i] == 2) {
+                vpXW[0] = w - 16.0f;
+                vpYH[0] = 0.0f;
+                vpXW[1] = 16.0f + (640.0f - w);
+                vpYH[1] = 40.0f + h;
+                Hu3DCameraScissorSet(lbl_1_data_28[i], w + x, 0, (640.0f - w) - xOfs, h);
+            }
+            Hu3DCameraPerspectiveSet(lbl_1_data_28[i], 10.0f, 20.0f, 30000.0f, aspect);
+            Hu3DCameraViewportSet(lbl_1_data_28[i], vpXW[0], vpYH[0], vpXW[1], vpYH[1], 0.0f, 1.0f);
+        }
+        if (mode == 1) {
+            if ((lbl_1_bss_314 += 1.0f) > 60.0f) {
+                lbl_1_bss_314 = 60.0f;
+                ret = TRUE;
+            }
+        }
+    }
+    return ret;
+}
+
+void fn_1_2AEC(void)
+{
+    s32 i;
+    s32 j;
+    MGACTOR_PARAM param;
+
+    for (i = 0; i < 8; i++) {
+        if (GwPlayerConf[i].grpNo == 0) {
+            lbl_1_bss_1EC[0].playerNo = i;
+            break;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if (GwPlayerConf[i].grpNo == 1) {
+            lbl_1_bss_1EC[1].playerNo = i;
+            break;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        param.height = 150.0f;
+        param.radius = 40.0f;
+        param.param = i;
+        param.type = 0;
+        param.attr = 4;
+        param.narrowHook = NULL;
+        param.correctHookParam = 0;
+        param.correctHook = NULL;
+        lbl_1_bss_1EC[i].charNo = GwPlayerConf[lbl_1_bss_1EC[i].playerNo].charNo;
+        lbl_1_bss_1EC[i].padNo = GwPlayerConf[lbl_1_bss_1EC[i].playerNo].padNo;
+        lbl_1_bss_15C[i].comDif = GwPlayerConf[lbl_1_bss_1EC[i].playerNo].comDif;
+        lbl_1_bss_15C[i].type = GwPlayerConf[lbl_1_bss_1EC[i].playerNo].type;
+        lbl_1_bss_15C[i].unk8 = 0;
+        lbl_1_bss_15C[i].unkC = 0;
+        lbl_1_bss_15C[i].unk10 = -1;
+        lbl_1_bss_15C[i].unk14 = 0;
+        lbl_1_bss_15C[i].unk18 = 0;
+        lbl_1_bss_15C[i].unk1C = 0;
+        lbl_1_bss_1EC[i].player = MgPlayerCreate(lbl_1_bss_1EC[i].playerNo, &param, 2, lbl_1_data_28[i], 3, NULL);
+        MgPlayerAttrSet(lbl_1_bss_1EC[i].player, MGPLAYER_ATTR_COMSTK);
+        lbl_1_bss_1EC[i].player->actor->pos.x = lbl_1_data_54C[0].x;
+        lbl_1_bss_1EC[i].player->actor->pos.y = lbl_1_data_54C[0].y;
+        lbl_1_bss_1EC[i].player->actor->pos.z = 850.0f + lbl_1_data_54C[0].z;
+        lbl_1_bss_1EC[i].player->actor->rotY = 180.0f;
+        lbl_1_bss_1EC[i].mdlId = lbl_1_bss_1EC[i].player->actor->mdlId;
+        Hu3DModelCameraSet(lbl_1_bss_1EC[i].mdlId, lbl_1_data_28[i]);
+        Hu3DModelShadowSet(lbl_1_bss_1EC[i].mdlId);
+        Hu3DModelShadowDispOn(lbl_1_bss_1EC[i].mdlId);
+        Hu3DModelLayerSet(lbl_1_bss_1EC[i].mdlId, 1);
+        CharEffectLayerSet(5);
+        for (j = 0; j < 6; j++) {
+            lbl_1_bss_1EC[i].motId[j] = CharMotionCreate(lbl_1_bss_1EC[i].charNo, lbl_1_data_30[j]);
+        }
+        CharMotionDataClose(lbl_1_bss_1EC[i].charNo);
+        Hu3DModelAttrSet(lbl_1_bss_1EC[i].mdlId, 0x40000001);
+        lbl_1_bss_1EC[i].unk16 = lbl_1_bss_1EC[i].player->omObj->mtnId[2];
+        lbl_1_bss_1EC[i].motF = 0;
+        lbl_1_bss_1EC[i].unk1C = -1;
+        lbl_1_bss_1EC[i].unk20 = 0;
+        lbl_1_bss_1EC[i].unk24 = 0;
+        lbl_1_bss_1EC[i].unk28 = 0;
+        lbl_1_bss_1EC[i].unk80 = 0;
+        lbl_1_bss_1EC[i].unk84 = 0;
+        lbl_1_bss_1EC[i].unk88 = 16;
+        lbl_1_bss_1EC[i].winF = 0;
+        lbl_1_bss_1EC[i].unk90 = 0;
+        if (i == 0) {
+            lbl_1_bss_1EC[i].mdlId2 = Hu3DModelCreate(HuDataSelHeapReadNum(0x8C0015, HU_MEMNUM_OVL, HEAP_MODEL));
+        }
+        else {
+            lbl_1_bss_1EC[i].mdlId2 = Hu3DModelLink(lbl_1_bss_1EC[0].mdlId2);
+        }
+        Hu3DModelCameraSet(lbl_1_bss_1EC[i].mdlId2, lbl_1_data_28[i]);
+        Hu3DModelShadowSet(lbl_1_bss_1EC[i].mdlId2);
+        Hu3DModelShadowDispOff(lbl_1_bss_1EC[i].mdlId2);
+        lbl_1_bss_1EC[i].pos2 = lbl_1_bss_1EC[i].player->actor->pos;
+        lbl_1_bss_1EC[i].pos2.y = 2000.0f;
+        Hu3DModelPosSetV(lbl_1_bss_1EC[i].mdlId2, &lbl_1_bss_1EC[i].pos2);
+        Hu3DModelRotSet(lbl_1_bss_1EC[i].mdlId2, 0.0f, 0.0f, 0.0f);
+        Hu3DModelAttrSet(lbl_1_bss_1EC[i].mdlId2, 0x40000001);
+        Hu3DModelLayerSet(lbl_1_bss_1EC[i].mdlId2, 2);
+        Hu3DModelAttrSet(lbl_1_bss_1EC[i].mdlId2, 1);
+        lbl_1_bss_1EC[i].motId2 = Hu3DJointMotion(lbl_1_bss_1EC[i].mdlId2, HuDataSelHeapReadNum(0x8C0016, HU_MEMNUM_OVL, HEAP_MODEL));
+        Hu3DMotionSet(lbl_1_bss_1EC[i].mdlId2, lbl_1_bss_1EC[i].motId2);
+        MgPlayerVibrateCreate(lbl_1_bss_1EC[i].player);
+        lbl_1_bss_8[i] = -1;
+    }
+    MgActorExec();
 }
