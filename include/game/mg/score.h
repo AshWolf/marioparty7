@@ -58,6 +58,7 @@ void MgScoreDigitNumGet(MGSCORE *score, int *maxDigit);
 void MgScoreDigitWidthSet(MGSCORE *score, float digitW);
 void MgScoreDigitWidthGet(MGSCORE *score, float *digitW);
 void MgScoreDispOn(MGSCORE *score);
+void MgScoreSpeedSet(MGSCORE *score, int speed);
 void MgScoreDispOff(MGSCORE *score);
 void MgScorePriSet(MGSCORE *score, s16 arg1);
 void MgScoreModeDefaultSet(MGSCORE *score);

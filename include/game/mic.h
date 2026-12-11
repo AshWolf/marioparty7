@@ -119,6 +119,7 @@ int HuMCNewResponseGet(u32 mesBase);
 
 void HuMCSessionExportReset(void);
 void HuMCConfThresholdSet(s32 threshold);
+void HuMCThreadPriSet(s32 pri);
 
 void HuMCPeriodicProc(void);
 
