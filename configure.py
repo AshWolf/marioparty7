@@ -739,11 +739,11 @@ config.libs = [
         "m791dll",  # Minigame m791
         objects=[
             Object(NonMatching, "REL/m791dll/main.c"),
-            Object(NonMatching, "REL/m791dll/sub1.c"),
-            Object(NonMatching, "REL/m791dll/sub2.c"),
-            Object(NonMatching, "REL/m791dll/sub3.c"),
-            Object(NonMatching, "REL/m791dll/sub4.c"),
-            Object(NonMatching, "REL/m791dll/sub5.c"),
+            Object(NonMatching, "REL/m791dll/player.c"),
+            Object(NonMatching, "REL/m791dll/button.c"),
+            Object(NonMatching, "REL/m791dll/effect.c"),
+            Object(NonMatching, "REL/m791dll/camera.c"),
+            Object(NonMatching, "REL/m791dll/game.c"),
             Object(
                 Matching,
                 "REL/m791dll/runtime.c",
