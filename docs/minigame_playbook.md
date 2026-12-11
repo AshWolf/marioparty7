@@ -90,6 +90,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - Big multi-file REL: split first, match and push the small files, and leave a large AI or
   effect file (m764 cpu.c 0x3D38, effect.c 0x2798) NonMatching unless credit is plentiful.
   Partial progress in a NonMatching file earns nothing in the report.
+- Before starting, check that the REL splits: m790 is one 0xE86C file (one shared .rodata
+  pool, no repeated 0.0f) and was left set up but NonMatching. RELs whose auto rodata has
+  several `.float 0` lines (m773, m738, m770, m765) split into small files: take those first.
 
 ## Build layout facts
 
