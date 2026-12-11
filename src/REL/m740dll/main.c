@@ -4,21 +4,87 @@ typedef struct M740_PLAYER_s {
     MGPLAYER *player; // 0x00
     s16 unk4; // 0x04
     s16 no; // 0x06
-    s16 unk8; // 0x08
+    s16 slot; // 0x08
     s16 grpNo; // 0x0A
-    u8 unkC[0x2C - 0xC];
+    s16 charNo; // 0x0C
+    s16 padNo; // 0x0E
+    s32 motNo; // 0x10
+    s32 time; // 0x14
+    s32 unk18; // 0x18
+    s32 unk1C; // 0x1C
+    s16 type; // 0x20
+    s16 comDif; // 0x22
+    s16 unk24; // 0x24
+    u8 unk26[2];
+    s32 unk28; // 0x28
 } M740_PLAYER; // size 0x2C
 
 typedef struct M740_TEAM_s {
     s16 no; // 0x00
     s16 playerNo[2]; // 0x02
-    s16 mdlId; // 0x06
-    u8 unk8[0x7C - 0x8];
+    HU3D_MODELID mdlId[5]; // 0x06
+    HU3D_MOTIONID motId[5][6]; // 0x10
+    s32 motNo[5]; // 0x4C
+    s16 unk60; // 0x60
+    s16 unk62; // 0x62
+    u16 unk64[4]; // 0x64
+    u16 unk6C[4]; // 0x6C
+    u16 unk74[4]; // 0x74
     s16 mode; // 0x7C
     u8 unk7E[2];
     float unk80; // 0x80
-    u8 unk84[0xA0 - 0x84];
+    float unk84; // 0x84
+    u8 unk88[4];
+    s16 unk8C; // 0x8C
+    u16 unk8E; // 0x8E
+    s16 unk90; // 0x90
+    u8 unk92[2];
+    s32 unk94; // 0x94
+    s16 particleId[4]; // 0x98
 } M740_TEAM; // size 0xA0
+
+typedef struct M740_LEAF_s {
+    HuVecF pos; // 0x00
+    HuVecF vel; // 0x0C
+    HuVecF rot; // 0x18
+    float tpLvl; // 0x24
+    HU3D_MODELID mdlId; // 0x28
+    u8 unk2A[2];
+} M740_LEAF; // size 0x2C
+
+typedef struct M740_SCORE_s {
+    s16 grpId; // 0x00
+    s16 mode; // 0x02
+    s16 time; // 0x04
+    s16 unk6; // 0x06
+    float scale; // 0x08
+    u16 unkC; // 0x0C
+    u8 unkE[2];
+} M740_SCORE; // size 0x10
+
+typedef struct M740_STAGE_s {
+    u32 unk0; // 0x00
+    OMOBJ *obj; // 0x04
+    s16 unk8; // 0x08
+    HU3D_MODELID treeMdl[3][2]; // 0x0A
+    HU3D_MODELID treeShadowMdl[3][2]; // 0x16
+    HU3D_MODELID unk22[4][2]; // 0x22
+    HU3D_MODELID unk32[4][2]; // 0x32
+    s16 unk42[4][2]; // 0x42
+    s16 unk52[4][2]; // 0x52
+    s16 unk62[4]; // 0x62
+    u8 unk6A[2];
+    HuVecF unk6C[4][2]; // 0x6C
+    s32 motId; // 0xCC
+    s32 motId2; // 0xD0
+    HU3D_MODELID unkD4[2]; // 0xD4
+    HU3D_MODELID unkD8[2]; // 0xD8
+    HU3D_MODELID unkDC[2]; // 0xDC
+    HU3D_MODELID unkE0[2]; // 0xE0
+    u8 unkE4[4];
+    s32 motId3; // 0xE8
+    s32 motId4; // 0xEC
+} M740_STAGE; // size 0xF0
 
 void fn_1_2CC(void);
 void fn_1_7B0(OMOBJ *obj);
@@ -33,21 +99,19 @@ void fn_1_2E00(OMOBJ *obj);
 void fn_1_68BC(OMOBJ *obj);
 void fn_1_7728(OMOBJ *obj);
 
-extern MGSEQ_PARAM lbl_1_data_0;
-extern s32 lbl_1_data_28;
 extern s32 lbl_1_data_384;
 extern HuVecF lbl_1_data_400;
 extern HuVecF lbl_1_data_418;
 extern HuVecF lbl_1_data_424;
 extern HuVecF lbl_1_data_43C;
 extern HuVecF lbl_1_data_448;
-extern HuVecF lbl_1_data_470;
+extern HuVecF lbl_1_data_470[2];
 
 s32 lbl_1_bss_1A84[2];
 u16 lbl_1_bss_1A78[6];
-OMOBJ *lbl_1_bss_1A5C;
-u8 lbl_1_bss_94[0x19C8];
-u8 lbl_1_bss_54[0x40];
+M740_STAGE *lbl_1_bss_1A5C;
+M740_LEAF lbl_1_bss_94[150];
+M740_SCORE lbl_1_bss_54[4];
 M740_CAMERA *lbl_1_bss_44;
 M740_PLAYER *lbl_1_bss_30[4];
 s32 lbl_1_bss_2C;
@@ -61,6 +125,7 @@ MGTIMER *lbl_1_bss_C;
 MGTIMER *lbl_1_bss_8;
 OMOBJMAN *lbl_1_bss_4;
 s32 lbl_1_bss_0;
+
 
 void *fn_1_A0(s32 prio, u32 size, OMOBJ_FUNC func)
 {
@@ -99,6 +164,170 @@ void ObjectSetup(void)
     }
     HuPrcChildCreate(fn_1_2CC, 100, 0x3000, 0, lbl_1_bss_4);
 }
+
+const u8 lbl_1_rodata_50[12] = { 0xFF, 0x0F, 0x14, 0x10, 0x97, 0xFF, 0x00, 0xF6, 0x0C, 0xFC, 0xE4, 0x05 };
+
+const s32 lbl_1_rodata_5C[15] = {
+    DATA_MAKE_NUM(0x76, 0x0), DATA_MAKE_NUM(0x76, 0xA), DATA_MAKE_NUM(0x76, 0xE),
+    DATA_MAKE_NUM(0x76, 0xB), DATA_MAKE_NUM(0x76, 0xC), DATA_MAKE_NUM(0x76, 0xD),
+    DATA_MAKE_NUM(0x76, 0x1), DATA_MAKE_NUM(0x76, 0x2), DATA_MAKE_NUM(0x76, 0x3),
+    DATA_MAKE_NUM(0x76, 0x4), DATA_MAKE_NUM(0x76, 0x5), DATA_MAKE_NUM(0x76, 0x6),
+    DATA_MAKE_NUM(0x76, 0x7), DATA_MAKE_NUM(0x76, 0x8), DATA_MAKE_NUM(0x76, 0x9)
+};
+
+const s32 lbl_1_rodata_98[2][5] = {
+    DATA_MAKE_NUM(0x76, 0x14), DATA_MAKE_NUM(0x76, 0x15), DATA_MAKE_NUM(0x76, 0x16),
+    DATA_MAKE_NUM(0x76, 0x17), DATA_MAKE_NUM(0x76, 0x18), DATA_MAKE_NUM(0x76, 0xF),
+    DATA_MAKE_NUM(0x76, 0x10), DATA_MAKE_NUM(0x76, 0x11), DATA_MAKE_NUM(0x76, 0x12),
+    DATA_MAKE_NUM(0x76, 0x13)
+};
+
+const s32 lbl_1_rodata_C0[5][6] = {
+    DATA_MAKE_NUM(0x76, 0x23), DATA_MAKE_NUM(0x76, 0x24), DATA_MAKE_NUM(0x76, 0x25),
+    DATA_MAKE_NUM(0x76, 0x26), DATA_MAKE_NUM(0x76, 0x27), DATA_MAKE_NUM(0x76, 0x28),
+    DATA_MAKE_NUM(0x76, 0x29), DATA_MAKE_NUM(0x76, 0x2A), DATA_MAKE_NUM(0x76, 0x2B),
+    DATA_MAKE_NUM(0x76, 0x2C), DATA_MAKE_NUM(0x76, 0x2D), DATA_MAKE_NUM(0x76, 0x2E),
+    DATA_MAKE_NUM(0x76, 0x2F), DATA_MAKE_NUM(0x76, 0x30), DATA_MAKE_NUM(0x76, 0x31),
+    DATA_MAKE_NUM(0x76, 0x32), DATA_MAKE_NUM(0x76, 0x33), DATA_MAKE_NUM(0x76, 0x34),
+    DATA_MAKE_NUM(0x76, 0x35), DATA_MAKE_NUM(0x76, 0x36), DATA_MAKE_NUM(0x76, 0x37),
+    DATA_MAKE_NUM(0x76, 0x38), DATA_MAKE_NUM(0x76, 0x39), DATA_MAKE_NUM(0x76, 0x3A),
+    DATA_MAKE_NUM(0x76, 0x3B), DATA_MAKE_NUM(0x76, 0x3C), DATA_MAKE_NUM(0x76, 0x3D),
+    DATA_MAKE_NUM(0x76, 0x3E), DATA_MAKE_NUM(0x76, 0x3F), DATA_MAKE_NUM(0x76, 0x40)
+};
+
+const float lbl_1_rodata_138[51][2] = {
+    { 7000.0f, -7000.0f },
+    { 5000.0f, -1500.0f },
+    { 3000.0f, -7000.0f },
+    { 3000.0f, -7000.0f },
+    { 1000.0f, -7000.0f },
+    { 7000.0f, 5000.0f },
+    { 7000.0f, 4000.0f },
+    { 7000.0f, 2000.0f },
+    { 7000.0f, -3000.0f },
+    { 7000.0f, -4500.0f },
+    { 4000.0f, -7000.0f },
+    { -4000.0f, -7000.0f },
+    { -4000.0f, -7000.0f },
+    { 7000.0f, 4500.0f },
+    { 7000.0f, 3500.0f },
+    { 7000.0f, -4500.0f },
+    { 7000.0f, 4500.0f },
+    { 7000.0f, 1500.0f },
+    { 7000.0f, -2000.0f },
+    { 5500.0f, -4500.0f },
+    { 7000.0f, 3000.0f },
+    { 7000.0f, -1000.0f },
+    { 7000.0f, -3500.0f },
+    { 4000.0f, -7000.0f },
+    { -4000.0f, -7000.0f },
+    { 9000.0f, 7000.0f },
+    { 7000.0f, -3000.0f },
+    { 7000.0f, -7000.0f },
+    { 7000.0f, 4500.0f },
+    { 7000.0f, -2000.0f },
+    { -1500.0f, -7000.0f },
+    { 7000.0f, 4000.0f },
+    { 7000.0f, -4500.0f },
+    { -4000.0f, -7000.0f },
+    { 4500.0f, 1500.0f },
+    { 7000.0f, 2500.0f },
+    { 7000.0f, -7000.0f },
+    { -4000.0f, -7000.0f },
+    { 9000.0f, 7000.0f },
+    { 7000.0f, -3000.0f },
+    { 7000.0f, -7000.0f },
+    { 7000.0f, 4500.0f },
+    { 7000.0f, -2000.0f },
+    { -2500.0f, -7000.0f },
+    { 7000.0f, 4000.0f },
+    { 7000.0f, -4500.0f },
+    { -4000.0f, -7000.0f },
+    { 4500.0f, 1500.0f },
+    { 7000.0f, 2500.0f },
+    { 7000.0f, -7000.0f },
+    { -4000.0f, -7000.0f }
+};
+
+const s16 lbl_1_rodata_2D0[51][2] = {
+    { 1, 15 },
+    { 2, 16 },
+    { 3, 17 },
+    { 4, 18 },
+    { 5, 19 },
+    { 20, 28 },
+    { 21, 29 },
+    { 22, 30 },
+    { 23, 31 },
+    { 24, 32 },
+    { 25, 33 },
+    { 26, 34 },
+    { 27, 35 },
+    { 36, 39 },
+    { 37, 40 },
+    { 38, 41 },
+    { 42, 46 },
+    { 43, 47 },
+    { 44, 48 },
+    { 45, 49 },
+    { 50, 55 },
+    { 51, 56 },
+    { 52, 57 },
+    { 53, 58 },
+    { 54, 59 },
+    { 60, 63 },
+    { 61, 64 },
+    { 62, 65 },
+    { 66, 69 },
+    { 67, 70 },
+    { 68, 71 },
+    { 72, 76 },
+    { 73, 77 },
+    { 74, 78 },
+    { 75, 79 },
+    { 80, 83 },
+    { 81, 84 },
+    { 82, 85 },
+    { 86, 99 },
+    { 87, 100 },
+    { 88, 101 },
+    { 89, 102 },
+    { 90, 103 },
+    { 91, 104 },
+    { 92, 105 },
+    { 93, 106 },
+    { 94, 107 },
+    { 95, 108 },
+    { 96, 109 },
+    { 97, 110 },
+    { 98, 111 }
+};
+
+const float lbl_1_rodata_39C[2] = { 10.0f, -10.0f };
+
+const float lbl_1_rodata_3A4[4] = { 16.0f, 18.0f, -16.0f, -18.0f };
+
+const s32 lbl_1_rodata_3B4[10] = {
+    DATA_MAKE_NUM(0x76, 0x19), DATA_MAKE_NUM(0x76, 0x1A), DATA_MAKE_NUM(0x76, 0x1B),
+    DATA_MAKE_NUM(0x76, 0x1C), DATA_MAKE_NUM(0x76, 0x1D), DATA_MAKE_NUM(0x76, 0x1E),
+    DATA_MAKE_NUM(0x76, 0x1F), DATA_MAKE_NUM(0x76, 0x20), DATA_MAKE_NUM(0x76, 0x21),
+    DATA_MAKE_NUM(0x76, 0x22)
+};
+
+
+void fn_1_2F0(void);
+void fn_1_368(void);
+void fn_1_36C(void);
+void fn_1_3E0(void);
+void fn_1_3E4(void);
+void fn_1_438(void);
+void fn_1_43C(void);
+void fn_1_440(void);
+void fn_1_444(void);
+MGSEQ_PARAM lbl_1_data_0 = { 0, 1, (MGSEQ_FUNC)fn_1_2F0, (MGSEQ_FUNC)fn_1_368, (MGSEQ_FUNC)fn_1_36C, (MGSEQ_FUNC)fn_1_3E0, (MGSEQ_FUNC)fn_1_3E4,
+    (MGSEQ_FUNC)fn_1_438, (MGSEQ_FUNC)fn_1_43C, (MGSEQ_FUNC)fn_1_440, (MGSEQ_FUNC)fn_1_444 };
+s32 lbl_1_data_28 = -1;
+
 
 void fn_1_2CC(void)
 {
@@ -283,8 +512,8 @@ void fn_1_B20(OMOBJ *obj)
     HuVecF pos1;
 
     work->time++;
-    Hu3DModelPosGet(lbl_1_bss_1C[0]->mdlId, &pos0);
-    Hu3DModelPosGet(lbl_1_bss_1C[1]->mdlId, &pos1);
+    Hu3DModelPosGet(lbl_1_bss_1C[0]->mdlId[0], &pos0);
+    Hu3DModelPosGet(lbl_1_bss_1C[1]->mdlId[0], &pos1);
     if (MgSeqModeGet() == 5) {
         if (lbl_1_bss_14 == 0) {
             MgSeqModeChangeOff();
@@ -383,93 +612,3 @@ void fn_1_1014(OMOBJ *obj)
     }
 }
 
-void fn_1_1168(M740_CAMERA *work, u16 no)
-{
-    HuVecF pos;
-    HuVecF up;
-    HuVecF target;
-    s32 camBit;
-    float t;
-
-    if (no == 0) {
-        camBit = 1;
-    } else {
-        camBit = 2;
-    }
-    if (work->z[no] > 100.0f + work->center[no].z) {
-        work->z[no] -= 7.0f * sqrtf(work->zoom[no] * lbl_1_bss_1C[no]->unk80);
-    } else if (work->z[no] > -10.0f + work->center[no].z) {
-        t = (work->z[no] - work->center[no].z - -10.0f) / 110.0f;
-        work->z[no] -= t * (7.0f * sqrtf(work->zoom[no] * lbl_1_bss_1C[no]->unk80));
-    }
-    work->target[no].x = work->center[no].x + lbl_1_data_43C.x;
-    work->target[no].y = 200.0f + lbl_1_data_43C.y;
-    work->target[no].z = work->z[no] + lbl_1_data_43C.z;
-    work->pos[no].x = work->target[no].x + lbl_1_data_418.x - lbl_1_data_43C.x;
-    work->pos[no].y = work->target[no].y + lbl_1_data_418.y - lbl_1_data_43C.y;
-    work->pos[no].z = work->target[no].z + lbl_1_data_418.z - lbl_1_data_43C.z;
-    Hu3DCameraPosSetV((u16)camBit, &work->pos[no], &lbl_1_data_448, &work->target[no]);
-    up.x = 0.0f;
-    up.y = 1.0f;
-    up.z = 0.0f;
-    target = work->center[no];
-    pos.x = -400.0f + target.x;
-    pos.y = 6000.0f + target.y;
-    pos.z = -200.0f + target.z;
-    Hu3DShadowMultiPosSet(&pos, &up, &target, camBit);
-}
-
-s32 fn_1_1728(M740_CAMERA *work, u16 no)
-{
-    if (work->z[no] <= 10.0f + work->center[no].z) {
-        return 1;
-    } else {
-        return 0;
-    }
-}
-
-void fn_1_1774(OMOBJ *obj)
-{
-    M740_CAMERA *work = obj->data;
-
-    Hu3DCameraCreate(3);
-    Hu3DCameraPerspectiveSet(3, 45.0f, 200.0f, 15000.0f, 1.2f);
-    Hu3DCameraScissorSet(2, 0, 0, 0, 0);
-    lbl_1_data_418 = lbl_1_data_400;
-    lbl_1_data_43C = lbl_1_data_424;
-    work->z[0] = work->z[1] = work->center[0].z = work->center[1].z = lbl_1_data_470.z;
-    work->zoom[0] = work->zoom[1] = 1.0f;
-    work->time = 0;
-    fn_1_140(obj, fn_1_1898);
-}
-
-void fn_1_1898(OMOBJ *obj)
-{
-    M740_CAMERA *work = obj->data;
-
-    fn_1_1168(work, 0);
-    fn_1_1168(work, 1);
-    work->time++;
-    if (work->time > 30) {
-        work->time = 0;
-        fn_1_140(obj, fn_1_1918);
-        return;
-    }
-}
-
-void fn_1_1918(OMOBJ *obj)
-{
-    M740_CAMERA *work = obj->data;
-
-    if (work->time <= 10) {
-        MgSeqModeChangeOff();
-    }
-    fn_1_1168(work, 0);
-    fn_1_1168(work, 1);
-    work->time++;
-    if (lbl_1_bss_1C[0]->mode == 2) {
-        work->time = 0;
-        fn_1_140(obj, fn_1_19B4);
-        return;
-    }
-}

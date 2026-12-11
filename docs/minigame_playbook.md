@@ -16,7 +16,10 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
    asm exists). Check its split plan, then `python3 configure.py && ninja`; the build must
    still say 130 OK with the new C files NonMatching (they link from asm).
 6. Before writing code, run `tools/datamap.py` and look for repeated constants: if the REL
-   is several files, split it first (see "Compiler quirks"). Then decompile function by
+   is several files, split it first (see "Compiler quirks"). The repeat can hide: in m740
+   the second pool starts `100f, 0f, 0 (pad), 0.5d, 3.0d` at 0x434, and the only clue was
+   a 0.0f a file-1 literal should have absorbed (found only after all 64 functions were
+   written). Then decompile function by
    function (see "Workflow"), mark files Matching, `ninja`, commit
    (stage `config/dll/rels/<Rel>` too: new_rel.py writes splits and symbol names there),
    push, add a row to `docs/minigame_log.md`, update this playbook.
@@ -42,7 +45,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   hides names again for files that name bss differently from the target.
 - Put functions in target address order with `python3 tools/forder.py <Rel> <file>`
   (`--check` only reports). Write code in any order, then run it once before the data step.
-- Data initializers from target bytes: `python3 tools/cinit.py` prints rodata/data as C.
+- Data initializers from target bytes: `python3 tools/cinit.py` prints rodata/data as C
+  (`.4byte`, `.2byte` as s16, `.byte` as hex). MGSEQ_PARAM hooks written as `void f(void)`
+  need `(MGSEQ_FUNC)` casts in the initializer.
 - Make a local `git commit` (WIP) after every few matched functions. Never splice code with a
   string that also matches a prototype (assert the anchor occurs once): one bad splice wiped
   ten matched m785 functions that had to be redone.
@@ -186,7 +191,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   (awk over the target .s), cut files where a duplicate constant starts a new pool, and give
   each file its own .text/.rodata/.data range in splits.txt and its own Object in
   configure.py. m707 is 6 files (main, camera, stage, ball, player, group); all .bss is in
-  main.c. m705's "unpooled 10.0f" and m785's leftovers are probably the same thing: re-split
+  main.c. Tables that sit in main.c's .rodata range but are used only by a later file are
+  non-static `const` in main.c with `extern const` in the other file (m740 rodata_50-3B4).
+  m705's "unpooled 10.0f" and m785's leftovers are probably the same thing: re-split
   them when there is time.
 - Shared types, macros, externs and prototypes for a split REL go in `include/REL/<Rel>.h`.
 - math.h's `sqrtf` has static 0.5/3.0 doubles that land at the top of .rodata of every file
@@ -223,7 +230,17 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - A helper emitted at its own address and also inlined into a later caller, with one shared
   literal pool: wrap only its definition in `#pragma push` / `#pragma auto_inline on` /
   `#pragma pop` (m703 fn_1_43A0, fn_1_42D4). Use this when static inline + wrapper gives the
-  wrong stack order.
+  wrong stack order. One push/pop block can hold a whole run of helpers and their callers
+  (m740 player/team code: 6840, 74FC, 75C4, 76AC, 7B4C, 8840, 88A8 inlined into 7FF8/88C8).
+  Signs a helper was inlined: its emitted body spills float/u32 params to the stack
+  (`stfs f1, 0x8(r1)`), and a caller saves f-registers it never uses (the helper's float
+  local whose code was folded away for a constant argument).
+- Float `x / 2` (int literal) compiles to fmuls by 0.5f loaded after x; `x * 0.5f` loads
+  the constant first (m740 fn_1_19B4).
+- A discarded `cntlzw/srwi` of a call result is a bare `MgSeqModeGet() == 5;` statement; a
+  dead local adds a stack store instead (m740 fn_1_4AD0).
+- Both branches of an if/else ending in `b` to the epilogue: put `return;` in each branch
+  (m740 fn_1_6D98).
 - `x = f() ? 1 : 0` puts `li 1` first after `bne`; `x = (f() == 0) ? 0 : 1` gives the
   target's `bne` to `li 1` with `li 0` falling through.
 - `if (a || b || c) { g(); } else { g(); }` writes g twice; when the target has one call

@@ -3,7 +3,7 @@
 
 Usage: python3 tools/cinit.py <Rel> <file> <symbol> [--int] [--group N]
 Floats are printed with the shortest literal that round-trips (e.g. 1260.2f).
---int prints 32-bit words as hex ints; --group N sets the group size (default 3, 0 = flat).
+--int prints 32-bit words as hex ints; .2byte prints as signed s16, .byte as hex; --group N sets the group size (default 3, 0 = flat).
 """
 import re
 import struct
@@ -48,6 +48,11 @@ def main():
         if l.startswith(".4byte 0x"):
             i = int(l.split()[1], 16)
             vals.append("0x%08X" % i if as_int else ff(struct.unpack(">f", struct.pack(">I", i))[0]))
+        elif l.startswith(".2byte 0x"):
+            i = int(l.split()[1], 16)
+            vals.append(str(i - 0x10000 if i & 0x8000 else i))
+        elif l.startswith(".byte 0x"):
+            vals.append("0x%02X" % int(l.split()[1], 16))
         elif l.startswith(".float"):
             vals.append(ff(float(l.split()[1])))
         else:
