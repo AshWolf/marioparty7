@@ -318,6 +318,7 @@ void fn_1_A9A4(HUMC_RESPONSE *resp);
 void fn_1_AABC(HUMC_RESPONSE *resp);
 extern MGSEQ_PARAM lbl_1_data_0;
 extern char lbl_1_data_5DC[];
+extern char lbl_1_data_617[];
 
 void fn_1_A0(void)
 {
@@ -2625,6 +2626,7 @@ void fn_1_A794(void)
 }
 #pragma auto_inline reset
 
+#pragma auto_inline on
 void fn_1_A820(void)
 {
     HuMCSessionClose();
@@ -2633,6 +2635,7 @@ void fn_1_A820(void)
     HuMCContextKill(lbl_1_bss_258C->ctxId[1]);
     HuMCClose();
 }
+#pragma auto_inline reset
 
 void fn_1_A870(s16 no)
 {
@@ -2797,4 +2800,89 @@ void fn_1_B134(s16 mode, s16 frameNo)
     if (frameNo > 180.0f) {
         MgSeqModeNext();
     }
+}
+
+void fn_1_B31C(s16 mode, s16 frameNo)
+{
+    if (frameNo == 0) {
+        MgSeqModeChangeOff();
+    }
+    if (frameNo == 45.0f) {
+        if (lbl_1_bss_258C->flag4) {
+            WipeCreate(WIPE_MODE_OUT, WIPE_TYPE_NORMAL, 120);
+        }
+        else if (lbl_1_bss_258C->flag3) {
+            WipeCreate(WIPE_MODE_OUT, 0x89, 120);
+        }
+        else {
+            WipeCreate(WIPE_MODE_OUT, WIPE_TYPE_NORMAL, 120);
+        }
+    }
+    if (!WipeCheckEnd() && frameNo > 45.0f) {
+        MgSeqModeChangeOn();
+        MgSeqModeSet(MGSEQ_MODE_CLOSE);
+    }
+}
+
+void fn_1_B458(s16 mode, s16 frameNo)
+{
+}
+
+void fn_1_B45C(s16 mode, s16 frameNo)
+{
+    s32 i = 0;
+    OSReport(lbl_1_data_617);
+    Hu3DModelAllKill();
+    Hu3DLightAllKill();
+    for (i = 0; i < 4; i++) {
+        if (lbl_1_bss_258C->player[i]) {
+            HuMemDirectFree(lbl_1_bss_258C->player[i]);
+            lbl_1_bss_258C->player[i] = NULL;
+        }
+    }
+    for (i = 0; i < 250; i++) {
+        if (lbl_1_bss_258C->block[i]) {
+            HuMemDirectFree(lbl_1_bss_258C->block[i]);
+            lbl_1_bss_258C->block[i] = NULL;
+        }
+    }
+    if (lbl_1_bss_258C->sea) {
+        HuMemDirectFree(lbl_1_bss_258C->sea);
+        lbl_1_bss_258C->sea = NULL;
+    }
+    if (lbl_1_bss_258C->refl) {
+        HuMemDirectFree(lbl_1_bss_258C->refl);
+        lbl_1_bss_258C->refl = NULL;
+    }
+    Hu3DModelKill(lbl_1_bss_258C->unk424->partId);
+    if (lbl_1_bss_258C->eff) {
+        HuMemDirectFree(lbl_1_bss_258C->eff);
+        lbl_1_bss_258C->eff = NULL;
+    }
+    if (lbl_1_bss_258C->unk424) {
+        HuMemDirectFree(lbl_1_bss_258C->unk424);
+        lbl_1_bss_258C->unk424 = NULL;
+    }
+    if (lbl_1_bss_258C->unk428) {
+        HuMemDirectFree(lbl_1_bss_258C->unk428);
+        lbl_1_bss_258C->unk428 = NULL;
+    }
+    if (lbl_1_bss_258C->unk42C) {
+        HuMemDirectFree(lbl_1_bss_258C->unk42C);
+        lbl_1_bss_258C->unk42C = NULL;
+    }
+    if (lbl_1_bss_258C->unk430) {
+        HuMemDirectFree(lbl_1_bss_258C->unk430);
+        lbl_1_bss_258C->unk430 = NULL;
+    }
+    if (lbl_1_bss_258C->ship) {
+        HuMemDirectFree(lbl_1_bss_258C->ship);
+        lbl_1_bss_258C->ship = NULL;
+    }
+    fn_1_A820();
+    if (lbl_1_bss_258C) {
+        HuMemDirectFree(lbl_1_bss_258C);
+        lbl_1_bss_258C = NULL;
+    }
+    omOvlReturnEx(1, TRUE);
 }
