@@ -204,6 +204,22 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - `lbz; clrrwi 8; clrlwi 24; stb` is `field &= ~0xFF` on a u8 field, not `= 0`.
 - A literal initializer `HuVecF v = {a, b, c}` is a template copy; per-field `lfs/stfs` from
   separate literals means `v.x = a; v.y = b; v.z = c;`.
+- m760 float tests: `if (actor->gravity)` loads the field before 0.0f; `!= 0.0f` loads the
+  constant first. A ternary stored straight into a field has no fmr; via a local it does.
+- A float constant held in a saved register (f30 = 75) is a local (`dist = 75.0f;`). Two
+  float locals in swapped saved registers: swap their declarations.
+- Stack: the later-declared local gets the lower address, for HuVecF as well as arrays.
+- A loop whose first test comes at the bottom with a down-counter is
+  `i = 0; n = 7; do { ...; i++; n--; } while (n != 0);`.
+- Two int counters on the stack instead of in registers: `s32 num[2]`. `!x;` as a statement
+  gives cntlzw. `frandmod(2) * -1` gives mulli -1. `fabsf(x)` (math.h) adds the
+  float stack round trip after fabs.
+- MGACTOR jump code used across minigames (height H):
+  `if (a->gravity) { x = 1.0f + 8.0f * ((100.0f * H) / a->gravity);
+  velY = a->gravity + a->gravity * ((-1.0f + sqrtf(x)) / 2.0f); } else velY = 0.0f;`
+- Big REL in one main.c: keep functions in fragment files (a.c, b.c, …) concatenated by a
+  small script, and keep each function's target asm in its own .s for fdiff. Editing one
+  fragment at a time is much faster than one 8000-line file.
 - Unsolved (m780 sub.c fn_1_7274): target puts `frsp` before storing plain float locals
   x/z to the GX FIFO (computed args and y don't get it). Double params or double locals
   make it worse.
@@ -250,6 +266,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - mic.h has `HuMCListenerCreate`/`HuMCListenerKill` (mic minigames like m785).
 - MgActor uses the MP6 layout (colGroundAttr at 0x90); MgPlayer offsets match MP5/MP6
   (subMode 0x26, mode 0x28, timer 0x2C, actor 0x3C).
+  MGACTOR: pos 0x50, rotY 0x68, gravity 0x6C. MGPLAYER: omObj 0x8, motNo 0x10.
+- actman.h gained (m760): MgActorRotYSet, MgActorPosSetRaw, MgActorVelYSet,
+  MgActorVecChaseAlways.
 - score.h: `MgScoreValueIntSet`, `MgScoreUnitSet`. actman.h: `MgActorColMaskSet`.
 - configure.py: `-inline noauto` is in cflags_rel only. Adding it to the game/board/zlib/
   libhu flags breaks main.dol (and so all 130 hashes).

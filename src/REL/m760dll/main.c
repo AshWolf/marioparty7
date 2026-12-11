@@ -49,8 +49,19 @@ typedef struct M760_UNK4B0_s {
     s32 unkC; // 0x0C
     s32 unk10; // 0x10
     s32 unk14; // 0x14
-    u8 unk18[0x34 - 0x18];
+    u8 unk18[0x1C - 0x18];
+    s32 stkX; // 0x1C
+    s32 stkY; // 0x20
+    s32 btnDown; // 0x24
+    s32 btn; // 0x28
+    u8 unk2C[0x30 - 0x2C];
+    float angle; // 0x30
 } M760_UNK4B0; // Size 0x34
+
+typedef struct M760_ROUTE_s {
+    s32 idx[10];
+    s32 num;
+} M760_ROUTE;
 
 typedef struct M760_ENEMY_s {
     s16 mdlId; // 0x00
@@ -116,7 +127,7 @@ s32 fn_1_5C7C(s16 *mdlId);
 void fn_1_646C(void);
 void fn_1_6470(void);
 void fn_1_6474(s32 no);
-void fn_1_7A20(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
+void fn_1_7A20(M760_UNK4B0 *com, s32 stkX, s32 stkY, s32 btnDown, s32 btn);
 s32 fn_1_7A34(s32 seNo, s16 mdlId, s16 camNo, s32 seId);
 s32 fn_1_7BCC(s32 seNo, s16 mdlId, s16 camNo, s32 seId);
 void fn_1_7D64(void);
@@ -1571,12 +1582,294 @@ void fn_1_6470(void)
 {
 }
 
-void fn_1_7A20(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+void fn_1_6474(s32 no)
 {
-    ((s32 *)arg0)[7] = arg1;
-    ((s32 *)arg0)[8] = arg2;
-    ((s32 *)arg0)[9] = arg3;
-    ((s32 *)arg0)[10] = arg4;
+    MGPLAYER *player = lbl_1_bss_540[no].player;
+    s32 i;
+    s32 j;
+    s32 jump;
+    s32 nearest;
+    s32 route;
+    s32 num;
+    s32 rand;
+    s32 stkY;
+    float diff;
+    float maxDiff;
+    HuVecF b;
+    HuVecF a;
+    HuVecF dir;
+    HuVecF playerPos;
+    float enemyDist[10];
+    float enemyAngle[10];
+    float angle[10];
+    s32 cand[10];
+    s32 count[10];
+    HuVecF posTbl[15] = {
+        { 0.0f, 0.0f, 500.0f },
+        { -600.0f, 0.0f, 500.0f },
+        { 600.0f, 0.0f, 500.0f },
+        { -600.0f, 0.0f, 80.0f },
+        { 500.0f, 0.0f, 80.0f },
+        { -500.0f, 1.0f, -500.0f },
+        { 500.0f, 1.0f, -500.0f },
+        { -110.0f, 1.0f, -500.0f },
+        { 185.0f, 1.0f, -500.0f },
+        { -200.0f, 0.0f, 90.0f },
+        { 160.0f, 1.0f, 80.0f },
+        { -110.0f, 1.0f, -130.0f },
+        { 200.0f, 0.0f, -130.0f },
+        { -600.0f, 1.0f, -130.0f },
+        { 500.0f, 1.0f, -130.0f },
+    };
+    M760_ROUTE routeTbl[16] = {
+        { { 1, 2, 3, 4, 9, 10, -1, -1, -1, -1 }, 6 },
+        { { 0, 3, 9, -1, -1, -1, -1, -1, -1, -1 }, 3 },
+        { { 0, 4, 10, -1, -1, -1, -1, -1, -1, -1 }, 3 },
+        { { 0, 1, 9, 13, -1, -1, -1, -1, -1, -1 }, 4 },
+        { { 0, 2, 10, 14, -1, -1, -1, -1, -1, -1 }, 4 },
+        { { 7, 9, 13, -1, -1, -1, -1, -1, -1, -1 }, 3 },
+        { { 8, 12, 14, -1, -1, -1, -1, -1, -1, -1 }, 3 },
+        { { 5, 8, 11, 12, -1, -1, -1, -1, -1, -1 }, 4 },
+        { { 6, 7, 11, 12, -1, -1, -1, -1, -1, -1 }, 4 },
+        { { 0, 1, 3, 10, 11, -1, -1, -1, -1, -1 }, 5 },
+        { { 0, 2, 4, 9, 11, 12, -1, -1, -1, -1 }, 6 },
+        { { 7, 9, 10, 12, 13, -1, -1, -1, -1, -1 }, 5 },
+        { { 8, 10, 11, 14, -1, -1, -1, -1, -1, -1 }, 4 },
+        { { 3, 5, 9, 11, -1, -1, -1, -1, -1, -1 }, 4 },
+        { { 4, 6, 10, 12, -1, -1, -1, -1, -1, -1 }, 4 },
+        { { 0, 1, 2, 3, 4, 9, 10, -1, -1, -1 }, 7 },
+    };
+
+    fn_1_7A20(&lbl_1_bss_4B0[no], 0, 0, 0, 0);
+    playerPos = player->actor->pos;
+    jump = 0;
+    for (i = 0; i < lbl_1_bss_100; i++) {
+        a = playerPos;
+        Hu3DModelPosGet(lbl_1_bss_118[i].mdlId, &b);
+        a.y = b.y = 0.0f;
+        VECSubtract(&b, &a, &dir);
+        enemyAngle[i] = 180.0 * (atan2(dir.x, dir.z) / M_PI);
+        if (enemyAngle[i] < 0.0f) {
+            enemyAngle[i] += 360.0f;
+        }
+        enemyDist[i] = VECMag(&dir);
+        if (i == 0) {
+            nearest = 0;
+        } else if (enemyDist[i] < enemyDist[nearest]) {
+            nearest = i;
+        }
+    }
+    if (lbl_1_bss_4B0[no].unk8 == 0) {
+        if (lbl_1_bss_4B0[no].unk0 != 0 && enemyDist[nearest] > 460.0f) {
+            return;
+        }
+        for (j = 0; j < 10; j++) {
+            count[j] = 0;
+        }
+        route = (lbl_1_bss_4B0[no].unk10 == -1) ? 15 : lbl_1_bss_4B0[no].unk10;
+        for (i = 0; i < lbl_1_bss_100; i++) {
+            for (j = 0; j < routeTbl[route].num; j++) {
+                a = playerPos;
+                b = posTbl[routeTbl[route].idx[j]];
+                a.y = b.y = 0.0f;
+                VECSubtract(&b, &a, &dir);
+                angle[j] = 180.0 * (atan2(dir.x, dir.z) / M_PI);
+                if (angle[j] < 0.0f) {
+                    angle[j] += 360.0f;
+                }
+                if (angle[j] > enemyAngle[i]) {
+                    diff = angle[j] - enemyAngle[i];
+                } else {
+                    diff = enemyAngle[i] - angle[j];
+                }
+                if (diff > 180.0f) {
+                    diff -= 360.0f;
+                }
+                if (fabs(diff) < 45.0) {
+                    count[j]++;
+                }
+            }
+        }
+        num = 0;
+        for (j = 0; j < routeTbl[route].num; j++) {
+            if (lbl_1_bss_4B0[no].unk0 == 3 || (lbl_1_bss_4B0[no].unk0 == 2 && lbl_1_bss_100 < 6)
+                || (lbl_1_bss_4B0[no].unk0 == 1 && lbl_1_bss_100 < 5) || (lbl_1_bss_4B0[no].unk0 == 0 && lbl_1_bss_100 < 4)) {
+                if (count[j] == 0) {
+                    cand[num] = j;
+                    num++;
+                }
+            } else {
+                cand[num] = j;
+                num++;
+            }
+        }
+        if (num == 0) {
+            for (i = 0; i < lbl_1_bss_100; i++) {
+                if (i == nearest) {
+                    for (j = 0; j < routeTbl[route].num; j++) {
+                        if (angle[j] > enemyAngle[i]) {
+                            diff = angle[j] - enemyAngle[i];
+                        } else {
+                            diff = enemyAngle[i] - angle[j];
+                        }
+                        if (diff > 180.0f) {
+                            diff -= 360.0f;
+                        }
+                        if (j == 0) {
+                            cand[0] = 0;
+                            num = 1;
+                            maxDiff = fabsf(diff);
+                        } else if (diff > maxDiff) {
+                            cand[0] = 1;
+                            maxDiff = diff;
+                        }
+                    }
+                    break;
+                } else if (lbl_1_bss_4B0[no].unk0 == 3 || lbl_1_bss_4B0[no].unk0 == 2) {
+                    jump = -1;
+                } else if (lbl_1_bss_4B0[no].unk0 == 1) {
+                    jump = frandmod(2) * -1;
+                }
+            }
+        }
+        rand = frandmod(num);
+        lbl_1_bss_4B0[no].unk10 = routeTbl[route].idx[cand[rand]];
+        if (lbl_1_bss_4B0[no].unk10 == -1) {
+            if (no == 0 && lbl_1_bss_4B0[no].unk10 == 2) {
+                lbl_1_bss_4B0[no].unk10 = 1;
+            }
+            if (no == 1 && lbl_1_bss_4B0[no].unk10 == 1) {
+                lbl_1_bss_4B0[no].unk10 = 2;
+            }
+        } else {
+            if (route == 8 && (lbl_1_bss_4B0[no].unk10 == 6 || lbl_1_bss_4B0[no].unk10 == 7)) {
+                jump = 1;
+            }
+            if ((route == 7 || route == 10) && lbl_1_bss_4B0[no].unk10 == 11) {
+                jump = 1;
+            }
+            if (route == 11 && (lbl_1_bss_4B0[no].unk10 == 7 || lbl_1_bss_4B0[no].unk10 == 10)) {
+                jump = 1;
+            }
+            if ((route == 4 || route == 14) && lbl_1_bss_4B0[no].unk10 == 10) {
+                jump = 1;
+            }
+        }
+        lbl_1_bss_4B0[no].unk8 = 1;
+    } else {
+        if ((lbl_1_bss_4B0[no].unk0 == 3 || lbl_1_bss_4B0[no].unk0 == 2) && enemyDist[nearest] < 100.0f) {
+            jump = 1;
+        }
+        if (lbl_1_bss_10 == 1 && frandmod(2) && (player->actor->colGroundAttr & 0x407F)) {
+            jump = 1;
+            lbl_1_bss_10 = 2;
+        }
+    }
+    a = playerPos;
+    b = posTbl[lbl_1_bss_4B0[no].unk10];
+    a.y = b.y = 0.0f;
+    VECSubtract(&b, &a, &dir);
+    if (VECMag(&dir) < 10.0f) {
+        if (jump == -1) {
+            lbl_1_bss_4B0[no].unk8 = 0;
+        }
+        if (player->actor->colGroundAttr & 0x407F) {
+            lbl_1_bss_4B0[no].unk8 = 0;
+        }
+        return;
+    }
+    lbl_1_bss_4B0[no].angle = 180.0 * (atan2(dir.x, dir.z) / M_PI);
+    if ((player->actor->colGroundAttr & 0x100) && (player->actor->colGroundAttr & 1)) {
+        jump = 1;
+    }
+    if (player->actor->colGroundAttr & 0x200) {
+        jump = 2;
+    }
+    if (player->actor->colGroundAttr & 0x400) {
+        jump = 3;
+    }
+    if (player->actor->colGroundAttr & 0x800) {
+        jump = 4;
+    }
+    if (player->actor->colGroundAttr & 0x1000) {
+        jump = 5;
+    }
+    if (player->actor->colGroundAttr & 0x407F) {
+        if (jump != 0) {
+            if (jump == 2) {
+                float x;
+                float velY;
+
+                if (player->actor->gravity) {
+                    x = 1.0f + 8.0f * ((100.0f * 80.0f) / player->actor->gravity);
+                    velY = player->actor->gravity + player->actor->gravity * ((-1.0f + sqrtf(x)) / 2.0f);
+                } else {
+                    velY = 0.0f;
+                }
+                MgActorVelYSet(player->actor, velY);
+            } else if (jump == 3) {
+                if (lbl_1_bss_4B0[no].unk10 == 10) {
+                    float x;
+                        float velY;
+
+                    if (player->actor->gravity) {
+                        x = 1.0f + 8.0f * ((100.0f * 120.0f) / player->actor->gravity);
+                        velY = player->actor->gravity + player->actor->gravity * ((-1.0f + sqrtf(x)) / 2.0f);
+                    } else {
+                        velY = 0.0f;
+                    }
+                    MgActorVelYSet(player->actor, velY);
+                } else if (lbl_1_bss_4B0[no].unk10 == 11) {
+                    float x;
+                        float velY;
+
+                    if (player->actor->gravity) {
+                        x = 1.0f + 8.0f * ((100.0f * 220.0f) / player->actor->gravity);
+                        velY = player->actor->gravity + player->actor->gravity * ((-1.0f + sqrtf(x)) / 2.0f);
+                    } else {
+                        velY = 0.0f;
+                    }
+                    MgActorVelYSet(player->actor, velY);
+                }
+            } else if (lbl_1_bss_4B0[no].unk0 == 0 || lbl_1_bss_4B0[no].unk0 == 1) {
+                float x;
+                float velY;
+
+                if (player->actor->gravity) {
+                    x = 1.0f + 8.0f * ((100.0f + 100.0f * frandmod(200)) / player->actor->gravity);
+                    velY = player->actor->gravity + player->actor->gravity * ((-1.0f + sqrtf(x)) / 2.0f);
+                } else {
+                    velY = 0.0f;
+                }
+                MgActorVelYSet(player->actor, velY);
+            } else {
+                float x;
+                float velY;
+
+                if (player->actor->gravity) {
+                    x = 1.0f + 8.0f * ((100.0f * 250.0f) / player->actor->gravity);
+                    velY = player->actor->gravity + player->actor->gravity * ((-1.0f + sqrtf(x)) / 2.0f);
+                } else {
+                    velY = 0.0f;
+                }
+                MgActorVelYSet(player->actor, velY);
+            }
+        }
+        if (jump == 0 && lbl_1_bss_10 == 2) {
+            lbl_1_bss_10 = 0;
+        }
+    }
+    stkY = 56.0 * -cos(M_PI * lbl_1_bss_4B0[no].angle / 180.0);
+    fn_1_7A20(&lbl_1_bss_4B0[no], 56.0 * sin(M_PI * lbl_1_bss_4B0[no].angle / 180.0), stkY, 0, 0);
+    MgPlayerPadSet(player, lbl_1_bss_4B0[no].stkX, lbl_1_bss_4B0[no].stkY, lbl_1_bss_4B0[no].btnDown, lbl_1_bss_4B0[no].btn);
+}
+
+void fn_1_7A20(M760_UNK4B0 *com, s32 stkX, s32 stkY, s32 btnDown, s32 btn)
+{
+    com->stkX = stkX;
+    com->stkY = stkY;
+    com->btnDown = btnDown;
+    com->btn = btn;
 }
 
 s32 fn_1_7A34(s32 seNo, s16 mdlId, s16 camNo, s32 seId)
