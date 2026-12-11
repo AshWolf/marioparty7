@@ -5,3 +5,22 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m746dll/main.c:
+	.text       start:0x000000A0 end:0x000003C4
+	.rodata     start:0x00000000 end:0x00000060
+	.data       start:0x00000000 end:0x00000028
+	.bss        start:0x00000000 end:0x00000008
+
+REL/m746dll/game.c:
+	.text       start:0x000003C4 end:0x000075A8
+	.rodata     start:0x00000060 end:0x000001B0
+	.data       start:0x00000028 end:0x0000020C
+	.bss        start:0x00000008 end:0x00000338
+
+REL/m746dll/runtime.c:
+	.text       start:0x000075A8 end:0x00007FEC
+	.rodata     start:0x000001B0 end:0x000001C8
