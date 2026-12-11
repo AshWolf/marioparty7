@@ -58,6 +58,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - Twin per-team functions (same code with index 0 and 1): write one Python template with the
   index as a parameter and generate both (m755 7AA8 matched on the second build). Read both
   asm listings first; the team-0 twin often has extra branches, so patch its output.
+- Big files: one fragment per function group (fn/<addr>.c, sorted) plus a head.c, joined
+  into the .c by a small build.sh; structs from a spec file by a generator (m721 used
+  /home/claude/m721f; rebuild one fragment at a time with fchk).
 - Make a local `git commit` (WIP) after every few matched functions. Never splice code with a
   string that also matches a prototype (assert the anchor occurs once): one bad splice wiped
   ten matched m785 functions that had to be redone.
@@ -400,6 +403,22 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   secdiff .rodata shows it.
 - (m743) Two saved registers swapped (FPR or GPR): reorder the local declarations, or
   declare them uninitialized in the wanted order and assign later.
+- (m721) An emitted helper that is also inlined (no pragma needed): keep the full function
+  and add a `static inline fn_X_inl` copy that callers use. Nested `_inl` copies work. Locals
+  of each inlined copy get their own registers; their declaration order in the copy sets them.
+- (m721) Ternary result kept in a saved reg and then `mr` into another: a local in the
+  caller (`btn = c ? 0 : 0x100; helper_inl(com, btn, 0x100);`). A ternary written inline
+  in a call or a `+` keeps only one register; an extra saved reg means it was inline.
+- (m721) `fmr fN, f1` then `fsubs fN, fN, f0`: `a = rot; a -= i;`. A leaf that saves fewer
+  GPRs than yours: `if (i != 180 || j != 180) { ...; return 1; } return 0;` and `if/else`
+  instead of `x = c ? a : b`.
+- (m721) Literal indices: `if (i == 0) a -= n[0]; else a += n[1];` loaded `0x10(r1)`
+  directly, while `n[i]` indexes. Local array init after a load of another local: declare
+  the other one first with its initializer.
+- (m721) Struct-returning call through a temp: make the destination an array element
+  (`pos[2] = fn(...)`). `-56.0*cos` stick math: copy m743's cpu.c helpers.
+- (m721) fchk/fdiff can pass a wrong same-file float constant (lfs of 400 instead of 600):
+  the REL byte check in check_all catches it; run it before each push.
 - strs.py prints a newline as `\\n`; the bytes (0a) decide, so write `\n` in C.
 - Filtering casm output with grep: filter only stack save/restore lines, or you hide real
   stores (`stw` to work fields) and chase phantom diffs.

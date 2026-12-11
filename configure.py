@@ -818,6 +818,19 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m721dll",  # Minigame m721
+        objects=[
+            Object(Matching, "REL/m721dll/main.c"),
+            Object(Matching, "REL/m721dll/com.c"),
+            Object(
+                Matching,
+                "REL/m721dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
