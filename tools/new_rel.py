@@ -73,7 +73,7 @@ def parse_asm_refs(asm_dir):
 
 
 def prolog_callee(asm_dir):
-    text = next(asm_dir.glob("auto_00_*_text.s")).read_text()
+    text = sorted(asm_dir.glob("auto_00_*_text.s"))[0].read_text()
     m = re.search(r"\.fn _prolog,.*?\.endfn _prolog", text, re.S)
     calls = re.findall(r"\bbl (\w+)", m.group(0)) if m else []
     return calls[-1] if calls else None
