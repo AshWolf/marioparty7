@@ -2,12 +2,15 @@
 #include "REL/m758dll.h"
 
 extern M758_CAMPOS lbl_1_data_28[1];
+extern s32 lbl_1_data_40[6];
 
 void fn_1_1728(void);
 void fn_1_1900(void);
 void fn_1_1934(s32 no);
 void fn_1_1CC8(void);
 void fn_1_24DC(void);
+int fn_1_272C(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+void fn_1_7C88(s32 no);
 void fn_1_2B1C(void);
 void fn_1_3D30(void);
 void fn_1_7490(void);
@@ -234,6 +237,163 @@ void fn_1_1934(s32 no)
     lbl_1_bss_14D8.zoom = zoom;
 }
 
+void fn_1_1CC8(void)
+{
+    MGACTOR_PARAM param;
+    float w;
+    float h;
+    float x;
+    float y;
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 8; i++) {
+        if (GwPlayerConf[i].grpNo == 0) {
+            lbl_1_bss_1400[0] = i;
+            break;
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        if (GwPlayerConf[i].grpNo == 1) {
+            lbl_1_bss_1400[1] = i;
+            break;
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        param.height = 150.0f;
+        param.radius = 40.0f;
+        param.param = i;
+        param.type = 0;
+        param.attr = 0;
+        param.narrowHook = fn_1_272C;
+        param.correctHookParam = 0;
+        param.correctHook = NULL;
+        lbl_1_bss_1408[i].charNo = GwPlayerConf[lbl_1_bss_1400[i]].charNo;
+        lbl_1_bss_1408[i].padNo = GwPlayerConf[lbl_1_bss_1400[i]].padNo;
+        lbl_1_bss_1398[i].unk0 = GwPlayerConf[lbl_1_bss_1400[i]].comDif;
+        lbl_1_bss_1398[i].unk4 = GwPlayerConf[lbl_1_bss_1400[i]].type;
+        lbl_1_bss_1398[i].unk8 = 0;
+        lbl_1_bss_1398[i].unkC = 0;
+        lbl_1_bss_1398[i].unk10 = -1;
+        lbl_1_bss_1398[i].unk14 = 0;
+        lbl_1_bss_1408[i].player = MgPlayerCreate(lbl_1_bss_1400[i], &param, 2, 1, 0x33, NULL);
+        MgPlayerAttrSet(lbl_1_bss_1408[i].player, MGPLAYER_ATTR_COMSTK);
+        lbl_1_bss_1408[i].player->actor->pos.x = (i == 0) ? -540.0f : 540.0f;
+        lbl_1_bss_1408[i].player->actor->pos.z = (i == 0) ? -540.0f : 540.0f;
+        lbl_1_bss_1408[i].player->actor->rotY = (i == 0) ? 0.0f : 180.0f;
+        lbl_1_bss_1408[i].mdlId = lbl_1_bss_1408[i].player->actor->mdlId;
+        Hu3DModelCameraSet(lbl_1_bss_1408[i].mdlId, HU3D_CAM0);
+        Hu3DModelShadowSet(lbl_1_bss_1408[i].mdlId);
+        Hu3DModelLayerSet(lbl_1_bss_1408[i].mdlId, 1);
+        CharEffectLayerSet(5);
+        for (j = 0; j < 6; j++) {
+            lbl_1_bss_1408[i].motId[j] = CharMotionCreate(lbl_1_bss_1408[i].charNo, lbl_1_data_40[j]);
+        }
+        CharMotionSet(lbl_1_bss_1408[i].charNo, lbl_1_bss_1408[i].motId[4]);
+        CharMotionDataClose(lbl_1_bss_1408[i].charNo);
+        Hu3DModelAttrSet(lbl_1_bss_1408[i].mdlId, HU3D_MOTATTR_LOOP);
+        lbl_1_bss_1408[i].motF = 0;
+        lbl_1_bss_1408[i].hitF = 0;
+        lbl_1_bss_1408[i].unk1C = 0;
+        lbl_1_bss_1408[i].unk20 = 0;
+        lbl_1_bss_1408[i].score = 0;
+        lbl_1_bss_1408[i].unk64 = 0;
+        MgPlayerVibrateCreate(lbl_1_bss_1408[i].player);
+        w = 96.0f;
+        h = 48.0f;
+        x = (i == 0) ? 16.0f + w / 2.0f : 560.0f - w / 2.0f;
+        y = 40.0f + h / 2.0f - 4.0f;
+        lbl_1_bss_4B4[i] = MgScoreBoxCreateChar(w, h, lbl_1_bss_1408[i].charNo);
+        MgScoreBoxPosSet(lbl_1_bss_4B4[i], x, y);
+        MgScoreBoxDispSet(lbl_1_bss_4B4[i], FALSE);
+        if (i == 0) {
+            MgScoreBoxColorSet(lbl_1_bss_4B4[i], 250, 0, 30);
+        }
+        else {
+            MgScoreBoxColorSet(lbl_1_bss_4B4[i], 0, 50, 250);
+        }
+        lbl_1_bss_4AC[i] = MgScoreCreate(0xBA001A, -1, TRUE);
+        MgScoreDigitNumSet(lbl_1_bss_4AC[i], 2);
+        MgScorePosSet(lbl_1_bss_4AC[i], 4.0f + x, y);
+        MgScoreValueIntSet(lbl_1_bss_4AC[i], lbl_1_bss_1408[i].score);
+        MgScoreDispOff(lbl_1_bss_4AC[i]);
+    }
+}
+
+void fn_1_24DC(void)
+{
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (lbl_1_bss_1398[i].unk4) {
+            fn_1_7C88(i);
+        }
+        if (lbl_1_bss_4D0 == 0) {
+            MgScoreBoxDispSet(lbl_1_bss_4B4[i], TRUE);
+            MgScoreDispOn(lbl_1_bss_4AC[i]);
+        }
+        MgScoreValueIntSet(lbl_1_bss_4AC[i], lbl_1_bss_1408[i].score);
+        if (lbl_1_bss_1408[i].player->actor->pos.x > 540.0f) {
+            lbl_1_bss_1408[i].player->actor->pos.x = 540.0f;
+        }
+        else if (lbl_1_bss_1408[i].player->actor->pos.x < -540.0f) {
+            lbl_1_bss_1408[i].player->actor->pos.x = -540.0f;
+        }
+        if (lbl_1_bss_1408[i].player->actor->pos.z > 540.0f) {
+            lbl_1_bss_1408[i].player->actor->pos.z = 540.0f;
+        }
+        else if (lbl_1_bss_1408[i].player->actor->pos.z < -540.0f) {
+            lbl_1_bss_1408[i].player->actor->pos.z = -540.0f;
+        }
+        lbl_1_bss_1408[i].hitF = 0;
+    }
+}
+
+int fn_1_272C(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b)
+{
+    HuVecF vel;
+    Mtx mtx;
+    float len;
+    MGPLAYER *player;
+
+    player = lbl_1_bss_1408[a->paramB].player;
+    if (b->type == 5) {
+        lbl_1_bss_1408[a->paramB].hitF = 1;
+    }
+    if (player->mode == 5) {
+        return 1;
+    }
+    if (b->colResult == 1) {
+        return 1;
+    }
+    if (b->type == 5) {
+        vel = a->normPos;
+        if (player->actor->velY > 0.0f || !MgPlayerModeAttrCheck(player, 0x10)) {
+            return 1;
+        }
+        vel.y = 0.0f;
+        player->actor->velY = (player->actor->gravity) ? player->actor->gravity + player->actor->gravity * ((-1.0f + sqrtf(1.0f + 8.0f * (15000.0f / player->actor->gravity))) / 2.0f) : 0.0f;
+        player->actor->rotY += frandmod(90) - 45.0f;
+        if (!MgPlayerModeAttrCheck(player, 0xC)) {
+            len = PSVECMag(&vel) / 2.0f;
+        }
+        else {
+            len = PSVECMag(&player->actor->forceB);
+        }
+        if (len < 4.0f) {
+            len = 4.0f;
+        }
+        player->actor->forceB.x = player->actor->forceB.y = 0.0f;
+        player->actor->forceB.z = len;
+        PSMTXRotRad(mtx, 'Y', 0.017453292f * player->actor->rotY);
+        PSMTXMultVec(mtx, &player->actor->forceB, &player->actor->forceB);
+        MgPlayerAttrSet(player, MGPLAYER_ATTR_ANGLELOCK | MGPLAYER_ATTR_MOVEOFF);
+        MgPlayerModeAttrSet(player, 0xC);
+        MgPlayerColAttrSet(player, 2);
+    }
+    return 1;
+}
+
 void fn_1_7490(void)
 {
     s32 num = 0;
@@ -350,4 +510,117 @@ s32 fn_1_74FC(HU3D_MODELID *mdlP)
     Hu3DModelPosSet(mdlId, 730.0f, 300.0f, -540.0f);
     Hu3DModelScaleSet(mdlId, 1.3f, 1.3f, 1.3f);
     return num;
+}
+
+void fn_1_938C(M758_COM *com, s32 stkX, s32 stkY, s32 btnDown, s32 btn)
+{
+    com->stkX = stkX;
+    com->stkY = stkY;
+    com->btnDown = btnDown;
+    com->btn = btn;
+}
+
+s32 fn_1_93A0(s32 no)
+{
+    HuVecF fishPos;
+    HuVecF playerPos;
+    HuVecF diff;
+    s32 i;
+    s32 count;
+    s32 nearest;
+    float dist;
+    float minDist;
+
+    nearest = 0;
+    playerPos = lbl_1_bss_1408[no].player->actor->pos;
+    playerPos.y = 0.0f;
+    count = 0;
+    for (i = 0; i < lbl_1_bss_4F4; i++) {
+        if (lbl_1_bss_4F8[i].unk4C >= 0 && lbl_1_bss_4F8[i].unk8C != 1 && lbl_1_bss_4F8[i].unk88 != 0) {
+            fishPos = lbl_1_bss_4F8[i].actor->pos;
+            fishPos.y = 0.0f;
+            PSVECSubtract(&fishPos, &playerPos, &diff);
+            dist = PSVECMag(&diff);
+            if (count == 0) {
+                minDist = dist;
+                nearest = i;
+                count = 1;
+            }
+            else if (dist < minDist) {
+                minDist = dist;
+                nearest = i;
+                count++;
+            }
+        }
+    }
+    return nearest;
+}
+
+s32 fn_1_9540(s32 seNo, s16 mdlId, s16 camNo, s32 seId)
+{
+    HuVecF pos;
+    HuVecF pos2d;
+    float scale;
+    float x;
+    s32 id;
+    s32 panMin = 48;
+    s16 pan;
+    s32 panMax = 80;
+
+    scale = 576.0f / (panMax - panMin);
+    pos = Hu3DData[mdlId].pos;
+    Hu3D3Dto2D(&pos, camNo, &pos2d);
+    x = pos2d.x;
+    pan = panMin + (s32)(x / scale);
+    if (pan < panMin) {
+        pan = panMin;
+    }
+    if (pan > panMax) {
+        pan = panMax;
+    }
+    if (seNo == -1) {
+        id = seId;
+    }
+    else {
+        id = HuAudFXPlay(seNo);
+    }
+    HuAudFXPanning(id, pan);
+    return id;
+}
+
+s32 fn_1_9684(s32 seNo, s16 mdlId, s16 camNo, s32 seId)
+{
+    HuVecF pos;
+    HuVecF pos2d;
+    float scale;
+    float y;
+    s32 id;
+    s32 volMin = 104;
+    s16 vol;
+    s32 volMax = 127;
+
+    scale = 480.0f / (volMax - volMin);
+    pos = Hu3DData[mdlId].pos;
+    Hu3D3Dto2D(&pos, camNo, &pos2d);
+    y = pos2d.y;
+    vol = volMin + (s32)(y / scale);
+    if (vol < volMin) {
+        vol = volMin;
+    }
+    if (vol > volMax) {
+        vol = volMax;
+    }
+    if (seNo == -1) {
+        id = seId;
+    }
+    else {
+        id = HuAudFXPlay(seNo);
+    }
+    HuAudFXVolSet(id, vol);
+    return id;
+}
+
+void fn_1_97C8(void)
+{
+    HuPrcVSleep();
 }
