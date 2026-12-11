@@ -123,6 +123,21 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   wait timers in m705). An inline that calls another inline is still expanded, but a very
   big inline body is not: copy the code into each caller instead (m705 fn_1_46E8/510C).
   If the wrapper's codegen differs (extra result register), write the emitted one directly.
+- Many helpers both emitted and inlined into later callers (m715: about 20): use
+  `Object(..., extra_cflags=["-inline auto"])` for that file and drop the `inline` keywords;
+  every function is emitted and auto-inlined below its definition. A big helper (m715
+  fn_1_226C) is not auto-inlined: add a `static inline` copy for its caller. Non-static
+  `inline` with `-inline noauto` does not emit uncalled helpers.
+- Struct offsets look shifted by a constant: check struct sizes with a compile-time check
+  like `static char chk[sizeof(T) == 0x24 ? 1 : -1];` in a scratch fragment.
+- A float local saved in its own register and copied with `fmr` right after `frsp`
+  (`frsp f25,f1; fmr f30,f25`): the call result went through an extra local first
+  (`a = atan2(..); angle = a;`, m715 fn_1_4FFC).
+- Locals initialized after a division in the asm (`li r26,0x68` after `fdivs`): assign them
+  there, not at the declaration (m715 fn_1_7530).
+- Unsolved (m715 fn_1_164/6D8): `camPos = fn(t, &a, &b)` where the target returns the
+  struct into a compiler temp at the bottom of the frame and copies it, while ours passes
+  &camPos directly. Block init, `*&x =`, and an inline wrapper didn't reproduce it.
 - Index order: `mdlId[16 + i * 4 + j]` gives `(i*4 + j) + 16` like the target; `i * 4 + j + 16`
   doesn't.
 - `x = Max * frandf()` with Max evaluated first: keep Max in a float variable first.
