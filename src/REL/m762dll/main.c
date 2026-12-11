@@ -28,10 +28,16 @@ typedef struct M762_PLAYER_s {
     s16 unk16; // 0x16
     s32 playerNo; // 0x18
     s32 unk1C; // 0x1C
-    u8 unk20[0x74 - 0x20];
+    u8 unk20[0x38 - 0x20];
+    HuVecF pos; // 0x38
+    u8 unk44[0x50 - 0x44];
+    float camY; // 0x50
+    u8 unk54[0x74 - 0x54];
     s16 unk74; // 0x74
     s16 unk76; // 0x76
-    u8 unk78[0x8C - 0x78];
+    u8 unk78[0x84 - 0x78];
+    s32 unk84; // 0x84
+    s32 unk88; // 0x88
     s32 winF; // 0x8C
     s32 unk90; // 0x90
 } M762_PLAYER; // size 0x94
@@ -572,4 +578,147 @@ void fn_1_183C(void)
     Hu3DShadowMultiCreate(10.0f, 20.0f, 10000.0f, 3);
     Hu3DShadowMultiColSet(0, 0, 0, -1);
     Hu3DShadowMultiTPLvlSet(0.4f, -1);
+}
+
+void fn_1_18AC(void)
+{
+    HuVecF pos;
+    HuVecF target;
+    HuVecF up = { 0.0f, 1.0f, 0.0f };
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        Hu3DModelPosGet(lbl_1_bss_1EC[i].mdlId, &pos);
+        pos.y = 5000.0f;
+        pos.z += 1.0f;
+        target = pos;
+        target.y = 0.0f;
+        target.z -= 1.0f;
+        Hu3DShadowMultiPosSet(&pos, &up, &target, lbl_1_data_28[i]);
+    }
+}
+
+void fn_1_19B0(void)
+{
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        fn_1_1B1C(0, i);
+        omCameraViewSetMulti(lbl_1_data_28[i], &lbl_1_bss_318[i]);
+    }
+}
+
+void fn_1_1A20(void)
+{
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        if (lbl_1_bss_1EC[i].unk84 == 0) {
+            fn_1_1B1C(2, i);
+            omCameraViewSetMulti(lbl_1_data_28[i], &lbl_1_bss_318[i]);
+        }
+        else if (lbl_1_bss_1EC[i].unk84 == 1) {
+            fn_1_1B1C(3, i);
+            omCameraViewMoveSimpleMulti(lbl_1_data_28[i], &lbl_1_bss_318[i], 60);
+            lbl_1_bss_1EC[i].unk84 = 2;
+        }
+    }
+}
+
+void fn_1_1B1C(s32 mode, s32 playerNo)
+{
+    float cosV;
+    float ofs;
+    float mag;
+    float zoom;
+    float angle;
+    float dist;
+    HuVecF target2;
+    HuVecF eye2;
+    HuVecF eye;
+    HuVecF target;
+    HuVecF d;
+    HuVecF rot;
+    HuVecF pos;
+    HuVecF center;
+    HuVecF dir;
+    HuVecF diff;
+
+    if (mode == 0) {
+        target = lbl_1_data_54C[1];
+        target.y = 200.0f;
+        eye = target;
+        eye.y += 4500.0f;
+        eye.z += 5500.0f;
+        lbl_1_bss_1EC[playerNo].camY = 200.0f;
+    }
+    else if (mode == 1) {
+        target = lbl_1_data_54C[0];
+        target.y = 200.0f;
+        eye = target;
+        eye.y += 4000.0f;
+        eye.z += 5000.0f;
+    }
+    else if (mode == 2) {
+        Hu3DModelPosGet(lbl_1_bss_1EC[playerNo].mdlId, &pos);
+        pos.y += 200.0f;
+        if (pos.y < 200.0f) {
+            pos.y = 200.0f;
+        }
+        center = lbl_1_bss_318[playerNo].center;
+        center.y = pos.y;
+        PSVECSubtract(&pos, &center, &dir);
+        dist = PSVECMag(&dir);
+        PSVECNormalize(&dir, &dir);
+        PSVECScale(&dir, &dir, dist / 12.0f);
+        PSVECAdd(&dir, &center, &center);
+        target.x = center.x;
+        target.z = center.z;
+        dist = sqrtf((pos.y - lbl_1_bss_1EC[playerNo].camY) * (pos.y - lbl_1_bss_1EC[playerNo].camY));
+        if (pos.y < lbl_1_bss_1EC[playerNo].camY) {
+            dist *= -1.0f;
+        }
+        target.y = dist * 0.25f + lbl_1_bss_318[playerNo].center.y;
+        eye = target;
+        eye.y += 4000.0f;
+        eye.z += 5000.0f;
+        lbl_1_bss_1EC[playerNo].camY = pos.y;
+    }
+    else if (mode == 3) {
+        target = lbl_1_bss_1EC[playerNo].pos;
+        target.y = 200.0f;
+        target.z += 100.0f;
+        eye = target;
+        eye.y += 4000.0f;
+        eye.z += 5000.0f;
+    }
+    else if (mode == -1) {
+        eye.x = 0.0f;
+        eye.y = 632.423f;
+        eye.z = -7227.925f;
+        target.x = 0.0f;
+        target.y = 159.18f;
+        target.z = -9529.265f;
+    }
+    if (mode != -1) {
+        eye2 = eye;
+        target2 = target;
+        eye2.y = target2.y = 0.0f;
+        PSVECSubtract(&eye2, &target2, &diff);
+        mag = PSVECMag(&diff);
+        angle = -25.0f;
+        cosV = cos(M_PI * angle / 180.0);
+        ofs = mag * sin(M_PI * angle / 180.0) / cosV;
+        eye.x += ofs;
+    }
+    d.x = eye.x - target.x;
+    d.y = eye.y - target.y;
+    d.z = eye.z - target.z;
+    rot.x = 180.0 * (atan2(-d.y, sqrtf(d.x * d.x + d.z * d.z)) / M_PI);
+    rot.y = 180.0 * (atan2(d.x, d.z) / M_PI);
+    rot.z = 0.0f;
+    zoom = sqrtf(d.z * d.z + (d.x * d.x + d.y * d.y));
+    lbl_1_bss_318[playerNo].center = target;
+    lbl_1_bss_318[playerNo].rot = rot;
+    lbl_1_bss_318[playerNo].zoom = zoom;
 }
