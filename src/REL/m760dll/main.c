@@ -117,8 +117,8 @@ void fn_1_646C(void);
 void fn_1_6470(void);
 void fn_1_6474(s32 no);
 void fn_1_7A20(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4);
-s32 fn_1_7A34(s32 seNo, s16 mdlId, s32 arg2, s32 arg3);
-s32 fn_1_7BCC(s32 seNo, s32 arg1, s32 arg2, s32 arg3);
+s32 fn_1_7A34(s32 seNo, s16 mdlId, s16 camNo, s32 seId);
+s32 fn_1_7BCC(s32 seNo, s16 mdlId, s16 camNo, s32 seId);
 void fn_1_7D64(void);
 
 MGTIMER *lbl_1_bss_678;
@@ -1427,8 +1427,8 @@ int fn_1_59F0(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b)
 void fn_1_5BE8(void)
 {
     s32 num;
-    COL_ATTRPARAM param;
     HU3D_MODELID mdlId[16];
+    COL_ATTRPARAM param;
 
     num = 0;
     num += fn_1_5C7C(&mdlId[num]);
@@ -1561,4 +1561,87 @@ s32 fn_1_5C7C(s16 *mdlIdP)
     Hu3DModelLayerSet(lbl_1_bss_114, 4);
     Hu3DModelShadowSet(lbl_1_bss_114);
     return num;
+}
+
+void fn_1_646C(void)
+{
+}
+
+void fn_1_6470(void)
+{
+}
+
+void fn_1_7A20(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+{
+    ((s32 *)arg0)[7] = arg1;
+    ((s32 *)arg0)[8] = arg2;
+    ((s32 *)arg0)[9] = arg3;
+    ((s32 *)arg0)[10] = arg4;
+}
+
+s32 fn_1_7A34(s32 seNo, s16 mdlId, s16 camNo, s32 seId)
+{
+    HuVecF pos;
+    HuVecF pos2d;
+    float scale;
+    float x;
+    s32 id;
+    s32 panMin = 48;
+    s16 pan;
+    s32 panMax = 80;
+
+    scale = 576.0f / (panMax - panMin);
+    pos = Hu3DData[mdlId].pos;
+    Hu3D3Dto2D(&pos, camNo, &pos2d);
+    if (pos2d.x < 0.0f || pos2d.x > 576.0f) {
+        return -1;
+    }
+    if (pos2d.y < 0.0f || pos2d.y > 480.0f) {
+        return -1;
+    }
+    x = pos2d.x;
+    pan = panMin + (s32)(x / scale);
+    if (seNo == -1) {
+        id = seId;
+    } else {
+        id = HuAudFXPlay(seNo);
+    }
+    HuAudFXPanning(id, pan);
+    return id;
+}
+
+s32 fn_1_7BCC(s32 seNo, s16 mdlId, s16 camNo, s32 seId)
+{
+    HuVecF pos;
+    HuVecF pos2d;
+    float scale;
+    float y;
+    s32 id;
+    s32 volMin = 104;
+    s16 vol;
+    s32 volMax = 127;
+
+    scale = 480.0f / (volMax - volMin);
+    pos = Hu3DData[mdlId].pos;
+    Hu3D3Dto2D(&pos, camNo, &pos2d);
+    if (pos2d.x < 0.0f || pos2d.x > 576.0f) {
+        return -1;
+    }
+    if (pos2d.y < 0.0f || pos2d.y > 480.0f) {
+        return -1;
+    }
+    y = pos2d.y;
+    vol = volMin + (s32)(y / scale);
+    if (seNo == -1) {
+        id = seId;
+    } else {
+        id = HuAudFXPlay(seNo);
+    }
+    HuAudFXVolSet(id, vol);
+    return id;
+}
+
+void fn_1_7D64(void)
+{
+    HuPrcVSleep();
 }
