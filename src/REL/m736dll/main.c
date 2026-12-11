@@ -66,6 +66,7 @@ void fn_1_2604(OMOBJ *obj);
 void fn_1_2CA0(OMOBJ *obj);
 void fn_1_316C(OMOBJ *obj);
 void fn_1_363C(OMOBJ *obj);
+void fn_1_3780(OMOBJ *obj);
 void fn_1_52F8(OMOBJ *obj);
 void fn_1_9558(void);
 
@@ -81,6 +82,15 @@ extern HuVecF lbl_1_data_1A3C[4];
 extern HuVecF lbl_1_data_1A6C[4];
 extern HuVecF lbl_1_data_1A9C[4];
 extern s16 lbl_1_data_1ACC[4];
+extern s16 lbl_1_data_34[][19];
+extern s16 lbl_1_data_15BC[][8];
+typedef struct M736_ROUTE_s {
+    s16 unk0;
+    s16 unk2;
+    s16 list[4];
+} M736_ROUTE;
+
+extern M736_ROUTE lbl_1_data_177E[];
 extern unsigned int lbl_1_data_1AD4[6];
 
 M736_STAGE *lbl_1_bss_50;
@@ -865,6 +875,96 @@ void fn_1_316C(OMOBJ *obj)
         Hu3DModelAttrReset(work->player->actor->mdlId, HU3D_ATTR_DISPOFF);
         work->time = 0;
         fn_1_140(obj, fn_1_363C);
+        return;
+    }
+}
+
+void fn_1_31E0(OMOBJ *obj)
+{
+    M736_PLAYER *work = obj->data;
+    float mag;
+    float speed;
+    HuVecF pos;
+    HuVecF dir;
+    HuVecF target;
+    HuVecF pos2;
+
+    Hu3DModelPosGet(work->player->actor->mdlId, &pos);
+    pos.y = 0.0f;
+    if (work->unk62 < 2) {
+        if (work->slot == 0 || work->slot == 2) {
+            target.x = lbl_1_data_34[work->unk62][0];
+            target.z = lbl_1_data_34[work->unk62][1];
+        } else {
+            target.x = lbl_1_data_34[work->unk62][2];
+            target.z = lbl_1_data_34[work->unk62][3];
+        }
+        target.y = 0.0f;
+        VECSubtract(&pos, &target, &dir);
+        mag = VECSquareMag(&dir);
+        if (mag < 256.0f) {
+            if (work->unk60 == -1) {
+                work->unk5C = lbl_1_data_177E[work->unk5E].unk0;
+                work->unk5E = lbl_1_data_15BC[work->unk5C][0];
+                work->unk60 = 0;
+                work->unk62 = lbl_1_data_177E[work->unk5E].list[work->unk60];
+            } else {
+                work->unk60++;
+                if (lbl_1_data_177E[work->unk5E].list[work->unk60] == -1) {
+                    work->unk62 = lbl_1_data_177E[work->unk5E].unk2;
+                    work->unk60 = -1;
+                } else {
+                    work->unk62 = lbl_1_data_177E[work->unk5E].list[work->unk60];
+                }
+            }
+            if (work->unk62 >= 2) {
+                CharMotionShiftSet(work->player->charNo, work->player->omObj->mtnId[0], 0.0f, 5.0f, 0x40000001);
+            }
+            return;
+        } else {
+            VECNormalize(&dir, &dir);
+            if (mag < 6400.0f) {
+                speed = 10.0f + 70.0f * (mag / 6400.0f);
+            } else {
+                speed = 80.0f;
+            }
+            if (speed > 10.0f + work->unk78) {
+                work->unk78 += 10.0f;
+            } else {
+                work->unk78 = speed;
+            }
+            VECScale(&dir, &dir, work->unk78);
+            Hu3DModelPosGet(work->player->actor->mdlId, &pos2);
+            pos2.x = pos2.x - 0.125f * dir.x;
+            pos2.y = 0.0f;
+            pos2.z = pos2.z - 0.125f * dir.z;
+            Hu3DModelPosSetV(work->player->actor->mdlId, &pos2);
+        }
+    }
+}
+
+void fn_1_363C(OMOBJ *obj)
+{
+    M736_PLAYER *work = obj->data;
+    HuVecF vel;
+
+    work->time++;
+    vel.x = vel.y = vel.z = 0.0f;
+    if (work->time >= 60) {
+        if (work->time == 60) {
+            fn_1_2B30(work, 1, 1.0f, 0x40000001);
+        }
+        fn_1_31E0(obj);
+    }
+    if (work->time == 260) {
+        if (work->motNo != 0) {
+            work->motNo = 0;
+            CharMotionShiftSet(work->charNo, work->player->omObj->mtnId[0], 0.0f, 5.0f, 0x40000001);
+        }
+    }
+    if (MgSeqModeGet() == 5) {
+        work->time = 0;
+        fn_1_140(obj, fn_1_3780);
         return;
     }
 }
