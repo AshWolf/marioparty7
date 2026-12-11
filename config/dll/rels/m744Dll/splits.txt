@@ -5,3 +5,51 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m744Dll/main.c:
+	.text       start:0x000000A0 end:0x00008378
+	.rodata     start:0x00000000 end:0x000003A8
+	.data       start:0x00000000 end:0x000000E8
+	.bss        start:0x00000000 end:0x00000670
+
+REL/m744Dll/player.c:
+	.text       start:0x00008378 end:0x00009F00
+	.rodata     start:0x000003A8 end:0x00000538
+	.data       start:0x000000E8 end:0x0000010E
+
+REL/m744Dll/spline.c:
+	.text       start:0x00009F00 end:0x0000AC58
+	.rodata     start:0x00000538 end:0x00000580
+
+REL/m744Dll/collision.c:
+	.text       start:0x0000AC58 end:0x0000B16C
+	.rodata     start:0x00000580 end:0x000005A0
+	.bss        start:0x00000670 end:0x00000680
+
+REL/m744Dll/camera.c:
+	.text       start:0x0000B16C end:0x0000C450
+	.rodata     start:0x000005A0 end:0x00000608
+	.bss        start:0x00000680 end:0x000007A8
+
+REL/m744Dll/mem.c:
+	.text       start:0x0000C450 end:0x0000C89C
+	.bss        start:0x000007A8 end:0x000007C0
+
+REL/m744Dll/effect.c:
+	.text       start:0x0000C89C end:0x0000CE78
+	.rodata     start:0x00000608 end:0x00000658
+
+REL/m744Dll/effect2.c:
+	.text       start:0x0000CE78 end:0x0000D4D0
+	.rodata     start:0x00000658 end:0x000006A8
+
+REL/m744Dll/effect3.c:
+	.text       start:0x0000D4D0 end:0x0000DD60
+	.rodata     start:0x000006A8 end:0x00000710
+
+REL/m744Dll/runtime.c:
+	.text       start:0x0000DD60 end:0x0000E7A4
+	.rodata     start:0x00000710 end:0x00000728

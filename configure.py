@@ -911,6 +911,26 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m744Dll",  # Minigame m744
+        objects=[
+            Object(NonMatching, "REL/m744Dll/main.c"),
+            Object(NonMatching, "REL/m744Dll/player.c"),
+            Object(Matching, "REL/m744Dll/spline.c"),
+            Object(Matching, "REL/m744Dll/collision.c"),
+            Object(Matching, "REL/m744Dll/camera.c", extra_cflags=["-inline auto"]),
+            Object(Matching, "REL/m744Dll/mem.c"),
+            Object(Matching, "REL/m744Dll/effect.c"),
+            Object(Matching, "REL/m744Dll/effect2.c"),
+            Object(Matching, "REL/m744Dll/effect3.c"),
+            Object(
+                Matching,
+                "REL/m744Dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 

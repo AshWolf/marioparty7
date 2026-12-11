@@ -17,6 +17,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
    (`"RotX (L-stk)"`), SE pan (`Hu3D3Dto2D`, 576/48/80) and voice pan/volume loops of m743
    came from m715 with only constants and field names changed. m788's fn_1_98FC is a
    different debug camera (`"VECX:%f"`..`"ATAN:%f"`, pad stick moves pos/target).
+   Whole library files repeat too: m744's spline.c is m715 fn_1_6030..6BBC reordered, and
+   its collision/camera/pool/task-list files (no strings) were each one small file each
+   with its own .rodata pool: split them first, they match fast; main/player can wait.
 5. Pick the next REL: `python3 tools/rel_queue.py` lists the unstarted m7xx RELs by .text
    size; take the first (m718 has no REL).
 6. `python3 tools/new_rel.py <Rel> "Minigame <name>"` (after a plain `ninja`, so the auto
@@ -295,7 +298,8 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - Locals declared in nested blocks get registers after the function's ternary temps. In a
   block, a later-declared array gets the lower stack address; a second block's arrays go
   below the first block's.
-- `frandmod` returns u32: its float conversion uses the 0x4330 magic with no xoris.
+- `frandmod` returns u32: its float conversion uses the 0x4330 magic with no xoris. With
+  xoris it was cast: `(s32)frandmod(10001) / 10000.0f` (m744's M744_RAND macro).
 - A double constant like 0.9000000357627869 is a folded float*double: `1.2f * 0.75`.
 - Ternaries passed straight as call arguments become saved-register temps, evaluated last
   argument first. Keep them inline; don't make them locals.
