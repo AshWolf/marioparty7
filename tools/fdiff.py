@@ -2,7 +2,8 @@
 """Diff one function: target asm vs the compiled object (run ninja first).
 
 Usage: python3 tools/fdiff.py <Rel> <file> <function> [-a] [-r]
-  -a: print all lines; -r: ignore register numbers (find structural diffs under regalloc noise)
+  -a: print all lines; -r: ignore register numbers (find structural diffs under regalloc noise);
+  -s: ignore stack offsets (sp-relative loads/stores, frame size)
 
 Lines are compared after dropping addresses/bytes and replacing literal-pool symbols
 (@123, lbl_1_rodata_XX) with "@lit" and branch labels with ".L", so a clean result means
@@ -20,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 rel, unit, fn = sys.argv[1:4]
 show_all = "-a" in sys.argv
 no_regs = "-r" in sys.argv
+no_stack = "-s" in sys.argv
 target = (ROOT / f"build/GP7E01/{rel}/asm/REL/{rel}/{unit}.s").read_text()
 obj = ROOT / f"build/GP7E01/src/REL/{rel}/{unit}.o"
 with tempfile.TemporaryDirectory() as td:
@@ -41,6 +43,9 @@ def extract(text):
         ins = mm.group(1)
         ins = re.sub(r"\b\w+(?=@(?:ha|l)\b)|\"?@\d+\"?|(?:lbl_1_(?:rodata|data)|jumptable_1_data)_\w+|\"?\w+\$\d+\"?", "@lit", ins)
         ins = re.sub(r"\.L_[0-9A-F]+", ".L", ins)
+        if no_stack:
+            ins = re.sub(r"-?0x[0-9a-f]+\(r1\)", "S(r1)", ins)
+            ins = re.sub(r"r1, -?0x[0-9a-f]+$", "r1, S", ins)
         if no_regs:
             ins = re.sub(r"\b([rf])\d+\b", r"\1N", ins)
         lines.append(ins)
