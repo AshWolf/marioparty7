@@ -10,7 +10,8 @@
 # Writes the typedefs to stdout. Usage: python3 tools/structgen.py spec.txt
 import re, sys
 SZ = {'s8':1,'u8':1,'s16':2,'u16':2,'s32':4,'u32':4,'float':4,'HuVecF':12,'OM_CAMERA_VIEW':0x1C,
-      'GXColor':4,'HU3D_MOTIONID':2,'Mtx':0x30,'MGPLAYER_MODE_FUNC':4}
+      'GXColor':4,'HU3D_MOTIONID':2,'Mtx':0x30,'MGPLAYER_MODE_FUNC':4,
+      'HUMC_CONTEXTID':2,'HUMC_CONTEXT_CALLBACK':4,'HU3D_MODELID':2,'HU3D_LIGHTID':2,'HUSPR_GROUPID':2,'HUWINID':2}
 out = []
 PRE = []
 decls = []

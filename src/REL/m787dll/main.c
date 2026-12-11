@@ -12,6 +12,7 @@
 #include "game/hu3d.h"
 #include "game/main.h"
 #include "game/memory.h"
+#include "game/mic.h"
 #include "game/object.h"
 #include "game/pad.h"
 #include "game/printfunc.h"
@@ -183,12 +184,12 @@ struct M787_WORK_s {
     s8 flag4; // 0x4
     u8 unk5[0x1];
     s16 blockNum; // 0x6
-    u8 unk8[0x4];
+    HUMC_CONTEXTID ctxId[2]; // 0x8
     s16 winId; // 0xC
     s16 scoreBox; // 0xE
     MGSCORE* score; // 0x10
     float record; // 0x14
-    u8 unk18[0x8];
+    HUMC_CONTEXT_CALLBACK micCb[2]; // 0x18
     M787_STAGE* stage; // 0x20
     M787_SHIP* ship; // 0x24
     M787_SEA* sea; // 0x28
@@ -234,7 +235,7 @@ void fn_1_1BA8(u16 dir);
 void fn_1_9FF4(void);
 void fn_1_A0A8(void);
 void fn_1_A6C0(void);
-void fn_1_A870(s32 arg);
+void fn_1_A870(s16 no);
 void fn_1_A90C(void);
 void fn_1_A980(void);
 void fn_1_B800(void);
@@ -312,6 +313,9 @@ void fn_1_993C(s32 row, s32 col, s32 idx);
 extern char lbl_1_data_5B3[];
 extern char lbl_1_data_5BC[];
 extern char lbl_1_data_5C7[];
+extern char lbl_1_data_5D1[];
+void fn_1_A9A4(HUMC_RESPONSE *resp);
+void fn_1_AABC(HUMC_RESPONSE *resp);
 
 void fn_1_A0(void)
 {
@@ -2594,4 +2598,103 @@ void fn_1_A0A8(void)
     rot.z = 0.0f;
     fn_1_CameraViewSet(2, center, rot, 1000.0f);
     omCameraViewSet(&lbl_1_bss_258C->camView[0]);
+}
+
+void fn_1_A6C0(void)
+{
+    M787_SHIP *ship = lbl_1_bss_258C->ship;
+    if (ship->unk18 <= 0.0f) {
+        Center.y = -150.0f + ship->unk18;
+    }
+    if ((lbl_1_bss_258C->flag4 || lbl_1_bss_258C->flag3) && Center.y <= -4550.0f) {
+        Center.y = -4550.0f;
+    }
+}
+
+void fn_1_A794(void)
+{
+    HuMCInit(0);
+    HuMCConfThresholdSet(100);
+    lbl_1_bss_258C->ctxId[0] = HuMCContextCreate(NULL);
+    lbl_1_bss_258C->ctxId[1] = HuMCContextCreate(NULL);
+    lbl_1_bss_258C->micCb[0] = fn_1_AABC;
+    lbl_1_bss_258C->micCb[1] = fn_1_A9A4;
+}
+
+void fn_1_A820(void)
+{
+    HuMCSessionClose();
+    HuMCResponseGet();
+    HuMCContextKill(lbl_1_bss_258C->ctxId[0]);
+    HuMCContextKill(lbl_1_bss_258C->ctxId[1]);
+    HuMCClose();
+}
+
+void fn_1_A870(s16 no)
+{
+    HuMCListenerKill();
+    HuMCListenerCreate(lbl_1_bss_258C->ctxId[no], lbl_1_bss_258C->micCb[no], lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo);
+}
+
+void fn_1_A90C(void)
+{
+    HuMCSelWinCreate(HUMC_SEL_POS_LEFT, HUMC_SEL_POS_TOP);
+    HuMCSelWinItemSet(0, 4, lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo);
+}
+
+void fn_1_A980(void)
+{
+    HuMCSelWinKill();
+    HuMCListenerKill();
+}
+
+void fn_1_A9A4(HUMC_RESPONSE *resp)
+{
+    if (resp->result != 0 || resp->nbrWords == 0) {
+        return;
+    }
+    if (resp->conf < 3000) {
+        lbl_1_bss_2588 = 100;
+        return;
+    }
+    lbl_1_bss_2588 = 0;
+    switch (resp->itemP[0]) {
+        case 0:
+            lbl_1_bss_2588 = 1;
+            break;
+        case 1:
+            lbl_1_bss_2588 = 2;
+            break;
+        case 2:
+            lbl_1_bss_2588 = 3;
+            break;
+        case 3:
+            lbl_1_bss_2588 = 4;
+            break;
+        default:
+            lbl_1_bss_2588 = 0;
+            break;
+    }
+    OSReport(lbl_1_data_5D1, resp->val);
+}
+
+void fn_1_AABC(HUMC_RESPONSE *resp)
+{
+    if (resp->result != 0 || resp->nbrWords == 0) {
+        return;
+    }
+    if (resp->conf < 3000) {
+        lbl_1_bss_2588 = 100;
+        return;
+    }
+    lbl_1_bss_2588 = 0;
+    switch (resp->itemP[0]) {
+        case 0:
+            lbl_1_bss_2588 = 0x100;
+            break;
+        default:
+            lbl_1_bss_2588 = 0;
+            break;
+    }
+    OSReport(lbl_1_data_5D1, resp->val);
 }
