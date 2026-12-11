@@ -46,8 +46,7 @@ typedef struct M758_FISH_s {
     s16 mdlId; // 0x00
     u8 unk2[0x8 - 0x2];
     s16 motId[2]; // 0x08
-    s32 cellNo; // 0x0C
-    u8 unk10[0x18 - 0x10];
+    u8 unkC[0x18 - 0xC];
     s32 moveF; // 0x18
     MGACTOR *actor; // 0x1C
     u8 unk20[0x2C - 0x20];
@@ -58,7 +57,9 @@ typedef struct M758_FISH_s {
     float rotY; // 0x6C
     u8 unk70[0x74 - 0x70];
     float rotSpeed; // 0x74
-    u8 unk78[0x90 - 0x78];
+    u8 unk78[0x7C - 0x78];
+    s32 cellNo; // 0x7C
+    u8 unk80[0x90 - 0x80];
 } M758_FISH; // size 0x90
 
 typedef struct M758_CAMPOS_s {
