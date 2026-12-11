@@ -659,7 +659,7 @@ config.libs = [
         "m703Dll",  # Minigame m703
         objects=[
             Object(NonMatching, "REL/m703Dll/main.c"),
-            Object(NonMatching, "REL/m703Dll/frame.c"),
+            Object(Matching, "REL/m703Dll/frame.c"),
             Object(
                 Matching,
                 "REL/m703Dll/runtime.c",
