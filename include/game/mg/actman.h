@@ -198,7 +198,10 @@ BOOL MgActorColMapPolyGet(HuVecF *pos1, HuVecF *pos2, u32 mask, MGACTOR_COLMAP_P
 // Mario Party 5 name; Mario Party 7 has MgActorPosSetHit at this spot, but a different size
 void MgActorPosUpdate(MGACTOR *actorP, HuVecF *pos);
 void MgActorPosSet(MGACTOR *actorP, HuVecF *pos);
+void MgActorPosSetRaw(MGACTOR *actorP, HuVecF *pos);
 void MgActorRotYSet(MGACTOR *actorP, float rotY);
+void MgActorVelYSet(MGACTOR *actorP, float velY);
+BOOL MgActorVecChaseAlways(MGACTOR *actorP, HuVecF *pos, float speed, float rotSpeed);
 
 void MgPlayerDespawn(MGPLAYER *playerP);
 void MgPlayerSpawn(MGPLAYER *playerP, HuVecF *pos);
