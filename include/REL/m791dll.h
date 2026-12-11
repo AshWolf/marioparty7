@@ -40,6 +40,51 @@ typedef struct M791_MAIN_s {
     s16 streamNo; // 0x04
 } M791_MAIN;
 
+typedef struct M791_PLAYER_s M791_PLAYER;
+typedef void (*M791_PLAYER_FUNC)(M791_PLAYER *work);
+
+struct M791_PLAYER_s {
+    s8 mode; // 0x00
+    s8 subMode; // 0x01
+    s16 flags; // 0x02
+    s16 grpNo; // 0x04
+    s16 padNo; // 0x06
+    s16 charNo; // 0x08
+    s16 side; // 0x0A
+    s16 type; // 0x0C
+    s16 comDif; // 0x0E
+    s16 mdlId; // 0x10
+    s16 mdl2; // 0x12
+    s16 mdl3; // 0x14
+    s16 lightId; // 0x16
+    s16 motId[7]; // 0x18
+    float angle; // 0x28
+    float time; // 0x2C
+    float comTime; // 0x30
+    s32 no; // 0x34
+    s32 partner; // 0x38
+    HuVecF stk; // 0x3C
+    HuVecF pos; // 0x48
+    HuVecF rot; // 0x54
+    M791_PLAYER_FUNC func; // 0x60
+}; // size 0x64
+
+typedef struct M791_BUTTON_s {
+    u8 unk0[8];
+    s32 flags; // 0x08
+} M791_BUTTON;
+
+typedef struct M791_GAME_s {
+    s8 mode; // 0x00
+    s8 subMode; // 0x01
+    u8 unk2[6];
+    s32 count; // 0x08
+    u8 unkC[8];
+    u32 flags; // 0x14
+    float time; // 0x18
+    float maxTime; // 0x1C
+} M791_GAME; // size 0x20
+
 extern OMOBJ *lbl_1_bss_70;
 extern OMOBJ *lbl_1_bss_68;
 extern OMOBJ *lbl_1_bss_48[8];
@@ -53,5 +98,6 @@ void fn_1_6D8C(s32 no);
 void fn_1_7310(void);
 void fn_1_73BC(void);
 void fn_1_7C88(void);
+void fn_1_96DC(s32 seNo, HuVecF *pos, s32 arg2);
 
 #endif
