@@ -69,10 +69,35 @@ struct M791_PLAYER_s {
     M791_PLAYER_FUNC func; // 0x60
 }; // size 0x64
 
-typedef struct M791_BUTTON_s {
-    u8 unk0[8];
+typedef struct M791_BUTTON_s M791_BUTTON;
+typedef void (*M791_BUTTON_FUNC)(M791_BUTTON *work);
+
+/* The three buttons each have a group of nine flag bits, nine bits apart. */
+struct M791_BUTTON_s {
+    s8 no; // 0x00
+    s8 mode; // 0x01
+    s8 sub[3]; // 0x02
     s32 flags; // 0x08
-} M791_BUTTON;
+    s16 mdlId[5]; // 0x0C
+    s16 motId[3][8]; // 0x16
+    float speed; // 0x48
+    float syncSpeed; // 0x4C
+    HuVecF pos; // 0x50
+    u8 unk5C[0xC]; // 0x5C
+    M791_BUTTON_FUNC func; // 0x68
+}; // size 0x6C
+
+typedef struct M791_EFFECT_s M791_EFFECT;
+typedef void (*M791_EFFECT_FUNC)(M791_EFFECT *work);
+
+struct M791_EFFECT_s {
+    s8 type; // 0x00
+    s16 mdlId[4]; // 0x02
+    float time; // 0x0C
+    HuVecF pos; // 0x10
+    u8 unk1C[0xC]; // 0x1C
+    M791_EFFECT_FUNC func; // 0x28
+}; // size 0x2C
 
 typedef struct M791_GAME_s {
     s8 mode; // 0x00

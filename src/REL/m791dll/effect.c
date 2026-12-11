@@ -1,16 +1,5 @@
 #include "REL/m791dll.h"
 
-typedef struct M791_EFFECT_s M791_EFFECT;
-typedef void (*M791_EFFECT_FUNC)(M791_EFFECT *work);
-
-struct M791_EFFECT_s {
-    s8 type; // 0x00
-    s16 mdlId[4]; // 0x02
-    float time; // 0x0C
-    HuVecF pos; // 0x10
-    u8 unk1C[0xC]; // 0x1C
-    M791_EFFECT_FUNC func; // 0x28
-}; // size 0x2C
 
 void fn_1_70B8(OMOBJ *obj);
 void fn_1_7114(M791_EFFECT *work);
