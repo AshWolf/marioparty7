@@ -332,6 +332,18 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   `x <= 0 || x >= 640`): `if (!(x <= 0.0f && x >= 640.0f)) return;` matched.
 - (m791) A 4-byte zero in the middle of .data (before a string): `s32 lbl_1_data_XXX[1] = { 0 };`
   just before the function that owns the string. Check GXColor locals' alpha byte in rodump.
+- (m728) Constant placement: `a + b + 1` compiles as `a + (b + 1)`; write `1 + a + b` to get
+  `(a + b) + 1` (e.g. `17 + i * total + j`).
+- (m728) An `(s32)` cast on an s16 register local drops its extsh in arithmetic.
+- (m728) A float stored to an s16 field with `extsh` after `fctiwz` is `field = (s32)(expr);`.
+- (m728) A param stored to the stack and reloaded into a saved register
+  (`sth r3,0x8(r1); lha r30,0x8(r1)`) was copied into a local: `s16 i = no;`.
+- (m728) A global indexed `(tbl + y*5) + x` is `tbl[8][5]` used as `tbl[y][x]`; a flat
+  `tbl[y*5+x]` adds the index first.
+- (m728) `li 1 / li 0` into a saved reg, then `extsh; cmpwi`, at each use of a two-field test
+  is an s16 helper inlined (`if (helper(work, rock))`). Plain `inline` is not emitted when
+  nothing calls it out of line; `#pragma auto_inline on` from the helper to the file end
+  emitted it and inlined it into the callers (7D10, 7D48, 7E30 into 82C4).
 - strs.py prints a newline as `\\n`; the bytes (0a) decide, so write `\n` in C.
 - Filtering casm output with grep: filter only stack save/restore lines, or you hide real
   stores (`stw` to work fields) and chase phantom diffs.
