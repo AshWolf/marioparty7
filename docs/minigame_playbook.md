@@ -121,6 +121,17 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 
 ## Compiler quirks / matching tricks
 
+- Sibling RELs from the same developer share whole files: m768 camera.c is m764 camera.c with
+  new constants (debug camera with "PX:%f" prints, shake, lerp). Before writing a file, look for
+  a matched REL with the same function sizes, strings or call pattern and copy it.
+- `x = (HuVecF){...}` copies through a register (`addi rN, r1, off`); once r14-r31 are used up the
+  same code stores that pointer to the stack and reloads it. It is still a plain compound
+  literal. A literal with a variable element (`{ g.x, 0.0f, -150.0f }`) copies the const
+  template first, then stores the variable over it.
+- Float compare operand order: `if (f)` and `if (!f)` load the variable first; `f != 0.0f`
+  and `f == 0.0f` load the literal first (m768 effect.c).
+- Particle helper template (16 per-camera particle models, 150 slots, 0x38-byte work entry per
+  slot, hook fades color/scale): m768 effect.c. fn_1_D0D8 there has one register swap left.
 - Register allocation mostly follows declaration order, but use counts matter too: in
   m746 fn_1_40F8 a pointer param moved to the right register only after
   `*p = x; p++;` (more uses) replaced `*p++ = x`. Named locals don't share registers, even
