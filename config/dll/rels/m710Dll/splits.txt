@@ -32,12 +32,12 @@ REL/m710Dll/sub.c:
 REL/m710Dll/stage.c:
 	.text       start:0x00006EBC end:0x000072FC
 	.rodata     start:0x000002C8 end:0x000002E8
-	.data       start:0x00000430 end:0x00000580
+	.data       start:0x00000430 end:0x00000508
 
 REL/m710Dll/prop.c:
 	.text       start:0x000072FC end:0x00007F78
 	.rodata     start:0x000002E8 end:0x00000340
-	.data       start:0x00000580 end:0x000007B2
+	.data       start:0x00000508 end:0x000007B2
 
 REL/m710Dll/runtime.c:
 	.text       start:0x00007F78 end:0x000089BC

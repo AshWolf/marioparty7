@@ -1,0 +1,60 @@
+#ifndef M710DLL_H
+#define M710DLL_H
+
+#include "string.h"
+#include "dolphin.h"
+#include "game/audio.h"
+#include "game/charman.h"
+#include "game/data.h"
+#include "game/frand.h"
+#include "game/gamework.h"
+#include "game/hu3d.h"
+#include "game/main.h"
+#include "game/memory.h"
+#include "game/object.h"
+#include "game/process.h"
+#include "game/sprite.h"
+#include "game/mg/seqman.h"
+
+typedef struct M710_PARTICLE_s {
+    HU3D_MODELID mdlId;
+    s16 num;
+    void *work;
+    s16 unk8;
+    s16 unkA;
+    float unkC;
+    float unk10;
+    s32 unk14;
+} M710_PARTICLE;
+
+typedef struct M710_SE_s {
+    s32 num;
+    float x[3];
+    float z[3];
+    s32 seId;
+} M710_SE;
+
+extern M710_PARTICLE lbl_1_bss_9B0;
+extern M710_SE lbl_1_bss_5C[4];
+extern OMOBJMAN *lbl_1_bss_F8;
+extern OMOBJ *lbl_1_bss_9D0;
+
+static inline void M710SeAdd(M710_SE *se, float x, float z)
+{
+    if (se->num < 3) {
+        se->x[se->num] = x;
+        se->z[se->num] = z;
+        se->num++;
+    }
+}
+
+void fn_1_601C(void);
+void fn_1_61FC(void);
+void fn_1_6240(s32 parManId, s16 time);
+void fn_1_63E4(HU3D_MODEL *modelP, HU3D_PARTICLE *particleP, Mtx mtx);
+
+void fn_1_6EBC(OMOBJ *obj);
+void fn_1_7108(OMOBJ *obj);
+void fn_1_728C(void);
+
+#endif
