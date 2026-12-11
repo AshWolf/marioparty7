@@ -479,7 +479,7 @@ config.libs = [
     Rel(
         "m778Dll",  # Minigame "rollbar" (m778)
         objects=[
-            Object(NonMatching, "REL/m778Dll/main.c"),
+            Object(Matching, "REL/m778Dll/main.c"),
             Object(Matching, "REL/executor.c"),
             Object(
                 Matching,

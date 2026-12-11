@@ -184,23 +184,23 @@ HuVecF lbl_1_data_424[2] = {
 };
 
 /* .bss */
-s32 lbl_1_bss_0;
-s32 lbl_1_bss_4;
-OMOBJ *lbl_1_bss_8;
-s32 lbl_1_bss_C;
-s32 lbl_1_bss_10;
-M778_SOUND lbl_1_bss_14[3];
-s32 lbl_1_bss_F8;
-s32 lbl_1_bss_FC;
-OMOBJ *lbl_1_bss_100;
-OMOBJ *lbl_1_bss_104;
-OMOBJ *lbl_1_bss_108[2];
-OMOBJ *lbl_1_bss_110[8];
-OMOBJ *lbl_1_bss_130;
-OMOBJ *lbl_1_bss_134;
-OMOBJMAN *lbl_1_bss_138;
-s32 lbl_1_bss_13C;
 s32 lbl_1_bss_140;
+s32 lbl_1_bss_13C;
+OMOBJMAN *lbl_1_bss_138;
+OMOBJ *lbl_1_bss_134;
+OMOBJ *lbl_1_bss_130;
+OMOBJ *lbl_1_bss_110[8];
+OMOBJ *lbl_1_bss_108[2];
+OMOBJ *lbl_1_bss_104;
+OMOBJ *lbl_1_bss_100;
+s32 lbl_1_bss_FC;
+s32 lbl_1_bss_F8;
+M778_SOUND lbl_1_bss_14[3];
+s32 lbl_1_bss_10;
+s32 lbl_1_bss_C;
+OMOBJ *lbl_1_bss_8;
+s32 lbl_1_bss_4;
+s32 lbl_1_bss_0;
 
 void fn_1_36C(OMOBJ *obj);
 void fn_1_954(OMOBJ *obj);
@@ -209,6 +209,11 @@ void fn_1_2BEC(OMOBJ *obj);
 static inline float fn_1_Bezier(float a, float b, float c, float t)
 {
     return c * (t * t) + (a * ((1.0f - t) * (1.0f - t)) + b * (2.0f * t * (1.0f - t)));
+}
+
+static inline float fn_1_RandRange(float range)
+{
+    return range * frandf() - range / 2.0f;
 }
 
 void fn_1_0(s32 no)
@@ -984,4 +989,372 @@ void fn_1_2E38(OMOBJ *obj)
         }
         Hu3DModelAttrReset(work->mdlId, HU3D_MOTATTR_PAUSE);
     }
+}
+
+void fn_1_3750(OMOBJ *obj);
+
+void fn_1_3398(OMOBJ *obj)
+{
+    M778_BAR *work;
+    s32 i;
+    float dot;
+    float angle;
+    HuVecF dir;
+
+    work = obj->data;
+    work->mdlId = Hu3DModelCreateData(0x9C0000);
+    work->hitMdlId = Hu3DModelCreateData(0x9C0004);
+    work->moving = FALSE;
+    work->frame = 120;
+    work->count = 1;
+    Hu3DMotionCalc(work->mdlId);
+    Hu3DMotionCalc(work->hitMdlId);
+    for (i = 0; i < 8; i++) {
+        Hu3DModelObjPosGet(work->hitMdlId, lbl_1_data_404[i], &work->point[i]);
+        work->point[i].y += 10.0;
+        work->prevPoint[i] = work->point[i];
+        work->vel[i].x = work->prevVel[i].x = 0.0f;
+        work->vel[i].y = work->prevVel[i].y = 0.0f;
+        work->vel[i].z = work->prevVel[i].z = 0.0f;
+    }
+    work->center.y = 300.0f;
+    work->center.z = 0.0f;
+    work->axis.y = 1.0f;
+    work->axis.z = 0.0f;
+    for (i = 0; i < 8; i++) {
+        work->center.x = lbl_1_data_0[i].x;
+        work->axis.x = lbl_1_data_0[i].x;
+        PSVECSubtract(&work->point[i], &work->center, &dir);
+        PSVECNormalize(&dir, &dir);
+        dot = PSVECDotProduct(&work->axis, &dir);
+        angle = 180.0 * (acos(dot) / M_PI);
+        if (dir.z < 0.0f) {
+            angle = 360.0 - angle;
+        }
+        work->angle[i] = angle;
+    }
+    Hu3DMotionSpeedSet(work->mdlId, 120.0 / work->frame);
+    Hu3DMotionSpeedSet(work->hitMdlId, 120.0 / work->frame);
+    Hu3DModelAttrSet(work->mdlId, HU3D_MOTATTR_LOOP);
+    Hu3DModelAttrSet(work->mdlId, HU3D_MOTATTR_PAUSE);
+    Hu3DModelAttrSet(work->hitMdlId, HU3D_MOTATTR_LOOP);
+    Hu3DModelAttrSet(work->hitMdlId, HU3D_MOTATTR_PAUSE);
+    Hu3DModelLayerSet(work->mdlId, 4);
+    Hu3DModelShadowSet(work->mdlId);
+    obj->objFunc = fn_1_3750;
+}
+
+void fn_1_3BD0(OMOBJ *obj);
+
+void fn_1_3750(OMOBJ *obj)
+{
+    M778_BAR *work;
+    s32 i;
+    float dot;
+    float angle;
+    float maxTime;
+    HuVecF dir;
+
+    work = obj->data;
+    lbl_1_bss_FC = MgSeqModeGet();
+    if (lbl_1_bss_FC == MGSEQ_MODE_FADEIN) {
+        if (lbl_1_bss_4 && !work->moving) {
+            work->moving = TRUE;
+            MgSeqModeChangeOff();
+            Hu3DModelAttrReset(work->mdlId, HU3D_MOTATTR_PAUSE);
+            Hu3DModelAttrReset(work->hitMdlId, HU3D_MOTATTR_PAUSE);
+            if (lbl_1_bss_14[1].num < 8) {
+                lbl_1_bss_14[1].x[lbl_1_bss_14[1].num] = 0.0f;
+                lbl_1_bss_14[1].z[lbl_1_bss_14[1].num] = 0.0f;
+                lbl_1_bss_14[1].num++;
+            }
+        }
+        if (work->moving) {
+            maxTime = Hu3DMotionMaxTimeGet(work->mdlId);
+            if (Hu3DData[work->mdlId].motWork.speed + Hu3DMotionTimeGet(work->mdlId) >= maxTime) {
+                Hu3DModelAttrSet(work->mdlId, HU3D_MOTATTR_PAUSE);
+                Hu3DModelAttrSet(work->hitMdlId, HU3D_MOTATTR_PAUSE);
+                work->moving = FALSE;
+                work->frame = 120;
+                Hu3DMotionSpeedSet(work->mdlId, 120.0 / work->frame);
+                Hu3DMotionSpeedSet(work->hitMdlId, 120.0 / work->frame);
+                lbl_1_bss_4 = FALSE;
+                MgSeqModeChangeOn();
+            }
+        }
+        for (i = 0; i < 8; i++) {
+            work->prevVel[i] = work->vel[i];
+            work->prevPoint[i] = work->point[i];
+            Hu3DModelObjPosGet(work->hitMdlId, lbl_1_data_404[i], &work->point[i]);
+            work->point[i].y += 10.0;
+            PSVECSubtract(&work->point[i], &work->prevPoint[i], &work->vel[i]);
+            PSVECScale(&work->vel[i], &work->vel[i], 60.0f);
+        }
+        for (i = 0; i < 8; i++) {
+            work->center.x = lbl_1_data_0[i].x;
+            work->axis.x = lbl_1_data_0[i].x;
+            PSVECSubtract(&work->point[i], &work->center, &dir);
+            PSVECNormalize(&dir, &dir);
+            dot = PSVECDotProduct(&work->axis, &dir);
+            angle = 180.0 * (acos(dot) / M_PI);
+            if (dir.z < 0.0f) {
+                angle = 360.0 - angle;
+            }
+            work->angle[i] = angle;
+        }
+    }
+    if (lbl_1_bss_FC == MGSEQ_MODE_START) {
+        obj->objFunc = fn_1_3BD0;
+    }
+}
+
+void fn_1_3BD0(OMOBJ *obj)
+{
+    M778_BAR *work;
+    s32 i;
+    M778_PLAYER *player;
+    float angle;
+    float pitchScale;
+    float speed;
+    float dot;
+    HuVecF dir;
+
+    work = obj->data;
+    lbl_1_bss_FC = MgSeqModeGet();
+    lbl_1_bss_0 = MgSeqFrameNoGet();
+    if (lbl_1_bss_FC == MGSEQ_MODE_MAIN) {
+        if (lbl_1_bss_0 == 0) {
+            Hu3DModelAttrReset(work->mdlId, HU3D_MOTATTR_PAUSE);
+            Hu3DModelAttrReset(work->hitMdlId, HU3D_MOTATTR_PAUSE);
+            work->moving = TRUE;
+        }
+        if ((lbl_1_bss_140 == 6 && lbl_1_bss_13C != -1) || lbl_1_bss_140 == 7 || lbl_1_bss_140 == 8) {
+            if (work->moving) {
+                if (Hu3DData[work->mdlId].motWork.speed + Hu3DMotionTimeGet(work->mdlId) >= Hu3DMotionMaxTimeGet(work->mdlId)) {
+                    Hu3DModelAttrSet(work->mdlId, HU3D_MOTATTR_PAUSE);
+                    Hu3DModelAttrSet(work->hitMdlId, HU3D_MOTATTR_PAUSE);
+                    work->moving = FALSE;
+                    work->frame = 120;
+                    Hu3DMotionSpeedSet(work->mdlId, 120.0 / work->frame);
+                    Hu3DMotionSpeedSet(work->hitMdlId, 120.0 / work->frame);
+                }
+            }
+        }
+    }
+    if (work->moving) {
+        if (Hu3DData[work->mdlId].motWork.speed + Hu3DMotionTimeGet(work->mdlId) >= Hu3DMotionMaxTimeGet(work->mdlId)) {
+            if (lbl_1_bss_14[1].num < 8) {
+                lbl_1_bss_14[1].x[lbl_1_bss_14[1].num] = 0.0f;
+                lbl_1_bss_14[1].z[lbl_1_bss_14[1].num] = 0.0f;
+                lbl_1_bss_14[1].num++;
+            }
+            pitchScale = 682.0f;
+            speed = 120.0 / work->frame;
+            lbl_1_bss_14[1].pitch = pitchScale * (speed - 1.0);
+            work->frame -= (work->frame <= 20.0) ? 0.0 : 4.0;
+            Hu3DMotionSpeedSet(work->mdlId, 120.0 / work->frame);
+            Hu3DMotionSpeedSet(work->hitMdlId, 120.0 / work->frame);
+            work->count++;
+            for (i = 0; i < 8; i++) {
+                player = lbl_1_bss_110[i]->data;
+                player->unkE8 = player->comParam[2] + (player->comParam[0] + fn_1_RandRange(player->comParam[1]));
+                player->unkEC = player->comParam[5] + (10.0 * (work->frame / 120.0) + fn_1_RandRange(player->comParam[4]));
+            }
+        }
+    }
+    for (i = 0; i < 8; i++) {
+        work->prevVel[i] = work->vel[i];
+        work->prevPoint[i] = work->point[i];
+        Hu3DModelObjPosGet(work->hitMdlId, lbl_1_data_404[i], &work->point[i]);
+        work->point[i].y += 10.0;
+        PSVECSubtract(&work->point[i], &work->prevPoint[i], &work->vel[i]);
+        PSVECScale(&work->vel[i], &work->vel[i], 60.0f);
+    }
+    for (i = 0; i < 8; i++) {
+        work->center.x = lbl_1_data_0[i].x;
+        work->axis.x = lbl_1_data_0[i].x;
+        PSVECSubtract(&work->point[i], &work->center, &dir);
+        PSVECNormalize(&dir, &dir);
+        dot = PSVECDotProduct(&work->axis, &dir);
+        angle = 180.0 * (acos(dot) / M_PI);
+        if (dir.z < 0.0f) {
+            angle = 360.0 - angle;
+        }
+        work->angle[i] = angle;
+    }
+}
+
+void fn_1_4590(OMOBJ *obj);
+
+void fn_1_43D4(OMOBJ *obj)
+{
+    s16 *mdlId;
+
+    mdlId = obj->data;
+    mdlId[0] = Hu3DModelCreateData(0x9C0001);
+    Hu3DModelLayerSet(mdlId[0], 4);
+    Hu3DModelShadowMapSet(mdlId[0]);
+    Hu3DModelShadowMapObjSet(mdlId[0], "bg_root");
+    Hu3DModelShadowMapObjReset(mdlId[0], "arm");
+    Hu3DModelShadowMapObjReset(mdlId[0], "m778_02-wall");
+    Hu3DModelShadowMapObjReset(mdlId[0], "m778_02-piller");
+    Hu3DModelShadowMapObjReset(mdlId[0], "m778_02-kazari");
+    Hu3DModelShadowMapObjReset(mdlId[0], "m778_02-maku");
+    mdlId[1] = Hu3DModelCreateData(0x9C0002);
+    Hu3DModelLayerSet(mdlId[1], 4);
+    Hu3DModelAttrSet(mdlId[1], HU3D_ATTR_MOTION_OFF);
+    Hu3DModelShadowSet(mdlId[1]);
+    mdlId[2] = Hu3DModelCreateData(0x9C0003);
+    Hu3DModelLayerSet(mdlId[2], 4);
+    if (lbl_1_bss_14[0].num < 8) {
+        lbl_1_bss_14[0].x[lbl_1_bss_14[0].num] = 0.0f;
+        lbl_1_bss_14[0].z[lbl_1_bss_14[0].num] = 0.0f;
+        lbl_1_bss_14[0].num++;
+    }
+    obj->objFunc = fn_1_4590;
+}
+
+void fn_1_4590(OMOBJ *obj)
+{
+    s16 *mdlId;
+
+    mdlId = obj->data;
+    if (Hu3DData[mdlId[2]].motWork.speed + Hu3DMotionTimeGet(mdlId[2]) >= Hu3DMotionMaxTimeGet(mdlId[2])) {
+        Hu3DMotionTimeSet(mdlId[2], 0.0f);
+        Hu3DModelAttrSet(mdlId[2], HU3D_MOTATTR_PAUSE);
+        obj->objFunc = NULL;
+    }
+}
+
+void ObjectSetup(void)
+{
+    HuVecF shadowPos;
+    HuVecF shadowUp;
+    HuVecF shadowTarget;
+    s32 i;
+    OMOBJ *obj;
+    M778_PLAYER *player;
+    HU3D_LIGHTID lightId;
+    M778_ARM *arm;
+
+    lbl_1_bss_138 = omInitObjMan(200, 0x2000);
+    omGameSysInit(lbl_1_bss_138);
+    lbl_1_bss_10 = (_CheckFlag(0x30005) == FALSE) ? TRUE : FALSE;
+    lbl_1_bss_134 = omAddObjEx(lbl_1_bss_138, 0x68, 0, 0, -1, fn_1_35C);
+    lbl_1_bss_100 = omAddObjEx(lbl_1_bss_138, 0x66, 0, 0, -1, fn_1_3398);
+    lbl_1_bss_100->data = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M778_BAR), HU_MEMNUM_OVL);
+    lbl_1_bss_104 = omAddObjEx(lbl_1_bss_138, 0x64, 0, 0, -1, fn_1_43D4);
+    lbl_1_bss_104->data = HuMemDirectMallocNum(HEAP_HEAP, 3 * sizeof(s16), HU_MEMNUM_OVL);
+    for (i = 0; i < 8; i++) {
+        obj = lbl_1_bss_110[i] = omAddObjEx(lbl_1_bss_138, 0x65, 0, 0, -1, fn_1_1134);
+        obj->data = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M778_PLAYER), HU_MEMNUM_OVL);
+        player = obj->data;
+        player->no = i;
+        obj->work[0] = i;
+        player->charNo = GwPlayerConf[player->no].charNo;
+        player->grpNo = GwPlayerConf[player->no].grpNo;
+        player->padNo = GwPlayerConf[player->no].padNo;
+        player->com = GwPlayerConf[player->no].type;
+        player->comDif = GwPlayerConf[player->no].comDif;
+    }
+    for (i = 0; i < 2; i++) {
+        obj = lbl_1_bss_108[i] = omAddObjEx(lbl_1_bss_138, 0x67, 0, 0, -1, fn_1_2CA8);
+        lbl_1_bss_108[i]->work[0] = i;
+        obj->data = HuMemDirectMallocNum(HEAP_HEAP, 0x18, HU_MEMNUM_OVL);
+        arm = obj->data;
+    }
+    lbl_1_bss_130 = omAddObjEx(lbl_1_bss_138, 0x7FDA, 0, 0, -1, omOutView);
+    Hu3DCameraCreate(1);
+    Hu3DCameraPerspectiveSet(1, 20.0f, 20.0f, 25000.0f, 1.2f);
+    Hu3DCameraViewportSet(1, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
+    Hu3DCameraScissorSet(1, 0, 0, 640, 480);
+    CZoom = lbl_1_data_288[1].zoom;
+    Center.x = lbl_1_data_288[1].center.x;
+    Center.y = lbl_1_data_288[1].center.y;
+    Center.z = lbl_1_data_288[1].center.z;
+    CRot.x = lbl_1_data_288[1].rot.x;
+    CRot.y = lbl_1_data_288[1].rot.y;
+    CRot.z = lbl_1_data_288[1].rot.z;
+    omOutView(NULL);
+    Hu3DLighInit();
+    lightId = Hu3DGLightCreate(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0, 0, 0);
+    Hu3DGLightPosAimSetV(lightId, &lbl_1_data_2FC, &lbl_1_data_308);
+    Hu3DGLightStaticSet(lightId, TRUE);
+    Hu3DGLightInfinitytSet(lightId);
+    Hu3DGLightColorSet(lightId, 255, 255, 255, 255);
+    shadowPos.x = 0.0f;
+    shadowPos.y = 10000.0f;
+    shadowPos.z = 0.0f;
+    shadowUp.x = 0.0f;
+    shadowUp.y = 1.0f;
+    shadowUp.z = 0.0f;
+    shadowTarget.x = 0.0f;
+    shadowTarget.y = 0.0f;
+    shadowTarget.z = 5.0f;
+    Hu3DShadowCreate(10.0f, 5000.0f, 13000.0f);
+    Hu3DShadowTPLvlSet(0.4f);
+    Hu3DShadowPosSet(&shadowPos, &shadowUp, &shadowTarget);
+    frandom(OSGetTime() & 0xFFFFFFFF);
+    lbl_1_bss_8 = omAddObjEx(lbl_1_bss_138, 0x69, 0, 0, -1, fn_1_E4);
+    MgSeqCreate(&lbl_1_data_31C);
+}
+
+void fn_1_4C88(s16 mode, s16 frameNo)
+{
+    lbl_1_bss_140 = 0;
+    lbl_1_bss_13C = -1;
+    CZoom = lbl_1_data_288[0].zoom;
+    Center.x = lbl_1_data_288[0].center.x;
+    Center.y = lbl_1_data_288[0].center.y;
+    Center.z = lbl_1_data_288[0].center.z;
+    CRot.x = lbl_1_data_288[0].rot.x;
+    CRot.y = lbl_1_data_288[0].rot.y;
+    CRot.z = lbl_1_data_288[0].rot.z;
+    MgSeqModeNext();
+}
+
+void fn_1_4D70(s16 mode, s16 frameNo)
+{
+}
+
+void fn_1_4D74(s16 mode, s16 frameNo)
+{
+    if (frameNo == 0) {
+        lbl_1_bss_C = HuAudBGMPlay(0x35);
+    }
+}
+
+void fn_1_4DB4(s16 mode, s16 frameNo)
+{
+}
+
+void fn_1_4DB8(s16 mode, s16 frameNo)
+{
+    if (frameNo == 0) {
+        HuAudSStreamFadeOut(lbl_1_bss_C, 1000);
+    }
+}
+
+void fn_1_4DF8(s16 mode, s16 frameNo)
+{
+}
+
+void fn_1_4DFC(s16 mode, s16 frameNo)
+{
+}
+
+void fn_1_4E00(s16 mode, s16 frameNo)
+{
+    if (frameNo >= 60) {
+        MgSeqModeNext();
+    }
+}
+
+void fn_1_4E30(s16 mode, s16 frameNo)
+{
+    MgSeqModeNext();
+    HuAudAllStop();
+    Hu3DModelAllKill();
+    Hu3DLightAllKill();
+    omOvlReturnEx(1, 1);
 }
