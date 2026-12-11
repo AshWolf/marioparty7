@@ -316,6 +316,8 @@ extern char lbl_1_data_5C7[];
 extern char lbl_1_data_5D1[];
 void fn_1_A9A4(HUMC_RESPONSE *resp);
 void fn_1_AABC(HUMC_RESPONSE *resp);
+extern MGSEQ_PARAM lbl_1_data_0;
+extern char lbl_1_data_5DC[];
 
 void fn_1_A0(void)
 {
@@ -2611,6 +2613,7 @@ void fn_1_A6C0(void)
     }
 }
 
+#pragma auto_inline on
 void fn_1_A794(void)
 {
     HuMCInit(0);
@@ -2620,6 +2623,7 @@ void fn_1_A794(void)
     lbl_1_bss_258C->micCb[0] = fn_1_AABC;
     lbl_1_bss_258C->micCb[1] = fn_1_A9A4;
 }
+#pragma auto_inline reset
 
 void fn_1_A820(void)
 {
@@ -2697,4 +2701,100 @@ void fn_1_AABC(HUMC_RESPONSE *resp)
             break;
     }
     OSReport(lbl_1_data_5D1, resp->val);
+}
+
+void ObjectSetup(void)
+{
+    lbl_1_bss_258C = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M787_WORK), HU_MEMNUM_OVL);
+    memset(lbl_1_bss_258C, 0, sizeof(M787_WORK));
+    lbl_1_bss_258C->objman = omInitObjMan(0x100, 0x2000);
+    omGameSysInit(lbl_1_bss_258C->objman);
+    MgSeqCreate(&lbl_1_data_0);
+}
+
+void fn_1_AC08(s16 mode, s16 frameNo)
+{
+    OSReport(lbl_1_data_5DC);
+    MgSeqModeChangeOff();
+    fn_1_A794();
+    fn_1_A0();
+    MgSeqModeNext();
+}
+
+void fn_1_ACB0(s16 mode, s16 frameNo)
+{
+    M787_SHIP *ship;
+    MgSeqModeChangeOff();
+    ship = lbl_1_bss_258C->ship;
+    Hu3DModelObjPosGet(lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->mdlId, lbl_1_data_13C[lbl_1_bss_258C->cur].name, &ship->objPos);
+    Hu3DModelObjPosGet(lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->unkA, lbl_1_data_28C, &ship->objPos2);
+    ship->unk14 = ship->objPos.x + ship->objPos2.x;
+    ship->unk18 = ship->objPos.y + ship->objPos2.y;
+    if (lbl_1_bss_258C->flag3) {
+        ship->unk18 = ship->objPos.y + ship->objPos2.y + lbl_1_data_88[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->charNo];
+    }
+    else {
+        ship->unk18 = 30.0f + (ship->objPos.y + ship->objPos2.y);
+    }
+    ship->unk1C = ship->objPos.z + ship->objPos2.z;
+    Hu3DModelPosSet(ship->mdlId, ship->unk14, ship->unk18, ship->unk1C);
+    Hu3DModelRotSet(ship->mdlId, ship->unk38, ship->unk3C, ship->unk40);
+    if (frameNo == 120.0f) {
+        omCameraViewMove(&lbl_1_bss_258C->camView[1], 90, 3);
+    }
+    if (frameNo >= 300.0f) {
+        MgSeqModeNext();
+    }
+}
+
+void fn_1_AF20(void)
+{
+    M787_SHIP *ship = lbl_1_bss_258C->ship;
+    Hu3DModelObjPosGet(lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->mdlId, lbl_1_data_13C[lbl_1_bss_258C->cur].name, &ship->objPos);
+    Hu3DModelObjPosGet(lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->unkA, lbl_1_data_28C, &ship->objPos2);
+    ship->unk14 = ship->objPos.x + ship->objPos2.x;
+    ship->unk18 = ship->objPos.y + ship->objPos2.y;
+    if (lbl_1_bss_258C->flag3) {
+        ship->unk18 = ship->objPos.y + ship->objPos2.y + lbl_1_data_88[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->charNo];
+    }
+    else {
+        ship->unk18 = 30.0f + (ship->objPos.y + ship->objPos2.y);
+    }
+    ship->unk1C = ship->objPos.z + ship->objPos2.z;
+    Hu3DModelPosSet(ship->mdlId, ship->unk14, ship->unk18, ship->unk1C);
+    Hu3DModelRotSet(ship->mdlId, ship->unk38, ship->unk3C, ship->unk40);
+}
+
+void fn_1_B0E4(s16 mode, s16 frameNo)
+{
+    lbl_1_data_B8[lbl_1_bss_258C->mode]();
+}
+
+void fn_1_B130(s16 mode, s16 frameNo)
+{
+}
+
+void fn_1_B134(s16 mode, s16 frameNo)
+{
+    s32 i = 0;
+    M787_PLAYER *player;
+    if (frameNo == 0) {
+        lbl_1_bss_258C->unk424->flag0 = 0;
+        while (fn_1_E44() == 0) {
+            HuPrcVSleep();
+        }
+    }
+    if (frameNo == 90.0f && !lbl_1_bss_258C->flag4 && !lbl_1_bss_258C->flag3) {
+        for (i = 0; i < 4; i++) {
+            player = lbl_1_bss_258C->player[i];
+            if (player != NULL && player->unk0) {
+                MgScoreValueSet(lbl_1_bss_258C->score, lbl_1_bss_258C->record);
+                MgScoreBoxDispSet(lbl_1_bss_258C->player[(s16)i]->scoreBox, FALSE);
+                MgScoreDispOff(lbl_1_bss_258C->player[(s16)i]->score);
+            }
+        }
+    }
+    if (frameNo > 180.0f) {
+        MgSeqModeNext();
+    }
 }
