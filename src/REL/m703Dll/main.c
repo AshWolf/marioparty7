@@ -929,7 +929,9 @@ void fn_1_42D4(s32 mdlId)
     Hu3DLLightStaticSet(mdlId, light, TRUE);
 }
 
-inline void fn_1_43A0(void)
+#pragma push
+#pragma auto_inline on
+void fn_1_43A0(void)
 {
     HuVecF pos = { 0.0f, 5000.0f, 0.0f };
     HuVecF dir = { -0.1f, -1.0f, -0.4f };
@@ -940,6 +942,7 @@ inline void fn_1_43A0(void)
     Hu3DGLightInfinitytSet(light);
     Hu3DGLightStaticSet(light, TRUE);
 }
+#pragma pop
 
 
 void fn_1_4454(OMOBJ *obj)
