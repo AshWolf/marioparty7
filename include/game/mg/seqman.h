@@ -75,6 +75,7 @@ s32 MgSeqTimerValueGet();
 void MgSeqRecordSet(int recordVal);
 u16 MgSeqStatGet();
 u16 MgSeqWinSet(s16 charNo1, s16 charNo2, s16 charNo3, s16 charNo4);
+void MgSeq8PWinSet(s16 charNo1, s16 charNo2, s16 charNo3, s16 charNo4, s16 charNo5, s16 charNo6, s16 charNo7, s16 charNo8);
 u16 MgSeqDrawSet();
 void MgSeqModeDelaySet(s16 mode, s16 delay);
 u32 MgSeqModeHookAdd(s16 mode, MGSEQ_FUNC func);

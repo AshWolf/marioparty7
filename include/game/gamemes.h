@@ -145,6 +145,7 @@ HUSPR_GROUPID MgScoreBoxCreateChar(s16 sizeX, s16 sizeY, s16 charNo);
 HUSPR_GROUPID MgScoreBoxCreateCharMulti(s16 sizeX, s16 sizeY, s16 charNum, u8 *charTbl);
 void MgScoreBoxKill(HUSPR_GROUPID gid);
 void MgScoreBoxColorSet(HUSPR_GROUPID gid, u8 r, u8 g, u8 b);
+void MgScoreBoxCharColorSet(HUSPR_GROUPID gid, s16 charNo);
 void MgScoreBoxTPLvlSet(HUSPR_GROUPID gid, float tpLvl);
 void MgScoreBoxPosSet(HUSPR_GROUPID gid, float posX, float posY);
 void MgScoreBoxDispSet(HUSPR_GROUPID gid, BOOL disp);

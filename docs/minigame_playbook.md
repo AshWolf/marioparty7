@@ -15,7 +15,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 5. `python3 tools/new_rel.py <Rel> "Minigame <name>"` (after a plain `ninja`, so the auto
    asm exists). Check its split plan, then `python3 configure.py && ninja`; the build must
    still say 130 OK with the new C files NonMatching (they link from asm).
-6. Decompile function by function (see "Workflow"), mark files Matching, `ninja`, commit
+6. Before writing code, run `tools/datamap.py` and look for repeated constants: if the REL
+   is several files, split it first (see "Compiler quirks"). Then decompile function by
+   function (see "Workflow"), mark files Matching, `ninja`, commit
    (stage `config/dll/rels/<Rel>` too: new_rel.py writes splits and symbol names there),
    push, add a row to `docs/minigame_log.md`, update this playbook.
 
@@ -31,6 +33,8 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   `python3 tools/casm.py <Rel> <file> <fn>`. Use this to write code; it is much shorter.
 - Data sections, target vs ours (offsets, sizes, bytes, relocs):
   `python3 tools/secdiff.py <Rel> <file> [.rodata .data .bss]`. Use before marking a file Matching.
+- Which rodata/data/bss each function uses (to find file boundaries):
+  `python3 tools/datamap.py <Rel> [file]`.
 - Quick check of many functions: loop fdiff and print OK/DIFF per function (fdiff ignores
   symbol names, so also run rel_report for wrong-variable references).
 - Make a local `git commit` (WIP) after every few matched functions. Never splice code with a
@@ -106,11 +110,38 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - .rodata order: file-scope `static const` tables are emitted where they are defined, between
   the literal pools of the functions around them. m705's tables sit between fn_1_3D8 and
   fn_1_3DC. Function-static tables also work for codegen but land in a different place.
-- Unsolved (m705): the target has a second, unpooled 10.0f for fn_1_2E70 and a zero word
-  after ObjectSetup's constants; MWCC pools literals across the whole file in every
-  experiment (data definitions, file-scope consts, inlines, int/double forms don't stop it).
-  Don't spend more time here unless a new idea comes up.
+- A REL is often several .c files, and each file has its own literal pool. Signs of a file
+  boundary: the same constant twice in .rodata (0.0f, the 0x43300000_80000000 magic, 10.0f),
+  a .data/.rodata object followed by padding to an 8-byte boundary, or strings/jump tables
+  that sit between defined .data objects. Map which rodata/data each function uses
+  (awk over the target .s), cut files where a duplicate constant starts a new pool, and give
+  each file its own .text/.rodata/.data range in splits.txt and its own Object in
+  configure.py. m707 is 6 files (main, camera, stage, ball, player, group); all .bss is in
+  main.c. m705's "unpooled 10.0f" and m785's leftovers are probably the same thing: re-split
+  them when there is time.
+- Shared types, macros, externs and prototypes for a split REL go in `include/REL/<Rel>.h`.
+- math.h's `sqrtf` has static 0.5/3.0 doubles that land in .rodata of every file that
+  includes math.h (most game headers do, via humath.h). If only one file's .rodata starts
+  with them, the other files must skip math.h: m707Dll.h defines `_MATH_H` plus M_PI/sin/cos
+  unless `M707DLL_MAIN` is defined (main.c defines it).
+- Within one file, .data is emitted in source order: a function's strings and jump tables
+  come right after it, so define each .data object just before the first function that
+  follows it in the target (use `extern` in the header for earlier users). Zero scalars go to
+  .bss; a zero aggregate (`HuVecF x = {0}`) stays in .data.
 - .bss is laid out in reverse declaration order.
+- `x * t / 2` gives `fmul 0.5` (`* 0.5f` written out reassociates differently).
+- A double constant like 0.9000000357627869 is a folded float*double: `1.2f * 0.75`.
+- Ternaries passed straight as call arguments become saved-register temps, evaluated last
+  argument first. Keep them inline; don't make them locals.
+- Block-scoped locals go below (lower addresses than) all function-level locals, in order of
+  appearance: use nested blocks to fix stack order. Declaration order sets the rest.
+- `theta += M_PI/2` and `theta = theta + M_PI/2` give different fadd operand order.
+- A macro argument that is a ternary is re-evaluated at each use (one saved reg each).
+- `a = b = 0` stores b first. An s16 return kept with `extsh` at store and each use: the
+  local is s32.
+- `frandmod(10) - 5 + tbl[i]` keeps that order; `frandmod(10) + tbl[i] - 5` reassociates.
+- Unsolved: `switch` whose empty cases compile to `cmpwi` with no `beq` (m707 fn_1_45AC), and
+  `add r0, r0, rX` operand order for `tbl[grp * 2 + side]` (m707 fn_1_79C).
 - Bitfields are MSB first: `extrwi rD, rS, n, b` reads bits starting at 32-b-n.
 
 ## Header notes

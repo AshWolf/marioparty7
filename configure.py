@@ -522,6 +522,23 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m707Dll",  # Minigame m707
+        objects=[
+            Object(NonMatching, "REL/m707Dll/main.c"),
+            Object(Matching, "REL/m707Dll/camera.c"),
+            Object(Matching, "REL/m707Dll/stage.c"),
+            Object(Matching, "REL/m707Dll/ball.c"),
+            Object(NonMatching, "REL/m707Dll/player.c"),
+            Object(Matching, "REL/m707Dll/group.c"),
+            Object(
+                Matching,
+                "REL/m707Dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
