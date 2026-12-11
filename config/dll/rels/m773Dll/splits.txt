@@ -2,6 +2,49 @@ Sections:
 	.text       type:code align:4
 	.ctors      type:rodata align:4
 	.dtors      type:rodata align:4
-	.rodata     type:rodata align:8
+	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m773Dll/main.c:
+	.text       start:0x000000A0 end:0x00000E8C
+	.rodata     start:0x00000000 end:0x00000068
+	.data       start:0x00000000 end:0x00000100
+	.bss        start:0x00000000 end:0x00000070
+
+REL/m773Dll/b.c:
+	.text       start:0x00000E8C end:0x00006BD8
+	.rodata     start:0x00000068 end:0x00000140
+	.data       start:0x00000100 end:0x00000110
+	.bss        start:0x00000070 end:0x00000308
+
+REL/m773Dll/c.c:
+	.text       start:0x00006BD8 end:0x0000929C
+	.rodata     start:0x00000140 end:0x00000298
+	.data       start:0x00000110 end:0x0000026C
+	.bss        start:0x00000308 end:0x00000340
+
+REL/m773Dll/d.c:
+	.text       start:0x0000929C end:0x0000C158
+	.rodata     start:0x00000298 end:0x000003C0
+	.data       start:0x0000026C end:0x00000530
+	.bss        start:0x00000340 end:0x00000558
+
+REL/m773Dll/e.c:
+	.text       start:0x0000C158 end:0x0000D164
+	.rodata     start:0x000003C0 end:0x00000450
+	.data       start:0x00000530 end:0x00000540
+	.bss        start:0x00000558 end:0x00000560
+
+REL/m773Dll/f.c:
+	.text       start:0x0000D164 end:0x0000F0EC
+	.rodata     start:0x00000450 end:0x000004A0
+	.data       start:0x00000540 end:0x00000558
+	.bss        start:0x00000560 end:0x00000564
+
+REL/m773Dll/runtime.c:
+	.text       start:0x0000F0EC end:0x0000FB30
+	.rodata     start:0x000004A0 end:0x000004B8
