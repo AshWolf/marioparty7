@@ -32,7 +32,9 @@ struct M714_PLAYER_s {
     u32 unk74; // 0x74
     u32 unk78; // 0x78
     s16 unk7C; // 0x7C
-    u8 unk7E[0x12];
+    s16 unk7E; // 0x7E
+    HuVecF unk80; // 0x80
+    float unk8C; // 0x8C
     s16 unk90; // 0x90
     s16 unk92; // 0x92
     s32 unk94; // 0x94
@@ -214,6 +216,7 @@ void fn_1_6660(OMOBJ *obj);
 void fn_1_A9A8(s16 mode, s16 no);
 void fn_1_A770(OMOBJ *obj);
 void fn_1_B320(OMOBJ *obj);
+void fn_1_BC50(OMOBJ *obj);
 
 #pragma auto_inline on
 float fn_1_380(float angle)
@@ -1999,4 +2002,180 @@ void fn_1_A770(OMOBJ *obj)
         }
     }
     fn_1_140(obj, fn_1_B320);
+}
+
+static inline void fn_1_B320Nearest(M714_PLAYER *player)
+{
+    float dist;
+    float minDist;
+    HuVecF pos;
+    s32 i;
+
+    minDist = 100000000.0f;
+    pos = player->unkA4;
+    for (i = 0; i < lbl_1_bss_48D4; i++) {
+        dist = (lbl_1_bss_467C[i].x - pos.x) * (lbl_1_bss_467C[i].x - pos.x) + (lbl_1_bss_467C[i].z - pos.z) * (lbl_1_bss_467C[i].z - pos.z);
+        if (dist < minDist) {
+            minDist = dist;
+            player->unkD8 = i;
+        }
+    }
+}
+
+void fn_1_B320(OMOBJ *obj)
+{
+    M714_PLAYER *player = obj->data;
+    HuVecF actorPos;
+    HuVecF vel;
+    HuVecF vel2;
+    float t;
+    float ofs;
+    s32 i;
+
+    if (MgSeqModeGet() == 2 && MgSeqFrameNoGet() == 5) {
+        lbl_1_data_30[player->no][1] = fn_1_3D4(1, &player->unkA4, lbl_1_rodata_64[player->no]);
+        lbl_1_data_50[player->no] = 1;
+    }
+    if (MgSeqModeGet() < 5) {
+        if (player->unk7C == 0) {
+            fn_1_7D20(player, 2);
+            if ((u32)player->unkD8 == lbl_1_bss_48D4 % lbl_1_bss_48D4) {
+                player->unk7C = 1;
+                MgActorPosGet(player->actor, &actorPos);
+                player->unk80 = actorPos;
+                player->unk8C = player->unk98;
+                player->unk7E = 60;
+            }
+        }
+        else {
+            if (player->unk7E >= 0) {
+                t = (float)player->unk7E * (float)player->unk7E / 3600.0f;
+                ofs = 500.0f * t * (1.0f - t);
+                player->unkA4.x = lbl_1_bss_4584[player->no].x + t * (player->unk80.x - lbl_1_bss_4584[player->no].x);
+                player->unkA4.z = lbl_1_bss_4584[player->no].z + t * (player->unk80.z - lbl_1_bss_4584[player->no].z) - ofs;
+                player->unkA4.y = 1.0f + lbl_1_bss_4584[player->no].y;
+                player->unk98 = player->unk9C = lbl_1_bss_4574[player->no] + t * fn_1_380(player->unk8C - lbl_1_bss_4574[player->no]);
+                MgActorRotYSet(player->actor, 90.0 - 180.0f * player->unk98 / M_PI);
+                MgActorPosSetRaw(player->actor, &player->unkA4);
+                player->unkBC = 38.0f * player->unk7E / 60.0f;
+                if (player->unk7E < 16) {
+                    lbl_1_bss_50[player->unk2]->unk20 /= 1.5f;
+                }
+                player->unk7E--;
+            }
+            else {
+                lbl_1_bss_50[player->unk2]->unk20 = lbl_1_bss_50[player->unk2]->unk1C = 0.0f;
+                player->unk7C = 2;
+                MgActorGravitySet(player->actor, 150.0f);
+                player->unk98 = player->unk9C = lbl_1_bss_4574[player->no];
+                MgActorRotYSet(player->actor, 90.0 - 180.0f * player->unk98 / M_PI);
+                vel.x = vel.y = vel.z = 0.0f;
+                MgActorVelSet(player->actor, &vel);
+                player->actor->push.x = player->actor->push.y = player->actor->push.x = 0.0f;
+                player->unkA0 = 0.0f;
+                player->unkB0 = 0.0f;
+                player->unkB4 = 0.0f;
+                player->unkB8 = 0.0f;
+                player->unkBC = 0.0f;
+            }
+            fn_1_7408(player);
+        }
+    }
+    if (MgSeqModeGet() == 5) {
+        MgActorGravitySet(player->actor, 150.0f);
+        vel2.x = vel2.y = vel2.z = 0.0f;
+        MgActorVelSet(player->actor, &vel2);
+        player->actor->push.x = player->actor->push.y = player->actor->push.x = 0.0f;
+        player->unk98 = player->unk9C = lbl_1_bss_4574[player->no];
+        MgActorRotYSet(player->actor, 90.0 - 180.0f * player->unk98 / M_PI);
+        fn_1_B320Nearest(player);
+        player->unkD8 = (lbl_1_bss_48D4 + player->unkD8 + 2) % (u32)lbl_1_bss_48D4;
+        player->unkA0 = 0.0f;
+        player->unkB0 = 0.0f;
+        player->unkB4 = 0.0f;
+        player->unkB8 = 0.0f;
+        fn_1_7408(player);
+        player->unkD4 = 0;
+        fn_1_140(obj, fn_1_BC50);
+        return;
+    }
+}
+
+void fn_1_BC50(OMOBJ *obj)
+{
+    M714_PLAYER *player = obj->data;
+    s32 seNo;
+    s32 i;
+
+    player->unkD4++;
+    if (MgSeqModeGet() >= 7) {
+        if (lbl_1_bss_48 == -1) {
+            fn_1_7D20(player, 3);
+        }
+        else {
+            if (MgSeqModeGet() == 7 && MgSeqFrameNoGet() == 60) {
+                MgPlayerDespawnSet(player->actor);
+                seNo = lbl_1_data_30[player->no][lbl_1_data_50[player->no]];
+                HuAudFXStop(seNo);
+                for (i = 0; i < 10; i++) {
+                    Hu3DModelAttrSet(player->unk10[i], 1);
+                }
+                for (i = 0; i < 15; i++) {
+                    Hu3DModelAttrSet(player->unk24[i], 1);
+                    Hu3DModelAttrSet(player->unk42[i], 1);
+                }
+            }
+            if (MgSeqModeGet() == 7 && MgSeqFrameNoGet() <= 60) {
+                fn_1_7D20(player, 3);
+            }
+        }
+    }
+    else if (MgSeqModeGet() == 6) {
+        fn_1_7D20(player, 3);
+    }
+    else if (MgSeqModeGet() == 5) {
+        if ((u32)player->unkD8 == lbl_1_bss_48D4 / 3) {
+            if (player->unk74 == 0) {
+                player->unk74++;
+            }
+            else if (player->unk74 == 2) {
+                player->unk74--;
+            }
+        }
+        if ((u32)player->unkD8 == lbl_1_bss_48D4 * 2 / 3) {
+            if (player->unk74 == 1) {
+                player->unk74++;
+            }
+            else if (player->unk74 == 0) {
+                player->unk74--;
+            }
+        }
+        if ((u32)player->unkD8 >= (lbl_1_bss_48D4 + 1) % lbl_1_bss_48D4 && (u32)player->unkD8 <= (lbl_1_bss_48D4 + 3) % lbl_1_bss_48D4
+            && player->unkA4.x < lbl_1_bss_4584[0].x) {
+            if (player->unk74 == 2) {
+                player->unk74++;
+                if (player->unk74 == 3) {
+                    player->unk70++;
+                    player->unk74 = 0;
+                    player->unk78 = 15;
+                    if (player->no == 0 || player->no == 2) {
+                        HuAudFXPlayVolPan(0x574, 127, 64);
+                    }
+                    else {
+                        HuAudFXPlayVolPan(0x575, 127, 64);
+                    }
+                }
+            }
+            else if (player->unk74 == 1) {
+                player->unk74--;
+            }
+        }
+        fn_1_7D20(player, lbl_1_bss_50[player->unk2]->type);
+        if (player->unkEC != 0) {
+            player->unkEC--;
+        }
+        if (player->unkF0 != 0) {
+            player->unkF0--;
+        }
+    }
 }
