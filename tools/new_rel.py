@@ -230,7 +230,13 @@ def main():
             plan[sec] = (plan[sec][0], int(m.group(1), 16))
 
     # 4. Write everything.
-    paths = {"executor": "REL/executor.c", "runtime": f"REL/{rel}/runtime.c"}
+    # Executor variant: executor_b keeps the table pointer in r0 (`addi r0, r3, _ctors@l`).
+    ex_name = "REL/executor.c"
+    for f in asm_dir.rglob("*.s"):
+        if "_ctors@l" in (t := f.read_text()) and "addi r0, r3, _ctors@l" in t:
+            ex_name = "REL/executor_b.c"
+            break
+    paths = {"executor": ex_name, "runtime": f"REL/{rel}/runtime.c"}
     for u in c_units:
         paths[u[0]] = f"REL/{rel}/{u[0]}.c"
     out = ["Sections:",

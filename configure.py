@@ -638,6 +638,23 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m710Dll",  # Minigame m710
+        objects=[
+            Object(NonMatching, "REL/m710Dll/main.c"),
+            Object(NonMatching, "REL/m710Dll/group.c"),
+            Object(NonMatching, "REL/m710Dll/effect.c"),
+            Object(NonMatching, "REL/m710Dll/sub.c"),
+            Object(NonMatching, "REL/m710Dll/stage.c"),
+            Object(NonMatching, "REL/m710Dll/prop.c"),
+            Object(
+                Matching,
+                "REL/m710Dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
