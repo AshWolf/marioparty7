@@ -48,6 +48,8 @@ def as_bytes(items):
         if k == "string":
             b += bytes(v.strip('"'), "latin1").decode("unicode_escape").encode("latin1") + b"\0"
         elif k == "4byte":
+            if not v.startswith("0x"):
+                return None
             b += int(v, 16).to_bytes(4, "big")
         elif k == "2byte":
             b += int(v, 16).to_bytes(2, "big")
@@ -59,7 +61,7 @@ def as_bytes(items):
 
 
 def cstr(bs):
-    return bs.decode("latin1").replace("\\", "\\\\").replace('"', '\\"')
+    return bs.decode("latin1").replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
 
 
 def main():
@@ -71,10 +73,13 @@ def main():
             if m and m.group(1) not in over:
                 over[m.group(1)] = line
     for name, items in objects(rel, unit):
+        if name.startswith("jumptable_"):
+            print(f"/* {name}: emitted by the switch in {items[0][1].split(',')[0]}; data after it goes after that function */")
+            continue
         if name in over:
             print(over[name].replace("\\n", "\n"))
             continue
-        if items and all(k == "4byte" and v.startswith("lbl_") for k, v in items):
+        if items and all(k == "4byte" and v.startswith("lbl_1_data") for k, v in items):
             if len(items) == 1:
                 print(f"char *{name} = {items[0][1]};")
             else:
@@ -83,7 +88,7 @@ def main():
         b = as_bytes(items)
         if b and b[0] and b"\0" in b:
             s = b[: b.index(b"\0")]
-            if all(32 <= c < 127 for c in s) and not any(b[len(s):]):
+            if all(32 <= c < 127 or c == 10 for c in s) and not any(b[len(s):]):
                 print(f'char {name}[] = "{cstr(s)}";')
                 continue
         print(f"/* TODO {name}: {' '.join(v for _, v in items)} */")

@@ -178,7 +178,9 @@ struct M787_WORK_s {
     s8 cur; // 0x2
     s8 flag3; // 0x3
     s8 flag4; // 0x4
-    u8 unk5[0x7];
+    u8 unk5[0x1];
+    s16 blockNum; // 0x6
+    u8 unk8[0x4];
     s16 winId; // 0xC
     s16 scoreBox; // 0xE
     MGSCORE* score; // 0x10
@@ -284,6 +286,15 @@ void HuSprTexLoad(ANIMDATA *anim, s16 bmpNo, s16 texMapId, GXTexWrapMode wrapS, 
 extern s32 lbl_1_bss_4;
 extern u32 lbl_1_data_104[];
 void fn_1_93EC(void);
+extern s32 lbl_1_bss_8[240][10];
+extern char lbl_1_data_2DC[];
+extern char lbl_1_data_314[];
+extern char lbl_1_data_34C[];
+extern char lbl_1_data_384[];
+extern char lbl_1_data_3BC[];
+extern char lbl_1_data_3F4[];
+extern char lbl_1_data_43C[];
+extern char lbl_1_data_466[];
 
 void fn_1_A0(void)
 {
@@ -1994,4 +2005,177 @@ void fn_1_74D4(void)
         }
     }
     fn_1_93EC();
+}
+
+void fn_1_7678(void)
+{
+    s32 row;
+    s32 col;
+    s32 lastCol = 0;
+    s32 lastRow = 0;
+    s32 count = 0;
+    for (row = 0; row < lbl_1_bss_4; row++) {
+        for (col = 0; col < 10; col++) {
+            if (lbl_1_bss_8[row][col] == 0) {
+                lastCol = col;
+                lastRow = row;
+                count++;
+            }
+        }
+        if (count == 0 || count == 1) {
+            switch (count) {
+                case 0:
+                    count = abs(frandmod(8));
+                    lbl_1_bss_8[row][count] = 0;
+                    lbl_1_bss_8[row][count + 1] = 0;
+                    lbl_1_bss_258C->blockNum -= 2;
+                    OSReport(lbl_1_data_2DC, count, row + 1);
+                    break;
+                case 1:
+                    count = (lastCol == 0) ? lastCol + 1 : lastCol - 1;
+                    lbl_1_bss_8[row][count] = 0;
+                    lbl_1_bss_258C->blockNum -= 1;
+                    OSReport(lbl_1_data_314, count, row + 1);
+                    break;
+            }
+        }
+        lastCol = 0;
+        lastRow = 0;
+        count = 0;
+    }
+}
+
+void fn_1_7838(void)
+{
+    s32 lastCol = 0;
+    s32 lastRow = 0;
+    s32 count = 0;
+    s32 row;
+    s32 col;
+    for (row = 0; row < lbl_1_bss_4; row++) {
+        for (col = 0; col < 10; col++) {
+            if (col - 1 >= 0 && col + 1 <= 9 && count >= 0) {
+                if (lbl_1_bss_8[row][col - 1] == 1 && lbl_1_bss_8[row][col] == 0 && lbl_1_bss_8[row][col + 1] == 1) {
+                    lastCol = col;
+                    lastRow = row;
+                    count++;
+                }
+                else if ((lbl_1_bss_8[row][col - 1] == 0 && lbl_1_bss_8[row][col] == 0) || (lbl_1_bss_8[row][col + 1] == 0 && lbl_1_bss_8[row][col] == 0)) {
+                    count = -1;
+                    break;
+                }
+            }
+        }
+        if (count > 0) {
+            lbl_1_bss_8[row][lastCol + 1] = 0;
+            lbl_1_bss_258C->blockNum -= 1;
+            OSReport(lbl_1_data_34C, lastCol + 1, row + 1);
+        }
+        lastCol = 0;
+        lastRow = 0;
+        count = 0;
+    }
+}
+
+void fn_1_7A50(void)
+{
+    s32 row;
+    s32 col;
+    for (row = 0; row < lbl_1_bss_4; row++) {
+        for (col = 0; col < 10; col++) {
+            if (col >= 3 && lbl_1_bss_8[row][col - 3] == 1 && lbl_1_bss_8[row][col - 2] == 1 && lbl_1_bss_8[row][col - 1] == 1 && lbl_1_bss_8[row][col] == 1) {
+                lbl_1_bss_8[row][col] = 0;
+                lbl_1_bss_258C->blockNum -= 1;
+                OSReport(lbl_1_data_384, col + 1, row + 1);
+            }
+        }
+    }
+}
+
+void fn_1_7BA4(void)
+{
+    s32 col;
+    s32 row;
+    for (col = 0; col < 10; col++) {
+        for (row = 0; row < lbl_1_bss_4; row++) {
+            if (row >= 3 && lbl_1_bss_8[row - 3][col] == 1 && lbl_1_bss_8[row - 2][col] == 1 && lbl_1_bss_8[row - 1][col] == 1 && lbl_1_bss_8[row][col] == 1) {
+                lbl_1_bss_8[row][col] = 0;
+                lbl_1_bss_258C->blockNum -= 1;
+                OSReport(lbl_1_data_3BC, col + 1, row + 1);
+            }
+        }
+    }
+}
+
+s32 fn_1_7CF8(void)
+{
+    s32 col;
+    s32 left;
+    s32 row;
+    s32 right;
+    float pctL;
+    float pctR;
+    right = 0;
+    left = 0;
+    pctL = 0.0f;
+    pctR = 0.0f;
+    for (col = 0; col < 10; col++) {
+        for (row = 0; row < lbl_1_bss_4; row++) {
+            if (lbl_1_bss_8[row][col] != 0) {
+                if (col < 5) {
+                    left++;
+                }
+                else if (col >= 5) {
+                    right++;
+                }
+            }
+        }
+    }
+    pctL = 100.0f * (left / lbl_1_bss_258C->blockNum);
+    pctR = 100.0f * (right / lbl_1_bss_258C->blockNum);
+    OSReport(lbl_1_data_3F4, left, right, lbl_1_bss_258C->blockNum);
+    OSReport(lbl_1_data_43C, pctL, pctR);
+    if (pctR >= 40.0f && pctR <= 60.0f) {
+        return 0;
+    }
+    if ((float)left / (lbl_1_bss_258C->blockNum / 10) >= 4.0f && (float)left / (lbl_1_bss_258C->blockNum / 10) <= 6.0f) {
+        return 0;
+    }
+    return 1;
+}
+
+void fn_1_8014(void)
+{
+    s8 found = 0;
+    s32 col;
+    s32 row;
+    s32 pick;
+    for (col = 0; col < 10; col++, found = 0) {
+        for (row = 0; row < lbl_1_bss_4; row++) {
+            if (lbl_1_bss_8[row][col] != 0) {
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            pick = abs(frandmod((s32)(lbl_1_bss_4 / 1.5f) - 11)) + 10;
+            lbl_1_bss_8[pick][col] = 1;
+            lbl_1_bss_258C->blockNum += 1;
+            OSReport(lbl_1_data_466, col, pick);
+        }
+    }
+    for (col = 4; col <= 5; col++, found = 0) {
+        for (row = 10; row < 20; row++) {
+            if (lbl_1_bss_8[row][col] != 0) {
+                found = 1;
+                break;
+            }
+        }
+        if (!found) {
+            pick = abs(frandmod(10)) + 10;
+            lbl_1_bss_8[pick][col] = 1;
+            lbl_1_bss_258C->blockNum += 1;
+            OSReport(lbl_1_data_466, col, pick);
+        }
+    }
 }
