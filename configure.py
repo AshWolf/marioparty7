@@ -848,7 +848,7 @@ config.libs = [
         "m714dll",  # Minigame m714
         objects=[
             Object(Matching, "REL/m714dll/main.c"),
-            Object(NonMatching, "REL/m714dll/game.c"),
+            Object(Matching, "REL/m714dll/game.c"),
             Object(
                 Matching,
                 "REL/m714dll/runtime.c",

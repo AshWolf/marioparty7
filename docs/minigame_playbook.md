@@ -45,6 +45,10 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   `python3 tools/secdiff.py <Rel> <file> [.rodata .data .bss]`. Use before marking a file Matching.
 - Which rodata/data/bss each function uses (to find file boundaries):
   `python3 tools/datamap.py <Rel> [file]`.
+- Whole .data as C, in target order: `python3 tools/datagen.py <Rel> <file> [--over f.c]`.
+  It writes strings and pointer tables itself; give tables of numbers in the --over file
+  (one line per object, `\n` inside a line adds unreferenced padding objects after it).
+  m714's 112 .data objects came out matching on the first build with all data named.
 - Quick check of many functions: `python3 tools/fchk.py <Rel> <file> [fn ...]` rebuilds
   the .o, then prints OK/DIFF per function (fdiff alone does NOT rebuild: run ninja first).
   Since m758, fdiff compares branch distances (`.L+N`) and bss/function names, so a branch to
@@ -423,6 +427,19 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - strs.py prints a newline as `\\n`; the bytes (0a) decide, so write `\n` in C.
 - Filtering casm output with grep: filter only stack save/restore lines, or you hide real
   stores (`stw` to work fields) and chase phantom diffs.
+
+- m714 (all from one big game.c, 54 functions):
+  - Wrapping index `(count + idx + K) % (u32)count` with idx and count s32 gives
+    `lwz count; lwz idx; addi; add; divwu`; other forms get reassociated.
+  - Inlined locals sit below the caller's own locals, and a later inline's locals sit below
+    an earlier one's. A stack Vec that sits lowest is a sign the code was in an inline.
+  - An atan2 result that goes through two return copies came from two nested inlines.
+  - `(expr) / 2.0` gives `fmul expr, 0.5` with expr first; `* 0.5` doesn't.
+  - A string passed as `la lbl_1_data_X` must be declared `char X[]`, not `char *`
+    (a pointer adds an lwz). A single `lwz lbl_1_data_X` is a `char *` object.
+  - Each branch of an if/else that ends with a mode switch (`fn_1_140`) may need its own
+    `return;`. A store of 0 to `a` then `b` with one constant load is `b = a = 0.0f`.
+  - Unused locals still get their stores at -O0 (a charNo stored to the stack and never read).
 
 ## Optimized files (-O4,p)
 
