@@ -5,3 +5,69 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m764dll/main.c:
+	.text       start:0x000000A0 end:0x000009B4
+	.rodata     start:0x00000000 end:0x00000038
+	.data       start:0x00000000 end:0x00000030
+	.bss        start:0x00000000 end:0x00000010
+
+REL/m764dll/hit.c:
+	.text       start:0x000009B4 end:0x00001AA0
+	.rodata     start:0x00000038 end:0x000000B8
+	.data       start:0x00000030 end:0x00000070
+	.bss        start:0x00000010 end:0x00000018
+
+REL/m764dll/effect.c:
+	.text       start:0x00001AA0 end:0x00004238
+	.rodata     start:0x000000B8 end:0x000001A8
+	.data       start:0x00000070 end:0x000000B0
+	.bss        start:0x00000018 end:0x00000718
+
+REL/m764dll/stage.c:
+	.text       start:0x00004238 end:0x000047D4
+	.rodata     start:0x000001A8 end:0x000001C0
+	.data       start:0x000000B0 end:0x000000D0
+
+REL/m764dll/camera.c:
+	.text       start:0x000047D4 end:0x00005C8C
+	.rodata     start:0x000001C0 end:0x00000238
+	.data       start:0x000000D0 end:0x00000118
+
+REL/m764dll/player.c:
+	.text       start:0x00005C8C end:0x00006AA8
+	.rodata     start:0x00000238 end:0x000002B0
+	.data       start:0x00000118 end:0x00000138
+
+REL/m764dll/chara.c:
+	.text       start:0x00006AA8 end:0x00007F2C
+	.rodata     start:0x000002B0 end:0x00000310
+	.data       start:0x00000138 end:0x000002A8
+
+REL/m764dll/cpu.c:
+	.text       start:0x00007F2C end:0x0000BC64
+	.rodata     start:0x00000310 end:0x00000580
+	.data       start:0x000002A8 end:0x000002E0
+
+REL/m764dll/object.c:
+	.text       start:0x0000BC64 end:0x0000BE28
+	.rodata     start:0x00000580 end:0x00000590
+	.data       start:0x000002E0 end:0x00000368
+
+REL/m764dll/intro.c:
+	.text       start:0x0000BE28 end:0x0000C710
+	.rodata     start:0x00000590 end:0x00000668
+	.bss        start:0x00000718 end:0x00000738
+
+REL/m764dll/result.c:
+	.text       start:0x0000C710 end:0x0000D648
+	.rodata     start:0x00000668 end:0x00000740
+	.data       start:0x00000368 end:0x00000378
+	.bss        start:0x00000738 end:0x00000758
+
+REL/m764dll/runtime.c:
+	.text       start:0x0000D648 end:0x0000E08C
+	.rodata     start:0x00000740 end:0x00000758

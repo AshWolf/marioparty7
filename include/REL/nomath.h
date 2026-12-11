@@ -10,6 +10,7 @@ double sin(double x);
 double cos(double x);
 double atan2(double y, double x);
 double acos(double x);
+double fmod(double x, double y);
 
 static inline double fabs(double x)
 {
@@ -29,4 +30,9 @@ static inline float sqrtf(float x)
     }
     return x;
 }
+static inline float fmodf(float x, float m)
+{
+    return (float)fmod((double)x, (double)m);
+}
+
 #endif

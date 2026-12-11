@@ -869,6 +869,28 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m764dll",  # Minigame m764
+        objects=[
+            Object(Matching, "REL/m764dll/main.c"),
+            Object(Matching, "REL/m764dll/hit.c"),
+            Object(NonMatching, "REL/m764dll/effect.c"),
+            Object(Matching, "REL/m764dll/stage.c"),
+            Object(Matching, "REL/m764dll/camera.c"),
+            Object(NonMatching, "REL/m764dll/player.c"),
+            Object(NonMatching, "REL/m764dll/chara.c"),
+            Object(NonMatching, "REL/m764dll/cpu.c"),
+            Object(Matching, "REL/m764dll/object.c"),
+            Object(Matching, "REL/m764dll/intro.c"),
+            Object(Matching, "REL/m764dll/result.c"),
+            Object(
+                Matching,
+                "REL/m764dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
