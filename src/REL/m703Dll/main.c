@@ -141,6 +141,8 @@ extern M703_UNKB90 lbl_1_bss_B90[4];
 extern M703_MODEL lbl_1_bss_BF0;
 extern s16 lbl_1_bss_48[0x44];
 extern char lbl_1_data_1B8[];
+extern unsigned int lbl_1_data_1BC[];
+extern MGPLAYER_MODE_FUNC lbl_1_data_1FC[];
 extern HuVecF lbl_1_data_74[4];
 extern HuVecF lbl_1_data_A4[4];
 extern s32 lbl_1_data_14C;
@@ -917,6 +919,8 @@ void fn_1_3C74(void)
     HuAudFXPitchSet(lbl_1_bss_D0[6].unk1C, lbl_1_bss_D0[6].unk20);
 }
 
+#pragma push
+#pragma auto_inline on
 void fn_1_42D4(s32 mdlId)
 {
     HuVecF pos = { 500.0f, 0.0f, -500.0f };
@@ -928,6 +932,7 @@ void fn_1_42D4(s32 mdlId)
     Hu3DLLightInfinitytSet(mdlId, light);
     Hu3DLLightStaticSet(mdlId, light, TRUE);
 }
+#pragma pop
 
 #pragma push
 #pragma auto_inline on
@@ -1127,4 +1132,183 @@ void fn_1_4454(OMOBJ *obj)
     }
     MgActorColMapInit(lbl_1_bss_48, 0x43, 0x80);
     obj->objFunc = fn_1_26D8;
+}
+
+void fn_1_570C(OMOBJ *obj)
+{
+    M703_PLAYER *work;
+    s16 pattern;
+    MGACTOR_PARAM param;
+
+    work = obj->data;
+    memset(work, 0, sizeof(M703_PLAYER));
+    work->no = obj->work[0];
+    work->unk4 = GwPlayerConf[work->no].grpNo;
+    work->charNo = GwPlayerConf[work->no].charNo;
+    work->unkC = GwPlayerConf[work->no].padNo;
+    param.height = 150.0f;
+    param.radius = 50.0f;
+    param.param = work->no;
+    param.type = 0;
+    param.attr = 0;
+    param.correctHookParam = 0;
+    param.narrowHook = NULL;
+    param.correctHook = NULL;
+    lbl_1_bss_C28[work->no] = MgPlayerCreate(work->no, &param, 4, 1, 0xFFFFFFE3, lbl_1_data_1BC);
+    work->mdlId = obj->mdlId[0] = lbl_1_bss_C28[work->no]->actor->mdlId;
+    CharEffectLayerSet(2);
+    MgPlayerModeFuncSet(lbl_1_bss_C28[work->no], lbl_1_data_1FC);
+    {
+        s32 posX[4] = { -300, -100, 100, 300 };
+        s32 posZ[4] = { 1050, 1050, 1050, 1050 };
+        lbl_1_bss_C28[work->no]->actor->pos.x = posX[work->no];
+        lbl_1_bss_C28[work->no]->actor->pos.y = 0.0f;
+        lbl_1_bss_C28[work->no]->actor->pos.z = posZ[work->no];
+    }
+    MgActorRotYSet(lbl_1_bss_C28[work->no]->actor, 180.0f);
+    Hu3DModelLayerSet(obj->mdlId[0], 0);
+    Hu3DModelShadowSet(obj->mdlId[0]);
+    fn_1_42D4(obj->mdlId[0]);
+    work->unk24 = 0;
+    work->unk2C = 0;
+    work->unk14 = 0;
+    work->unk18 = 0;
+    work->unk1C = 0;
+    work->unk20 = 60;
+    work->unk6C = 2000.0f;
+    work->unk64 = GwPlayerConf[work->no].type;
+    work->unk68 = GwPlayerConf[work->no].comDif;
+    work->unkA0 = work->unkA2 = 0;
+    work->unkA4 = 0;
+    switch (work->unk68) {
+        case 0:
+            work->unkA8 = 90;
+            work->unkAA = 180;
+            break;
+        case 1:
+            work->unkA8 = 60;
+            work->unkAA = 60;
+            break;
+        case 2:
+            work->unkA8 = 60;
+            work->unkAA = 45;
+            break;
+        case 3:
+            work->unkA8 = 60;
+            work->unkAA = 30;
+            break;
+    }
+    switch (work->unk68) {
+        case 0: {
+            float r = 120.0f * frandf() - 60.0f;
+            work->unk70 = 250.0f + r;
+            if (frandmod(3) == 0) {
+                pattern = 1;
+            }
+            else {
+                pattern = 0;
+            }
+            break;
+        }
+        case 1: {
+            float r = 200.0f * frandf() - 100.0f;
+            work->unk70 = 450.0f + r;
+            switch (frandmod(6)) {
+                case 0:
+                case 1:
+                    pattern = 0;
+                    break;
+                case 2:
+                case 3:
+                case 4:
+                    pattern = 1;
+                    break;
+                case 5:
+                    pattern = 2;
+                    break;
+            }
+            break;
+        }
+        case 2: {
+            float r = 200.0f * frandf() - 100.0f;
+            work->unk70 = 650.0f + r;
+            switch (frandmod(6)) {
+                case 0:
+                case 1:
+                    pattern = 1;
+                    break;
+                case 2:
+                case 3:
+                case 4:
+                    pattern = 2;
+                    break;
+                case 5:
+                    pattern = 3;
+                    break;
+            }
+            break;
+        }
+        case 3: {
+            float r = 200.0f * frandf() - 100.0f;
+            work->unk70 = 900.0f + r;
+            if (frandmod(2) == 0) {
+                pattern = 2;
+            }
+            else {
+                pattern = 3;
+            }
+            break;
+        }
+    }
+    switch (pattern) {
+        case 0:
+            work->unk74 = 200.0f + 120.0f * frandf();
+            work->unk78 = 20.0f;
+            work->unk7C = 250.0f;
+            work->unk80 = 250.0f;
+            work->unk84 = 250.0f;
+            work->unk88 = 250.0f;
+            work->unk8C[0] = 10.0f;
+            work->unk8C[1] = 10.0f;
+            work->unk8C[2] = 10.0f;
+            work->unk8C[3] = 10.0f;
+            break;
+        case 1:
+            work->unk74 = 200.0f + 80.0f * frandf();
+            work->unk78 = 30.0f;
+            work->unk7C = 210.0f;
+            work->unk80 = 210.0f;
+            work->unk84 = 250.0f;
+            work->unk88 = 250.0f;
+            work->unk8C[0] = 8.0f;
+            work->unk8C[1] = 8.0f;
+            work->unk8C[2] = 10.0f;
+            work->unk8C[3] = 10.0f;
+            break;
+        case 2:
+            work->unk74 = 200.0f + 35.0f * frandf();
+            work->unk78 = 30.0f;
+            work->unk7C = 100.0f;
+            work->unk80 = 210.0f;
+            work->unk84 = 210.0f;
+            work->unk88 = 250.0f;
+            work->unk8C[0] = 3.0f;
+            work->unk8C[1] = 8.0f;
+            work->unk8C[2] = 8.0f;
+            work->unk8C[3] = 10.0f;
+            break;
+        case 3:
+            work->unk74 = 200.0f;
+            work->unk78 = 60.0f;
+            work->unk7C = 100.0f;
+            work->unk80 = 190.0f;
+            work->unk84 = 210.0f;
+            work->unk88 = 250.0f;
+            work->unk8C[0] = 3.0f;
+            work->unk8C[1] = 6.0f;
+            work->unk8C[2] = 8.0f;
+            work->unk8C[3] = 10.0f;
+            break;
+    }
+    obj->objFunc = fn_1_104C;
 }
