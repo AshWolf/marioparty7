@@ -507,6 +507,20 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   (uninitialized registers read, a loop that breaks without storing, m764 fn_1_7340). It is
   a compiler artifact of some inline we can't reproduce cheaply.
 
+- (m773) `-inline auto` file: a caller that keeps a big helper as a `bl` while smaller ones
+  inline needs `#pragma dont_inline on` / `#pragma dont_inline reset` around that caller only.
+- (m773) Vector set through a pointer temp (`addi r29,r31,0x1c` then `stfs` to 8/4/0):
+  `vec = &item->rot; vec->x = vec->y = vec->z = 0.0f;` (stores run z,y,x; `vec->x = vec->z = 0;
+  vec->y = c;` gives z,x,y). A clamp whose constant sits in f31 is a float local
+  (`max = 66.6f; if (v > max) v = max;`).
+- (m773) A float compare with no `cror` where you expected `<=`/`>=`: the source breaks out
+  (`if (a > b) break;` then the body), not `if (a <= b) {...}`.
+- (m773) A register that is lower than all inlined temps (sound id `li r18,0x747`) is a
+  compiler temp: write the ternary inline (`HuAudFXPlay(x < 0.0 ? 0x747 : 0x748)`).
+- (m773) An inlined finder whose result is parked on the stack, with each later loop in fresh
+  registers: put each loop's work/item/i in its own `{ }` block.
+- tools/casmc.sh now keeps body stack loads (old grep hid `lwz rX,0x2c(r1)` lines).
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters

@@ -311,6 +311,8 @@ typedef struct M773PlayerWork_s {
 } M773_PLAYERWORK;
 
 void fn_1_6CF8(OMOBJ *obj);
+void fn_1_6DEC(M773_PLAYER *player);
+void fn_1_7FF8(M773_PLAYER *player, s32 motNo, float speed);
 void fn_1_6D48(OMOBJ *obj);
 void fn_1_6EFC(OMOBJ *obj);
 void fn_1_72EC(OMOBJ *obj);
@@ -339,11 +341,11 @@ void fn_1_4C54(s32 seNo, s32 id, HuVecF *pos, s32 a, s32 b);
 void fn_1_6BD8(OMOBJMAN *objman);
 void fn_1_6CD4(void);
 
-/* d.c (more) */
+/* stageobj.c (more) */
 void fn_1_929C(OMOBJMAN *objman);
 void fn_1_9384(void);
 
-/* d.c */
+/* stageobj.c */
 s32 fn_1_915C(u32 no);
 void fn_1_91FC(u32 no, HuVecF *pos);
 float fn_1_BF5C(s32 no, float y);

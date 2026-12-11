@@ -982,7 +982,7 @@ config.libs = [
             Object(Matching, "REL/m773Dll/main.c"),
             Object(NonMatching, "REL/m773Dll/b.c"),
             Object(NonMatching, "REL/m773Dll/player.c"),
-            Object(NonMatching, "REL/m773Dll/d.c"),
+            Object(NonMatching, "REL/m773Dll/stageobj.c", extra_cflags=["-inline auto"]),
             Object(Matching, "REL/m773Dll/effect.c"),
             Object(Matching, "REL/m773Dll/colman.c"),
             Object(
