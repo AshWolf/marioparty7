@@ -1,0 +1,189 @@
+#ifndef M767DLL_H
+#define M767DLL_H
+
+#include "math.h"
+#include "string.h"
+#include "dolphin.h"
+#include "game/audio.h"
+#include "game/charman.h"
+#include "game/data.h"
+#include "game/flag.h"
+#include "game/frand.h"
+#include "game/gamemes.h"
+#include "game/gamework.h"
+#include "game/hsfex.h"
+#include "game/hu3d.h"
+#include "game/main.h"
+#include "game/memory.h"
+#include "game/mic.h"
+#include "game/object.h"
+#include "game/pad.h"
+#include "game/printfunc.h"
+#include "game/process.h"
+#include "game/sprite.h"
+#include "game/window.h"
+#include "game/wipe.h"
+#include "game/mg/actman.h"
+#include "game/mg/score.h"
+#include "game/mg/seqman.h"
+#include "game/mg/timer.h"
+
+
+typedef struct M767_CAMERA_s M767_CAMERA;
+typedef struct M767_WORK_s M767_WORK;
+
+typedef struct M767_EFFWORK_s {
+    u32 flag; // 0x0
+    GXColor color; // 0x4
+    GXColor colorEnd; // 0x8
+    HuVecF vel; // 0xC
+    HuVecF decay; // 0x18
+    float gravity; // 0x24
+    float unk28; // 0x28
+    float scaleSpeed; // 0x2C
+    float alphaSpeed; // 0x30
+    float colorSpeed; // 0x34
+} M767_EFFWORK; // size 0x38
+
+typedef struct M767_STAGESUB_s {
+    u8 unk0[0x4];
+    s16 mode; // 0x4
+    u8 unk6[0x2A];
+} M767_STAGESUB; // size 0x30
+
+typedef struct M767_STAGEOBJ_s {
+    u8 unk0[0x4];
+    s16 mode; // 0x4
+    u8 unk6[0x2E];
+} M767_STAGEOBJ; // size 0x34
+
+typedef struct M767_STAGE_s {
+    u8 unk0[0xC];
+    s16 mdlId0; // 0xC
+    u8 unkE[0xA];
+    s16 mdlId2[2]; // 0x18
+    M767_STAGESUB sub; // 0x1C
+    M767_STAGEOBJ obj[5]; // 0x4C
+} M767_STAGE; // size 0x150
+
+typedef struct M767_PLAYER_s {
+    u8 unk0[0x4];
+    s16 unk4; // 0x4
+    u8 unk6[0x1A];
+    s16 mdlId; // 0x20
+    u8 unk22[0x72];
+    float unk94; // 0x94
+    float unk98; // 0x98
+    u8 unk9C[0x2];
+    s16 motNo; // 0x9E
+    s32 unkA0; // 0xA0
+    HuVecF pos; // 0xA4
+    u8 unkB0[0x10];
+    float rotY; // 0xC0
+    u8 unkC4[0xC];
+    s32 unkD0; // 0xD0
+    s32 unkD4; // 0xD4
+    u8 unkD8[0x14];
+} M767_PLAYER; // size 0xEC
+
+typedef struct M767_MODEL_s {
+    M767_WORK *work; // 0x0
+    s32 time; // 0x4
+    float speed; // 0x8
+    s16 mdlIdA[12]; // 0xC
+    s16 mdlIdB[18]; // 0x24
+    s16 mdlId0; // 0x48
+    s16 mdlId1; // 0x4A
+    s16 mdlId2[2]; // 0x4C
+    float unk50; // 0x50
+    s16 mdlId5; // 0x54
+    s16 motId[10]; // 0x56
+    u8 unk6A[0x2];
+    HuVecF unk6C; // 0x6C
+    float unk78; // 0x78
+    s16 mdlId3[2]; // 0x7C
+    float unk80; // 0x80
+    s32 unk84; // 0x84
+} M767_MODEL; // size 0x88
+
+struct M767_CAMERA_s {
+    M767_WORK *work; // 0x0
+    s32 cameraBit; // 0x4
+    s16 unk8; // 0x8
+    u8 unkA[0x2];
+    HuVecF unkC; // 0xC
+    HuVecF unk18; // 0x18
+    HuVecF unk24; // 0x24
+    HuVecF unk30; // 0x30
+    HuVecF unk3C; // 0x3C
+    HuVecF unk48; // 0x48
+    HuVecF unk54; // 0x54
+    HuVecF unk60; // 0x60
+    HuVecF unk6C; // 0x6C
+    float unk78; // 0x78
+    float unk7C; // 0x7C
+    float unk80; // 0x80
+    s32 unk84; // 0x84
+    s32 unk88; // 0x88
+    u16 unk8C; // 0x8C
+    u8 unk8E[0x2];
+    s32 unk90; // 0x90
+    float unk94; // 0x94
+    float unk98; // 0x98
+    float unk9C; // 0x9C
+    float unkA0; // 0xA0
+}; // M767_CAMERA size 0xA4
+
+struct M767_WORK_s {
+    OMOBJMAN *objman; // 0x0
+    u8 unk4[0x4];
+    s16 mode; // 0x8
+    u8 unkA[0x2];
+    s32 time; // 0xC
+    s16 unk10; // 0x10
+    u8 unk12[0x2];
+    s32 unk14; // 0x14
+    s32 mesId; // 0x18
+    s32 bgmNo; // 0x1C
+    s32 seNo; // 0x20
+    s16 lightId; // 0x24
+    u8 unk26[0x2];
+    M767_PLAYER player[1]; // 0x28
+    M767_STAGE stage; // 0x114
+    M767_MODEL model; // 0x264
+    M767_CAMERA camera; // 0x2EC
+    HuVecF unk390; // 0x390
+    s32 unk39C; // 0x39C
+    s32 unk3A0; // 0x3A0
+    s32 unk3A4; // 0x3A4
+    u8 unk3A8[0x18];
+}; // size 0x3C0
+
+s32 fn_1_590(int seNo);
+void fn_1_5B8(int seNo);
+void fn_1_30C8(M767_MODEL *model, M767_WORK *work);
+void fn_1_38A8(M767_MODEL *model);
+void fn_1_39B4(M767_MODEL *model);
+void fn_1_3F58(M767_CAMERA *camera, M767_WORK *work);
+void fn_1_40AC(M767_CAMERA *camera, s32 cameraBit);
+void fn_1_417C(M767_CAMERA *camera);
+void fn_1_41AC(M767_CAMERA *camera);
+void fn_1_4508(M767_CAMERA *camera);
+void fn_1_46B4(M767_CAMERA *camera, s32 time, float a, float b, float c);
+void fn_1_46E0(M767_CAMERA *camera);
+void fn_1_ADD8(void);
+void fn_1_AE28(void);
+void fn_1_AEBC(s16 cameraBit, HuVecF *pos, s16 type);
+s16 fn_1_B888(s16 cameraBit, float x, float y, float z, float scale, M767_EFFWORK *param);
+void fn_1_BB30(void);
+void fn_1_BD9C(void);
+void fn_1_BFC4(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+void fn_1_C484(M767_WORK *work);
+s32 fn_1_C724(M767_WORK *work);
+void fn_1_CF2C(M767_WORK *work);
+s32 fn_1_CF84(M767_WORK *work);
+s32 fn_1_CFD8(M767_WORK *work);
+s32 fn_1_D5E4(M767_WORK *work);
+void fn_1_DD30(M767_WORK *work);
+
+#endif

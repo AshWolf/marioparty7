@@ -5,3 +5,57 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m767dll/main.c:
+	.text       start:0x000000A0 end:0x000030C8
+	.rodata     start:0x00000000 end:0x00000148
+	.data       start:0x00000000 end:0x00000168
+	.bss        start:0x00000000 end:0x00000020
+
+REL/m767dll/model.c:
+	.text       start:0x000030C8 end:0x00003F58
+	.rodata     start:0x00000148 end:0x00000198
+	.data       start:0x00000168 end:0x00000230
+
+REL/m767dll/camera.c:
+	.text       start:0x00003F58 end:0x00005520
+	.rodata     start:0x00000198 end:0x00000218
+	.data       start:0x00000230 end:0x00000278
+
+REL/m767dll/d.c:
+	.text       start:0x00005520 end:0x00008CC0
+	.rodata     start:0x00000218 end:0x000003E8
+	.data       start:0x00000278 end:0x00000468
+
+REL/m767dll/e.c:
+	.text       start:0x00008CC0 end:0x00009E68
+	.rodata     start:0x000003E8 end:0x00000448
+	.data       start:0x00000468 end:0x000004B8
+
+REL/m767dll/f.c:
+	.text       start:0x00009E68 end:0x0000ADD8
+	.rodata     start:0x00000448 end:0x000004D8
+	.data       start:0x000004B8 end:0x000005C0
+
+REL/m767dll/effect.c:
+	.text       start:0x0000ADD8 end:0x0000C484
+	.rodata     start:0x000004D8 end:0x00000560
+	.data       start:0x000005C0 end:0x000005F8
+	.bss        start:0x00000020 end:0x00000044
+
+REL/m767dll/event.c:
+	.text       start:0x0000C484 end:0x0000CFD8
+	.rodata     start:0x00000560 end:0x00000620
+	.data       start:0x000005F8 end:0x00000690
+
+REL/m767dll/i.c:
+	.text       start:0x0000CFD8 end:0x0000DE68
+	.rodata     start:0x00000620 end:0x000006B8
+	.data       start:0x00000690 end:0x000006D4
+
+REL/m767dll/runtime.c:
+	.text       start:0x0000DE68 end:0x0000E8AC
+	.rodata     start:0x000006B8 end:0x000006D0

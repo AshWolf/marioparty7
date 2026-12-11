@@ -944,6 +944,26 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m767dll",  # Minigame m767
+        objects=[
+            Object(NonMatching, "REL/m767dll/main.c"),
+            Object(Matching, "REL/m767dll/model.c"),
+            Object(Matching, "REL/m767dll/camera.c"),
+            Object(NonMatching, "REL/m767dll/d.c"),
+            Object(NonMatching, "REL/m767dll/e.c"),
+            Object(NonMatching, "REL/m767dll/f.c"),
+            Object(NonMatching, "REL/m767dll/effect.c"),
+            Object(Matching, "REL/m767dll/event.c"),
+            Object(NonMatching, "REL/m767dll/i.c"),
+            Object(
+                Matching,
+                "REL/m767dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
