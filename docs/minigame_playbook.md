@@ -35,14 +35,18 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   `python3 tools/secdiff.py <Rel> <file> [.rodata .data .bss]`. Use before marking a file Matching.
 - Which rodata/data/bss each function uses (to find file boundaries):
   `python3 tools/datamap.py <Rel> [file]`.
-- Quick check of many functions: loop fdiff and print OK/DIFF per function (fdiff ignores
-  symbol names, so also run rel_report for wrong-variable references).
+- Quick check of many functions: `python3 tools/fchk.py <Rel> <file> [fn ...]` prints
+  OK/DIFF per function (fdiff ignores symbol names, so also run rel_report for
+  wrong-variable references).
 - Make a local `git commit` (WIP) after every few matched functions. Never splice code with a
   string that also matches a prototype (assert the anchor occurs once): one bad splice wiped
   ten matched m785 functions that had to be redone.
-- Big functions (over ~0x1000 bytes): write the whole thing first, then compare with
-  registers normalised (`re.sub(r'\b[rf]\d+\b','R',line)`) to fix structure before register
-  numbering. Give up on register-only differences after a fair try; leave the file NonMatching.
+- Write the whole file first, then fix structure with `tools/fdiff.py ... -r` (register
+  numbers ignored) before register numbering.
+- Register or stack-slot swaps: `python3 tools/permute.py <Rel> <file> <line> <count> <fn>`
+  tries every order of `<count>` consecutive declaration lines and keeps the best (m757:
+  fixed 4 functions in minutes). Order isn't always the answer: a pointer/counter swap in
+  fn_1_3090 needed `*p = x; p++; n++;` instead of `*p++ = x; n++;`.
 - No m2c: the `m2c` package on PyPI is an unrelated project (not the decompiler); don't
   install it. Hand-decompile; MP7 REL code is `-O0`, so it is close to 1:1 with the asm.
 
@@ -69,8 +73,6 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   (`MGSEQ_PARAM` in .data), OMOBJ per actor with a work struct in `obj->data`.
 - First .data object is often an unreferenced 0x38-byte table of
   `DATA_MAKE_NUM(charDir, 0)` (one per character), still part of main.c.
-- Inlined `sqrtf` (frsqrte loop) pulls 0.5/3.0 doubles into .rodata of whichever file
-  uses it first.
 
 ## Compiler quirks / matching tricks
 
@@ -82,7 +84,17 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - Value passed as an s16 argument: `extsh` each call means the local is s32; `mr` means s16.
   s16 return kept in a local: use s32 (motion ids) or you get an extra extsh.
 - An initialized local array that is copied mid-function: declare it in a `{ }` block at
-  that point (otherwise the copy happens at function entry).
+  that point (otherwise the copy happens at function entry). Its data still sits at the
+  start of the function's literal pool.
+- A struct local stored field by field with `li` per field (not a template copy): assign
+  each field in the stored order (m757 MGACTOR_PARAM: 10, 14, 1C, 18, 20, 24).
+- `HuSin(t * 0.5f)` loads 0.5 before converting t; `HuSin(t / 2.0f)` converts first.
+  `HuSin((float)t)` gives fsubs for an int t (no cast gives fsub).
+- An inlined helper can need a different declaration order than its emitted wrapper (stack
+  slots of the inlined copy). If so, write the wrapper as its own full function.
+- A ternary passed to a call shows as `li rA; mr rB, rA` when it went through a local:
+  `x = c ? a : b; f(x);` with a dedicated local. `return c ? 0 : v` vs `if (c) return 0;`
+  changes whether the result goes through a saved register.
 - `x / 32.0` becomes a multiply by 0.03125 (variable first); `/ -32.0` stays a divide.
 - Discarded expressions are still emitted (`frame == 0;`, `GMesStatGet(..) & 0x10;`), and
   `a == b` as a statement is `subf`. An `mr rX, r3` after a call with no use is a result
@@ -120,10 +132,13 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   main.c. m705's "unpooled 10.0f" and m785's leftovers are probably the same thing: re-split
   them when there is time.
 - Shared types, macros, externs and prototypes for a split REL go in `include/REL/<Rel>.h`.
-- math.h's `sqrtf` has static 0.5/3.0 doubles that land in .rodata of every file that
-  includes math.h (most game headers do, via humath.h). If only one file's .rodata starts
-  with them, the other files must skip math.h: m707Dll.h defines `_MATH_H` plus M_PI/sin/cos
-  unless `M707DLL_MAIN` is defined (main.c defines it).
+- math.h's `sqrtf` has static 0.5/3.0 doubles that land at the top of .rodata of every file
+  that includes math.h (via humath.h), used or not; inlined calls use separate 0.5/3.0
+  literals in the caller's pool. A file without the statics must skip math.h: define
+  `_MATH_H`, M_PI, sin/cos/atan2 before the includes (m707Dll.h; m757 game.c). If it calls
+  sqrtf, add a local `static inline` copy with plain `.5`/`3.0` literals (m757 game.c).
+- An unlisted 4-byte zero in secdiff before an 8-aligned double is just alignment padding;
+  the build hash is the real check.
 - Within one file, .data is emitted in source order: a function's strings and jump tables
   come right after it, so define each .data object just before the first function that
   follows it in the target (use `extern` in the header for earlier users). Zero scalars go to

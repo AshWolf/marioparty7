@@ -539,6 +539,19 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m757dll",  # Minigame m757
+        objects=[
+            Object(Matching, "REL/m757dll/main.c"),
+            Object(Matching, "REL/m757dll/game.c"),
+            Object(
+                Matching,
+                "REL/m757dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
