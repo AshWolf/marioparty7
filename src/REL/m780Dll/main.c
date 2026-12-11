@@ -359,7 +359,7 @@ typedef struct M780_HOOK_s {
     HuVecF pos; // 0x18
     HuVecF unk24; // 0x24
     u8 unk30[0x48 - 0x30];
-    HuVecF unk48; // 0x48
+    HuVecF rot; // 0x48
     u8 unk54[4];
     s16 parman; // 0x58
     s16 mdlId2; // 0x5A
@@ -813,7 +813,7 @@ void fn_1_2C94(OMOBJ *obj)
     Hu3DModelPosSetV(hook->mdlId, &hook->pos);
     hook->unk24.x = hook->unk24.y = 0.0f;
     hook->unk24.z = 2000.0f;
-    hook->unk48.x = hook->unk48.y = hook->unk48.z = 0.0f;
+    hook->rot.x = hook->rot.y = hook->rot.z = 0.0f;
     switch (lbl_1_bss_3C) {
         case 0:
             hook->parman = fn_1_7910(0);
@@ -936,5 +936,180 @@ void fn_1_3368(OMOBJ *obj)
         player->score = M780ScoreGet(hook->pos.z);
         hook->motNo = 3;
         obj->objFunc = fn_1_3EA8;
+    }
+}
+
+#define M780_DT (1.0f / 60.0f)
+
+void fn_1_362C(OMOBJ *obj)
+{
+    float dt = M780_DT;
+    float dtHalf = M780_DT / 2.0f;
+    float dtSixth = M780_DT / 6.0f;
+    M780_HOOK *hook = obj->data;
+    M780_PLAYER *player;
+    s32 i;
+    float a1, a2, a3;
+    float v1, v2, v3, v4;
+    float a4;
+
+    for (i = 0; i < 8; i++) {
+        if (hook->player == ((M780_PLAYER *)lbl_1_bss_344[i]->data)->hookNo) {
+            player = lbl_1_bss_344[i]->data;
+        }
+    }
+    v1 = M780_DT * hook->unk24.z;
+    a1 = M780_DT * (100.0f * -lbl_1_rodata_2C[lbl_1_bss_3C]);
+    v2 = M780_DT * (hook->unk24.z + 0.5 * a1);
+    a2 = M780_DT * (100.0f * -lbl_1_rodata_2C[lbl_1_bss_3C]);
+    v3 = M780_DT * (hook->unk24.z + 0.5 * a2);
+    a3 = M780_DT * (100.0f * -lbl_1_rodata_2C[lbl_1_bss_3C]);
+    v4 = M780_DT * (hook->unk24.z + a3);
+    a4 = M780_DT * (100.0f * -lbl_1_rodata_2C[lbl_1_bss_3C]);
+    hook->unk24.z += (1.0f / 6.0f) * a1 + (1.0f / 3.0f) * a2 + (1.0f / 3.0f) * a3 + (1.0f / 6.0f) * a4;
+    if (fabs(hook->unk24.z) <= M780_DT * (100.0f * lbl_1_rodata_2C[lbl_1_bss_3C])) {
+        hook->unk24.z = 0.0f;
+        obj->objFunc = fn_1_3EA8;
+        fn_1_7B6C(hook->parman);
+    } else {
+        hook->pos.z += (1.0f / 6.0f) * v1 + (1.0f / 3.0f) * v2 + (1.0f / 3.0f) * v3 + (1.0f / 6.0f) * v4;
+        Hu3DModelPosSetV(hook->mdlId, &hook->pos);
+        fn_1_7B18(hook->parman, hook->pos.x, hook->pos.y, hook->pos.z);
+    }
+    if (hook->pos.z > 10000.0) {
+        if (hook->motNo != 2) {
+            Hu3DMotionShiftSet(hook->mdlId, hook->mot[2], 0.0f, 4.0f, HU3D_MOTATTR_LOOP);
+            hook->motNo = 2;
+        }
+        if (hook->unk24.z < 700.0) {
+            hook->unk24.z = 700.0f;
+        }
+        fn_1_7B6C(hook->parman);
+        obj->objFunc = fn_1_3B9C;
+    }
+    player->pos = hook->pos;
+    player->score = M780ScoreGet(hook->pos.z);
+}
+
+void fn_1_3B9C(OMOBJ *obj)
+{
+    M780_HOOK *hook = obj->data;
+    M780_PLAYER *player;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (hook->player == ((M780_PLAYER *)lbl_1_bss_344[i]->data)->hookNo) {
+            player = lbl_1_bss_344[i]->data;
+        }
+    }
+    if (hook->motNo != 2) {
+        Hu3DMotionShiftSet(hook->mdlId, hook->mot[2], 0.0f, 4.0f, HU3D_MOTATTR_LOOP);
+        hook->motNo = 2;
+    } else if (M780MotionEndCheck(hook->mdlId)) {
+        Hu3DModelAttrSet(hook->mdlId, HU3D_MOTATTR_PAUSE);
+    }
+    hook->unk24.y += -8000.0 * M780_DT;
+    hook->pos.y += M780_DT * hook->unk24.y;
+    hook->pos.z += M780_DT * hook->unk24.z;
+    Hu3DModelPosSetV(hook->mdlId, &hook->pos);
+    player->pos = hook->pos;
+    player->score = 101.0f;
+    if (hook->pos.y < -1000.0) {
+        hook->unk24.x = hook->unk24.y = hook->unk24.z = 0.0f;
+        hook->pos.y = -1000.0f;
+        Hu3DModelPosSet(hook->mdlId2, hook->pos.x, -950.0f, hook->pos.z);
+        Hu3DModelAttrReset(hook->mdlId2, HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrReset(hook->mdlId2, HU3D_MOTATTR_PAUSE);
+        Hu3DModelShadowReset(hook->mdlId);
+        Hu3DModelShadowReset(player->mdlId);
+        M780_SE_ADD(4, hook->pos.x, hook->pos.z);
+        player->unkB8 = 1;
+        lbl_1_bss_314++;
+        hook->rot.z = 1.0f;
+        Hu3DModelRotSetV(hook->mdlId, &hook->rot);
+        obj->objFunc = fn_1_3EA8;
+    }
+}
+
+void fn_1_3EA8(OMOBJ *obj)
+{
+    M780_HOOK *hook = obj->data;
+    M780_PLAYER *player;
+    HSF_MATERIAL *mat;
+    s32 i;
+    s32 j;
+    s16 mdlId;
+    s32 matNum;
+    BOOL end;
+    BOOL end2;
+    HuVecF pos;
+
+    for (i = 0; i < 8; i++) {
+        if (hook->player == ((M780_PLAYER *)lbl_1_bss_344[i]->data)->hookNo) {
+            player = lbl_1_bss_344[i]->data;
+        }
+    }
+    lbl_1_bss_31C = MgSeqModeGet();
+    if (!player->unkB4) {
+        if (hook->motNo != 3) {
+            Hu3DMotionShiftSet(hook->mdlId, hook->mot[3], 0.0f, 4.0f, 0);
+            hook->motNo = 3;
+        }
+        player->unkB4 = 1;
+        lbl_1_bss_318++;
+    }
+    if (player->unkB8) {
+        Hu3DModelPosGet(hook->mdlId, &pos);
+        pos.y -= (pos.y <= -1065.0) ? 0.0 : 0.5;
+        Hu3DModelPosSetV(hook->mdlId, &pos);
+        if (Hu3DMotionTimeGet(hook->mdlId2) >= Hu3DMotionMaxTimeGet(hook->mdlId2) / 3.0) {
+            mat = Hu3DData[player->mdlId].hsf->material;
+            matNum = Hu3DData[player->mdlId].hsf->materialNum;
+            for (j = 0; j < matNum; j++, mat++) {
+                mat->color[0] = 0xC0;
+                mat->color[1] = 0xC0;
+                mat->color[2] = 0;
+                mat->litColor[0] = 0x40;
+                mat->litColor[1] = 0x40;
+                mat->litColor[2] = 0;
+                mat->shadowColor[0] = 0x10;
+                mat->shadowColor[1] = 0x10;
+                mat->shadowColor[2] = 0;
+            }
+        }
+    }
+    if (player->unk28) {
+        if (hook->motNo == 3) {
+            hook->motNo = 0;
+        }
+        if (hook->motNo == 0) {
+            mdlId = hook->mdlId;
+            end = Hu3DData[mdlId].motWork.speed + Hu3DMotionTimeGet(mdlId) >= Hu3DMotionMaxTimeGet(mdlId);
+            end2 = end;
+            if (!end2) {
+                if (Hu3DData[hook->mdlId].motWork.speed < 0.4) {
+                    Hu3DData[hook->mdlId].motWork.speed += 1.0 / 240.0;
+                }
+            } else {
+                Hu3DMotionSet(hook->mdlId, hook->mot[1]);
+                hook->motNo = 1;
+                hook->unk24.z = 800.0f;
+            }
+        } else if (hook->motNo == 1) {
+            if (lbl_1_bss_31C == 5 || lbl_1_bss_31C == 6 || (lbl_1_bss_31C == 7 && WipeCheckEnd())) {
+                if (hook->unk24.z > 0.1) {
+                    hook->pos.z += M780_DT * hook->unk24.z;
+                    Hu3DModelPosSetV(hook->mdlId, &hook->pos);
+                    player->pos = hook->pos;
+                    player->score = M780ScoreGet(hook->pos.z);
+                    hook->unk24.z *= 0.875;
+                } else {
+                    Hu3DModelPosSetV(hook->mdlId, &hook->pos);
+                    player->pos = hook->pos;
+                    player->score = M780ScoreGet(hook->pos.z);
+                    hook->unk24.z = 0.0f;
+                }
+            }
+        }
     }
 }
