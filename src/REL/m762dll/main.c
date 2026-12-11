@@ -40,7 +40,8 @@ typedef struct M762_PLAYER_s {
     s16 mdlId2; // 0x60
     s16 motId2; // 0x62
     HuVecF pos2; // 0x64
-    u8 unk70[0x74 - 0x70];
+    s16 unk70; // 0x70
+    s16 unk72; // 0x72
     s16 lampMdl[5]; // 0x74
     u8 unk7E[0x80 - 0x7E];
     s32 unk80; // 0x80
@@ -73,6 +74,8 @@ extern s32 lbl_1_data_30[6];
 extern HuVecF lbl_1_data_54C[];
 extern HuVecF lbl_1_data_624[];
 extern char lbl_1_data_660[];
+extern char lbl_1_data_66B[];
+extern HuVecF lbl_1_data_24C;
 
 extern s32 lbl_1_bss_0;
 extern OMOBJMAN *lbl_1_bss_4;
@@ -1222,6 +1225,139 @@ void fn_1_39E4(M762_PLAYER *work, s32 no)
             work->unk80 = 0;
             Hu3DModelAttrSet(work->mdlId2, 1);
             Hu3DModelShadowDispOff(work->mdlId2);
+        }
+    }
+}
+
+void fn_1_4A1C(M762_PLAYER *work, s32 no)
+{
+    HuVecF tbl[5] = {
+        { 0.0f, 100.0f, 1780.0f },
+        { 0.0f, 200.0f, 1680.0f },
+        { 0.0f, 300.0f, 1580.0f },
+        { 0.0f, 400.0f, 1480.0f },
+        { 0.0f, 400.0f, 1260.2f },
+    };
+    Mtx mtx;
+    HuVecF target;
+    HuVecF start;
+    HuVecF pos;
+    HuVecF dir;
+    MGPLAYER *player;
+    float angle;
+    float mag;
+    s32 stick;
+
+    player = work->player;
+    if (work->unk20 == 0 && work->unk1C <= 5) {
+        Hu3DModelPosGet(work->mdlId, &pos);
+        if (work->unk1C == -1) {
+            if (pos.y >= 0.0f && pos.z < lbl_1_data_24C.z && work->unk88 == 0x30) {
+                work->unk1C = 0;
+                work->unk80 = 0;
+            }
+        }
+        else if (work->unk1C < 5) {
+            angle = 0.0f;
+            stick = 0;
+            if (work->unk80 == 0) {
+                start = pos;
+                target = tbl[work->unk1C];
+                start.y = target.y = 0.0f;
+                PSVECSubtract(&target, &start, &dir);
+                mag = PSVECMag(&dir);
+                if (mag > 6.0f) {
+                    angle = 180.0 * (atan2(dir.x, dir.z) / M_PI);
+                    angle += 25.0f;
+                    stick = 35;
+                }
+                else {
+                    work->unk80 = 1;
+                }
+            }
+            if (work->unk1C < 4) {
+                MgPlayerAttrReset(player, 1);
+                if (player->actor->colGroundAttr & 0x407F) {
+                    MgPlayerPadSet(player, stick * sin(M_PI * angle / 180.0), stick * -cos(M_PI * angle / 180.0), 0x100, 0);
+                    if (pos.y < 500.0f) {
+                        work->unk1C = 4;
+                    }
+                    if (pos.y < 400.0f) {
+                        work->unk1C = 3;
+                    }
+                    if (pos.y < 300.0f) {
+                        work->unk1C = 2;
+                    }
+                    if (pos.y < 200.0f) {
+                        work->unk1C = 1;
+                    }
+                    if (pos.y < 100.0f) {
+                        work->unk1C = 0;
+                    }
+                    work->unk80 = 0;
+                }
+                else {
+                    MgPlayerPadSet(player, stick * sin(M_PI * angle / 180.0), stick * -cos(M_PI * angle / 180.0), 0, 0x100);
+                }
+            }
+            else if (work->unk1C == 4) {
+                MgPlayerComStkOn(player);
+                if (MgActorVecChase(player, &tbl[work->unk1C], 8.0f, 6.0f)) {
+                    player->actor->pos = tbl[work->unk1C];
+                    work->unk1C++;
+                    work->unk24 = -15;
+                }
+            }
+        }
+        else {
+            MgPlayerAttrSet(player, 1);
+            work->unk24++;
+            if (work->unk24 == 0) {
+                CharMotionShiftSet(work->charNo, work->motId[5], 0.0f, 8.0f, 0);
+                MgPlayerDespawn(player);
+            }
+            else if (work->unk24 == 5) {
+                Hu3DModelAttrReset(work->unk70, 0x40000002);
+                Hu3DModelAttrReset(work->unk72, 0x40000002);
+            }
+            else if (work->unk24 == 35) {
+                if (no == 0) {
+                    lbl_1_bss_8[0] = HuAudFXPlay(0x6BE);
+                }
+                else {
+                    lbl_1_bss_8[1] = HuAudFXPlay(0x6BF);
+                }
+            }
+            else if (work->unk24 == 270) {
+                if (no == 0) {
+                    if (lbl_1_bss_8[0] != -1) {
+                        HuAudFXStop(lbl_1_bss_8[0]);
+                        lbl_1_bss_8[0] = -1;
+                    }
+                    HuAudFXPlay(0x6C0);
+                }
+                else {
+                    if (lbl_1_bss_8[1] != -1) {
+                        HuAudFXStop(lbl_1_bss_8[1]);
+                        lbl_1_bss_8[1] = -1;
+                    }
+                    HuAudFXPlay(0x6C1);
+                }
+            }
+            else if (work->unk24 == 314) {
+                work->unk1C++;
+                work->unk24 = 0;
+                pos = player->actor->pos;
+                MgPlayerSpawn(player, &pos);
+                MgPlayerAttrReset(player, 1);
+            }
+            Hu3DMotionCalc(work->unk72);
+            Hu3DModelObjMtxGet(work->unk72, lbl_1_data_66B, mtx);
+            Hu3DMtxTransGet(mtx, &pos);
+            Hu3DModelPosSetV(work->mdlId, &pos);
+            player->actor->pos = pos;
+            Hu3DMtxRotGet(mtx, &dir);
+            Hu3DModelRotSetV(work->mdlId, &dir);
         }
     }
 }
