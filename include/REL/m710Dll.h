@@ -27,6 +27,19 @@ typedef struct M710_PARTICLE_s {
     s32 unk14;
 } M710_PARTICLE;
 
+typedef struct M710_PLAYER_s {
+    s32 unk0;
+    s32 charNo;
+    u8 unk8[0x20];
+    HuVecF pos;
+    u8 unk34[0x88];
+    s32 unkBC;
+} M710_PLAYER;
+
+typedef struct M710_GAME_s {
+    s32 mode;
+} M710_GAME;
+
 typedef struct M710_SE_s {
     s32 num;
     float x[3];
@@ -37,7 +50,13 @@ typedef struct M710_SE_s {
 extern M710_PARTICLE lbl_1_bss_9B0;
 extern M710_SE lbl_1_bss_5C[4];
 extern OMOBJMAN *lbl_1_bss_F8;
+extern OMOBJ *lbl_1_bss_F4;
+extern OMOBJ *lbl_1_bss_E0[4];
 extern OMOBJ *lbl_1_bss_9D0;
+extern OMOBJ *lbl_1_bss_9C8;
+extern s32 lbl_1_bss_58;
+extern s32 lbl_1_bss_4;
+extern HuVecF lbl_1_data_3BC;
 
 static inline void M710SeAdd(M710_SE *se, float x, float z)
 {
@@ -53,6 +72,9 @@ void fn_1_61FC(void);
 void fn_1_6240(s32 parManId, s16 time);
 void fn_1_63E4(HU3D_MODEL *modelP, HU3D_PARTICLE *particleP, Mtx mtx);
 
+void fn_1_6634(OMOBJ *obj);
+void fn_1_681C(OMOBJ *obj);
+void fn_1_6E4C(void);
 void fn_1_6EBC(OMOBJ *obj);
 void fn_1_7108(OMOBJ *obj);
 void fn_1_728C(void);

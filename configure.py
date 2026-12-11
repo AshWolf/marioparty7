@@ -644,7 +644,7 @@ config.libs = [
             Object(NonMatching, "REL/m710Dll/main.c"),
             Object(NonMatching, "REL/m710Dll/group.c"),
             Object(Matching, "REL/m710Dll/effect.c"),
-            Object(NonMatching, "REL/m710Dll/sub.c"),
+            Object(Matching, "REL/m710Dll/sub.c", cflags=cflags_rel_opt),
             Object(Matching, "REL/m710Dll/stage.c", cflags=cflags_rel_opt),
             Object(NonMatching, "REL/m710Dll/prop.c"),
             Object(

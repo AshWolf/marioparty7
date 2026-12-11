@@ -69,3 +69,50 @@ void fn_1_6240(s32 parManId, s16 time)
         }
     }
 }
+
+void fn_1_63E4(HU3D_MODEL *modelP, HU3D_PARTICLE *particleP, Mtx mtx)
+{
+    float *work;
+    M710_GAME *game;
+    s32 i;
+    HU3D_PARTICLE_DATA *data;
+    M710_PLAYER *player;
+
+    work = particleP->work;
+    game = lbl_1_bss_F4->data;
+    if (game->mode == 0) {
+        for (i = 0, data = particleP->data; i < particleP->maxCnt; i++, data++) {
+            player = lbl_1_bss_E0[data->parManId]->data;
+            data->pos = player->pos;
+            data->pos.y = 50.0 + CharModelHeightGet(player->charNo);
+            if (player->unkBC && lbl_1_bss_9B0.unk8 < lbl_1_bss_9B0.unkA) {
+                if (data->color.a + 16 >= 255) {
+                    data->color.a = 255;
+                } else {
+                    data->color.a += 16;
+                }
+                if (data->time == 1) {
+                    data->time = 2;
+                }
+            } else {
+                data->time = 1;
+                if (data->color.a - 48 <= 0) {
+                    data->color.a = 0;
+                } else {
+                    data->color.a -= 48;
+                }
+            }
+            data->scale += *work;
+            if (data->scale <= lbl_1_bss_9B0.unk10) {
+                data->scale = lbl_1_bss_9B0.unk10;
+                work[i] = 3.0f;
+            }
+            if (data->scale >= lbl_1_bss_9B0.unkC) {
+                data->scale = lbl_1_bss_9B0.unkC;
+                work[i] = -3.0f;
+            }
+            data->color.r = data->color.g = data->color.b = 255;
+        }
+        lbl_1_bss_9B0.unk8 += (lbl_1_bss_9B0.unk8 < lbl_1_bss_9B0.unkA) ? 1 : 0;
+    }
+}

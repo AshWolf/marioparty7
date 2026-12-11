@@ -21,12 +21,12 @@ REL/m710Dll/group.c:
 	.data       start:0x00000260 end:0x000003B0
 
 REL/m710Dll/effect.c:
-	.text       start:0x0000601C end:0x000063E4
-	.rodata     start:0x00000228 end:0x00000250
+	.text       start:0x0000601C end:0x00006634
+	.rodata     start:0x00000228 end:0x00000260
 
 REL/m710Dll/sub.c:
-	.text       start:0x000063E4 end:0x00006EBC
-	.rodata     start:0x00000250 end:0x000002C8
+	.text       start:0x00006634 end:0x00006EBC
+	.rodata     start:0x00000260 end:0x000002C8
 	.data       start:0x000003B0 end:0x00000430
 
 REL/m710Dll/stage.c:
