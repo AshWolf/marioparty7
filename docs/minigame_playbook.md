@@ -321,6 +321,21 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   x/z to the GX FIFO (computed args and y don't get it). Double params or double locals
   make it worse.
 
+- (m791) A set of near-identical functions per button group: write one group, generate the
+  others with a script, then fix the per-group quirks fchk shows (call order, which field).
+- (m791) `li r3,0; bl frand`: the original passed 0 to frand. In that file only,
+  `#define frand frand_prototyped` before the includes, `#undef frand` and `u32 frand();`
+  after them, then call `frand(0)` (a cast to a function pointer gives bctrl).
+- (m791) Winner star inline: `{ s32 playerNo = no; if (!_CheckFlag(0x10010))
+  GwPlayer[playerNo].unk32 = 10; }` as a macro; each use gets its own saved register.
+- (m791) Float range test whose branches look inverted (bne/beq swapped against
+  `x <= 0 || x >= 640`): `if (!(x <= 0.0f && x >= 640.0f)) return;` matched.
+- (m791) A 4-byte zero in the middle of .data (before a string): `s32 lbl_1_data_XXX[1] = { 0 };`
+  just before the function that owns the string. Check GXColor locals' alpha byte in rodump.
+- strs.py prints a newline as `\\n`; the bytes (0a) decide, so write `\n` in C.
+- Filtering casm output with grep: filter only stack save/restore lines, or you hide real
+  stores (`stw` to work fields) and chase phantom diffs.
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
