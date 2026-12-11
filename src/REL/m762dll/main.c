@@ -627,11 +627,7 @@ void fn_1_1A20(void)
 
 void fn_1_1B1C(s32 mode, s32 playerNo)
 {
-    float cosV;
-    float ofs;
-    float mag;
     float zoom;
-    float angle;
     float dist;
     HuVecF target2;
     HuVecF eye2;
@@ -678,7 +674,7 @@ void fn_1_1B1C(s32 mode, s32 playerNo)
         if (pos.y < lbl_1_bss_1EC[playerNo].camY) {
             dist *= -1.0f;
         }
-        target.y = dist * 0.25f + lbl_1_bss_318[playerNo].center.y;
+        target.y = dist / 4.0f + lbl_1_bss_318[playerNo].center.y;
         eye = target;
         eye.y += 4000.0f;
         eye.z += 5000.0f;
@@ -701,14 +697,16 @@ void fn_1_1B1C(s32 mode, s32 playerNo)
         target.z = -9529.265f;
     }
     if (mode != -1) {
+        float mag;
+        float ofs;
+        float angle;
         eye2 = eye;
         target2 = target;
         eye2.y = target2.y = 0.0f;
         PSVECSubtract(&eye2, &target2, &diff);
         mag = PSVECMag(&diff);
         angle = -25.0f;
-        cosV = cos(M_PI * angle / 180.0);
-        ofs = mag * sin(M_PI * angle / 180.0) / cosV;
+        ofs = mag * sin(M_PI * angle / 180.0) / cos(M_PI * angle / 180.0);
         eye.x += ofs;
     }
     d.x = eye.x - target.x;
