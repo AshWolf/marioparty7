@@ -295,6 +295,15 @@ extern char lbl_1_data_3BC[];
 extern char lbl_1_data_3F4[];
 extern char lbl_1_data_43C[];
 extern char lbl_1_data_466[];
+extern char lbl_1_data_4A8[];
+extern char lbl_1_data_4E8[];
+void fn_1_9CA8(s32 row, s32 col, s32 num);
+extern char lbl_1_data_51E[];
+extern char lbl_1_data_55B[];
+void fn_1_7A50(void);
+void fn_1_7BA4(void);
+s32 fn_1_7CF8(void);
+void fn_1_8234(void);
 
 void fn_1_A0(void)
 {
@@ -2077,6 +2086,7 @@ void fn_1_7838(void)
     }
 }
 
+#pragma auto_inline on
 void fn_1_7A50(void)
 {
     s32 row;
@@ -2091,7 +2101,9 @@ void fn_1_7A50(void)
         }
     }
 }
+#pragma auto_inline reset
 
+#pragma auto_inline on
 void fn_1_7BA4(void)
 {
     s32 col;
@@ -2106,7 +2118,9 @@ void fn_1_7BA4(void)
         }
     }
 }
+#pragma auto_inline reset
 
+#pragma auto_inline on
 s32 fn_1_7CF8(void)
 {
     s32 col;
@@ -2143,6 +2157,7 @@ s32 fn_1_7CF8(void)
     }
     return 1;
 }
+#pragma auto_inline reset
 
 void fn_1_8014(void)
 {
@@ -2177,5 +2192,210 @@ void fn_1_8014(void)
             lbl_1_bss_258C->blockNum += 1;
             OSReport(lbl_1_data_466, col, pick);
         }
+    }
+}
+
+#pragma auto_inline on
+void fn_1_8234(void)
+{
+    s32 col;
+    s32 band;
+    s32 row;
+    s8 found;
+    s32 pick;
+    found = 0;
+    for (band = 1; band < 8; band++) {
+        for (col = 0; col < 10; col++, found = 0) {
+            for (row = 0; row < (band + 1) * 25; row++) {
+                if (lbl_1_bss_8[row + band * 25][col] != 0) {
+                    found = 1;
+                    break;
+                }
+            }
+            if (!found) {
+                pick = abs(frandmod((s32)(((band + 1) * 25) / 1.5f) - 11)) + 10;
+                lbl_1_bss_8[pick][col] = 1;
+                lbl_1_bss_258C->blockNum += 1;
+                OSReport(lbl_1_data_466, col, pick);
+            }
+        }
+    }
+}
+#pragma auto_inline reset
+
+void fn_1_8394(void)
+{
+    s32 col;
+    s32 row;
+    s32 i;
+    s32 j;
+    s32 pick;
+    s32 count;
+    count = 0;
+    for (col = 0; col < 10; col++) {
+        for (row = 0; row < lbl_1_bss_4 && (col == 0 || col == 9); row++) {
+            if (lbl_1_bss_8[row][col] != 0) {
+                count++;
+            }
+            if (count > 1) {
+                for (i = 0; i < lbl_1_bss_4; i++) {
+                    lbl_1_bss_8[i][col] = 0;
+                }
+                for (j = 0; j < 1; j++) {
+                    pick = abs(frandmod(lbl_1_bss_4 - 16) + 10);
+                    OSReport(lbl_1_data_4A8, col, pick);
+                    if (lbl_1_bss_8[pick][row] == 0) {
+                        lbl_1_bss_8[pick][col] = 1;
+                        lbl_1_bss_258C->blockNum += 1;
+                    }
+                }
+                break;
+            }
+        }
+    }
+}
+
+void fn_1_8524(void)
+{
+    s32 row;
+    s32 count;
+    s32 col;
+    count = 0;
+    for (row = 10; row < lbl_1_bss_4; row++) {
+        for (col = 0; col < 10; col++) {
+            if (lbl_1_bss_8[row][col] == 1) {
+                count++;
+            }
+        }
+        if (row % 10 == 9) {
+            switch (row / 10) {
+                case 1:
+                    if (count < 1 || count >= 3) {
+                        OSReport(lbl_1_data_4E8, row / 10, count);
+                        fn_1_9CA8(row, col, 9);
+                        row -= 10;
+                    }
+                    break;
+                case 2:
+                case 3:
+                    if (count < 5 || count > 7) {
+                        OSReport(lbl_1_data_4E8, row / 10, count);
+                        fn_1_9CA8(row, col, 9);
+                        row -= 10;
+                    }
+                    break;
+                case 4:
+                    if (count <= 3 || count > 5) {
+                        OSReport(lbl_1_data_4E8, row / 10, count);
+                        fn_1_9CA8(row, col, 9);
+                        row -= 10;
+                    }
+                    break;
+            }
+            count = 0;
+        }
+    }
+}
+
+s32 fn_1_8710(void)
+{
+    s32 stackA[100][2];
+    s32 stackB[100][2];
+    s32 x;
+    s32 y;
+    s32 numA;
+    s32 numB;
+    s32 band;
+    s32 i;
+    numA = 0;
+    numB = 0;
+    for (band = 10; band < lbl_1_bss_4; band += 10) {
+        for (i = 0; i < 10; i++) {
+            if (lbl_1_bss_8[band][i] == 0) {
+                break;
+            }
+        }
+        y = band;
+        x = i;
+        while (TRUE) {
+            if (y > band + 11) {
+                break;
+            }
+            if (y + 1 >= lbl_1_bss_4) {
+                continue;
+            }
+            if (lbl_1_bss_8[y + 1][x] == 0 && (lbl_1_bss_8[y][x + 1] == 1 || x + 1 <= 10) && (lbl_1_bss_8[y][x - 1] == 1 || x - 1 >= 0) && y <= band + 11) {
+                y++;
+            }
+            else if (x - 1 >= 0 && lbl_1_bss_8[y][x - 1] == 0 && lbl_1_bss_8[y + 1][x] == 1 && lbl_1_bss_8[y][x + 1] == 1) {
+                x--;
+            }
+            else if (x + 1 <= 10 && lbl_1_bss_8[y][x + 1] == 0 && lbl_1_bss_8[y + 1][x] == 1 && lbl_1_bss_8[y][x - 1] == 1) {
+                x++;
+            }
+            else if (x - 1 >= 0 && x + 1 <= 10 && lbl_1_bss_8[y][x - 1] == 0 && lbl_1_bss_8[y + 1][x] == 1 && lbl_1_bss_8[y][x + 1] == 0) {
+                stackA[numA][0] = x;
+                stackA[numA][1] = y;
+                numA++;
+                x--;
+            }
+            else if (x - 1 >= 0 && lbl_1_bss_8[y][x - 1] == 0 && lbl_1_bss_8[y + 1][x] == 0 && lbl_1_bss_8[y][x + 1] == 1) {
+                stackB[numB][0] = x;
+                stackB[numB][1] = y;
+                numB++;
+                y++;
+            }
+            else if (x + 1 <= 10 && lbl_1_bss_8[y][x + 1] == 0 && lbl_1_bss_8[y + 1][x] == 0 && lbl_1_bss_8[y][x - 1] == 1) {
+                stackA[numA][0] = x;
+                stackA[numA][1] = y;
+                y++;
+            }
+            else if (lbl_1_bss_8[y + 1][x] == 1 && lbl_1_bss_8[y][x + 1] == 1 && lbl_1_bss_8[y][x - 1] == 1) {
+                if (numB != 0) {
+                    x = stackB[numB][0];
+                    y = stackB[numB][1];
+                    numB--;
+                }
+                else if (numA != 0) {
+                    x = stackA[numA][0];
+                    y = stackA[numA][1];
+                    numA--;
+                    x++;
+                }
+                else {
+                    OSReport(lbl_1_data_51E, x + 1, y + 1);
+                    return 1;
+                }
+            }
+        }
+        OSReport(lbl_1_data_55B, band + 10);
+        memset(stackA, 0, sizeof(stackA));
+        memset(stackB, 0, sizeof(stackB));
+        numA = 0;
+        numB = 0;
+    }
+    return 0;
+}
+
+s32 fn_1_8CC4(void)
+{
+    if (lbl_1_bss_258C->flag4 || lbl_1_bss_258C->flag3) {
+        fn_1_8524();
+    }
+    fn_1_7A50();
+    fn_1_7678();
+    fn_1_7838();
+    fn_1_7BA4();
+    if (lbl_1_bss_258C->flag4 || lbl_1_bss_258C->flag3) {
+        fn_1_8014();
+    }
+    else {
+        fn_1_8234();
+    }
+    if (fn_1_7CF8()) {
+        return 1;
+    }
+    else {
+        return 0;
     }
 }
