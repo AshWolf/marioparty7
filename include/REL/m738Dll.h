@@ -313,22 +313,66 @@ typedef struct M738ColWork_s {
 
 
 /* Player body shared by c.c (players) and d.c (stage objects); fields named from use */
+typedef struct M738PlayerParam_s {
+    float unk0;
+    float height; /* 0x4 */
+    float speed; /* 0x8 */
+    float unkC;
+    float dashSpeed; /* 0x10 */
+    s32 motWin; /* 0x14 */
+    s32 unk18;
+    s32 motWin2; /* 0x1C */
+    s32 motLose; /* 0x20 */
+    float ofsY; /* 0x24 */
+    float ofsZ; /* 0x28 */
+} M738_PLAYERPARAM;
+
 typedef struct M738Player_s {
     M738_COL col;
-    u8 unkF0[0x100 - 0xF0];
+    u32 no; /* 0xF0 */
+    u32 unkF4;
+    u32 idx; /* 0xF8 */
+    s32 fc; /* 0xFC */
     u32 camBit; /* 0x100 */
     HuVecF pos; /* 0x104 */
     HuVecF vel; /* 0x110 */
     HuVecF rot; /* 0x11C */
-    HuVecF camPos; /* 0x128 */
-    s32 unk134;
+    u32 btnDown; /* 0x128 */
+    u32 btn; /* 0x12C */
+    float stickAngle; /* 0x130 */
+    float stickMag; /* 0x134 */
     s32 motNo; /* 0x138 */
     s32 motTime; /* 0x13C */
     s32 motReq; /* 0x140 */
     float motSpeed; /* 0x144 */
     s32 mode; /* 0x148 */
     s32 time; /* 0x14C */
-    u8 unk150[0x1F0 - 0x150];
+    HuVecF startPos; /* 0x150 */
+    s32 com; /* 0x15C */
+    s32 comDif; /* 0x160 */
+    s32 comMode; /* 0x164 */
+    s32 unk168;
+    s32 comWait; /* 0x16C */
+    s32 comDash; /* 0x170 */
+    float comBoredom; /* 0x174 */
+    float unk178;
+    float comAngOfs; /* 0x17C */
+    s32 comTime; /* 0x180 */
+    HuVecF comPos; /* 0x184 */
+    float unk190;
+    float unk194;
+    s32 shadowOn; /* 0x198 */
+    s32 shadowOld; /* 0x19C */
+    s32 hit; /* 0x1A0 */
+    s32 effMdlId; /* 0x1A4 */
+    s32 timer; /* 0x1A8 */
+    s32 dashTime; /* 0x1AC */
+    s32 dashWait; /* 0x1B0 */
+    s32 hitTime; /* 0x1B4 */
+    s32 hitTime2; /* 0x1B8 */
+    s32 seTime; /* 0x1BC */
+    s32 seTime2; /* 0x1C0 */
+    M738_PLAYERPARAM param; /* 0x1C4 */
 } M738_PLAYER;
 
 typedef struct M738MotData_s {
@@ -399,7 +443,7 @@ typedef struct M738ColPolyInit_s {
 
 s32 fn_1_4B64(s32 dataNum);
 s32 fn_1_4C6C(s32 mdlId, s32 dataNum);
-void fn_1_856C(M738_COL *col, M738_COL *other);
+s32 fn_1_856C(M738_COL *col, M738_COL *other);
 void fn_1_8B40(M738_PLAYER *player);
 
 void fn_1_DD0C(OMOBJMAN *objman);
