@@ -191,6 +191,7 @@ void MgActorAltColReset(void);
 void MgActorAltColSet(void);
 
 void MgActorKill(MGACTOR *actorP); // fn_80085E24 in Mario Party 7 symbols.txt (same size)
+void MgPlayerColDisable(MGACTOR *actorP);
 
 void MgActorExec(void);
 

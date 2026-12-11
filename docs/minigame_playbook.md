@@ -12,16 +12,21 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
    must say `130 files OK`. Before every commit run `tools/check_all.sh`: it fails when ninja
    fails. Counting OK lines alone passed on a stale .rel after a failed REL link, and m740
    was pushed broken that way (fixed the next run).
-4. Pick the next REL: `python3 tools/rel_queue.py` lists the unstarted m7xx RELs by .text
+4. Shared helpers repeat across RELs: before decompiling one, grep this repo's matched
+   RELs (`src/REL/*/main.c`) for its strings or odd constants. The debug camera
+   (`"RotX (L-stk)"`), SE pan (`Hu3D3Dto2D`, 576/48/80) and voice pan/volume loops of m743
+   came from m715 with only constants and field names changed.
+5. Pick the next REL: `python3 tools/rel_queue.py` lists the unstarted m7xx RELs by .text
    size; take the first (m718 has no REL).
-5. `python3 tools/new_rel.py <Rel> "Minigame <name>"` (after a plain `ninja`, so the auto
+6. `python3 tools/new_rel.py <Rel> "Minigame <name>"` (after a plain `ninja`, so the auto
    asm exists). Check its split plan, then `python3 configure.py && ninja`; the build must
    still say 130 OK with the new C files NonMatching (they link from asm).
-6. Before writing code, run `tools/datamap.py` and look for repeated constants: if the REL
+7. Before writing code, run `tools/datamap.py` and look for repeated constants: if the REL
    is several files, split it first (see "Compiler quirks"). The repeat can hide: in m740
    the second pool starts `100f, 0f, 0 (pad), 0.5d, 3.0d` at 0x434, and the only clue was
    a 0.0f a file-1 literal should have absorbed (found only after all 64 functions were
-   written). Then decompile function by
+   written). m743's clue was a second 35.0f at the end of main's range: the CPU functions
+   at 0x9A0C belonged to cpu.c. Then decompile function by
    function (see "Workflow"), mark files Matching, `ninja`, commit
    (stage `config/dll/rels/<Rel>` too: new_rel.py writes splits and symbol names there),
    push, add a row to `docs/minigame_log.md`, update this playbook.
@@ -355,6 +360,21 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   is an s16 helper inlined (`if (helper(work, rock))`). Plain `inline` is not emitted when
   nothing calls it out of line; `#pragma auto_inline on` from the helper to the file end
   emitted it and inlined it into the callers (7D10, 7D48, 7E30 into 82C4).
+- (m743) Helper inlined into later callers but also emitted: put `#pragma auto_inline on`
+  before the helper; the pragma must still be on at the callers (it at the caller alone did
+  nothing). Plain `inline` works only if something calls it out of line before its
+  definition. Turn it off with `#pragma auto_inline reset` around callers that keep `bl`.
+  A helper that did not inline even then: copy its body into the caller by hand.
+- (m743) A template copied to a stack temp, its address in a register, then copied again is
+  a compound literal (`x = (HuVecF){...};`) or a struct passed by value.
+- (m743) A pointer-returning function whose NULL path has no `li r3,0`: `if (p == NULL) {
+  return; } { ... } return p;`. A switch needs an explicit `case 0: break;` when the target
+  has one. `a = b = 0;` stores one `li r0,0` twice.
+- (m743) A double constant like 0x3FC99999A0000000 is a float literal in a double
+  expression (`4.0 + 0.2f * sin(..)`), not `0.2`; the instructions are the same, only
+  secdiff .rodata shows it.
+- (m743) Two saved registers swapped (FPR or GPR): reorder the local declarations, or
+  declare them uninitialized in the wanted order and assign later.
 - strs.py prints a newline as `\\n`; the bytes (0a) decide, so write `\n` in C.
 - Filtering casm output with grep: filter only stack save/restore lines, or you hide real
   stores (`stw` to work fields) and chase phantom diffs.

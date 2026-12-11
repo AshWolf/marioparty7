@@ -777,6 +777,19 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m743dll",  # Minigame m743
+        objects=[
+            Object(Matching, "REL/m743dll/main.c"),
+            Object(Matching, "REL/m743dll/cpu.c"),
+            Object(
+                Matching,
+                "REL/m743dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
