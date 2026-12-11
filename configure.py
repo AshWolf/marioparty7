@@ -700,8 +700,8 @@ config.libs = [
     Rel(
         "m758dll",  # Minigame m758
         objects=[
-            Object(NonMatching, "REL/m758dll/main.c"),
-            Object(NonMatching, "REL/m758dll/game.c"),
+            Object(Matching, "REL/m758dll/main.c"),
+            Object(Matching, "REL/m758dll/game.c"),
             Object(
                 Matching,
                 "REL/m758dll/runtime.c",

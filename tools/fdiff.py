@@ -5,10 +5,13 @@ Usage: python3 tools/fdiff.py <Rel> <file> <function> [-a] [-r]
   -a: print all lines; -r: ignore register numbers (find structural diffs under regalloc noise);
   -s: ignore stack offsets (sp-relative loads/stores, frame size)
 
+  -n: also hide other symbol names in @ha/@l pairs (use when the C names bss/data differently)
+
 Lines are compared after dropping addresses/bytes and replacing literal-pool symbols
-(@123, lbl_1_rodata_XX) with "@lit" and branch labels with ".L", so a clean result means
-the instruction stream matches; rodata ordering and values still need report.json
-(tools/rel_report.py) to show 100%.
+(@123, lbl_1_rodata_XX, lbl_1_data_XX) with "@lit". Branch labels become ".L+N", the
+distance in bytes to the target, so a branch to the wrong place shows as a diff. Other
+symbols (bss, functions) are kept, so a swapped bss variable shows too. A clean result
+means the instruction stream matches; data still needs tools/secdiff.py and the full build.
 """
 import difflib
 import re
@@ -22,6 +25,7 @@ rel, unit, fn = sys.argv[1:4]
 show_all = "-a" in sys.argv
 no_regs = "-r" in sys.argv
 no_stack = "-s" in sys.argv
+no_names = "-n" in sys.argv
 target = (ROOT / f"build/GP7E01/{rel}/asm/REL/{rel}/{unit}.s").read_text()
 obj = ROOT / f"build/GP7E01/src/REL/{rel}/{unit}.o"
 with tempfile.TemporaryDirectory() as td:
@@ -41,8 +45,11 @@ def extract(text):
         if not mm:
             continue
         ins = mm.group(1)
-        ins = re.sub(r"\b\w+(?=@(?:ha|l)\b)|\"?@\d+\"?|(?:lbl_1_(?:rodata|data)|jumptable_1_data)_\w+|\"?\w+\$\d+\"?", "@lit", ins)
-        ins = re.sub(r"\.L_[0-9A-F]+", ".L", ins)
+        addr = int(line[3:11], 16)
+        if no_names:
+            ins = re.sub(r"\b\w+(?=@(?:ha|l)\b)", "@lit", ins)
+        ins = re.sub(r"\"?@\d+\"?|(?:lbl_1_(?:rodata|data)|jumptable_1_data)_\w+|\"?\w+\$\d+\"?", "@lit", ins)
+        ins = re.sub(r"\.L_([0-9A-F]+)", lambda m: ".L%+d" % (int(m.group(1), 16) - addr), ins)
         if no_stack:
             ins = re.sub(r"-?0x[0-9a-f]+\(r1\)", "S(r1)", ins)
             ins = re.sub(r"r1, -?0x[0-9a-f]+$", "r1, S", ins)

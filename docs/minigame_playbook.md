@@ -36,8 +36,13 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - Which rodata/data/bss each function uses (to find file boundaries):
   `python3 tools/datamap.py <Rel> [file]`.
 - Quick check of many functions: `python3 tools/fchk.py <Rel> <file> [fn ...]` rebuilds
-  the .o, then prints OK/DIFF per function (fdiff alone does NOT rebuild: run ninja first) (fdiff ignores symbol names, so also run rel_report for
-  wrong-variable references).
+  the .o, then prints OK/DIFF per function (fdiff alone does NOT rebuild: run ninja first).
+  Since m758, fdiff compares branch distances (`.L+N`) and bss/function names, so a branch to
+  the wrong place (an `if` closed too late) or a swapped `a = b = 0` shows as a diff. `-n`
+  hides names again for files that name bss differently from the target.
+- Put functions in target address order with `python3 tools/forder.py <Rel> <file>`
+  (`--check` only reports). Write code in any order, then run it once before the data step.
+- Data initializers from target bytes: `python3 tools/cinit.py` prints rodata/data as C.
 - Make a local `git commit` (WIP) after every few matched functions. Never splice code with a
   string that also matches a prototype (assert the anchor occurs once): one bad splice wiped
   ten matched m785 functions that had to be redone.
@@ -196,7 +201,18 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   follows it in the target (use `extern` in the header for earlier users). Zero scalars go to
   .bss; a zero aggregate (`HuVecF x = {0}`) stays in .data.
 - .bss is laid out in reverse declaration order.
-- `x * t / 2` gives `fmul 0.5` (`* 0.5f` written out reassociates differently).
+- `x * t / 2` gives `fmul 0.5` (`* 0.5f` written out reassociates differently). For
+  `fmuls x, 0.5` with x first, write `x / 2.0f`; `x * 0.5f` loads the constant first.
+- Jump velocity (`velY = g + g * ((-1 + sqrtf(1 + 8 * (H / g))) / 2)`): write it as one
+  ternary straight in the call, `MgActorVelYSet(p->actor, (p->actor->gravity) ? ... : 0.0f)`,
+  inside a block with `MGPLAYER *p = ...`. With `x`/`velY` locals the copies spill to the
+  stack too early (m758 fn_1_7C88 matched only this way; m760 fn_1_6474 is likely the same).
+- A float field as condition, `(f) ? a : b`, loads the field first; `f != 0.0f` loads the
+  literal first.
+- Locals declared in nested blocks get registers after the function's ternary temps. In a
+  block, a later-declared array gets the lower stack address; a second block's arrays go
+  below the first block's.
+- `frandmod` returns u32: its float conversion uses the 0x4330 magic with no xoris.
 - A double constant like 0.9000000357627869 is a folded float*double: `1.2f * 0.75`.
 - Ternaries passed straight as call arguments become saved-register temps, evaluated last
   argument first. Keep them inline; don't make them locals.
@@ -221,7 +237,8 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   appearance: use nested blocks to fix stack order. Declaration order sets the rest.
 - `theta += M_PI/2` and `theta = theta + M_PI/2` give different fadd operand order.
 - A macro argument that is a ternary is re-evaluated at each use (one saved reg each).
-- `a = b = 0` stores b first. An s16 return kept with `extsh` at store and each use: the
+- `a = b = 0` stores b first (also for globals: m758 `lbl_1_bss_4F0 = lbl_1_bss_4EC = 0`
+  stores 4EC first). An s16 return kept with `extsh` at store and each use: the
   local is s32.
 - `frandmod(10) - 5 + tbl[i]` keeps that order; `frandmod(10) + tbl[i] - 5` reassociates.
 - Unsolved: `switch` whose empty cases compile to `cmpwi` with no `beq` (m707 fn_1_45AC), and
