@@ -983,7 +983,7 @@ config.libs = [
             Object(NonMatching, "REL/m773Dll/b.c"),
             Object(NonMatching, "REL/m773Dll/c.c"),
             Object(NonMatching, "REL/m773Dll/d.c"),
-            Object(NonMatching, "REL/m773Dll/e.c"),
+            Object(Matching, "REL/m773Dll/effect.c"),
             Object(NonMatching, "REL/m773Dll/f.c"),
             Object(
                 Matching,

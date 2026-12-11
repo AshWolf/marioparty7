@@ -33,7 +33,7 @@ REL/m773Dll/d.c:
 	.data       start:0x0000026C end:0x00000530
 	.bss        start:0x00000340 end:0x00000558
 
-REL/m773Dll/e.c:
+REL/m773Dll/effect.c:
 	.text       start:0x0000C158 end:0x0000D164
 	.rodata     start:0x000003C0 end:0x00000450
 	.data       start:0x00000530 end:0x00000540
