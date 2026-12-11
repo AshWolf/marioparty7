@@ -59,8 +59,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   index as a parameter and generate both (m755 7AA8 matched on the second build). Read both
   asm listings first; the team-0 twin often has extra branches, so patch its output.
 - Big files: one fragment per function group (fn/<addr>.c, sorted) plus a head.c, joined
-  into the .c by a small build.sh; structs from a spec file by a generator (m721 used
-  /home/claude/m721f; rebuild one fragment at a time with fchk).
+  into the .c (and include/REL/<Rel>.h for a split REL) by a small build.sh; padded structs
+  from a spec file by `python3 tools/structgen.py spec.txt` (format in its header; m788's
+  spec is the example in the m788dll.h structs). Rebuild one fragment at a time with fchk.
 - Make a local `git commit` (WIP) after every few matched functions. Never splice code with a
   string that also matches a prototype (assert the anchor occurs once): one bad splice wiped
   ten matched m785 functions that had to be redone.
