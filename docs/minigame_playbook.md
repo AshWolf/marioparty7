@@ -178,6 +178,23 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - A double constant like 0.9000000357627869 is a folded float*double: `1.2f * 0.75`.
 - Ternaries passed straight as call arguments become saved-register temps, evaluated last
   argument first. Keep them inline; don't make them locals.
+- An implicitly declared call (missing prototype) shifts register choices across the whole
+  function, not only at the call. Add every prototype to the shared header first (m703
+  Hu3DBloom*).
+- A helper emitted at its own address and also inlined into a later caller, with one shared
+  literal pool: wrap only its definition in `#pragma push` / `#pragma auto_inline on` /
+  `#pragma pop` (m703 fn_1_43A0, fn_1_42D4). Use this when static inline + wrapper gives the
+  wrong stack order.
+- `x = f() ? 1 : 0` puts `li 1` first after `bne`; `x = (f() == 0) ? 0 : 1` gives the
+  target's `bne` to `li 1` with `li 0` falling through.
+- `if (a || b || c) { g(); } else { g(); }` writes g twice; when the target has one call
+  reached from both paths, it is one condition: `if ((all) || x == 3) g();`.
+- `frame >= a + tbl[i].lo - 1` gives `subi` on lo then add; parenthesizing `(lo - 1)`
+  reassociates the other way.
+- Two ternary temps in one function can come out with their registers swapped (m703
+  fn_1_5FC r21/r22); permuting declarations did not help. Leave it.
+- GW_PLAYER 0x34 is a 32-bit decathlon score in MP7 (stw); m703 writes it through a cast
+  macro until the GW_PLAYER layout is sorted out.
 - Block-scoped locals go below (lower addresses than) all function-level locals, in order of
   appearance: use nested blocks to fix stack order. Declaration order sets the rest.
 - `theta += M_PI/2` and `theta = theta + M_PI/2` give different fadd operand order.
