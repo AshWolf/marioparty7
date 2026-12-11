@@ -47,18 +47,27 @@ typedef struct M767_EFFWORK_s {
 
 typedef struct M767_STAGESUB_s {
     u8 unk0[0x4];
-    s16 mode; // 0x4
-    u8 unk6[0x2A];
+    u16 mode; // 0x4
+    s16 time; // 0x6
+    u8 unk8[0xC];
+    HuVecF pos; // 0x14
+    u8 unk20[0x10];
 } M767_STAGESUB; // size 0x30
 
 typedef struct M767_STAGEOBJ_s {
     u8 unk0[0x4];
     s16 mode; // 0x4
-    u8 unk6[0x2E];
+    s16 time; // 0x6
+    u8 unk8[0xC];
+    HuVecF pos; // 0x14
+    u8 unk20[0x14];
 } M767_STAGEOBJ; // size 0x34
 
 typedef struct M767_STAGE_s {
-    u8 unk0[0xC];
+    u8 unk0[0x4];
+    s16 unk4; // 0x4
+    u8 unk6[0x2];
+    s32 unk8; // 0x8
     s16 mdlId0; // 0xC
     u8 unkE[0xA];
     s16 mdlId2[2]; // 0x18
@@ -69,7 +78,12 @@ typedef struct M767_STAGE_s {
 typedef struct M767_PLAYER_s {
     u8 unk0[0x4];
     s16 unk4; // 0x4
-    u8 unk6[0x1A];
+    s16 unk6; // 0x6
+    s16 unk8; // 0x8
+    s16 unkA; // 0xA
+    u8 unkC[0x4];
+    s16 unk10; // 0x10
+    u8 unk12[0xE];
     s16 mdlId; // 0x20
     u8 unk22[0x72];
     float unk94; // 0x94
@@ -156,11 +170,13 @@ struct M767_WORK_s {
     s32 unk39C; // 0x39C
     s32 unk3A0; // 0x3A0
     s32 unk3A4; // 0x3A4
-    u8 unk3A8[0x18];
+    u8 unk3A8[0x14];
+    s32 unk3BC; // 0x3BC
 }; // size 0x3C0
 
 s32 fn_1_590(int seNo);
 void fn_1_5B8(int seNo);
+s32 fn_1_768(s16 streamId);
 void fn_1_30C8(M767_MODEL *model, M767_WORK *work);
 void fn_1_38A8(M767_MODEL *model);
 void fn_1_39B4(M767_MODEL *model);

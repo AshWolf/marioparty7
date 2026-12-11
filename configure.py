@@ -955,7 +955,7 @@ config.libs = [
             Object(NonMatching, "REL/m767dll/f.c"),
             Object(NonMatching, "REL/m767dll/effect.c"),
             Object(Matching, "REL/m767dll/event.c"),
-            Object(NonMatching, "REL/m767dll/i.c"),
+            Object(Matching, "REL/m767dll/chara.c"),
             Object(
                 Matching,
                 "REL/m767dll/runtime.c",
