@@ -476,14 +476,35 @@ config.libs = [
             Object(NonMatching, "msm/msmstream.c"),
         ],
     },
+    {
+        "lib": "REL",
+        "mw_version": "GC/1.3.2",
+        "cflags": cflags_rel,
+        "host": True,
+        "objects": [
+            Object(Matching, "REL/executor.c"),  # shared by every REL's splits
+        ],
+    },
     Rel(
         "m778Dll",  # Minigame "rollbar" (m778)
         objects=[
             Object(Matching, "REL/m778Dll/main.c"),
-            Object(Matching, "REL/executor.c"),
             Object(
                 Matching,
                 "REL/m778Dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
+    Rel(
+        "m785Dll",  # Minigame m785
+        objects=[
+            Object(Matching, "REL/m785Dll/pre.c"),
+            Object(NonMatching, "REL/m785Dll/main.c"),
+            Object(
+                Matching,
+                "REL/m785Dll/runtime.c",
                 source="Runtime.PPCEABI.H/runtime.c",
                 mw_version=config.linker_version,
             ),

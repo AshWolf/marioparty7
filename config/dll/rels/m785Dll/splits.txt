@@ -5,3 +5,20 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m785Dll/pre.c:
+	.text       start:0x00000000 end:0x0000052C
+	.rodata     start:0x00000000 end:0x00000030
+
+REL/executor.c:
+	.text       start:0x0000052C end:0x000005CC
+
+REL/m785Dll/main.c:
+	.text       start:0x000005CC end:0x00004F88
+	.rodata     start:0x00000030 end:0x000001A8
+	.data       start:0x00000000 end:0x00000288
+	.bss        start:0x00000000 end:0x00000310
+
+REL/m785Dll/runtime.c:
+	.text       start:0x00004F88 end:0x000059CC
+	.rodata     start:0x000001A8 end:0x000001C0
