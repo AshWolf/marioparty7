@@ -13,12 +13,15 @@ typedef struct M714_MAIN_s M714_MAIN;
 typedef struct M714_WORK_s M714_WORK;
 typedef struct M714_STAGE_s M714_STAGE;
 typedef struct M714_LEAF_s M714_LEAF;
-typedef struct { s16 unk0; s16 charNo; } M714_KARTCHR;
+
 
 struct M714_PLAYER_s {
     s16 no; // 0x0
     s16 unk2; // 0x2
-    u8 unk4[0x6C];
+    s16 unk4; // 0x4
+    s16 unk6; // 0x6
+    s16 unk8[4]; // 0x8
+    u8 unk10[0x60];
     u32 unk70; // 0x70
     u8 unk74[0x4];
     u32 unk78; // 0x78
@@ -41,7 +44,7 @@ struct M714_PLAYER_s {
 }; // M714_PLAYER size 0xFC
 
 struct M714_KART_s {
-    M714_KARTCHR* chr; // 0x0
+    MGPLAYER* player; // 0x0
     s16 unk4; // 0x4
     s16 no; // 0x6
     u8 unk8[0x4];
@@ -110,6 +113,10 @@ const s32 lbl_1_rodata_1DC[10];
 void fn_1_4E30(OMOBJ *obj);
 char *lbl_1_data_710[11];
 char *lbl_1_data_754;
+char *lbl_1_data_158[4];
+char *lbl_1_data_178;
+char *lbl_1_data_7B0[5];
+char *lbl_1_data_7D8[1];
 void fn_1_4358(OMOBJ *obj);
 HuVecF lbl_1_data_840;
 void fn_1_2B9C(OMOBJ *obj);
@@ -141,7 +148,7 @@ s32 lbl_1_bss_4538;
 s32 lbl_1_bss_453C;
 s32 lbl_1_bss_4540;
 s16 lbl_1_bss_4544;
-s16 lbl_1_bss_4546;
+s16 lbl_1_bss_4546[1];
 s16 lbl_1_bss_4548[11];
 s16 lbl_1_bss_455E[11];
 s16 lbl_1_bss_48DA[4];
@@ -474,7 +481,7 @@ void fn_1_C44(OMOBJ *obj)
                 for (k = 0; k < 4; k++) {
                     if (lbl_1_bss_48 == lbl_1_bss_50[k]->no) {
                         lbl_1_bss_50[k]->unk4 = 1;
-                        win[num] = lbl_1_bss_50[k]->chr->charNo;
+                        win[num] = lbl_1_bss_50[k]->player->charNo;
                         num++;
                         if (!_CheckFlag(0x10010)) {
                             GwPlayer[k].unk32 = 10;
@@ -698,7 +705,7 @@ void fn_1_2D8C(OMOBJ *obj)
     if (MgSeqModeGet() == 5) {
         void *data = obj->data;
 
-        Hu3DMotionShiftSet(lbl_1_bss_4546, lbl_1_bss_4538, 0.0f, 4.0f, 0);
+        Hu3DMotionShiftSet(lbl_1_bss_4546[0], lbl_1_bss_4538, 0.0f, 4.0f, 0);
         fn_1_140(obj, fn_1_2E58);
         return;
     }
@@ -721,8 +728,8 @@ void fn_1_2E58(OMOBJ *obj)
         fn_1_140(obj, fn_1_2F6C);
         return;
     }
-    if (MgSeqModeGet() == 5 && Hu3DMotionEndCheck(lbl_1_bss_4546)) {
-        Hu3DMotionShiftSet(lbl_1_bss_4546, lbl_1_bss_453C, 0.0f, 4.0f, HU3D_MOTATTR_LOOP);
+    if (MgSeqModeGet() == 5 && Hu3DMotionEndCheck(lbl_1_bss_4546[0])) {
+        Hu3DMotionShiftSet(lbl_1_bss_4546[0], lbl_1_bss_453C, 0.0f, 4.0f, HU3D_MOTATTR_LOOP);
     }
 }
 
@@ -955,19 +962,19 @@ void fn_1_3C38(OMOBJ *obj)
         Hu3DModelLayerSet(lbl_1_bss_4548[i], 1);
         Hu3DModelCameraSet(lbl_1_bss_4548[i], 1);
     }
-    lbl_1_bss_4546 = Hu3DModelCreate(HuDataSelHeapReadNum(0x5D000D, HU_MEMNUM_OVL, HEAP_MODEL));
+    lbl_1_bss_4546[0] = Hu3DModelCreate(HuDataSelHeapReadNum(0x5D000D, HU_MEMNUM_OVL, HEAP_MODEL));
     lbl_1_bss_4544 = Hu3DModelCreate(HuDataSelHeapReadNum(0x5D001D, HU_MEMNUM_OVL, HEAP_MODEL));
     Hu3DModelScaleSet(lbl_1_bss_4544, 1.0f, 1.0f, 1.0f);
-    lbl_1_bss_453C = Hu3DJointMotion(lbl_1_bss_4546, HuDataSelHeapReadNum(0x5D0010, HU_MEMNUM_OVL, HEAP_MODEL));
-    lbl_1_bss_4538 = Hu3DJointMotion(lbl_1_bss_4546, HuDataSelHeapReadNum(0x5D000E, HU_MEMNUM_OVL, HEAP_MODEL));
-    Hu3DMotionSet(lbl_1_bss_4546, lbl_1_bss_453C);
-    Hu3DModelAttrSet(lbl_1_bss_4546, HU3D_MOTATTR_LOOP);
+    lbl_1_bss_453C = Hu3DJointMotion(lbl_1_bss_4546[0], HuDataSelHeapReadNum(0x5D0010, HU_MEMNUM_OVL, HEAP_MODEL));
+    lbl_1_bss_4538 = Hu3DJointMotion(lbl_1_bss_4546[0], HuDataSelHeapReadNum(0x5D000E, HU_MEMNUM_OVL, HEAP_MODEL));
+    Hu3DMotionSet(lbl_1_bss_4546[0], lbl_1_bss_453C);
+    Hu3DModelAttrSet(lbl_1_bss_4546[0], HU3D_MOTATTR_LOOP);
     Hu3DModelObjMtxGet(work->obj->mdlId[0], lbl_1_data_754, mtx);
     Hu3DMtxTransGet(mtx, &pos);
     Hu3DMtxRotGet(mtx, &rot);
-    Hu3DModelPosSetV(lbl_1_bss_4546, &pos);
-    Hu3DModelRotSetV(lbl_1_bss_4546, &rot);
-    Hu3DModelCameraSet(lbl_1_bss_4546, 1);
+    Hu3DModelPosSetV(lbl_1_bss_4546[0], &pos);
+    Hu3DModelRotSetV(lbl_1_bss_4546[0], &rot);
+    Hu3DModelCameraSet(lbl_1_bss_4546[0], 1);
     pos.y += 10.0f;
     Hu3DModelPosSetV(lbl_1_bss_4544, &pos);
     Hu3DModelLayerSet(lbl_1_bss_4544, 1);
@@ -1073,5 +1080,103 @@ void fn_1_4710(void)
         }
         Hu3DModelPosSetV(lbl_1_bss_68[i].mdlId, &lbl_1_bss_68[i].pos);
         Hu3DModelRotSetV(lbl_1_bss_68[i].mdlId, &lbl_1_bss_68[i].rot);
+    }
+}
+
+void fn_1_4E30(OMOBJ *obj)
+{
+    M714_STAGE *work;
+    s32 i;
+    s32 j;
+    HU3D_MODEL *model;
+    Mtx mtx;
+    HuVecF pos;
+    HuVecF rot;
+
+    work = obj->data;
+    fn_1_39E4();
+    work->unk4++;
+    if (work->unk4 == 60 && lbl_1_bss_48 != -1) {
+        Hu3DModelKill(lbl_1_bss_4546[0]);
+    }
+    if (work->unk4 >= 60 && work->unk4 <= 60 && lbl_1_bss_48 != -1) {
+        for (i = 0; i < 1; i++) {
+            lbl_1_bss_4546[i] = Hu3DModelCreate(HuDataSelHeapReadNum(0x5D000D, HU_MEMNUM_OVL, HEAP_MODEL));
+            lbl_1_bss_453C = Hu3DJointMotion(lbl_1_bss_4546[i], HuDataSelHeapReadNum(0x5D0010, HU_MEMNUM_OVL, HEAP_MODEL));
+            Hu3DMotionSet(lbl_1_bss_4546[i], lbl_1_bss_453C);
+            Hu3DModelAttrSet(lbl_1_bss_4546[i], HU3D_MOTATTR_LOOP);
+        }
+    }
+    if (work->unk4 == 60 && lbl_1_bss_48 != -1) {
+        fn_1_43D8();
+        Hu3DModelShadowMapSet(work->obj->mdlId[3]);
+        if (lbl_1_bss_10) {
+            GWMgRecordSet(3, lbl_1_data_7F4);
+        }
+    }
+    if (work->unk4 == 60 && lbl_1_bss_48 != -1) {
+        Hu3DModelAttrSet(work->obj->mdlId[0], HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrReset(work->obj->mdlId[3], HU3D_ATTR_DISPOFF);
+        for (i = 0; i < 11; i++) {
+            Hu3DModelAttrSet(lbl_1_bss_455E[i], HU3D_ATTR_DISPOFF);
+            Hu3DModelAttrSet(lbl_1_bss_4548[i], HU3D_ATTR_DISPOFF);
+        }
+        for (i = 0; i < 5; i++) {
+            Hu3DModelObjMtxGet(work->obj->mdlId[3], lbl_1_data_7B0[i], mtx);
+            Hu3DMtxTransGet(mtx, &pos);
+            Hu3DMtxRotGet(mtx, &rot);
+            Hu3DModelPosSetV(lbl_1_bss_455E[i], &pos);
+            Hu3DModelRotSetV(lbl_1_bss_455E[i], &rot);
+            Hu3DModelShadowSet(lbl_1_bss_455E[i]);
+            Hu3DModelAttrReset(lbl_1_bss_455E[i], HU3D_ATTR_DISPOFF);
+        }
+        for (i = 0; i < 1; i++) {
+            Hu3DModelObjMtxGet(work->obj->mdlId[3], lbl_1_data_7D8[i], mtx);
+            Hu3DMtxTransGet(mtx, &pos);
+            Hu3DMtxRotGet(mtx, &rot);
+            Hu3DModelPosSetV(lbl_1_bss_4546[i], &pos);
+            Hu3DModelRotSetV(lbl_1_bss_4546[i], &rot);
+            Hu3DModelShadowSet(lbl_1_bss_4546[i]);
+            Hu3DModelAttrReset(lbl_1_bss_4546[i], HU3D_ATTR_DISPOFF);
+        }
+        for (i = 0; i < 4; i++) {
+            Hu3DModelAttrSet(lbl_1_bss_38[i]->unk4, HU3D_ATTR_DISPOFF);
+            Hu3DModelAttrSet(lbl_1_bss_38[i]->unk6, HU3D_ATTR_DISPOFF);
+            for (j = 0; j < 4; j++) {
+                Hu3DModelAttrSet(lbl_1_bss_38[i]->unk8[j], HU3D_ATTR_DISPOFF);
+            }
+        }
+        Hu3DModelObjMtxGet(work->obj->mdlId[3], lbl_1_data_158[0], mtx);
+        Hu3DMtxTransGet(mtx, &pos);
+        Hu3DMtxRotGet(mtx, &rot);
+        model = &Hu3DData[lbl_1_bss_50[lbl_1_bss_48]->player->actor->mdlId];
+        mtxRot(model->mtx, 0.0f, 0.0f, 0.0f);
+        mtxRotCat(model->mtx, rot.x, rot.y, rot.z);
+        Hu3DModelPosSetV(lbl_1_bss_50[lbl_1_bss_48]->player->actor->mdlId, &pos);
+        for (j = 0, i = 1; i < 4; j++, i++) {
+            if (j == lbl_1_bss_48) {
+                j++;
+            }
+            Hu3DModelObjMtxGet(work->obj->mdlId[3], lbl_1_data_158[i], mtx);
+            Hu3DMtxTransGet(mtx, &pos);
+            Hu3DMtxRotGet(mtx, &rot);
+            model = &Hu3DData[lbl_1_bss_50[j]->player->actor->mdlId];
+            mtxRot(model->mtx, 0.0f, 0.0f, 0.0f);
+            mtxRotCat(model->mtx, rot.x, rot.y, rot.z);
+            Hu3DModelPosSetV(lbl_1_bss_50[j]->player->actor->mdlId, &pos);
+        }
+        Hu3DModelObjMtxGet(work->obj->mdlId[3], lbl_1_data_178, mtx);
+        Hu3DMtxTransGet(mtx, &pos);
+        Hu3DMtxRotGet(mtx, &rot);
+        Hu3DModelPosSetV(lbl_1_bss_38[lbl_1_bss_48]->unk4, &pos);
+        Hu3DModelRotSetV(lbl_1_bss_38[lbl_1_bss_48]->unk4, &rot);
+        Hu3DModelAttrReset(lbl_1_bss_38[lbl_1_bss_48]->unk4, HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrReset(lbl_1_bss_38[lbl_1_bss_48]->unk6, HU3D_ATTR_DISPOFF);
+        for (j = 0; j < 4; j++) {
+            Hu3DModelAttrReset(lbl_1_bss_38[lbl_1_bss_48]->unk8[j], HU3D_ATTR_DISPOFF);
+        }
+    }
+    if (work->unk4 >= 60 && lbl_1_bss_48 != -1) {
+        fn_1_4710();
     }
 }
