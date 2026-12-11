@@ -999,7 +999,7 @@ config.libs = [
             Object(Matching, "REL/m738Dll/main.c"),
             Object(NonMatching, "REL/m738Dll/b.c"),
             Object(NonMatching, "REL/m738Dll/c.c"),
-            Object(NonMatching, "REL/m738Dll/d.c"),
+            Object(Matching, "REL/m738Dll/d.c"),
             Object(Matching, "REL/m738Dll/e.c"),
             Object(NonMatching, "REL/m738Dll/f.c"),
             Object(Matching, "REL/m738Dll/g.c"),

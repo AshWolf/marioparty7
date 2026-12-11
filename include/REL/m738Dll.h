@@ -324,7 +324,11 @@ typedef struct M738Player_s {
     s32 unk134;
     s32 motNo; /* 0x138 */
     s32 motTime; /* 0x13C */
-    u8 unk140[0x1F0 - 0x140];
+    s32 motReq; /* 0x140 */
+    float motSpeed; /* 0x144 */
+    s32 mode; /* 0x148 */
+    s32 time; /* 0x14C */
+    u8 unk150[0x1F0 - 0x150];
 } M738_PLAYER;
 
 typedef struct M738MotData_s {
@@ -354,16 +358,19 @@ typedef struct M738ObjWork_s {
     s32 no; /* 0x1F4 */
     s32 time; /* 0x1F8 */
     HuVecF basePos; /* 0x1FC */
-    s32 unk208;
+    s32 spin; /* 0x208 */
     s32 mode; /* 0x20C */
     s32 timer; /* 0x210 */
     s32 unk214;
     s32 unk218;
-    s32 loopSet; /* 0x21C */
+    s32 unk21C;
     s32 unk220;
     float rate; /* 0x224 */
     float dir; /* 0x228 */
-    u8 unk22C[0x2C8 - 0x22C];
+    float ang1; /* 0x22C */
+    float unk230;
+    float ang2; /* 0x234 */
+    u8 unk238[0x2C8 - 0x238];
     s32 seNo; /* 0x2C8 */
     s32 active; /* 0x2CC */
 } M738_OBJWORK;
@@ -393,6 +400,7 @@ typedef struct M738ColPolyInit_s {
 s32 fn_1_4B64(s32 dataNum);
 s32 fn_1_4C6C(s32 mdlId, s32 dataNum);
 void fn_1_856C(M738_COL *col, M738_COL *other);
+void fn_1_8B40(M738_PLAYER *player);
 
 void fn_1_DD0C(OMOBJMAN *objman);
 void fn_1_DD94(void);

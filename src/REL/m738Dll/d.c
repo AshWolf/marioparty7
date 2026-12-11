@@ -1,6 +1,8 @@
 #include "REL/nomath.h"
 #include "REL/m738Dll.h"
 #include "game/audio.h"
+#include "humath.h"
+#include "game/mg/seqman.h"
 
 void fn_1_A2D8(OMOBJ *obj);
 void fn_1_A304(OMOBJ *obj);
@@ -352,13 +354,13 @@ void fn_1_A980(OMOBJ *obj)
         Hu3DModelAttrSet(mdlId, 0x40000002);
         Hu3DMotionTimeSet(mdlId, 0.0f);
     }
-    else if (!work->loopSet) {
+    else if (!work->unk21C) {
         start = 240.0f;
         time = Hu3DMotionTimeGet(mdlId);
         if (time >= start) {
             end = 357.0f;
             Hu3DMotionStartEndSet(mdlId, start, end);
-            work->loopSet = 1;
+            work->unk21C = 1;
         }
     }
     switch (work->mode) {
@@ -596,6 +598,200 @@ void fn_1_B434(OMOBJ *obj)
 
 void fn_1_B57C(OMOBJ *obj)
 {
+    M738_OBJWORK *work;
+    M738_PLAYER *player;
+    s32 mdlId;
+    s32 maxTime;
+    s32 height;
+    float t;
+    float vx;
+    float vz;
+    float speed;
+    HuVecF pos;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    maxTime = 60;
+    height = 250;
+    switch (work->mode) {
+        case 0:
+            work->timer = 0;
+            work->rate = 0.0f;
+            work->dir = 1.0f;
+            work->ang1 = 0.0f;
+            work->ang2 = 0.0f;
+            work->active = 0;
+            if (work->no == 0) {
+                work->mode = 2;
+                work->spin = 1;
+                player->col.flags = 1;
+            }
+            else {
+                work->mode++;
+                Hu3DModelAttrSet(mdlId, 1);
+                work->spin = 0;
+            }
+            break;
+        case 1:
+            if (work->no >= lbl_1_bss_BB8) {
+                break;
+            }
+            if (lbl_1_bss_BD0 == -1) {
+                work->unk21C = frand() & 1;
+            }
+            else {
+                work->unk21C = (lbl_1_bss_BD0 + 1) & 1;
+            }
+            work->mode = 5;
+            break;
+        case 2:
+            if (!fn_1_F24(1)) {
+                break;
+            }
+            work->mode++;
+            work->timer = 0;
+        case 3:
+            t = (float)player->time * (1.0 / (float)maxTime);
+            if (t < 0.5) {
+                if (work->rate < 25.0) {
+                    work->rate += 2.0;
+                }
+                t = HuSin(180.0 * t);
+            }
+            else {
+                t = 2.0 * (t - 0.5);
+                t = 0.5 * (1.0 + HuCos(180.0 * t));
+            }
+            player->pos.y = t * height;
+            if (++player->time < maxTime) {
+                break;
+            }
+            work->mode++;
+            work->timer = 0;
+            player->vel.y = -21.792555f;
+            fn_1_F3C(2);
+            work->active = 1;
+        case 4:
+            if (fn_1_F24(7)) {
+                player->pos.x = 0.0f;
+                player->pos.y = 0.0f;
+                player->pos.z = 0.0f;
+                player->vel.x = player->vel.y = player->vel.z = 0.0f;
+                player->col.flags = 0;
+                if (work->no != 0) {
+                    Hu3DModelAttrSet(mdlId, 1);
+                }
+            }
+            else if (MgSeqModeGet() != 5) {
+                player->vel.x *= 0.9;
+                player->vel.z *= 0.9;
+            }
+            else {
+                if (fabs(player->pos.x) > 806.0) {
+                    speed = 0.16666667f;
+                    player->vel.x += (player->pos.x >= 0.0) ? speed : -speed;
+                }
+                if (fabs(player->pos.x) > 980.0000000000001) {
+                    lbl_1_bss_BD0 = work->unk21C = (player->pos.x >= 0.0) ? 0 : 1;
+                    fn_1_DC1C(work->unk21C, 1);
+                    lbl_1_bss_BB0[lbl_1_bss_BD0] = 1;
+                    work->mode++;
+                    work->timer = 0;
+                    work->active = 0;
+                    player->col.flags &= ~1;
+                    Hu3DModelAttrSet(mdlId, 1);
+                    work->spin = 0;
+                    HuAudFXPlay(0x61C);
+                }
+            }
+            break;
+        case 5:
+            if (fn_1_F98() < 120.0) {
+                break;
+            }
+            if (fn_1_F24(7)) {
+                break;
+            }
+            if (lbl_1_bss_BBC[work->unk21C] != NULL) {
+                break;
+            }
+            lbl_1_bss_BBC[work->unk21C] = work;
+            work->mode++;
+            work->timer = 0;
+        case 6:
+            if (fn_1_F24(7)) {
+                break;
+            }
+            if (++work->timer < 90) {
+                break;
+            }
+            work->mode++;
+            player->pos = lbl_1_data_10E8[work->unk21C];
+            player->vel = lbl_1_data_1100[work->unk21C];
+            player->col.mask &= ~0x40;
+            player->col.u.actor.oldPos = player->pos;
+            player->col.u.actor.weight = 0.0f;
+            player->col.flags |= 1;
+            Hu3DModelAttrReset(mdlId, 1);
+            work->spin = 1;
+            HuAudFXPlay(lbl_1_data_10E0[work->unk21C]);
+            break;
+        case 7:
+            player->vel.y = 1.0896277f;
+            if (player->pos.z - 80.0 < -578.0) {
+                break;
+            }
+            work->mode = 4;
+            player->col.mask |= 0x40;
+            player->col.u.actor.weight = 1.0f;
+            work->active = 1;
+            break;
+    }
+    if (work->spin) {
+        player->rot.x = work->rate * HuSin(work->ang1);
+        player->rot.z = work->rate * HuSin(work->ang2);
+        work->rate *= 0.95;
+        work->ang1 = fmodf(3.0 + work->ang1, 360);
+        work->ang2 = fmodf(5.0 + work->ang2, 360);
+        vx = player->vel.x;
+        vz = player->vel.z;
+        speed = sqrtf(vx * vx + vz * vz);
+        player->rot.y += 0.03 * speed * work->dir;
+        if (fn_1_F24(2)) {
+            player->vel.x *= 0.995;
+            player->vel.y -= 1.0896277777777779;
+            player->vel.z *= 0.995;
+            if (!fn_1_F24(7)) {
+                speed = 0.05f;
+                vx = speed * M738_RANDS();
+                vz = speed * M738_RANDS();
+                if (fabs(player->pos.x) > 80.0) {
+                    speed *= 0.02;
+                    vx += (player->pos.x < 0.0) ? speed : -speed;
+                }
+                player->vel.x += vx;
+                player->vel.z += vz;
+            }
+            PSVECAdd(&player->pos, &player->vel, &player->pos);
+            if (player->pos.y < 10.0) {
+                player->pos.y = 10.0f;
+                if (player->vel.y < 0.0) {
+                    player->vel.y = -0.3 * player->vel.y;
+                    if (player->vel.y < 1.6666666666666667) {
+                        player->vel.y = 0.0f;
+                    }
+                }
+            }
+        }
+        if (PSVECMag(&player->vel) > 25.0) {
+            pos = player->pos;
+            speed = 56.0f;
+            pos.x += speed * M738_RANDS();
+            pos.z += speed * M738_RANDS();
+            fn_1_D254(&pos, &player->vel);
+        }
+    }
+    fn_1_8B40(player);
 }
 
 void fn_1_C33C(M738_COL *col, M738_COL *other)
