@@ -24,7 +24,9 @@ typedef struct M703_PLAYER_s {
     HuVecF pos; // 0x34
     HuVecF unk40; // 0x40
     HuVecF unk4C; // 0x4C
-    HuVecF unk58; // 0x58
+    float motTime; // 0x58
+    s16 motId; // 0x5C
+    float gravity; // 0x60
     s32 unk64; // 0x64
     s32 unk68; // 0x68
     float unk6C; // 0x6C
@@ -126,6 +128,7 @@ extern M703_GAME lbl_1_bss_C1C;
 extern MGPLAYER *lbl_1_bss_C28[4];
 extern OMOBJ *lbl_1_bss_C38;
 extern s32 lbl_1_bss_C58;
+extern HUPROCESS *lbl_1_bss_C54;
 extern s32 lbl_1_bss_1CC;
 extern s32 lbl_1_bss_4;
 extern s32 lbl_1_bss_C;
@@ -855,7 +858,7 @@ void fn_1_26D8(OMOBJ *obj)
     }
 }
 
-void fn_1_3C74(void)
+void fn_1_3C74(OMOBJ *obj)
 {
     s32 i;
     HU3D_MODEL *model;
@@ -1311,4 +1314,106 @@ void fn_1_570C(OMOBJ *obj)
             break;
     }
     obj->objFunc = fn_1_104C;
+}
+
+void fn_1_60C4(MGPLAYER *player)
+{
+    M703_PLAYER *work = lbl_1_bss_C3C[player->playerNo]->data;
+    HuVecF pos;
+    HuVecF hookPos;
+
+    MgActorPosGet(player->actor, &pos);
+    switch (player->subMode) {
+        case 0:
+            if (0.0 == player->actor->gravity) {
+                player->actor->gravity = work->gravity;
+            }
+            MgPlayerAttrSet(player, 1);
+            if (player->motNo != 13) {
+                CharMotionShiftSet(player->charNo, player->omObj->mtnId[13], 0.0f, 4.0f, 0x40000001);
+            }
+            player->timer = 1.0f;
+            player->subMode = 1;
+            break;
+        case 1:
+            Hu3DModelObjPosGet(work->mdlId, CharModelItemHookGet(work->charNo, 4, 4), &hookPos);
+            Hu3DModelPosSetV(lbl_1_bss_B90[work->no].mdlId, &hookPos);
+            break;
+    }
+}
+
+void fn_1_6210(MGPLAYER *player)
+{
+    M703_PLAYER *work = lbl_1_bss_C3C[player->playerNo]->data;
+    HuVecF pos;
+    HuVecF hookPos;
+    HuVecF hookPos2;
+
+    MgActorPosGet(player->actor, &pos);
+    switch (player->subMode) {
+        case 0:
+            work->unk4C = pos;
+            work->motTime = CharMotionTimeGet(player->charNo);
+            work->motId = Hu3DMotionIDGet(work->mdlId);
+            work->gravity = player->actor->gravity;
+            player->actor->gravity = 0.0f;
+            player->actor->velY = 0.0f;
+            MgPlayerAttrSet(player, 1);
+            Hu3DModelAttrReset(lbl_1_bss_B90[work->no].mdlId, 1);
+            Hu3DModelAttrSet(lbl_1_bss_B90[work->no].mdlId, 0x40000001);
+            Hu3DModelObjPosGet(work->mdlId, CharModelItemHookGet(work->charNo, 4, 4), &hookPos);
+            Hu3DModelPosSetV(lbl_1_bss_B90[work->no].mdlId, &hookPos);
+            if (lbl_1_bss_D0[5].num < 3) {
+                lbl_1_bss_D0[5].a[lbl_1_bss_D0[5].num] = hookPos.x;
+                lbl_1_bss_D0[5].b[lbl_1_bss_D0[5].num] = hookPos.z;
+                lbl_1_bss_D0[5].num++;
+            }
+            omVibrate(work->no, 20, 7, 3);
+            if (player->motNo != 12) {
+                CharMotionShiftSet(player->charNo, player->omObj->mtnId[12], 0.0f, 4.0f, 0x40000001);
+            }
+            player->timer = 1.0f;
+            player->subMode = 1;
+            break;
+        case 1:
+            Hu3DModelObjPosGet(work->mdlId, CharModelItemHookGet(work->charNo, 4, 4), &hookPos2);
+            Hu3DModelPosSetV(lbl_1_bss_B90[work->no].mdlId, &hookPos2);
+            if (player->timer == work->unk20) {
+                player->subMode = 2;
+            }
+            else {
+                player->timer += 1.0f;
+            }
+            break;
+        case 2:
+            work->unk1C = 0;
+            work->unk14 = 0;
+            work->unk18 = 1;
+            MgPlayerAttrReset(player, 1);
+            player->actor->gravity = work->gravity;
+            Hu3DModelAttrSet(lbl_1_bss_B90[work->no].mdlId, 1);
+            switch (work->no) {
+                case 0:
+                    HuPrcChildCreate(fn_1_1C94, 0x2000, 0x2000, 0, lbl_1_bss_C54);
+                    break;
+                case 1:
+                    HuPrcChildCreate(fn_1_1D88, 0x2000, 0x2000, 0, lbl_1_bss_C54);
+                    break;
+                case 2:
+                    HuPrcChildCreate(fn_1_1E7C, 0x2000, 0x2000, 0, lbl_1_bss_C54);
+                    break;
+                case 3:
+                    HuPrcChildCreate(fn_1_1F70, 0x2000, 0x2000, 0, lbl_1_bss_C54);
+                    break;
+            }
+            lbl_1_bss_C3C[player->playerNo]->objFunc = fn_1_22F8;
+            CharMotionShiftSet(player->charNo, player->omObj->mtnId[player->motNo], work->motTime, 10.0f, 0x40000001);
+            MgPlayerModeSet(player, 0);
+            break;
+    }
+}
+
+void fn_1_6694(OMOBJ *obj)
+{
+    obj->objFunc = fn_1_3C74;
 }
