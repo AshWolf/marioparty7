@@ -15,7 +15,8 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 5. `python3 tools/new_rel.py <Rel> "Minigame <name>"` (after a plain `ninja`, so the auto
    asm exists). Check its split plan, then `python3 configure.py && ninja`; the build must
    still say 130 OK with the new C files NonMatching (they link from asm).
-6. Decompile function by function (see "Workflow"), mark files Matching, `ninja`, commit,
+6. Decompile function by function (see "Workflow"), mark files Matching, `ninja`, commit
+   (stage `config/dll/rels/<Rel>` too: new_rel.py writes splits and symbol names there),
    push, add a row to `docs/minigame_log.md`, update this playbook.
 
 ## Workflow
@@ -26,6 +27,12 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - Function diff: `python3 tools/fdiff.py <Rel> <file> <function>` prints the differing
   instructions only (it reads the last built .o: if the compile failed, it is stale).
 - Target asm of one function or section: `python3 tools/fasm.py <Rel> <file> <fn|.rodata|.data|.bss> [--addr]`.
+- Compact target asm for reading (folds lis/addi into `la`, shows float values):
+  `python3 tools/casm.py <Rel> <file> <fn>`. Use this to write code; it is much shorter.
+- Data sections, target vs ours (offsets, sizes, bytes, relocs):
+  `python3 tools/secdiff.py <Rel> <file> [.rodata .data .bss]`. Use before marking a file Matching.
+- Quick check of many functions: loop fdiff and print OK/DIFF per function (fdiff ignores
+  symbol names, so also run rel_report for wrong-variable references).
 - Make a local `git commit` (WIP) after every few matched functions. Never splice code with a
   string that also matches a prototype (assert the anchor occurs once): one bad splice wiped
   ten matched m785 functions that had to be redone.
@@ -78,7 +85,31 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   stored in a dead local.
 - Switch jump table size = highest case; add empty cases (`case MGSEQ_MODE_EXIT: break;`).
 - `list[count] = j; count++;`, not `list[count++] = j`. Pass `HuMCInit(GWLanguageGet())` inline.
-- A non-static inline function is not emitted; use `static inline` for an emitted helper.
+- Helper that is both a real function and inlined elsewhere (REL cflags have
+  `-inline noauto`): write `static inline` helper + an emitted wrapper
+  `void fn_1_X(args) { helper(args); }`. Spot it when a caller's asm repeats a whole small
+  function with its locals in fresh callee-saved registers (pan helper, effect update, AI
+  wait timers in m705). An inline that calls another inline is still expanded, but a very
+  big inline body is not: copy the code into each caller instead (m705 fn_1_46E8/510C).
+  If the wrapper's codegen differs (extra result register), write the emitted one directly.
+- Index order: `mdlId[16 + i * 4 + j]` gives `(i*4 + j) + 16` like the target; `i * 4 + j + 16`
+  doesn't.
+- `x = Max * frandf()` with Max evaluated first: keep Max in a float variable first.
+- Two initialized local arrays where the second copy restarts register numbering: put the
+  second in its own nested `{ }` block.
+- A struct local filled from an all-zero .rodata template, then every field stored: write
+  `MGACTOR_PARAM param = { 0 };` and assign the fields; put `work = obj->data` in the
+  declaration so its load comes before the template copy.
+- `if (MgSeqModeGet() == X) { ...; return; }`: a trailing `b` to the epilogue after a call
+  means an explicit `return;`.
+- `lha` + `extsh` before a compare/multiply: the local is s32 (s16 local gives extsh, s32 doesn't).
+- .rodata order: file-scope `static const` tables are emitted where they are defined, between
+  the literal pools of the functions around them. m705's tables sit between fn_1_3D8 and
+  fn_1_3DC. Function-static tables also work for codegen but land in a different place.
+- Unsolved (m705): the target has a second, unpooled 10.0f for fn_1_2E70 and a zero word
+  after ObjectSetup's constants; MWCC pools literals across the whole file in every
+  experiment (data definitions, file-scope consts, inlines, int/double forms don't stop it).
+  Don't spend more time here unless a new idea comes up.
 - .bss is laid out in reverse declaration order.
 - Bitfields are MSB first: `extrwi rD, rS, n, b` reads bits starting at 32-b-n.
 
@@ -89,3 +120,8 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   (`unk0D_2` is read by m785), not MP6's s16 masuId; GwSystem 0x0C is bitfields
   (`unk0C_6` = 8-player mode), not storyChar.
 - mic.h has `HuMCListenerCreate`/`HuMCListenerKill` (mic minigames like m785).
+- MgActor uses the MP6 layout (colGroundAttr at 0x90); MgPlayer offsets match MP5/MP6
+  (subMode 0x26, mode 0x28, timer 0x2C, actor 0x3C).
+- score.h: `MgScoreValueIntSet`, `MgScoreUnitSet`. actman.h: `MgActorColMaskSet`.
+- configure.py: `-inline noauto` is in cflags_rel only. Adding it to the game/board/zlib/
+  libhu flags breaks main.dol (and so all 130 hashes).

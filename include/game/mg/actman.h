@@ -86,6 +86,7 @@ typedef void (*MGACTOR_CORRECT_HOOK)(MGACTOR *actorP, int param);
 #define MGPLAYER_MOT_KNOCKBACK_FRONT_END 15
 #define MGPLAYER_MOT_NUM 16
 
+// Layout follows Mario Party 6 (colGroundAttr at 0x90, checked by m705dll)
 struct MgActor_s {
     s8 no;
     int mdlId;
@@ -93,22 +94,23 @@ struct MgActor_s {
     int param;
     int type;
     HuVecF oldPos;
-    HuVecF vel;
-    HuVecF pos;
-    HuVecF moveDir;
-    HuVecF colNorm;
     HuVecF forceA;
     HuVecF forceB;
+    float terminalVelY;
+    int correctHookParam;
+    MGACTOR_CORRECT_HOOK correctHook;
+    HuVecF push;
+    HuVecF pos;
+    HuVecF vel;
     float rotY;
     float gravity;
     float velY;
-    float terminalVelY;
     u16 colMesh;
+    HuVecF colOfs;
+    HuVecF colNorm;
+    u32 colGroundAttr;
     HSF_OBJECT *colObj;
     s16 colFace;
-    u32 colGroundAttr;
-    int correctHookParam;
-    MGACTOR_CORRECT_HOOK correctHook; 
 };
 
 struct MgPlayer_s {
@@ -177,6 +179,7 @@ void MgPlayerPadSet(MGPLAYER *playerP, int stkX, int stkY, int btnDown, int btn)
 void MgActorColMapInit(HU3D_MODELID *mdlId, s16 mdlNum, int bodyMax);
 void MgActorColAttrSet(MGACTOR *actorP, u32 mask);
 void MgActorColAttrReset(MGACTOR *actorP, u32 mask);
+void MgActorColMaskSet(MGACTOR *actorP, u32 mask);
 u32 MgActorColAttrGet(MGACTOR *actorP, u32 mask);
 void MgPlayerModeFuncSet(MGPLAYER *playerP, MGPLAYER_MODE_FUNC *funcTbl);
 MGPLAYER *MgPlayerCreate(s16 playerNo, MGACTOR_PARAM *param, s16 model, s16 camBit, u32 actionFlag, unsigned int *motDataNum);

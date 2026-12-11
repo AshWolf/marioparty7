@@ -37,7 +37,7 @@ def extract(text):
         if not mm:
             continue
         ins = mm.group(1)
-        ins = re.sub(r"\"?@\d+\"?|(?:lbl_1_(?:rodata|data)|jumptable_1_data)_\w+", "@lit", ins)
+        ins = re.sub(r"\b\w+(?=@(?:ha|l)\b)|\"?@\d+\"?|(?:lbl_1_(?:rodata|data)|jumptable_1_data)_\w+|\"?\w+\$\d+\"?", "@lit", ins)
         ins = re.sub(r"\.L_[0-9A-F]+", ".L", ins)
         lines.append(ins)
     return lines

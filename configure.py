@@ -230,6 +230,7 @@ cflags_runtime = [
 cflags_rel = [
     *cflags_base,
     "-O0,p",
+    "-inline noauto",
     "-char unsigned",
     "-fp_contract off",
     "-sdata 0",
@@ -504,6 +505,18 @@ config.libs = [
             Object(
                 Matching,
                 "REL/m785Dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
+    Rel(
+        "m705dll",  # Minigame m705
+        objects=[
+            Object(NonMatching, "REL/m705dll/main.c"),
+            Object(
+                Matching,
+                "REL/m705dll/runtime.c",
                 source="Runtime.PPCEABI.H/runtime.c",
                 mw_version=config.linker_version,
             ),

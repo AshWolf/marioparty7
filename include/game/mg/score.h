@@ -40,6 +40,7 @@ MGSCORE *MgScoreCreate(int digitFile, int unitFile, BOOL dispLeadZeroF);
 MGSCORE *MgScoreInit(int digitFile);
 void MgScoreKill(MGSCORE *score);
 int MgScoreModeGet(MGSCORE *score);
+void MgScoreValueIntSet(MGSCORE *score, int value);
 void MgScoreValueSet(MGSCORE *score, int value);
 int MgScoreValueGet(MGSCORE *score);
 void MgScorePosSet(MGSCORE *score, float posX, float posY);
@@ -60,5 +61,6 @@ void MgScoreDispOn(MGSCORE *score);
 void MgScoreDispOff(MGSCORE *score);
 void MgScorePriSet(MGSCORE *score, s16 arg1);
 void MgScoreModeDefaultSet(MGSCORE *score);
+void MgScoreUnitSet(MGSCORE *score, int unitNo);
 
 #endif
