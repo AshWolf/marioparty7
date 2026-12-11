@@ -35,6 +35,7 @@ typedef struct M768_MODEL_s M768_MODEL;
 typedef struct M768_CAMERA_s M768_CAMERA;
 typedef struct M768_OBJECT_s M768_OBJECT;
 typedef struct M768_WORK_s M768_WORK;
+typedef struct M768_EFFWORK_s M768_EFFWORK;
 
 
 struct M768_PLAYER_s {
@@ -171,6 +172,19 @@ struct M768_WORK_s {
     u8 unk2E4[0x4];
 }; // M768_WORK size 0x2E8
 
+struct M768_EFFWORK_s {
+    u32 flag; // 0x0
+    GXColor color; // 0x4
+    GXColor colorEnd; // 0x8
+    HuVecF vel; // 0xC
+    HuVecF decay; // 0x18
+    float gravity; // 0x24
+    float unk28; // 0x28
+    float scaleSpeed; // 0x2C
+    float alphaSpeed; // 0x30
+    float colorSpeed; // 0x34
+}; // M768_EFFWORK size 0x38
+
 void fn_1_79C(M768_WORK *work, OMOBJMAN *objman);
 void fn_1_9EC(M768_WORK *work);
 s32 fn_1_A9C(M768_WORK *work, s32 arg1);
@@ -220,7 +234,10 @@ extern HuVecF lbl_1_data_190[3];
 s32 fn_1_B954(M768_WORK *work);
 s32 fn_1_C140(M768_WORK *work);
 void fn_1_C83C(M768_WORK *work);
-void fn_1_CA2C(s16 cameraBit, HuVecF *pos, s32 type);
+void fn_1_CA2C(s16 cameraBit, HuVecF *pos, s16 type);
 s32 fn_1_744(s16 streamId);
+s16 fn_1_D0D8(s16 cameraBit, float x, float y, float z, float scale, M768_EFFWORK *param);
+void fn_1_D380(void);
+void fn_1_D814(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
 
 #endif
