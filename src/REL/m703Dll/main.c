@@ -117,20 +117,40 @@ typedef struct M703_UNKB90_s {
 
 #define FLT_TO_RATE (1.0f / 60.0f)
 
-extern M703_HURDLE lbl_1_bss_210[32];
-extern M703_HURDLEGEN lbl_1_bss_C00;
-extern u32 lbl_1_bss_10;
-extern u32 lbl_1_bss_14;
-extern s32 lbl_1_bss_44;
-extern s32 lbl_1_bss_3C;
-extern s32 lbl_1_bss_38;
-extern s32 lbl_1_bss_34;
-extern M703_RECORD lbl_1_bss_D0[7];
-extern M703_GAME lbl_1_bss_C1C;
-extern MGPLAYER *lbl_1_bss_C28[4];
-extern OMOBJ *lbl_1_bss_C38;
-extern s32 lbl_1_bss_C58;
-extern OMOBJMAN *lbl_1_bss_C54;
+s32 lbl_1_bss_C58;
+OMOBJMAN *lbl_1_bss_C54;
+OMOBJ *lbl_1_bss_C50;
+OMOBJ *lbl_1_bss_C4C;
+OMOBJ *lbl_1_bss_C3C[4];
+OMOBJ *lbl_1_bss_C38;
+MGPLAYER *lbl_1_bss_C28[4];
+M703_GAME lbl_1_bss_C1C;
+M703_HURDLEGEN lbl_1_bss_C00;
+M703_MODEL lbl_1_bss_BF0;
+M703_UNKB90 lbl_1_bss_B90[4];
+M703_HURDLE lbl_1_bss_210[32];
+M703_MODEL lbl_1_bss_1D0[4];
+s32 lbl_1_bss_1CC;
+M703_RECORD lbl_1_bss_D0[7];
+s16 lbl_1_bss_48[0x44];
+s32 lbl_1_bss_44;
+s32 lbl_1_bss_40;
+s32 lbl_1_bss_3C;
+s32 lbl_1_bss_38;
+s32 lbl_1_bss_34;
+s32 lbl_1_bss_30;
+s32 lbl_1_bss_2C;
+s32 lbl_1_bss_28;
+s32 lbl_1_bss_24;
+s32 lbl_1_bss_20;
+s32 lbl_1_bss_1C;
+s32 lbl_1_bss_18;
+u32 lbl_1_bss_14;
+u32 lbl_1_bss_10;
+s32 lbl_1_bss_C;
+s32 lbl_1_bss_8;
+s32 lbl_1_bss_4;
+s32 lbl_1_bss_0;
 extern s32 lbl_1_data_150;
 extern s32 lbl_1_data_154;
 extern HuVecF lbl_1_data_D4;
@@ -143,25 +163,8 @@ extern char lbl_1_data_27E[];
 
 // Mario Party 7 keeps a 32-bit decathlon score at 0x34 of GW_PLAYER
 #define M703_GW_DECASCORE(playerNo) (*(s32 *)&GwPlayer[playerNo].capsuleUseNum)
-extern s32 lbl_1_bss_40;
-extern OMOBJ *lbl_1_bss_C4C;
-extern OMOBJ *lbl_1_bss_C50;
 extern MGSEQ_PARAM lbl_1_data_158;
 void fn_1_7F10(s16 mode, s16 frameNo);
-extern s32 lbl_1_bss_1CC;
-extern s32 lbl_1_bss_4;
-extern s32 lbl_1_bss_C;
-extern s32 lbl_1_bss_0;
-extern s32 lbl_1_bss_8;
-extern s32 lbl_1_bss_1C;
-extern s32 lbl_1_bss_20;
-extern s32 lbl_1_bss_24;
-extern s32 lbl_1_bss_28;
-extern OMOBJ *lbl_1_bss_C3C[4];
-extern M703_MODEL lbl_1_bss_1D0[4];
-extern M703_UNKB90 lbl_1_bss_B90[4];
-extern M703_MODEL lbl_1_bss_BF0;
-extern s16 lbl_1_bss_48[0x44];
 extern char lbl_1_data_1B8[];
 extern unsigned int lbl_1_data_1BC[];
 extern MGPLAYER_MODE_FUNC lbl_1_data_1FC[];
@@ -202,6 +205,32 @@ OM_CAMERA_VIEW lbl_1_data_20[3] = {
     { { 325.0f, 400.0f, 0.0f }, { -38.1575f, 40.4375f, 0.0f }, 3725.0f },
     { { -300.0f, 100.0f, -435.0f }, { -17.1875f, 90.0f, 0.0f }, 2375.0f },
 };
+
+HuVecF lbl_1_data_74[4] = { { -900.0f, 100.0f, -750.0f }, { -900.0f, 100.0f, -540.0f }, { -900.0f, 100.0f, -330.0f }, { -900.0f, 100.0f, -120.0f } };
+HuVecF lbl_1_data_A4[4] = { { -665.0f, -60.0f, -750.0f }, { -665.0f, -60.0f, -540.0f }, { -665.0f, -60.0f, -330.0f }, { -665.0f, -60.0f, -120.0f } };
+HuVecF lbl_1_data_D4 = { -100.0f, 0.0f, -435.0f };
+HuVecF lbl_1_data_E0[2] = { { -100.0f, 0.0f, -335.0f }, { -100.0f, 0.0f, -535.0f } };
+HuVecF lbl_1_data_F8[3] = { { -100.0f, 0.0f, -235.0f }, { -100.0f, 0.0f, -435.0f }, { -100.0f, 0.0f, -635.0f } };
+HuVecF lbl_1_data_11C[4] = { { -100.0f, 0.0f, -135.0f }, { -100.0f, 0.0f, -335.0f }, { -100.0f, 0.0f, -535.0f }, { -100.0f, 0.0f, -735.0f } };
+s32 lbl_1_data_14C = -1;
+s32 lbl_1_data_150 = -1;
+s32 lbl_1_data_154 = -1;
+
+void fn_1_69E4(s16 mode, s16 frameNo);
+void fn_1_6B38(s16 mode, s16 frameNo);
+void fn_1_6D84(s16 mode, s16 frameNo);
+void fn_1_6DC4(s16 mode, s16 frameNo);
+void fn_1_73BC(s16 mode, s16 frameNo);
+void fn_1_74DC(s16 mode, s16 frameNo);
+void fn_1_7E98(s16 mode, s16 frameNo);
+void fn_1_7E9C(s16 mode, s16 frameNo);
+void fn_1_7ECC(s16 mode, s16 frameNo);
+
+MGSEQ_PARAM lbl_1_data_158 = { 30, 3, fn_1_69E4, fn_1_6B38, fn_1_6D84, fn_1_6DC4, fn_1_73BC, fn_1_74DC, fn_1_7E98, fn_1_7E9C, fn_1_7ECC };
+s32 lbl_1_data_180 = 30;
+s32 lbl_1_data_184 = 30;
+s32 lbl_1_data_188 = 30;
+s32 lbl_1_data_18C = 30;
 
 void fn_1_A0(void)
 {
@@ -1437,6 +1466,11 @@ void fn_1_6694(OMOBJ *obj)
     obj->objFunc = fn_1_3C74;
 }
 
+char lbl_1_data_1B8[] = "bc1";
+unsigned int lbl_1_data_1BC[] = { 0xB00000, 0xB00001, 0xB00002, 0xB00003, 0xB00004, 0xB00006, 0xAA0031, 0xB00008, 0xB0000A, 0xB00009, 0xB00018, 0xB00017,
+    0xB0001A, 0xB0001B, 0xB00015, 0 };
+MGPLAYER_MODE_FUNC lbl_1_data_1FC[MGPLAYER_MODE_MAX] = { NULL, NULL, NULL, NULL, NULL, NULL, fn_1_60C4, fn_1_6210 };
+
 void ObjectSetup(void)
 {
     s32 i;
@@ -1645,6 +1679,10 @@ void fn_1_73BC(s16 mode, s16 frameNo)
         lbl_1_bss_C00.state = 0;
     }
 }
+
+char lbl_1_data_244[] = "*** Decathlon Mode Result ***\n";
+char lbl_1_data_263[] = "*** Player %d : % 4d pts.\n";
+char lbl_1_data_27E[] = "*** \n";
 
 void fn_1_74DC(s16 mode, s16 frameNo)
 {
