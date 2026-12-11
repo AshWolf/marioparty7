@@ -166,6 +166,130 @@ void fn_1_BE8(void)
     MgActorExec();
 }
 
+BOOL fn_1_DA0(void)
+{
+    float rot[2];
+    s32 i;
+    s32 doneNum;
+    s32 groundNum;
+    BOOL result;
+    MGPLAYER *player;
+    s32 playerNo;
+    s32 playerNo2;
+    float speed;
+
+    result = FALSE;
+    speed = 4.0f;
+    doneNum = 0;
+    if (lbl_1_bss_4D4 == 0) {
+        while (TRUE) {
+            groundNum = 0;
+            fn_1_24DC();
+            fn_1_3D30();
+            for (i = 0; i < 2; i++) {
+                player = lbl_1_bss_1408[i].player;
+                if ((lbl_1_bss_1408[i].player->actor->colGroundAttr & 0x407F) && player->mode == MGPLAYER_MODE_WALK) {
+                    groundNum++;
+                }
+            }
+            if (groundNum == 2) {
+                break;
+            }
+            MgActorExec();
+            HuPrcVSleep();
+        }
+        for (i = 0; i < 2; i++) {
+            if (lbl_1_bss_1408[i].player->actor->rotY > 180.0f) {
+                lbl_1_bss_1408[i].player->actor->rotY -= 360.0f;
+            }
+            else if (lbl_1_bss_1408[i].player->actor->rotY < -180.0f) {
+                lbl_1_bss_1408[i].player->actor->rotY += 360.0f;
+            }
+            rot[i] = lbl_1_bss_1408[i].player->actor->rotY;
+            if (rot[i] <= 3.0f && rot[i] >= -3.0f) {
+                lbl_1_bss_4BC[i] = 0.0f;
+            }
+            else if (rot[i] > 3.0f && rot[i] <= 180.0f) {
+                lbl_1_bss_4BC[i] = -speed;
+            }
+            else {
+                lbl_1_bss_4BC[i] = speed;
+            }
+            if (lbl_1_bss_4BC[i] <= -speed || lbl_1_bss_4BC[i] >= speed) {
+                CharMotionShiftSet(lbl_1_bss_1408[i].charNo, lbl_1_bss_1408[i].motId[1], 0.0f, 8.0f, 0);
+                lbl_1_bss_1408[i].motF = 1;
+                lbl_1_bss_4D8++;
+            }
+        }
+        lbl_1_bss_4D4 = 1;
+    }
+    else if (lbl_1_bss_4D4 == 1) {
+        if (lbl_1_bss_4D8 != 0) {
+            for (i = 0; i < 2; i++) {
+                MgPlayerAttrSet(lbl_1_bss_1408[i].player, MGPLAYER_ATTR_COMSTK);
+                lbl_1_bss_1408[i].player->actor->rotY += lbl_1_bss_4BC[i];
+                if (lbl_1_bss_4BC[i] <= -speed) {
+                    if (lbl_1_bss_1408[i].player->actor->rotY <= 0.0f) {
+                        lbl_1_bss_1408[i].player->actor->rotY = 0.0f;
+                        if (lbl_1_bss_1408[i].motF) {
+                            CharMotionShiftSet(lbl_1_bss_1408[i].charNo, lbl_1_bss_1408[i].motId[0], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                            lbl_1_bss_1408[i].motF = 0;
+                        }
+                    }
+                }
+                else if (lbl_1_bss_4BC[i] >= speed) {
+                    if (lbl_1_bss_1408[i].player->actor->rotY >= 0.0f) {
+                        lbl_1_bss_1408[i].player->actor->rotY = 0.0f;
+                        if (lbl_1_bss_1408[i].motF) {
+                            CharMotionShiftSet(lbl_1_bss_1408[i].charNo, lbl_1_bss_1408[i].motId[0], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                            lbl_1_bss_1408[i].motF = 0;
+                        }
+                    }
+                }
+            }
+        }
+        for (i = 0; i < 2; i++) {
+            if (lbl_1_bss_1408[i].motF == 0) {
+                doneNum++;
+            }
+        }
+        if (doneNum == 2) {
+            lbl_1_bss_4D4 = 2;
+        }
+    }
+    else if (lbl_1_bss_4C8 == 2) {
+        lbl_1_bss_4D4 = 0;
+        result = TRUE;
+        if (lbl_1_bss_1408[0].score > lbl_1_bss_1408[1].score) {
+            CharMotionShiftSet(lbl_1_bss_1408[0].charNo, lbl_1_bss_1408[0].motId[2], 0.0f, 8.0f, 0);
+            CharMotionShiftSet(lbl_1_bss_1408[1].charNo, lbl_1_bss_1408[1].motId[3], 0.0f, 8.0f, 0);
+            MgSeqWinSet(GwPlayerConf[lbl_1_bss_1400[0]].charNo, -1, -1, -1);
+            playerNo = lbl_1_bss_1400[0];
+            if (!_CheckFlag(0x10010)) {
+                GwPlayer[playerNo].unk32 = 10;
+            }
+        }
+        else if (lbl_1_bss_1408[1].score > lbl_1_bss_1408[0].score) {
+            CharMotionShiftSet(lbl_1_bss_1408[1].charNo, lbl_1_bss_1408[1].motId[2], 0.0f, 8.0f, 0);
+            CharMotionShiftSet(lbl_1_bss_1408[0].charNo, lbl_1_bss_1408[0].motId[3], 0.0f, 8.0f, 0);
+            MgSeqWinSet(GwPlayerConf[lbl_1_bss_1400[1]].charNo, -1, -1, -1);
+            playerNo2 = lbl_1_bss_1400[1];
+            if (!_CheckFlag(0x10010)) {
+                GwPlayer[playerNo2].unk32 = 10;
+            }
+        }
+        else {
+            CharMotionShiftSet(lbl_1_bss_1408[0].charNo, lbl_1_bss_1408[0].motId[3], 0.0f, 8.0f, 0);
+            CharMotionShiftSet(lbl_1_bss_1408[1].charNo, lbl_1_bss_1408[1].motId[3], 0.0f, 8.0f, 0);
+            MgSeqWinSet(-1, -1, -1, -1);
+        }
+    }
+    fn_1_24DC();
+    fn_1_3D30();
+    MgActorExec();
+    return result;
+}
+
 void fn_1_16D0(void)
 {
     s32 i;

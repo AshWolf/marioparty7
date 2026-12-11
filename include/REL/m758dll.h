@@ -97,7 +97,7 @@ extern s16 lbl_1_bss_4A8;
 extern MGSCORE *lbl_1_bss_4AC[2];
 extern HUSPR_GROUPID lbl_1_bss_4B4[2];
 extern float lbl_1_bss_4B8;
-extern s32 lbl_1_bss_4BC[2];
+extern float lbl_1_bss_4BC[2];
 extern s32 lbl_1_bss_4C4;
 extern s32 lbl_1_bss_4C8;
 extern s32 lbl_1_bss_4CC;

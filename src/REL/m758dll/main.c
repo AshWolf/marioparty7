@@ -25,7 +25,7 @@ s32 lbl_1_bss_4D0;
 s32 lbl_1_bss_4CC;
 s32 lbl_1_bss_4C8;
 s32 lbl_1_bss_4C4;
-s32 lbl_1_bss_4BC[2];
+float lbl_1_bss_4BC[2];
 float lbl_1_bss_4B8;
 HUSPR_GROUPID lbl_1_bss_4B4[2];
 MGSCORE *lbl_1_bss_4AC[2];
