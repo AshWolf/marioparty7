@@ -116,6 +116,8 @@ def main():
         if f["name"] != name:
             renames[f["name"]] = name
     os_name = prolog_callee(asm_dir)
+    if os_name not in byname and "ObjectSetup" in byname:
+        os_name = "ObjectSetup"  # already renamed by an earlier run
     if os_name and os_name != "ObjectSetup":
         renames[os_name] = "ObjectSetup"
     text_end = max(f["addr"] + f["size"] for f in funcs)
@@ -138,19 +140,45 @@ def main():
     for u in units:
         if u[0] in ("pre", "sub") and os_addr is not None and u[1] <= os_addr < u[2]:
             u[0] = "main"
+    # function name -> address, including names in the (possibly older) auto asm
+    fn_addr = {f["name"]: f["addr"] for f in funcs}
+    auto_text = next(asm_dir.glob("auto_00_*_text.s")).read_text()
+    for a, n in re.findall(r"# \.text:0x([0-9A-F]+) \|.*\n\.fn (\w+),", auto_text):
+        fn_addr.setdefault(n, int(a, 16))
+
+    # If a data symbol is used both before and after the executor, the code around
+    # _prolog/_epilog is one translation unit (m785: helpers, then _prolog/_epilog,
+    # then the game). Merge pre + executor + sub into main.c in that case.
+    refs = parse_asm_refs(asm_dir)
+    names = {u[0] for u in units}
+    if "pre" in names and ({"sub", "main"} & names) and len(units) == 4:
+        def uidx(fname):
+            a = fn_addr.get(fname)
+            return None if a is None else next(
+                (k for k, u in enumerate(units) if u[1] <= a < u[2]), None)
+        shared = []
+        for tgt, rs in refs.items():
+            if not tgt.startswith("lbl_1_"):
+                continue
+            ks = {uidx(r) for r in rs} - {None}
+            if 0 in ks and 2 in ks:
+                shared.append(tgt)
+        if shared:
+            print(f"pre and sub share {len(shared)} data symbols ({', '.join(sorted(shared)[:4])}...):"
+                  " one main.c that defines _prolog/_epilog itself")
+            units = [["main", 0, units[2][2]], units[3]]
     c_units = [u for u in units if u[0] not in ("executor", "runtime")]
 
     def unit_of_func(name):
-        f = byname.get(name)
-        if not f:
+        addr = fn_addr.get(name)
+        if addr is None:
             return None
         for k, u in enumerate(units):
-            if u[1] <= f["addr"] < u[2]:
+            if u[1] <= addr < u[2]:
                 return k
         return None
 
     # 3. Data ownership.
-    refs = parse_asm_refs(asm_dir)
     data_syms = {s["name"]: s for s in syms if s and s["sec"] in ("rodata", "data", "bss")}
 
     def owner(name, seen=()):

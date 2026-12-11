@@ -37,8 +37,13 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   0x18 bytes of .rodata. `config.rel_strip_partial = False` is required.
 - The linker warning "FORCEACTIVE symbol lbl_1_rodata_XXX ... Ignored" for the runtime's
   rodata is harmless.
-- Code before the executor is its own C file (new_rel calls it pre.c); the file holding
-  ObjectSetup is main.c.
+- _prolog/_epilog are not always a separate file. In m785 they sit in the middle of
+  main.c (helpers, then _prolog/_epilog, then the game): the code before and after them
+  shares .rodata constants (0.0f, the int-to-float magic double). new_rel.py detects that
+  and makes one main.c; write _prolog/_epilog into it at that position. When the code
+  before the executor shares nothing, it is its own file (pre.c).
+- `ninja` must print `130 files OK`; the REL step fails with "Failed to find symbol
+  lbl_1_rodata_XX in any module" when a split boundary is wrong (a symbol used by two files).
 
 ## Code patterns (MP7 minigames)
 
