@@ -118,6 +118,27 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - First .data object is often an unreferenced 0x38-byte table of
   `DATA_MAKE_NUM(charDir, 0)` (one per character), still part of main.c.
 
+- **Shared 7-file template (m738, m773, maybe more):** main / b (camera, model and
+  motion loaders, SE; ~72 fns) / player / stageobj / effect / score+timer /
+  colman. m738 g.c = m773 colman.c and m738 d.c = m773 stageobj.c with small edits
+  (table sizes, mtnId count, extra branches). Before writing a file, compare its
+  function sizes with the twin's (`casm.py | wc -l` per fn) and start from the twin.
+  The work struct starts with a PLAYER (col 0xF0 incl. 0x18 tail, pos 0x104,
+  vel 0x110, rot 0x11C); later player fields shift between games.
+- **mdlId/motId locals are s32** even though read with lha: an s32 local passed to an
+  s16 (HU3D_MODELID) param gives `extsh` at each call; an s16 local gives `mr`.
+- **All .bss lives in main.c** (reverse address order); other files declare typed
+  externs locally. Use pad words where the target symbol is bigger (e.g. `C8` 8 bytes
+  = pointer + `s32 lbl_1_bss_CC`).
+- Unreferenced .data after a jump table: define it after the last function.
+- A function-local `static const` 0x60 struct copied with `*(T *)col = tmpl;` gives
+  the lwzu/stwu copy loop straight into the destination (m738 B114 wall setup).
+- When a function is near the 14-FPR limit, inline temporaries (fabs, fmodf) spill
+  through the stack; if your build spills differently, look for a variable the
+  target reuses (one float var for several roles) rather than a new one.
+- An empty sequence hook that still calls the check: `if (fn() != 0) { return; }`
+  gives `cmpwi; bne` (an empty `if (fn() == 0) {}` gives cntlzw instead).
+
 ## C++ RELs (skipped for now)
 
 - RELs whose .data has "Sequence Manager Example ObjectSetup" are C++: `new` through a
