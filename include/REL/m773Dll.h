@@ -18,6 +18,7 @@
 #include "game/mg/colman.h"
 
 /* math.h pieces for files that include REL/nomath.h */
+#ifdef _REL_NOMATH_H
 extern int __float_nan[];
 extern int __float_huge[];
 
@@ -65,6 +66,8 @@ static inline float atan2f(float y, float x)
 {
     return (float)atan2(y, x);
 }
+
+#endif
 
 #define M773_ISNAN(x) (__fpclassifyf(x) == 1)
 #define M773_ISINF(x) (__fpclassifyf(x) == 2)
@@ -176,6 +179,66 @@ typedef struct M773Line_s {
     HuVecF start;
     HuVecF end;
 } M773_LINE;
+
+/* main.c */
+typedef struct M773CamPos_s {
+    HuVecF pos;
+    HuVecF target;
+    float zoom;
+} M773_CAMPOS;
+
+typedef struct M773CamView_s {
+    u8 unk0[0xC];
+    M773_CAMPOS pos; /* 0xC */
+    HuVecF rot; /* 0x28 */
+    u8 unk34[0x98 - 0x34];
+    s32 mode; /* 0x98 */
+    s32 time; /* 0x9C */
+    u8 unkA0[0xB8 - 0xA0];
+} M773_CAMVIEW;
+
+typedef struct M773CamWork_s {
+    u8 unk0[0xC];
+    HuVecF target; /* 0xC */
+    u8 unk18[0x20 - 0x18];
+    M773_CAMVIEW view[1]; /* 0x20 */
+} M773_CAMWORK;
+
+typedef struct M773Lerp_s {
+    HuVecF pos;
+    float unkC;
+    float unk10;
+    float unk14;
+    float unk18;
+} M773_LERP;
+
+void fn_1_AE0(M773_LERP *a, M773_LERP *b, M773_LERP *out, float t);
+void fn_1_BA0(OMOBJ *obj, u32 camNo, s32 viewNo);
+s32 fn_1_D7C(s32 no);
+void fn_1_D94(s32 no);
+void fn_1_DB0(s32 no);
+void fn_1_DCC(s32 no, HuVecF *pos);
+void fn_1_DF8(s32 no, HuVecF *pos);
+s32 fn_1_E24(void);
+s32 fn_1_E44(s32 no);
+void fn_1_E5C(u32 no, s32 a, s32 b);
+
+/* b.c */
+void fn_1_E8C(OMOBJMAN *objman);
+void fn_1_F54(OMOBJMAN *objman, HuVecF *a, HuVecF *b, void *param);
+void fn_1_163C(OMOBJMAN *objman, s32 num, float fov, float near, float far, float unk, void *param);
+void fn_1_2098(u32 camNo, HuVecF *target, M773_CAMPOS *pos, float a, float b);
+void fn_1_2340(void (*func)(OMOBJ *obj, u32 camNo, s32 viewNo));
+void fn_1_3768(OMOBJMAN *objman, void *param);
+float fn_1_500C(float a, float b, float t);
+
+/* c.c */
+void fn_1_6BD8(OMOBJMAN *objman);
+void fn_1_6CD4(void);
+
+/* d.c (more) */
+void fn_1_929C(OMOBJMAN *objman);
+void fn_1_9384(void);
 
 /* d.c */
 s32 fn_1_915C(s16 no);
