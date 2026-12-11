@@ -12,6 +12,7 @@ typedef struct M714_KART_s M714_KART;
 typedef struct M714_MAIN_s M714_MAIN;
 typedef struct M714_WORK_s M714_WORK;
 typedef struct M714_STAGE_s M714_STAGE;
+typedef struct M714_LEAF_s M714_LEAF;
 typedef struct { s16 unk0; s16 charNo; } M714_KARTCHR;
 
 struct M714_PLAYER_s {
@@ -73,6 +74,17 @@ struct M714_STAGE_s {
     u8 unk6[0x2];
 }; // M714_STAGE size 0x8
 
+struct M714_LEAF_s {
+    HuVecF pos; // 0x0
+    float unkC; // 0xC
+    float unk10; // 0x10
+    float unk14; // 0x14
+    HuVecF rot; // 0x18
+    u8 unk24[0x4];
+    s16 unk28; // 0x28
+    s16 mdlId; // 0x2A
+}; // M714_LEAF size 0x2C
+
 float fn_1_380(float angle);
 void fn_1_3D4(s16 cameraBit, HuVecF *pos, s16 seId);
 void fn_1_560(s16 cameraBit, HuVecF *pos, s32 seNo);
@@ -94,6 +106,8 @@ HuVecF lbl_1_data_810;
 HuVecF lbl_1_data_81C;
 HuVecF lbl_1_data_834;
 const s32 lbl_1_rodata_6C[4];
+const s32 lbl_1_rodata_1DC[10];
+void fn_1_4E30(OMOBJ *obj);
 char *lbl_1_data_710[11];
 char *lbl_1_data_754;
 void fn_1_4358(OMOBJ *obj);
@@ -119,6 +133,7 @@ s16 lbl_1_bss_48;
 s32 lbl_1_bss_4C;
 M714_KART *lbl_1_bss_50[4];
 M714_MAIN *lbl_1_bss_64;
+M714_LEAF lbl_1_bss_68[400];
 s16 lbl_1_bss_60;
 s16 lbl_1_bss_4528[4];
 void *lbl_1_bss_4530;
@@ -959,4 +974,104 @@ void fn_1_3C38(OMOBJ *obj)
     Hu3DModelCameraSet(lbl_1_bss_4544, 1);
     work->unk4 = 0;
     fn_1_140(obj, fn_1_4358);
+}
+
+void fn_1_4358(OMOBJ *obj)
+{
+    M714_STAGE *work;
+
+    work = obj->data;
+    fn_1_39E4();
+    MgSeqModeGet() == 5;
+    if (MgSeqModeGet() == 7) {
+        work->unk4 = 0;
+        fn_1_140(obj, fn_1_4E30);
+    } else {
+        work->unk4++;
+    }
+}
+
+void fn_1_43D8(void)
+{
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        lbl_1_bss_68[i].mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(lbl_1_rodata_1DC[i], HU_MEMNUM_OVL, HEAP_MODEL));
+        Hu3DModelScaleSet(lbl_1_bss_68[i].mdlId, 0.75f, 1.0f, 0.75f);
+    }
+    for (; i < 400; i++) {
+        lbl_1_bss_68[i].mdlId = Hu3DModelLink(lbl_1_bss_68[i % 10].mdlId);
+        Hu3DModelScaleSet(lbl_1_bss_68[i].mdlId, 0.75f, 1.0f, 0.75f);
+    }
+    for (i = 0; i < 400; i++) {
+        lbl_1_bss_68[i].pos.x = 320.0f * (frandf() - 0.5f);
+        lbl_1_bss_68[i].pos.z = -150.0f + 300.0f * (frandf() - 0.5f);
+        lbl_1_bss_68[i].pos.y = 90.0f + 2410.0f * frandf();
+        lbl_1_bss_68[i].pos.y += 400.0f;
+        lbl_1_bss_68[i].rot.x = 360.0f * frandf();
+        lbl_1_bss_68[i].rot.y = 360.0f * frandf();
+        lbl_1_bss_68[i].rot.z = 360.0f * frandf();
+        lbl_1_bss_68[i].unkC = lbl_1_bss_68[i].unk14 = 0.0f;
+        lbl_1_bss_68[i].unk10 = 0.9f;
+        lbl_1_bss_68[i].unk28 = 0;
+        Hu3DModelCameraSet(lbl_1_bss_68[i].mdlId, 1);
+    }
+}
+
+void fn_1_4710(void)
+{
+    s32 i;
+
+    for (i = 0; i < 400; i++) {
+        if (lbl_1_bss_68[i].unk28 == 0) {
+            if (lbl_1_bss_68[i].pos.y < 400.0f) {
+                lbl_1_bss_68[i].unkC += 0.5f * (frandf() - 0.5f);
+                if (lbl_1_bss_68[i].unkC < -lbl_1_bss_68[i].unk10) {
+                    lbl_1_bss_68[i].unkC = -lbl_1_bss_68[i].unk10;
+                } else if (lbl_1_bss_68[i].unkC > lbl_1_bss_68[i].unk10) {
+                    lbl_1_bss_68[i].unkC = lbl_1_bss_68[i].unk10;
+                }
+                lbl_1_bss_68[i].unk14 += 0.5f * (frandf() - 0.5f);
+                if (lbl_1_bss_68[i].unk14 < -0.9f) {
+                    lbl_1_bss_68[i].unk14 = -0.9f;
+                } else if (lbl_1_bss_68[i].unk14 > 0.9f) {
+                    lbl_1_bss_68[i].unk14 = 0.9f;
+                }
+            }
+            if (lbl_1_bss_68[i].pos.y < 2500.0f && lbl_1_bss_68[i].pos.y > 90.0f) {
+                lbl_1_bss_68[i].unk10 += 0.01f;
+            }
+            if (lbl_1_bss_68[i].pos.y < 400.0f) {
+                lbl_1_bss_68[i].pos.x += lbl_1_bss_68[i].unkC;
+            }
+            lbl_1_bss_68[i].pos.y -= 0.9f + lbl_1_bss_68[i].unk10;
+            if (lbl_1_bss_68[i].pos.y < 400.0f) {
+                if (lbl_1_bss_68[i].pos.y > 90.0f) {
+                    lbl_1_bss_68[i].pos.z += lbl_1_bss_68[i].unk14;
+                } else {
+                    lbl_1_bss_68[i].pos.z += 2.0f;
+                }
+            }
+            lbl_1_bss_68[i].rot.x += 0.05f * (5.0f + 110.0f * frandf());
+            if (lbl_1_bss_68[i].rot.x > 180.0f) {
+                lbl_1_bss_68[i].rot.x -= 360.0f;
+            }
+            lbl_1_bss_68[i].rot.y += 0.1f * (5.0f + 110.0f * frandf());
+            if (lbl_1_bss_68[i].rot.y > 180.0f) {
+                lbl_1_bss_68[i].rot.y -= 360.0f;
+            }
+            if (lbl_1_bss_68[i].pos.z <= -50.0f && lbl_1_bss_68[i].pos.y <= 90.0f) {
+                lbl_1_bss_68[i].pos.y = 100.0f;
+                lbl_1_bss_68[i].rot.x = lbl_1_bss_68[i].rot.y = lbl_1_bss_68[i].rot.z = 0.0f;
+                lbl_1_bss_68[i].unk28 = 1;
+            }
+            if (lbl_1_bss_68[i].pos.y <= 0.0f) {
+                lbl_1_bss_68[i].pos.y = 10.0f;
+                lbl_1_bss_68[i].rot.x = lbl_1_bss_68[i].rot.y = lbl_1_bss_68[i].rot.z = 0.0f;
+                lbl_1_bss_68[i].unk28 = 1;
+            }
+        }
+        Hu3DModelPosSetV(lbl_1_bss_68[i].mdlId, &lbl_1_bss_68[i].pos);
+        Hu3DModelRotSetV(lbl_1_bss_68[i].mdlId, &lbl_1_bss_68[i].rot);
+    }
 }
