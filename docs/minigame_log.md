@@ -7,4 +7,4 @@ from the coordinator's numbers; blank until known).
 |---|---|---|---|---|
 | m778Dll (rollbar) | 30/30 | (earlier run) |  | First REL; headers ported from MP6/MP5 |
 | m785Dll (mic words) | 47/48 | one long session (incl. redoing 10 functions after a bad splice) | ~$16 (incl. first-time setup) | fn_1_156C (0x268C, main loop) left NonMatching at 96.8%: only register numbering differs; main.c stays NonMatching, .data/.bss order not done |
-| m705dll | 43/43 | about one session | (pending) | Every main.c function matches; main.c stays NonMatching because .data (0x38C), .bss order and one .rodata quirk aren't done: the target keeps a second 10.0f literal for fn_1_2E70 and a zero word at 0x44 that our build pools away (see playbook) |
+| m705dll | 43/43 | about one session | ~$13 | Every main.c function matches; main.c stays NonMatching because .data (0x38C), .bss order and one .rodata quirk aren't done: the target keeps a second 10.0f literal for fn_1_2E70 and a zero word at 0x44 that our build pools away (see playbook) |
