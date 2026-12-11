@@ -31,7 +31,9 @@ typedef struct M710_PARTICLE_s {
 typedef struct M710_PLAYER_s {
     s32 unk0;
     s32 charNo;
-    u8 unk8[0x20];
+    u8 unk8[8];
+    HU3D_MODELID mdlId;
+    u8 unk12[0x16];
     HuVecF pos;
     u8 unk34[0x18];
     HuVecF unk4C;
@@ -49,6 +51,8 @@ typedef struct M710_PLAYER_s {
 
 typedef struct M710_GAME_s {
     s32 mode;
+    s32 unk4[3];
+    s32 state;
 } M710_GAME;
 
 typedef struct M710_HOOKDATA_s {
@@ -78,6 +82,8 @@ extern s16 lbl_1_bss_9D8;
 extern M710_HOOKDATA lbl_1_data_5A8;
 extern s16 lbl_1_data_7B0;
 extern HuVecF lbl_1_bss_9DC[10];
+extern OMOBJ *lbl_1_bss_100;
+extern HuVecF lbl_1_bss_104[185];
 
 #define M710SeAdd(se, posX, posZ)               \
     if ((se)->num < 3) {                          \
@@ -85,6 +91,8 @@ extern HuVecF lbl_1_bss_9DC[10];
         (se)->z[(se)->num] = (posZ);              \
         (se)->num++;                              \
     }
+
+void fn_1_5FAC(void);
 
 void fn_1_601C(void);
 void fn_1_61FC(void);

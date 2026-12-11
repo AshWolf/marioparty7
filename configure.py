@@ -642,7 +642,7 @@ config.libs = [
         "m710Dll",  # Minigame m710
         objects=[
             Object(NonMatching, "REL/m710Dll/main.c"),
-            Object(NonMatching, "REL/m710Dll/group.c"),
+            Object(NonMatching, "REL/m710Dll/group.c", cflags=cflags_rel_opt, extra_cflags=["-inline auto"]),
             Object(Matching, "REL/m710Dll/effect.c"),
             Object(Matching, "REL/m710Dll/sub.c", cflags=cflags_rel_opt),
             Object(Matching, "REL/m710Dll/stage.c", cflags=cflags_rel_opt),
