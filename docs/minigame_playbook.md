@@ -236,7 +236,21 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - A table compared with `cmpw` against a u16 pad value is `s32`, not `u32` (u32 gives cmplw).
 - `x * t / 2` gives `fmul 0.5` (`* 0.5f` written out reassociates differently). For
   `fmuls x, 0.5` with x first, write `x / 2.0f`; `x * 0.5f` loads the constant first.
-  Same for 0.125: `dir.x / 8.0f` loads dir.x first (m736 fn_1_40E0).
+  Same for 0.125: `dir.x / 8.0f` loads dir.x first (m736 fn_1_40E0), and `x / 2` with an
+  int literal (m740). `(a - b) / 2.0f` loads a, b, then 0.5 (m719).
+- `x *= c` loads x before c; `x = x * c` loads c first. It can also swap GPRs elsewhere: the
+  allocator seems to rank by use count, not declaration order (m719 fn_1_55F0).
+- `fabs fA, fX; fmr fB, fA` feeding a compare: pass the expression straight in,
+  `if (fabs(a - b) > lim)`, with no dx/dist locals (m719 1828, 68F8).
+- A float compare with a plain `bge skip` (no cror) is `if (e < lim) { ...; break; }`, not
+  `if (e >= lim) continue;` (m719 fn_1_1828).
+- `MAKE_MESSID` is not defined in MP7 headers (it compiles as an implicit call): write the
+  literal (`0x2B0000`). `x &= ~PAD_BUTTON_A` gives `rlwinm 24,22`.
+- An unused trailing param still matches (`fn(player, s32 (*tbl)[4])`): add it when callers
+  load an extra argument register (m719 fn_1_55F0).
+- A switch whose last case returns and another case falls into it: the order of
+  `case 4: return; case 7: ...` changes which branch targets the epilogue. m719 fn_1_68F8
+  still has its case-4 beq going to the epilogue in the target; not solved.
 - Jump velocity (`velY = g + g * ((-1 + sqrtf(1 + 8 * (H / g))) / 2)`): write it as one
   ternary straight in the call, `MgActorVelYSet(p->actor, (p->actor->gravity) ? ... : 0.0f)`,
   inside a block with `MGPLAYER *p = ...`. With `x`/`velY` locals the copies spill to the
@@ -261,8 +275,6 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   Signs a helper was inlined: its emitted body spills float/u32 params to the stack
   (`stfs f1, 0x8(r1)`), and a caller saves f-registers it never uses (the helper's float
   local whose code was folded away for a constant argument).
-- Float `x / 2` (int literal) compiles to fmuls by 0.5f loaded after x; `x * 0.5f` loads
-  the constant first (m740 fn_1_19B4).
 - A discarded `cntlzw/srwi` of a call result is a bare `MgSeqModeGet() == 5;` statement; a
   dead local adds a stack store instead (m740 fn_1_4AD0).
 - Both branches of an if/else ending in `b` to the epilogue: put `return;` in each branch
