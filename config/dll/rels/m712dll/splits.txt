@@ -10,11 +10,32 @@ REL/executor.c:
 	.text       start:0x00000000 end:0x000000A0
 
 REL/m712dll/main.c:
-	.text       start:0x000000A0 end:0x000095C0
-	.ctors      start:0x00000000 end:0x0000000C
-	.rodata     start:0x00000000 end:0x00000420
+	.text       start:0x000000A0 end:0x00001E90
+	.rodata     start:0x00000000 end:0x000001E0
 	.data       start:0x00000000 end:0x000001B0
 	.bss        start:0x00000000 end:0x000000EC
+
+REL/m712dll/sub1.c:
+	.text       start:0x00001E90 end:0x000039F8
+	.ctors      start:0x00000000 end:0x00000004
+	.rodata     start:0x000001E0 end:0x00000218
+
+REL/m712dll/sub2.c:
+	.text       start:0x000039F8 end:0x00006234
+	.rodata     start:0x00000218 end:0x000002B0
+
+REL/m712dll/sub3.c:
+	.text       start:0x00006234 end:0x00007DF8
+	.ctors      start:0x00000004 end:0x00000008
+	.rodata     start:0x000002B0 end:0x00000338
+
+REL/m712dll/sub4.c:
+	.text       start:0x00007DF8 end:0x00009478
+	.ctors      start:0x00000008 end:0x0000000C
+	.rodata     start:0x00000338 end:0x00000420
+
+REL/m712dll/sub5.c:
+	.text       start:0x00009478 end:0x000095C0
 
 REL/m712dll/runtime.c:
 	.text       start:0x000095C0 end:0x0000A004
