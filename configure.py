@@ -274,6 +274,7 @@ cflags_msm = [
     *cflags_base,
 ]
 config.linker_version = "GC/2.6"
+config.rel_strip_partial = False
 
 
 # Helper function for Dolphin libraries
@@ -475,6 +476,19 @@ config.libs = [
             Object(NonMatching, "msm/msmstream.c"),
         ],
     },
+    Rel(
+        "m778Dll",  # Minigame "rollbar" (m778)
+        objects=[
+            Object(NonMatching, "REL/m778Dll/main.c"),
+            Object(Matching, "REL/executor.c"),
+            Object(
+                Matching,
+                "REL/m778Dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
