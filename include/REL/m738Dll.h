@@ -74,15 +74,96 @@ static inline float atan2f(float y, float x)
 #define M738_ISNAN(x) (__fpclassifyf(x) == 1)
 #define M738_ISINF(x) (__fpclassifyf(x) == 2)
 
+/* Camera view: position, rotation and zoom distance (0x1C) */
+typedef struct M738CamView_s {
+    HuVecF pos;
+    HuVecF rot;
+    float zoom;
+} M738_CAMVIEW;
+
+typedef struct M738CamParam_s {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    float unk10;
+    float unk14;
+    GXColor color;
+    s32 unk1C;
+    s32 unk20[5];
+} M738_CAMPARAM;
+
+typedef struct M738StageParam_s {
+    s16 unk0;
+    s16 unk2;
+    s32 unk4[5];
+    float unk18[3];
+    s32 unk24[9];
+} M738_STAGEPARAM;
+
+/* One camera of the camera object (only the fields used so far) */
+typedef struct M738Cam_s {
+    u8 pad0[0xC];
+    M738_CAMVIEW view; /* 0x0C */
+    M738_CAMVIEW view2; /* 0x28 */
+    u8 pad44[0x54];
+    s32 mode; /* 0x98 */
+    s32 time; /* 0x9C */
+    float speed; /* 0xA0 */
+    u8 padA4[0x14];
+} M738_CAM;
+
+typedef struct M738CamWork_s {
+    u8 pad0[0x20];
+    M738_CAM cam[1];
+} M738_CAMWORK;
+
+typedef void (*M738_CAMHOOK)(OMOBJ *obj, s32 arg, s32 camNo);
+
 /* main.c (all .bss lives there) */
 extern OMOBJMAN *lbl_1_bss_DE4;
 extern OMOBJ *lbl_1_bss_DE0;
 extern OMOBJ *lbl_1_bss_DE8;
 extern OMOBJ *lbl_1_bss_DF0;
+s32 fn_1_BC8(s16 mode, s16 frameNo);
+void fn_1_BD0(void);
+s32 fn_1_C0C(void);
+void fn_1_C4C(void);
+s32 fn_1_C80(void);
+void fn_1_CB8(M738_CAMVIEW *a, M738_CAMVIEW *b, M738_CAMVIEW *out, float t);
+void fn_1_D78(OMOBJ *obj, s32 arg, s32 camNo);
+s32 fn_1_EFC(void);
+s32 fn_1_F0C(s32 team);
+s32 fn_1_F24(s32 no);
+void fn_1_F3C(s32 no);
+void fn_1_F58(s32 no);
+s32 fn_1_F74(void);
+s32 fn_1_F80(void);
 s32 fn_1_F88(void);
+s32 fn_1_F98(void);
 s32 fn_1_FD4(void);
+s32 fn_1_FE8(s32 no);
+s32 fn_1_1000(u32 team);
+void fn_1_10DC(s32 no, s32 team, s32 charNo);
+
+/* b.c */
+void fn_1_1108(OMOBJMAN *objman);
+void fn_1_11D0(OMOBJMAN *objman, HuVecF *pos, HuVecF *rot, M738_CAMPARAM *param);
+void fn_1_1330(void);
+void fn_1_18B8(OMOBJMAN *objman, s32 camNum, float fov, float near, float far, float zoom, M738_CAMVIEW *view);
+void fn_1_2504(M738_CAMHOOK hook);
+void fn_1_2950(s32 no, void *data);
+s32 fn_1_2EA8(s32 arg);
+void fn_1_34D8(OMOBJMAN *objman, M738_STAGEPARAM *param);
+float fn_1_4D7C(float a, float b, float t);
+void fn_1_5250(HuVecF *a, HuVecF *b, float t, HuVecF *out);
+void fn_1_6948(OMOBJMAN *objman);
+void fn_1_6BF0(void);
 
 /* d.c */
+void fn_1_A1D4(OMOBJMAN *objman);
+void fn_1_A2D4(void);
+
 s32 fn_1_C498(void);
 
 /* e.c: snow/smoke particles */

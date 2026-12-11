@@ -996,7 +996,7 @@ config.libs = [
     Rel(
         "m738Dll",  # Minigame m738
         objects=[
-            Object(NonMatching, "REL/m738Dll/main.c"),
+            Object(Matching, "REL/m738Dll/main.c"),
             Object(NonMatching, "REL/m738Dll/b.c"),
             Object(NonMatching, "REL/m738Dll/c.c"),
             Object(NonMatching, "REL/m738Dll/d.c"),
