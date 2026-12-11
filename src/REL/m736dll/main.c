@@ -17,7 +17,7 @@ typedef struct M736_PLAYER_s {
     float speed; // 0x34
     float rotY; // 0x38
     s32 unk3C; // 0x3C
-    u8 unk40[0x4C - 0x40];
+    HuVecF unk40; // 0x40
     float unk4C; // 0x4C
     u8 unk50[4];
     float unk54; // 0x54
@@ -28,16 +28,33 @@ typedef struct M736_PLAYER_s {
     s16 unk60; // 0x60
     s16 unk62; // 0x62
     s16 unk64; // 0x64
-    u8 unk66[0x78 - 0x66];
+    s16 unk66; // 0x66
+    s16 unk68; // 0x68
+    u8 unk6A[2];
+    HuVecF lastPos; // 0x6C
     float unk78; // 0x78
 } M736_PLAYER; // size 0x7C
 
 typedef struct M736_ROCKET_s {
     s16 no; // 0x00
     s16 mdlId; // 0x02
-    u8 unk4[0x1DC - 0x4];
+    HuVecF pos; // 0x04
+    HuVecF unk10; // 0x10
+    HuVecF unk1C[16]; // 0x1C
+    HuVecF unkDC[16]; // 0xDC
+    HuVecF unk19C; // 0x19C
+    HuVecF unk1A8; // 0x1A8
+    u8 unk1B4[0x1D4 - 0x1B4];
+    float rotY; // 0x1D4
+    float unk1D8; // 0x1D8
     s16 playerNo[2]; // 0x1DC
-    u8 unk1E0[0x1FC - 0x1E0];
+    s32 unk1E0; // 0x1E0
+    s32 time; // 0x1E4
+    s32 unk1E8; // 0x1E8
+    float unk1EC; // 0x1EC
+    float unk1F0; // 0x1F0
+    float unk1F4; // 0x1F4
+    float unk1F8; // 0x1F8
 } M736_ROCKET; // size 0x1FC
 
 typedef struct M736_STAGE_s {
@@ -74,6 +91,8 @@ void fn_1_3D3C(OMOBJ *obj);
 void fn_1_3E70(OMOBJ *obj);
 void fn_1_40E0(OMOBJ *obj);
 void fn_1_52F8(OMOBJ *obj);
+void fn_1_7AEC(OMOBJ *obj);
+void fn_1_9474(OMOBJ *obj);
 void fn_1_9558(void);
 
 extern MGSEQ_PARAM lbl_1_data_0;
@@ -85,11 +104,32 @@ extern HuVecF lbl_1_data_1A00[2];
 extern HuVecF lbl_1_data_1A18;
 extern HuVecF lbl_1_data_1A24[2];
 extern HuVecF lbl_1_data_1A3C[4];
+typedef struct M736_ZONE_s {
+    s16 type;
+    s16 x0;
+    s16 z0;
+    s16 x1;
+    s16 z1;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+} M736_ZONE;
+
+extern s16 lbl_1_data_177C;
+extern M736_ZONE lbl_1_data_196A[7];
 extern HuVecF lbl_1_data_1A6C[4];
 extern HuVecF lbl_1_data_1A9C[4];
 extern s16 lbl_1_data_1ACC[4];
 extern s16 lbl_1_data_34[][19];
-extern s16 lbl_1_data_15BC[][8];
+typedef struct M736_BRANCH_s {
+    s16 unk0;
+    s16 unk2;
+    s16 sel[4];
+    s16 next[2];
+} M736_BRANCH;
+
+extern M736_BRANCH lbl_1_data_15BC[];
 typedef struct M736_ROUTE_s {
     s16 unk0;
     s16 unk2;
@@ -911,7 +951,7 @@ void fn_1_31E0(OMOBJ *obj)
         if (mag < 256.0f) {
             if (work->unk60 == -1) {
                 work->unk5C = lbl_1_data_177E[work->unk5E].unk0;
-                work->unk5E = lbl_1_data_15BC[work->unk5C][0];
+                work->unk5E = lbl_1_data_15BC[work->unk5C].unk0;
                 work->unk60 = 0;
                 work->unk62 = lbl_1_data_177E[work->unk5E].list[work->unk60];
             } else {
@@ -1105,6 +1145,8 @@ void fn_1_3E70(OMOBJ *obj)
     }
 }
 
+#pragma push
+#pragma auto_inline on
 s16 fn_1_3FDC(M736_PLAYER *work)
 {
     if (lbl_1_bss_34[lbl_1_data_1ACC[work->slot]]->type) {
@@ -1114,7 +1156,7 @@ s16 fn_1_3FDC(M736_PLAYER *work)
     }
 }
 
-s32 fn_1_4098(M736_PLAYER *work)
+s16 fn_1_4098(M736_PLAYER *work)
 {
     switch (work->comDif) {
         case 0:
@@ -1125,5 +1167,620 @@ s32 fn_1_4098(M736_PLAYER *work)
             return 1;
         default:
             return 0;
+    }
+}
+#pragma pop
+
+void fn_1_40E0(OMOBJ *obj)
+{
+    s16 ok = 1;
+    M736_PLAYER *work = obj->data;
+    M736_PLAYER *partner;
+    s16 idx;
+    float mag;
+    float speed;
+    HuVecF pos;
+    HuVecF dir;
+    HuVecF diff;
+    HuVecF target;
+    HuVecF pos2;
+
+    partner = lbl_1_bss_34[lbl_1_data_1ACC[work->slot]];
+    if (partner->type && work->unk66 > 0) {
+        work->unk66--;
+        return;
+    }
+    Hu3DModelPosGet(work->player->actor->mdlId, &pos);
+    pos.y = 0.0f;
+    if (work->unk62 == -1) {
+        return;
+    }
+    if (work->unk64 == partner->unk62 && partner->type) {
+        return;
+    }
+    if (work->unk2C == 0 || work->unk2C == 2) {
+        target.x = lbl_1_data_34[work->unk62][0];
+        target.z = lbl_1_data_34[work->unk62][1];
+    } else {
+        target.x = lbl_1_data_34[work->unk62][2];
+        target.z = lbl_1_data_34[work->unk62][3];
+    }
+    target.y = 0.0f;
+    VECSubtract(&pos, &target, &dir);
+    mag = VECSquareMag(&dir);
+    if (work->unk2C == 0 || work->unk2C == 2) {
+        if (ok == 1 && lbl_1_data_34[work->unk62][5] > 0 && (pos.x < target.x - lbl_1_data_34[work->unk62][5] || pos.x > target.x + lbl_1_data_34[work->unk62][5])) {
+            ok = 0;
+        }
+        if (ok == 1 && lbl_1_data_34[work->unk62][6] > 0 && (pos.z < target.z - lbl_1_data_34[work->unk62][6] || pos.z > target.z + lbl_1_data_34[work->unk62][6])) {
+            ok = 0;
+        }
+    } else {
+        if (ok == 1 && lbl_1_data_34[work->unk62][7] > 0 && (pos.x < target.x - lbl_1_data_34[work->unk62][7] || pos.x > target.x + lbl_1_data_34[work->unk62][7])) {
+            ok = 0;
+        }
+        if (ok == 1 && lbl_1_data_34[work->unk62][8] > 0 && (pos.z < target.z - lbl_1_data_34[work->unk62][8] || pos.z > target.z + lbl_1_data_34[work->unk62][8])) {
+            ok = 0;
+        }
+    }
+    if (ok == 1 && ((partner->type && mag > 256.0f) || (!partner->type && mag > 40000.0f))) {
+        ok = 0;
+    }
+    if (ok == 1) {
+        if ((work->unk66 = lbl_1_data_34[work->unk62][4]) <= 0) {
+            work->unk66 = fn_1_3FDC(work);
+        } else {
+            work->unk66 = fn_1_4098(work);
+        }
+        work->unk64 = work->unk62;
+        if (work->unk60 == -1) {
+            work->unk5C = lbl_1_data_177E[work->unk5E].unk0;
+            if (work->unk5C == -1) {
+                work->unk62 = -1;
+                return;
+            }
+            idx = lbl_1_data_15BC[work->unk5C].sel[work->grpNo];
+            if (idx != -1) {
+                work->unk5E = lbl_1_data_15BC[work->unk5C].next[idx];
+            } else {
+                work->unk5E = lbl_1_data_15BC[work->unk5C].unk0;
+            }
+            work->unk60 = 0;
+            work->unk62 = lbl_1_data_177E[work->unk5E].list[0];
+        } else {
+            work->unk60++;
+            if (work->unk60 >= 4 || lbl_1_data_177E[work->unk5E].list[work->unk60] == -1) {
+                work->unk62 = lbl_1_data_177E[work->unk5E].unk2;
+                work->unk60 = -1;
+            } else {
+                work->unk62 = lbl_1_data_177E[work->unk5E].list[work->unk60];
+            }
+        }
+        return;
+    }
+    if (!partner->type) {
+        if (work->unk2C & 1) {
+            if ((lbl_1_data_34[work->unk62][14] & 1) && lbl_1_data_34[work->unk62][15] > partner->pos.x) {
+                return;
+            }
+            if ((lbl_1_data_34[work->unk62][14] & 2) && lbl_1_data_34[work->unk62][16] < partner->pos.x) {
+                return;
+            }
+            if ((lbl_1_data_34[work->unk62][14] & 4) && lbl_1_data_34[work->unk62][17] > partner->pos.z) {
+                return;
+            }
+            if ((lbl_1_data_34[work->unk62][14] & 8) && lbl_1_data_34[work->unk62][18] < partner->pos.z) {
+                return;
+            }
+        } else {
+            if ((lbl_1_data_34[work->unk62][9] & 1) && lbl_1_data_34[work->unk62][10] > partner->pos.x) {
+                return;
+            }
+            if ((lbl_1_data_34[work->unk62][9] & 2) && lbl_1_data_34[work->unk62][11] < partner->pos.x) {
+                return;
+            }
+            if ((lbl_1_data_34[work->unk62][9] & 4) && lbl_1_data_34[work->unk62][12] > partner->pos.z) {
+                return;
+            }
+            if ((lbl_1_data_34[work->unk62][9] & 8) && lbl_1_data_34[work->unk62][13] < partner->pos.z) {
+                return;
+            }
+        }
+    }
+    if (!partner->type && work->unk66 > 0) {
+        work->unk66--;
+        return;
+    }
+    VECSubtract(&pos, &work->lastPos, &diff);
+    diff.y = 0.0f;
+    if (VECSquareMag(&diff) < 4.0f) {
+        work->unk68++;
+        if (work->unk68 > 4) {
+            work->unk66 = 12;
+            return;
+        }
+    } else {
+        work->lastPos = pos;
+        work->unk68 = 0;
+    }
+    VECNormalize(&dir, &dir);
+    if (mag < 6400.0f) {
+        speed = 10.0f + 70.0f * (mag / 6400.0f);
+    } else {
+        speed = 80.0f;
+    }
+    if (speed > 10.0f + work->unk78) {
+        work->unk78 += 10.0f;
+    } else {
+        work->unk78 = speed;
+    }
+    VECScale(&dir, &dir, work->unk78);
+    Hu3DModelPosGet(work->player->actor->mdlId, &pos2);
+    pos2.x = pos2.x - dir.x / 8.0f;
+    pos2.y = 0.0f;
+    pos2.z = pos2.z - dir.z / 8.0f;
+    Hu3DModelPosSetV(work->player->actor->mdlId, &pos2);
+    work->unk4C = -dir.x / 8.0f;
+    work->unk54 = -dir.z / 8.0f;
+    work->unk4 = pos2;
+    if (0.0f != dir.x || 0.0f != dir.z) {
+        work->unk2E = 1;
+    }
+}
+
+void fn_1_4F48(M736_ROCKET *work, HuVecF *posA, HuVecF *posB, HuVecF *outA, HuVecF *outB, s32 flag)
+{
+    HuVecF center;
+    float dz;
+    float dx;
+    float angle;
+    float ofs;
+    float t0;
+    float t1;
+    s32 i;
+
+    center.x = (posA->x + posB->x) / 2.0f;
+    center.z = (posA->z + posB->z) / 2.0f;
+    center.y = 0.0f;
+    work->pos = center;
+    dx = posA->x - posB->x;
+    dz = posA->z - posB->z;
+    t0 = atan2(dz, dx);
+    t1 = t0;
+    angle = t1;
+    work->rotY = angle;
+    ofs = 270.0 * cos(angle);
+    posA->x = center.x + ofs;
+    posB->x = center.x - ofs;
+    ofs = 270.0 * sin(angle);
+    posA->z = center.z + ofs;
+    posB->z = center.z - ofs;
+    ofs = 296.0 * cos(angle);
+    outA->x = center.x + ofs;
+    outB->x = center.x - ofs;
+    ofs = 296.0 * sin(angle);
+    outA->z = center.z + ofs;
+    outB->z = center.z - ofs;
+    work->unk19C = *outA;
+    work->unk1A8 = *outB;
+    if (!flag) {
+        for (i = 0; i < 16; i++) {
+            ofs = (296.0f * (i + 1) / 17.0f) * cos(angle);
+            work->unk1C[i].x = center.x + ofs;
+            work->unkDC[i].x = center.x - ofs;
+            ofs = (296.0f * (i + 1) / 17.0f) * sin(angle);
+            work->unk1C[i].z = center.z + ofs;
+            work->unkDC[i].z = center.z - ofs;
+        }
+    }
+    work->unk1D8 = 90.0 + 180.0 * (-angle / M_PI);
+    Hu3DModelPosSet(work->mdlId, center.x, center.y, center.z);
+}
+
+void fn_1_52F8(OMOBJ *obj)
+{
+    M736_ROCKET *work = obj->data;
+    float unused[8] = { 0 };
+    HuVecF posA;
+    HuVecF posB;
+    HuVecF outA;
+    HuVecF outB;
+    s16 num;
+    s16 total;
+    s16 i;
+    s16 r;
+    s16 j;
+    s16 k;
+    s16 w;
+
+    work->mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(lbl_1_rodata_9C[work->no], HU_MEMNUM_OVL, HEAP_MODEL));
+    work->unk1E0 = 0;
+    Hu3DModelShadowSet(work->mdlId);
+    Hu3DModelCameraSet(work->mdlId, (work->no == 0) ? 1 : 2);
+    posA = lbl_1_data_1A6C[lbl_1_bss_34[work->playerNo[0]]->slot];
+    posB = lbl_1_data_1A6C[lbl_1_bss_34[work->playerNo[1]]->slot];
+    fn_1_4F48(work, &posA, &posB, &outA, &outB, 1);
+    if (lbl_1_bss_34[work->playerNo[0]]->type && lbl_1_bss_34[work->playerNo[1]]->type) {
+        num = 6 - lbl_1_bss_34[work->playerNo[0]]->comDif - lbl_1_bss_34[work->playerNo[1]]->comDif;
+        total = 0;
+        for (i = 0; i < lbl_1_data_177C; i++) {
+            total += lbl_1_data_15BC[i].unk2;
+        }
+        for (i = 0; i < num; i++) {
+            r = frandmod(total);
+            k = j = 0;
+            do {
+                w = lbl_1_data_15BC[k].unk2;
+                if (w > 0) {
+                    if (r >= w) {
+                        r -= w;
+                        k++;
+                    } else if (lbl_1_data_15BC[k].sel[work->no] == -1) {
+                        lbl_1_data_15BC[k].sel[work->no] = r;
+                        break;
+                    } else {
+                        r++;
+                    }
+                } else {
+                    k++;
+                    if (k == lbl_1_data_177C) {
+                        k = 0;
+                        j++;
+                    }
+                }
+            } while (j < 2);
+        }
+    }
+    fn_1_140(obj, fn_1_7AEC);
+}
+
+s32 fn_1_5654(M736_ROCKET *work, float ofsX, float ofsZ, s32 p0, s32 p1, s32 ret, HuVecF *posA, HuVecF *posB, s32 side)
+{
+    MGACTOR_COLMAP_POLY poly;
+    HuVecF ptA;
+    HuVecF ptB;
+    HuVecF normal;
+    HuVecF hit;
+    float distA;
+    float distB;
+    float t;
+    float kA;
+    float kB;
+
+    ptA.x = posA->x + ofsX;
+    ptA.z = posA->z + ofsZ;
+    ptB.x = posB->x + ofsX;
+    ptB.z = posB->z + ofsZ;
+    if (MgActorColMapPolyGet(&ptA, &ptB, (work->no == 0) ? 3 : 4, &poly) == TRUE) {
+        normal = *(HuVecF *)((HSF_FACE *)poly.obj->mesh.face->data)[poly.triNo].nbt;
+        hit = poly.pos;
+        distA = sqrtf((hit.x - ptA.x) * (hit.x - ptA.x) + (hit.z - ptA.z) * (hit.z - ptA.z));
+        distB = sqrtf((hit.x - ptB.x) * (hit.x - ptB.x) + (hit.z - ptB.z) * (hit.z - ptB.z));
+        if (!side) {
+            t = distA / (distA + distB);
+            if (t < 0.25f) {
+                kA = 1.0f + (2.0f * t) / 3.0f;
+                kB = 2.0f * t;
+            } else if (t < 0.5f) {
+                kA = 1.3333334f - (2.0f * t) / 3.0f;
+                kB = 2.0f * t;
+            } else if (t < 0.75f) {
+                kA = 2.0f - 2.0f * t;
+                kB = 0.6666667f + (2.0f * t) / 3.0f;
+            } else {
+                kA = 2.0f - 2.0f * t;
+                kB = 1.6666666f - (2.0f * t) / 3.0f;
+            }
+        } else {
+            t = distB / (distA + distB);
+            if (t < 0.25f) {
+                kB = 1.0f + (2.0f * t) / 3.0f;
+                kA = 2.0f * t;
+            } else if (t < 0.5f) {
+                kB = 1.3333334f - (2.0f * t) / 3.0f;
+                kA = 2.0f * t;
+            } else if (t < 0.75f) {
+                kB = 2.0f - 2.0f * t;
+                kA = 0.6666667f + (2.0f * t) / 3.0f;
+            } else {
+                kB = 2.0f - 2.0f * t;
+                kA = 1.6666666f - (2.0f * t) / 3.0f;
+            }
+        }
+        work->unk1EC += 3.0f * (normal.x * kA);
+        work->unk1F0 += 3.0f * (normal.z * kA);
+        work->unk1F4 += 3.0f * (normal.x * kB);
+        work->unk1F8 += 3.0f * (normal.z * kB);
+        if (!ret) {
+            lbl_1_bss_34[p0]->unk40.x = 0.0f;
+            lbl_1_bss_34[p0]->unk40.z = 0.0f;
+            lbl_1_bss_34[p1]->unk40.x = 0.0f;
+            lbl_1_bss_34[p1]->unk40.z = 0.0f;
+        }
+        lbl_1_bss_34[p0]->unk40.x += normal.x * kA;
+        lbl_1_bss_34[p0]->unk40.z += normal.z * kA;
+        lbl_1_bss_34[p1]->unk40.x += normal.x * kB;
+        lbl_1_bss_34[p1]->unk40.z += normal.z * kB;
+        lbl_1_bss_34[p0]->unk3C = 2;
+        lbl_1_bss_34[p1]->unk3C = 2;
+        work->unk1E8++;
+        ret = 1;
+    }
+    return ret;
+}
+
+s32 fn_1_5F10(M736_ROCKET *work, float ofsX, float ofsZ, s32 p0, s32 p1, s32 ret, HuVecF *pos, s32 side)
+{
+    MGACTOR_COLMAP_POLY poly;
+    HuVecF ptA;
+    HuVecF ptB;
+    HuVecF normal;
+
+    ptA.x = pos->x + ofsX;
+    ptA.z = pos->z + ofsZ;
+    ptB.x = pos->x - ofsX;
+    ptB.z = pos->z - ofsZ;
+    if (MgActorColMapPolyGet(&ptA, &ptB, (work->no == 0) ? 3 : 4, &poly) == TRUE) {
+        normal = *(HuVecF *)((HSF_FACE *)poly.obj->mesh.face->data)[poly.triNo].nbt;
+        if (!ret) {
+            lbl_1_bss_34[p0]->unk40.x = 0.0f;
+            lbl_1_bss_34[p0]->unk40.z = 0.0f;
+            lbl_1_bss_34[p1]->unk40.x = 0.0f;
+            lbl_1_bss_34[p1]->unk40.z = 0.0f;
+        }
+        if (!side) {
+            work->unk1EC += 3.0f * normal.x;
+            work->unk1F0 += 3.0f * normal.z;
+            lbl_1_bss_34[p0]->unk40.x += normal.x;
+            lbl_1_bss_34[p0]->unk40.z += normal.z;
+            lbl_1_bss_34[p0]->unk3C = 2;
+        } else {
+            work->unk1F4 += 3.0f * normal.x;
+            work->unk1F8 += 3.0f * normal.z;
+            lbl_1_bss_34[p1]->unk40.x += normal.x;
+            lbl_1_bss_34[p1]->unk40.z += normal.z;
+            lbl_1_bss_34[p1]->unk3C = 2;
+        }
+        work->unk1E8++;
+        ret = 1;
+    }
+    return ret;
+}
+
+s32 fn_1_6218(M736_ROCKET *work, float ofsX, float ofsZ, s32 p0, s32 p1, s32 ret, HuVecF *pos, s32 n)
+{
+    MGACTOR_COLMAP_POLY poly;
+    HuVecF ptA;
+    HuVecF ptB;
+    HuVecF normal;
+    float distA;
+    float distB;
+    float t;
+    float kA;
+    float kB;
+
+    ptA.x = pos->x + ofsX;
+    ptA.z = pos->z + ofsZ;
+    ptB.x = pos->x - ofsX;
+    ptB.z = pos->z - ofsZ;
+    if (MgActorColMapPolyGet(&ptA, &ptB, (work->no == 0) ? 3 : 4, &poly) == TRUE) {
+        normal = *(HuVecF *)((HSF_FACE *)poly.obj->mesh.face->data)[poly.triNo].nbt;
+        if (!ret) {
+            lbl_1_bss_34[p0]->unk40.x = 0.0f;
+            lbl_1_bss_34[p0]->unk40.z = 0.0f;
+            lbl_1_bss_34[p1]->unk40.x = 0.0f;
+            lbl_1_bss_34[p1]->unk40.z = 0.0f;
+        }
+        distA = (17 - n) / 17;
+        distB = 1.0f - distA;
+        if (n >= 0) {
+            t = distA / (distA + distB);
+            if (t < 0.25f) {
+                kA = 1.0f + (2.0f * t) / 3.0f;
+                kB = 2.0f * t;
+            } else if (t < 0.5f) {
+                kA = 1.3333334f - (2.0f * t) / 3.0f;
+                kB = 2.0f * t;
+            } else if (t < 0.75f) {
+                kA = 2.0f - 2.0f * t;
+                kB = 0.6666667f + (2.0f * t) / 3.0f;
+            } else {
+                kA = 2.0f - 2.0f * t;
+                kB = 1.6666666f - (2.0f * t) / 3.0f;
+            }
+        } else {
+            t = distB / (distA + distB);
+            if (t < 0.25f) {
+                kB = 1.0f + (2.0f * t) / 3.0f;
+                kA = 2.0f * t;
+            } else if (t < 0.5f) {
+                kB = 1.3333334f - (2.0f * t) / 3.0f;
+                kA = 2.0f * t;
+            } else if (t < 0.75f) {
+                kB = 2.0f - 2.0f * t;
+                kA = 0.6666667f + (2.0f * t) / 3.0f;
+            } else {
+                kB = 2.0f - 2.0f * t;
+                kA = 1.6666666f - (2.0f * t) / 3.0f;
+            }
+        }
+        work->unk1EC += 3.0f * (normal.x * kA);
+        work->unk1F0 += 3.0f * (normal.z * kA);
+        work->unk1F4 += 3.0f * (normal.x * kB);
+        work->unk1F8 += 3.0f * (normal.z * kB);
+        lbl_1_bss_34[p0]->unk40.x += normal.x * kA;
+        lbl_1_bss_34[p0]->unk40.z += normal.z * kA;
+        lbl_1_bss_34[p1]->unk40.x += normal.x * kB;
+        lbl_1_bss_34[p1]->unk40.z += normal.z * kB;
+        lbl_1_bss_34[p0]->unk3C = 2;
+        lbl_1_bss_34[p1]->unk3C = 2;
+        work->unk1E8++;
+        ret = 1;
+    }
+    return ret;
+}
+
+s32 fn_1_68BC(M736_ROCKET *work, float ofsX, float ofsZ, s32 p0, s32 p1, s32 ret, HuVecF *pos, HuVecF *end, s32 side)
+{
+    MGACTOR_COLMAP_POLY poly;
+    HuVecF ptA;
+    HuVecF ptB;
+    HuVecF normal;
+    HuVecF normal2;
+
+    ptA.x = pos->x + ofsX;
+    ptA.z = pos->z + ofsZ;
+    ptB.x = end->x;
+    ptB.z = end->z;
+    if (MgActorColMapPolyGet(&ptA, &ptB, (work->no == 0) ? 3 : 4, &poly) == TRUE) {
+        normal = *(HuVecF *)((HSF_FACE *)poly.obj->mesh.face->data)[poly.triNo].nbt;
+        if (!ret) {
+            lbl_1_bss_34[p0]->unk40.x = 0.0f;
+            lbl_1_bss_34[p0]->unk40.z = 0.0f;
+            lbl_1_bss_34[p1]->unk40.x = 0.0f;
+            lbl_1_bss_34[p1]->unk40.z = 0.0f;
+        }
+        if (!side) {
+            work->unk1EC += 3.0f * normal.x;
+            work->unk1F0 += 3.0f * normal.z;
+            lbl_1_bss_34[p0]->unk40.x += normal.x;
+            lbl_1_bss_34[p0]->unk40.z += normal.z;
+            lbl_1_bss_34[p0]->unk3C = 2;
+        } else {
+            work->unk1F4 += 3.0f * normal.x;
+            work->unk1F8 += 3.0f * normal.z;
+            lbl_1_bss_34[p1]->unk40.x += normal.x;
+            lbl_1_bss_34[p1]->unk40.z += normal.z;
+            lbl_1_bss_34[p1]->unk3C = 2;
+        }
+        work->unk1E8++;
+        ret = 1;
+    }
+    if (MgActorColMapPolyGet(&ptB, &ptA, (work->no == 0) ? 3 : 4, &poly) == TRUE) {
+        normal2 = *(HuVecF *)((HSF_FACE *)poly.obj->mesh.face->data)[poly.triNo].nbt;
+        if (!ret) {
+            lbl_1_bss_34[p0]->unk40.x = 0.0f;
+            lbl_1_bss_34[p0]->unk40.z = 0.0f;
+            lbl_1_bss_34[p1]->unk40.x = 0.0f;
+            lbl_1_bss_34[p1]->unk40.z = 0.0f;
+        }
+        if (!side) {
+            work->unk1EC += 3.0f * normal2.x;
+            work->unk1F0 += 3.0f * normal2.z;
+            lbl_1_bss_34[p0]->unk40.x += normal2.x;
+            lbl_1_bss_34[p0]->unk40.z += normal2.z;
+            lbl_1_bss_34[p0]->unk3C = 2;
+        } else {
+            work->unk1F4 += 3.0f * normal2.x;
+            work->unk1F8 += 3.0f * normal2.z;
+            lbl_1_bss_34[p1]->unk40.x += normal2.x;
+            lbl_1_bss_34[p1]->unk40.z += normal2.z;
+            lbl_1_bss_34[p1]->unk3C = 2;
+        }
+        work->unk1E8++;
+        ret = 1;
+    }
+    return ret;
+}
+
+void fn_1_6E08(M736_ROCKET *work, HuVecF *a, HuVecF *b)
+{
+    s32 i;
+    s32 hit;
+
+    for (i = 0; i < 7; i++) {
+        hit = 0;
+        switch (lbl_1_data_196A[i].type) {
+            case 0:
+                if (a->x > lbl_1_data_196A[i].x0 && a->z < lbl_1_data_196A[i].z0 && b->x < lbl_1_data_196A[i].x1 && b->z > lbl_1_data_196A[i].z1) {
+                    lbl_1_bss_34[work->playerNo[0]]->unk2C = 1;
+                    lbl_1_bss_34[work->playerNo[1]]->unk2C = 0;
+                    hit = 1;
+                }
+                if (b->x > lbl_1_data_196A[i].x0 && b->z < lbl_1_data_196A[i].z0 && a->x < lbl_1_data_196A[i].x1 && a->z > lbl_1_data_196A[i].z1) {
+                    lbl_1_bss_34[work->playerNo[0]]->unk2C = 0;
+                    lbl_1_bss_34[work->playerNo[1]]->unk2C = 1;
+                    hit = 2;
+                }
+                break;
+            case 1:
+                if (a->x < lbl_1_data_196A[i].x0 && a->z < lbl_1_data_196A[i].z0 && b->x > lbl_1_data_196A[i].x1 && b->z > lbl_1_data_196A[i].z1) {
+                    lbl_1_bss_34[work->playerNo[0]]->unk2C = 1;
+                    lbl_1_bss_34[work->playerNo[1]]->unk2C = 0;
+                    hit = 1;
+                }
+                if (b->x < lbl_1_data_196A[i].x0 && b->z < lbl_1_data_196A[i].z0 && a->x > lbl_1_data_196A[i].x1 && a->z > lbl_1_data_196A[i].z1) {
+                    lbl_1_bss_34[work->playerNo[0]]->unk2C = 0;
+                    lbl_1_bss_34[work->playerNo[1]]->unk2C = 1;
+                    hit = 2;
+                }
+                break;
+            case 2:
+                if (a->x > lbl_1_data_196A[i].x0 && a->z < lbl_1_data_196A[i].z0 && b->x < lbl_1_data_196A[i].x1 && b->z > lbl_1_data_196A[i].z1) {
+                    lbl_1_bss_34[work->playerNo[0]]->unk2C = 0;
+                    lbl_1_bss_34[work->playerNo[1]]->unk2C = 1;
+                    hit = 1;
+                }
+                if (b->x > lbl_1_data_196A[i].x0 && b->z < lbl_1_data_196A[i].z0 && a->x < lbl_1_data_196A[i].x1 && a->z > lbl_1_data_196A[i].z1) {
+                    lbl_1_bss_34[work->playerNo[0]]->unk2C = 1;
+                    lbl_1_bss_34[work->playerNo[1]]->unk2C = 0;
+                    hit = 2;
+                }
+                break;
+            case 3:
+                if (a->x < lbl_1_data_196A[i].x0 && a->z < lbl_1_data_196A[i].z0 && b->x > lbl_1_data_196A[i].x1 && b->z > lbl_1_data_196A[i].z1) {
+                    lbl_1_bss_34[work->playerNo[0]]->unk2C = 0;
+                    lbl_1_bss_34[work->playerNo[1]]->unk2C = 1;
+                    hit = 1;
+                }
+                if (b->x < lbl_1_data_196A[i].x0 && b->z < lbl_1_data_196A[i].z0 && a->x > lbl_1_data_196A[i].x1 && a->z > lbl_1_data_196A[i].z1) {
+                    lbl_1_bss_34[work->playerNo[0]]->unk2C = 1;
+                    lbl_1_bss_34[work->playerNo[1]]->unk2C = 0;
+                    hit = 2;
+                }
+                break;
+        }
+        if (hit) {
+            lbl_1_bss_34[work->playerNo[0]]->unk5C = lbl_1_data_196A[i].unkA;
+            lbl_1_bss_34[work->playerNo[1]]->unk5C = lbl_1_data_196A[i].unkA;
+            lbl_1_bss_34[work->playerNo[0]]->unk62 = lbl_1_data_196A[i].unkC;
+            lbl_1_bss_34[work->playerNo[1]]->unk62 = lbl_1_data_196A[i].unkC;
+            lbl_1_bss_34[work->playerNo[0]]->unk5E = lbl_1_data_196A[i].unkE;
+            lbl_1_bss_34[work->playerNo[1]]->unk5E = lbl_1_data_196A[i].unkE;
+            lbl_1_bss_34[work->playerNo[0]]->unk60 = lbl_1_data_196A[i].unk10;
+            lbl_1_bss_34[work->playerNo[1]]->unk60 = lbl_1_data_196A[i].unk10;
+            lbl_1_bss_34[work->playerNo[0]]->unk64 = -1;
+            lbl_1_bss_34[work->playerNo[1]]->unk64 = -1;
+        }
+    }
+}
+
+void fn_1_9474(OMOBJ *obj)
+{
+    M736_ROCKET *work = obj->data;
+    HuVecF pos;
+
+    work->time++;
+    if (work->time == 60 && lbl_1_bss_28 != -1) {
+        Hu3DModelAttrSet(work->mdlId, HU3D_ATTR_DISPOFF);
+        fn_1_140(obj, NULL);
+    } else if (work->time > 60 && lbl_1_bss_28 == -1) {
+        Hu3DModelPosGet(work->mdlId, &pos);
+        if (pos.y > -65.0f) {
+            pos.y -= 5.0f;
+            Hu3DModelPosSetV(work->mdlId, &pos);
+        }
+    }
+}
+
+void fn_1_9558(void)
+{
+    if ((MgSeqModeGet() != 7 || MgSeqFrameNoGet() < 60) && MgSeqModeGet() >= 2 && MgSeqModeGet() <= 7 && (MgSeqModeGet() != 2 || MgSeqFrameNoGet() >= 3)) {
+        Hu3DModelRotSet(lbl_1_bss_34[lbl_1_bss_44[0]->playerNo[0]]->player->actor->mdlId, 0.0f, 180.0f + lbl_1_bss_44[0]->unk1D8, 0.0f);
+        Hu3DModelRotSet(lbl_1_bss_34[lbl_1_bss_44[0]->playerNo[1]]->player->actor->mdlId, 0.0f, lbl_1_bss_44[0]->unk1D8, 0.0f);
+        Hu3DModelRotSet(lbl_1_bss_34[lbl_1_bss_44[1]->playerNo[0]]->player->actor->mdlId, 0.0f, 180.0f + lbl_1_bss_44[1]->unk1D8, 0.0f);
+        Hu3DModelRotSet(lbl_1_bss_34[lbl_1_bss_44[1]->playerNo[1]]->player->actor->mdlId, 0.0f, lbl_1_bss_44[1]->unk1D8, 0.0f);
+        Hu3DModelRotSet(lbl_1_bss_44[0]->mdlId, 0.0f, lbl_1_bss_44[0]->unk1D8 - 90.0f, 0.0f);
+        Hu3DModelRotSet(lbl_1_bss_44[1]->mdlId, 0.0f, lbl_1_bss_44[1]->unk1D8 - 90.0f, 0.0f);
     }
 }

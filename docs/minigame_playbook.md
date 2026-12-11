@@ -203,6 +203,7 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - .bss is laid out in reverse declaration order.
 - `x * t / 2` gives `fmul 0.5` (`* 0.5f` written out reassociates differently). For
   `fmuls x, 0.5` with x first, write `x / 2.0f`; `x * 0.5f` loads the constant first.
+  Same for 0.125: `dir.x / 8.0f` loads dir.x first (m736 fn_1_40E0).
 - Jump velocity (`velY = g + g * ((-1 + sqrtf(1 + 8 * (H / g))) / 2)`): write it as one
   ternary straight in the call, `MgActorVelYSet(p->actor, (p->actor->gravity) ? ... : 0.0f)`,
   inside a block with `MGPLAYER *p = ...`. With `x`/`velY` locals the copies spill to the
@@ -237,6 +238,19 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   appearance: use nested blocks to fix stack order. Declaration order sets the rest.
 - `theta += M_PI/2` and `theta = theta + M_PI/2` give different fadd operand order.
 - A macro argument that is a ternary is re-evaluated at each use (one saved reg each).
+- Struct passed by value (`HuVecF a` param): callers copy it to a stack temp and pass a
+  pointer, often keeping that pointer in a stack slot or a saved register; the callee looks
+  like it took a pointer. Write the callee by value if a caller shows the copies (m736).
+- An inlined helper's return value is a temp register picked before nested-block locals;
+  a switch helper returning s16 avoids an extra extsh in the inlined caller (m736 fn_1_4098).
+- `fmr` chain after `frsp` (f27 -> f26 -> f30) with extra saved float registers: copy the
+  result through named locals, `t0 = atan2(z, x); t1 = t0; angle = t1;` (m736 fn_1_4F48).
+- A loop that runs its body before the first check (no `b` to the condition) is a
+  `do { } while (j < 2);`.
+- `mulhw` by 0x78787879 then `srawi 3` is an integer `/ 17`; `x = (17 - n) / 17;` into a
+  float local even though it looks pointless.
+- Collision normal from MgActorColMapPolyGet (obj->0x104->0x8, index*0x30+0x24):
+  `*(HuVecF *)((HSF_FACE *)poly.obj->mesh.face->data)[poly.triNo].nbt`.
 - `a = b = 0` stores b first (also for globals: m758 `lbl_1_bss_4F0 = lbl_1_bss_4EC = 0`
   stores 4EC first). An s16 return kept with `extsh` at store and each use: the
   local is s32.
