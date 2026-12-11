@@ -896,8 +896,8 @@ config.libs = [
         objects=[
             Object(Matching, "REL/m768dll/main.c"),
             Object(Matching, "REL/m768dll/stage.c"),
-            Object(NonMatching, "REL/m768dll/model.c"),
-            Object(NonMatching, "REL/m768dll/camera.c"),
+            Object(Matching, "REL/m768dll/model.c"),
+            Object(Matching, "REL/m768dll/camera.c"),
             Object(NonMatching, "REL/m768dll/player.c"),
             Object(NonMatching, "REL/m768dll/object.c"),
             Object(NonMatching, "REL/m768dll/event.c"),

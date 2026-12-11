@@ -1,4 +1,4 @@
-#ifndef M764DLL_H
+#ifndef M768DLL_H
 #define M764DLL_H
 
 #include "math.h"
@@ -40,7 +40,9 @@ typedef struct M768_WORK_s M768_WORK;
 struct M768_PLAYER_s {
     u8 unk0[0x4];
     s16 unk4; // 0x4
-    u8 unk6[0xAE];
+    u8 unk6[0x8E];
+    HuVecF pos; // 0x94
+    u8 unkA0[0x14];
     s32 unkB4; // 0xB4
     s32 unkB8; // 0xB8
     s32 unkBC; // 0xBC
@@ -71,19 +73,50 @@ struct M768_STAGE_s {
 
 struct M768_MODEL_s {
     M768_WORK* work; // 0x0
-    u8 unk4[0x44];
+    s32 time; // 0x4
+    float speed; // 0x8
+    s16 mdlIdA[12]; // 0xC
+    s16 mdlIdB[18]; // 0x24
     s16 mdlId0; // 0x48
     s16 mdlId1; // 0x4A
     s16 mdlId2[2]; // 0x4C
-    u8 unk50[0x38];
+    float unk50; // 0x50
+    s16 mdlId5; // 0x54
+    s16 motId[10]; // 0x56
+    u8 unk6A[0x2];
+    HuVecF unk6C; // 0x6C
+    u8 unk78[0x4];
+    s16 mdlId3[2]; // 0x7C
+    float unk80; // 0x80
+    s32 unk84; // 0x84
 }; // M768_MODEL size 0x88
 
 struct M768_CAMERA_s {
-    u8 unk0[0x4];
+    M768_WORK* work; // 0x0
     s32 cameraBit; // 0x4
-    u8 unk8[0x28];
+    s16 unk8; // 0x8
+    u8 unkA[0x2];
+    HuVecF unkC; // 0xC
+    HuVecF unk18; // 0x18
+    HuVecF unk24; // 0x24
     HuVecF unk30; // 0x30
-    u8 unk3C[0x68];
+    HuVecF unk3C; // 0x3C
+    HuVecF unk48; // 0x48
+    HuVecF unk54; // 0x54
+    HuVecF unk60; // 0x60
+    HuVecF unk6C; // 0x6C
+    float unk78; // 0x78
+    float unk7C; // 0x7C
+    float unk80; // 0x80
+    s32 unk84; // 0x84
+    s32 unk88; // 0x88
+    u16 unk8C; // 0x8C
+    u8 unk8E[0x2];
+    s32 unk90; // 0x90
+    float unk94; // 0x94
+    float unk98; // 0x98
+    float unk9C; // 0x9C
+    float unkA0; // 0xA0
 }; // M768_CAMERA size 0xA4
 
 struct M768_OBJECT_s {
@@ -155,5 +188,9 @@ float fn_1_1760(float a, float b, float t);
 void fn_1_1CAC(M768_STAGESUB *sub, M768_STAGE *stage);
 void fn_1_1DA8(M768_STAGESUB *sub);
 void fn_1_1DE8(M768_STAGESUB *sub);
+void fn_1_3BE4(M768_CAMERA *camera, s32 time, float a, float b, float c);
+void fn_1_35DC(M768_CAMERA *camera, s32 cameraBit);
+void fn_1_3A38(M768_CAMERA *camera);
+void fn_1_3C10(M768_CAMERA *camera);
 
 #endif
