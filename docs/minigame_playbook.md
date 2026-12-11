@@ -81,6 +81,10 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   install it. Hand-decompile; most MP7 REL code is `-O0` and close to 1:1 with the asm
   (see "Optimized files" for the rest).
 
+- Big multi-file REL: split first, match and push the small files, and leave a large AI or
+  effect file (m764 cpu.c 0x3D38, effect.c 0x2798) NonMatching unless credit is plentiful.
+  Partial progress in a NonMatching file earns nothing in the report.
+
 ## Build layout facts
 
 - `REL/executor.c` (_prolog/_epilog) is one shared object in the "REL" lib of
@@ -449,6 +453,23 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   - Each branch of an if/else that ends with a mode switch (`fn_1_140`) may need its own
     `return;`. A store of 0 to `a` then `b` with one constant load is `b = a = 0.0f`.
   - Unused locals still get their stores at -O0 (a charNo stored to the stack and never read).
+
+- Call with an s32 arg but no `extsh` where the shared header says s16 (m764 Hu3D3Dto2D,
+  CharFXPlay): don't change the shared header (it broke m740/m714). In that file only:
+  `#define F F_s16` before the includes, `#undef F`, then redeclare F with an `int` param.
+- C99 compound literals `v = (HuVecF){...}` give the template-copy-through-a-register
+  pattern; `a = b = (HuVecF){...}` stores the rightmost first (m764).
+- A pointer kept in a saved register only to pass a copied struct (`addi r23,r1,X; mr r3,r23`):
+  `HuVecF pos = p->pos; HuVecF *posP = &pos; f(posP);`.
+- `if (ptr)` gives `cmplwi`; `ptr != NULL` gives `li r0,0; cmplw`. Float `if (x)` gives
+  `fcmpu f31,f0`; `x != 0.0f` gives `fcmpu f0,f31`.
+- Stack slot order of HuVecF/Mtx locals is not simply reverse declaration order: try a few
+  orders by hand (m764 camera 4A28/4F40); permute.py over 6 lines takes minutes.
+- `sqrtf(1200.0f)` from math.h shows as frsqrte plus three Newton steps on .rodata doubles
+  (1200, 0.5, 3) with the `x > 0` test folded away; such a file needs real math.h first.
+- Skip on sight: a function that inlines one loop helper several times with garbled results
+  (uninitialized registers read, a loop that breaks without storing, m764 fn_1_7340). It is
+  a compiler artifact of some inline we can't reproduce cheaply.
 
 ## Optimized files (-O4,p)
 

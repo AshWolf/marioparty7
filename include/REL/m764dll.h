@@ -81,7 +81,7 @@ struct M764_PLAYER_s {
     HuVecF unk34; // 0x34
     HuVecF unk40; // 0x40
     float rotY; // 0x4C
-    u8 unk50[0x4];
+    float unk50; // 0x50
     s16 motNo; // 0x54
     s16 motNoNext; // 0x56
     s32 motLoop; // 0x58
@@ -248,8 +248,8 @@ void fn_1_5C8C(M764_PLAYER *player, s32 no, M764_WORK *work);
 void fn_1_5F5C(M764_PLAYER *player);
 s32 fn_1_5FD4(M764_PLAYER *player);
 void fn_1_6828(M764_PLAYER *player);
-void fn_1_6AA8(M764_PLAYER *player);
-void fn_1_6CAC(M764_PLAYER *player);
+s32 fn_1_6AA8(M764_PLAYER *player);
+s32 fn_1_6CAC(M764_PLAYER *player);
 void fn_1_6EB0(M764_PAD *pad, s32 no, M764_PLAYER *player);
 void fn_1_6F20(M764_PAD *pad);
 void fn_1_6F60(M764_PAD *pad);
