@@ -319,6 +319,17 @@ void fn_1_AABC(HUMC_RESPONSE *resp);
 extern MGSEQ_PARAM lbl_1_data_0;
 extern char lbl_1_data_5DC[];
 extern char lbl_1_data_617[];
+extern char lbl_1_data_650[];
+extern char lbl_1_data_655[];
+extern char lbl_1_data_65A[];
+extern char lbl_1_data_65F[];
+extern char lbl_1_data_667[];
+extern char lbl_1_data_66F[];
+extern char lbl_1_data_677[];
+extern char lbl_1_data_67F[];
+extern char lbl_1_data_688[];
+extern char lbl_1_data_68E[];
+extern char lbl_1_data_697[];
 
 void fn_1_A0(void)
 {
@@ -2885,4 +2896,109 @@ void fn_1_B45C(s16 mode, s16 frameNo)
         lbl_1_bss_258C = NULL;
     }
     omOvlReturnEx(1, TRUE);
+}
+
+void fn_1_B800(void)
+{
+    MGTIMER *timer = MgTimerCreate(0);
+    if (lbl_1_bss_258C->flag4 || lbl_1_bss_258C->flag3) {
+        MgTimerParamSet(timer, 1800, 0, 0);
+    }
+    else {
+        MgTimerParamSet(timer, 3600, 0, 0);
+    }
+    MgTimerPosSet(timer, 288.0f, 61.0f);
+    lbl_1_bss_258C->timer = timer;
+}
+
+void fn_1_B8C4(void)
+{
+    MgTimerModeOnSet(lbl_1_bss_258C->timer, FALSE);
+    if (lbl_1_bss_258C->flag4 || lbl_1_bss_258C->flag3) {
+        MgTimerParamSet(lbl_1_bss_258C->timer, 1800, 0, 0);
+    }
+    else {
+        MgTimerParamSet(lbl_1_bss_258C->timer, 3600, 0, 0);
+    }
+}
+
+float fn_1_B974(float a, float b, float c)
+{
+    float t = (b - a) / (c - a);
+    t = 1.0f - t;
+    return t * t;
+}
+
+void fn_1_B9B0(void)
+{
+    M787_SHIP *ship = lbl_1_bss_258C->ship;
+    if (HuPadBtnDown[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] & PAD_BUTTON_UP) {
+        fn_1_1BA8(1);
+    }
+    if (HuPadBtnDown[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] & PAD_BUTTON_DOWN) {
+        fn_1_1BA8(2);
+    }
+    if (HuPadBtnDown[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] & PAD_BUTTON_LEFT) {
+        fn_1_1BA8(3);
+    }
+    if (HuPadBtnDown[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] & PAD_BUTTON_RIGHT) {
+        fn_1_1BA8(4);
+    }
+}
+
+void fn_1_BB40(void)
+{
+    s32 i = 0;
+    if (HuPadBtn[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] & PAD_BUTTON_X) {
+        CZoom += 5.0f;
+    }
+    if (HuPadBtn[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] & PAD_BUTTON_Y) {
+        CZoom -= 5.0f;
+    }
+    if (HuPadSubStkY[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] > 32) {
+        CRot.x += 1.0f;
+    }
+    if (HuPadSubStkY[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] < -32) {
+        CRot.x -= 1.0f;
+    }
+    if (HuPadSubStkX[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] > 32) {
+        CRot.y += 1.0f;
+    }
+    if (HuPadSubStkX[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] < -32) {
+        CRot.y -= 1.0f;
+    }
+    if (HuPadStkX[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] > 5 || HuPadStkX[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] < -5) {
+        Center.x += HuPadStkX[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo];
+    }
+    if (HuPadStkY[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] > 5 || HuPadStkY[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] < -5) {
+        Center.z -= HuPadStkY[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo];
+    }
+    if (HuPadBtn[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] & PAD_BUTTON_UP) {
+        Center.y += 10.0f;
+    }
+    if (HuPadBtn[lbl_1_bss_258C->player[lbl_1_bss_258C->cur]->padNo] & PAD_BUTTON_DOWN) {
+        Center.y -= 10.0f;
+    }
+    print8(100, 300, 1.8f, lbl_1_data_650, Center.x);
+    print8(100, 316, 1.8f, lbl_1_data_655, Center.y);
+    print8(100, 332, 1.8f, lbl_1_data_65A, Center.z);
+    print8(100, 348, 1.8f, lbl_1_data_65F, CZoom);
+    print8(100, 364, 1.8f, lbl_1_data_667, lbl_1_bss_258C->ship->unk14);
+    print8(100, 380, 1.8f, lbl_1_data_66F, lbl_1_bss_258C->ship->unk18);
+    print8(100, 396, 1.8f, lbl_1_data_677, lbl_1_bss_258C->ship->unk1C);
+    print8(200, 100, 1.8f, lbl_1_data_67F, lbl_1_bss_258C->ship->unk68);
+    for (i = 0; i < 4; i++) {
+        if (lbl_1_bss_258C->player[i] != NULL) {
+            print8(200, (i * 16) + 116, 1.8f, lbl_1_data_67F, lbl_1_bss_258C->player[i]->unk20);
+        }
+    }
+    if (lbl_1_bss_258C->flag4) {
+        print8(50, 100, 1.8f, lbl_1_data_688);
+    }
+    else if (lbl_1_bss_258C->flag3) {
+        print8(50, 100, 1.8f, lbl_1_data_68E);
+    }
+    else {
+        print8(50, 50, 1.8f, lbl_1_data_697);
+    }
 }
