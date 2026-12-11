@@ -21,7 +21,10 @@ struct M714_PLAYER_s {
     s16 unk4; // 0x4
     s16 unk6; // 0x6
     s16 unk8[4]; // 0x8
-    u8 unk10[0x60];
+    s16 unk10[10]; // 0x10
+    s16 unk24[15]; // 0x24
+    s16 unk42[15]; // 0x42
+    u8 unk60[0x10];
     u32 unk70; // 0x70
     u8 unk74[0x4];
     u32 unk78; // 0x78
@@ -141,6 +144,7 @@ const s32 lbl_1_rodata_1DC[10];
 void fn_1_4E30(OMOBJ *obj);
 char *lbl_1_data_710[11];
 char *lbl_1_data_754;
+char *lbl_1_data_114[3];
 HuVecF lbl_1_data_84C[4];
 unsigned int lbl_1_data_8AC[8];
 char *lbl_1_data_158[4];
@@ -1764,5 +1768,83 @@ void fn_1_7D20(M714_PLAYER *player, s32 mode)
     fn_1_7408(player);
     if (lbl_1_bss_48DA[player->no] > 0) {
         lbl_1_bss_48DA[player->no]--;
+    }
+}
+
+void fn_1_982C(M714_PLAYER *player, s32 i)
+{
+    Mtx mtx;
+    HuVecF pos;
+    HuVecF rot;
+    HU3D_MODEL *model;
+    float scale;
+
+    if (lbl_1_bss_48 != -1 && (MgSeqModeGet() > 7 || (MgSeqModeGet() == 7 && MgSeqFrameNoGet() >= 60))) {
+        Hu3DModelAttrSet(player->unk10[i], HU3D_ATTR_DISPOFF);
+        return;
+    }
+    Hu3DModelObjMtxGet(player->unk4, lbl_1_data_114[0], mtx);
+    Hu3DMtxTransGet(mtx, &pos);
+    Hu3DMtxRotGet(mtx, &rot);
+    model = &Hu3DData[player->unk10[i]];
+    mtxRot(model->mtx, 0.0f, 0.0f, 0.0f);
+    mtxRotCat(model->mtx, rot.x, rot.y, rot.z);
+    Hu3DModelPosSetV(player->unk10[i], &pos);
+    Hu3DMotionTimeSet(player->unk10[i], 0.0f);
+    scale = 0.5f + 0.3f * player->unkA0 / 3.6f;
+    scale *= 1.0f + 0.5f * (0.5f - frandf());
+    Hu3DModelScaleSet(player->unk10[i], scale, scale, scale);
+    Hu3DModelAttrReset(player->unk10[i], HU3D_ATTR_DISPOFF);
+}
+
+void fn_1_9A24(M714_PLAYER *player, s32 i)
+{
+    Mtx mtx;
+    HuVecF pos;
+    HuVecF rot;
+    HU3D_MODEL *model;
+    float scale;
+
+    if (lbl_1_bss_48 != -1 && (MgSeqModeGet() > 7 || (MgSeqModeGet() == 7 && MgSeqFrameNoGet() >= 60))) {
+        Hu3DModelAttrSet(player->unk24[i], HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrSet(player->unk42[i], HU3D_ATTR_DISPOFF);
+        return;
+    }
+    Hu3DModelObjMtxGet(player->unk4, lbl_1_data_114[1], mtx);
+    Hu3DMtxTransGet(mtx, &pos);
+    Hu3DMtxRotGet(mtx, &rot);
+    model = &Hu3DData[player->unk24[i]];
+    mtxRot(model->mtx, 0.0f, 0.0f, 0.0f);
+    mtxRotCat(model->mtx, rot.x, rot.y, rot.z);
+    Hu3DModelPosSetV(player->unk24[i], &pos);
+    scale = 1.6f * (player->unkBC - 12.0f) / 38.0f;
+    scale *= 1.0f + 0.5f * (0.5f - frandf());
+    Hu3DModelScaleSet(player->unk24[i], scale, scale, scale);
+    Hu3DMotionTimeSet(player->unk24[i], 0.0f);
+    Hu3DModelAttrReset(player->unk24[i], HU3D_ATTR_DISPOFF);
+    Hu3DModelObjMtxGet(player->unk4, lbl_1_data_114[2], mtx);
+    Hu3DMtxTransGet(mtx, &pos);
+    Hu3DMtxRotGet(mtx, &rot);
+    model = &Hu3DData[player->unk42[i]];
+    mtxRot(model->mtx, 0.0f, 0.0f, 0.0f);
+    mtxRotCat(model->mtx, rot.x, rot.y, rot.z);
+    Hu3DModelPosSetV(player->unk42[i], &pos);
+    scale = 1.6f * (player->unkBC - 12.0f) / 38.0f;
+    scale *= 1.0f + 0.5f * (0.5f - frandf());
+    Hu3DModelScaleSet(player->unk42[i], scale, scale, scale);
+    Hu3DMotionTimeSet(player->unk42[i], 0.0f);
+    Hu3DModelAttrReset(player->unk42[i], HU3D_ATTR_DISPOFF);
+}
+
+void fn_1_9D8C(M714_PLAYER *player)
+{
+    s32 i;
+
+    for (i = 0; i < 10; i++) {
+        Hu3DModelAttrSet(player->unk10[i], HU3D_ATTR_DISPOFF);
+    }
+    for (i = 0; i < 15; i++) {
+        Hu3DModelAttrSet(player->unk24[i], HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrSet(player->unk42[i], HU3D_ATTR_DISPOFF);
     }
 }
