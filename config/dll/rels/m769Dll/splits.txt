@@ -5,3 +5,50 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m769Dll/main.c:
+	.text       start:0x000000A0 end:0x000017C0
+	.rodata     start:0x00000000 end:0x000000B0
+	.data       start:0x00000000 end:0x00000140
+	.bss        start:0x00000000 end:0x00000B4A
+
+REL/m769Dll/b.c:
+	.text       start:0x000017C0 end:0x00007480
+	.rodata     start:0x000000B0 end:0x00000188
+	.data       start:0x00000140 end:0x00000150
+
+REL/m769Dll/c.c:
+	.text       start:0x00007480 end:0x00009B1C
+	.rodata     start:0x00000188 end:0x00000280
+	.data       start:0x00000150 end:0x00000808
+
+REL/m769Dll/d.c:
+	.text       start:0x00009B1C end:0x0000CA84
+	.rodata     start:0x00000280 end:0x000004B8
+	.data       start:0x00000808 end:0x00000AE0
+
+REL/m769Dll/e.c:
+	.text       start:0x0000CA84 end:0x0000D40C
+	.rodata     start:0x000004B8 end:0x00000510
+
+REL/m769Dll/f.c:
+	.text       start:0x0000D40C end:0x0000E914
+	.rodata     start:0x00000510 end:0x00000560
+	.data       start:0x00000AE0 end:0x00000B40
+
+REL/m769Dll/g.c:
+	.text       start:0x0000E914 end:0x0000FDD8
+	.rodata     start:0x00000560 end:0x000005A8
+	.data       start:0x00000B40 end:0x00000B58
+
+REL/m769Dll/h.c:
+	.text       start:0x0000FDD8 end:0x00011008
+	.rodata     start:0x000005A8 end:0x00000600
+	.data       start:0x00000B58 end:0x00000BA4
+
+REL/m769Dll/runtime.c:
+	.text       start:0x00011008 end:0x00011A4C
+	.rodata     start:0x00000600 end:0x00000618

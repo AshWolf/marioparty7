@@ -148,6 +148,11 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   maps functions and data; `python3 tools/libport.py src/REL/m773Dll/b.c m.json out.c
   [--extern-bss]` renames everything (m770: 73/73 on the first build). Types are in
   include/REL/camlib.h. The `tan` in the shadow setup is an inline `tanf` wrapper.
+  Setup for a fresh REL: `tools/new_rel.py`, then `python3 tools/mksplit.py <Rel> main=A0
+  b=<start> c=<start> ...` (text starts; rodata/data follow from datamap, all .bss stays
+  in main) and `python3 tools/apply_split.py <Rel>`. A function libport reports as "not in
+  map" is a REL-specific variant: diff it against casm by hand (m769's camera update just
+  drops three trailing set calls). The .data GXColor shows as size 1+3 in secdiff; harmless.
 
 ## C++ RELs (skipped for now)
 
