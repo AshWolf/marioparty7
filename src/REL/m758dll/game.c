@@ -917,6 +917,147 @@ void fn_1_653C(s32 cellNo, M758_FISH *fish)
     }
 }
 
+void fn_1_6674(void)
+{
+    HuVecF pos;
+    s32 row;
+    s32 col;
+    s32 i;
+
+    for (i = 0; i < 26; i++) {
+        pos = lbl_1_bss_4F8[i].actor->pos;
+        row = col = -1;
+        if (pos.z < -640.0f && pos.z > -660.0f) {
+            if (pos.x >= -650.0f && pos.x < -325.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[0][0])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[0][0], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[0][0], 0.0f);
+                    row = 0;
+                    col = 0;
+                }
+            } else if (pos.x >= -325.0f && pos.x < 0.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[0][1])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[0][1], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[0][1], 0.0f);
+                    row = 0;
+                    col = 1;
+                }
+            } else if (pos.x >= 0.0f && pos.x < 325.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[0][2])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[0][2], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[0][2], 0.0f);
+                    row = 0;
+                    col = 2;
+                }
+            } else if (pos.x >= 325.0f && pos.x <= 650.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[0][3])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[0][3], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[0][3], 0.0f);
+                    row = 0;
+                    col = 3;
+                }
+            }
+        }
+        else if (pos.z > 640.0f && pos.z < 660.0f) {
+            if (pos.x >= -650.0f && pos.x < -325.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[2][3])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[2][3], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[2][3], 0.0f);
+                    row = 2;
+                    col = 3;
+                }
+            } else if (pos.x >= -325.0f && pos.x < 0.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[2][2])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[2][2], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[2][2], 0.0f);
+                    row = 2;
+                    col = 2;
+                }
+            } else if (pos.x >= 0.0f && pos.x < 325.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[2][1])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[2][1], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[2][1], 0.0f);
+                    row = 2;
+                    col = 1;
+                }
+            } else if (pos.x >= 325.0f && pos.x <= 650.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[2][0])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[2][0], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[2][0], 0.0f);
+                    row = 2;
+                    col = 0;
+                }
+            }
+        }
+        if (pos.x < -640.0f && pos.x > -660.0f) {
+            if (pos.z >= -650.0f && pos.z < -325.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[1][3])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[1][3], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[1][3], 0.0f);
+                    row = 1;
+                    col = 3;
+                }
+            } else if (pos.z >= -325.0f && pos.z < 0.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[1][2])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[1][2], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[1][2], 0.0f);
+                    row = 1;
+                    col = 2;
+                }
+            } else if (pos.z >= 0.0f && pos.z < 325.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[1][1])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[1][1], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[1][1], 0.0f);
+                    row = 1;
+                    col = 1;
+                }
+            } else if (pos.z >= 325.0f && pos.z <= 650.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[1][0])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[1][0], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[1][0], 0.0f);
+                    row = 1;
+                    col = 0;
+                }
+            }
+        }
+        else if (pos.x > 640.0f && pos.x < 660.0f) {
+            if (pos.z >= -650.0f && pos.z < -325.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[3][0])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[3][0], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[3][0], 0.0f);
+                    row = 3;
+                    col = 0;
+                }
+            } else if (pos.z >= -325.0f && pos.z < 0.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[3][1])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[3][1], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[3][1], 0.0f);
+                    row = 3;
+                    col = 1;
+                }
+            } else if (pos.z >= 0.0f && pos.z < 325.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[3][2])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[3][2], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[3][2], 0.0f);
+                    row = 3;
+                    col = 2;
+                }
+            } else if (pos.z >= 325.0f && pos.z <= 650.0f) {
+                if (Hu3DMotionEndCheck(lbl_1_bss_10[3][3])) {
+                    Hu3DModelAttrReset(lbl_1_bss_10[3][3], HU3D_MOTATTR_PAUSE);
+                    Hu3DMotionTimeSet(lbl_1_bss_10[3][3], 0.0f);
+                    row = 3;
+                    col = 3;
+                }
+            }
+        }
+        if (row >= 0 && col >= 0) {
+            lbl_1_bss_8 = fn_1_9540(0x6AA, lbl_1_bss_10[row][col], 1, -1);
+            fn_1_9684(-1, lbl_1_bss_10[row][col], 1, lbl_1_bss_8);
+        }
+    }
+}
+
 int fn_1_70FC(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b)
 {
     HuVecF vel;
