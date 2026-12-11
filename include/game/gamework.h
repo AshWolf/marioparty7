@@ -35,8 +35,12 @@ typedef struct GwPlayer_s {
     u16 rank : 2; //0x09 Bits 4-5
     u16 koopaSuit : 1; //0x09 Bit 3
     u16 teamBackup : 1; //0x09 Bit 2
-    s8 moveNum; //0x0A
-    s16 masuId; //0x0C
+    s8 moveNum; //0x0A (Mario Party 6 name, unverified in Mario Party 7)
+    u8 unk0B; //0x0B
+    u8 unk0C; //0x0C (Mario Party 6 had s16 masuId at 0x0C; Mario Party 7 uses 0x0D as bitfields)
+    u8 unk0D_4 : 4; //0x0D Bits 4-7
+    u8 unk0D_2 : 2; //0x0D Bits 2-3 (m785 reads it per player when not in tag mode)
+    u8 unk0D_0 : 2; //0x0D Bits 0-1
     s16 masuIdPrev; //0x0E
     s16 masuIdNext; //0x10
     s16 capsuleUse; //0x12
@@ -91,7 +95,8 @@ typedef struct GwSystem_s {
 	s8 last5Effect; //0x09
     s8 turnPlayerNo; //0x0A
 	u8 storyCharBit; //0x0B
-	s8 storyChar; //0x0C
+	u8 unk0C_7 : 1; //0x0C Bit 7 (Mario Party 6 had s8 storyChar here)
+	u8 unk0C_6 : 1; //0x0C Bit 6: set in 8-player mode (minigames loop over 8 players instead of 4)
 	s16 hiddenBlockMasuId; //0x0E
 	//Time Values
 	u8 nextTime : 1; //0x10 Bit 7

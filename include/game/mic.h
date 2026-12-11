@@ -100,6 +100,9 @@ void HuMCSelModeSet(s16 mode);
 void HuMCSelWinContextSet(HUMC_CONTEXTID ctxId, HUMC_CONTEXT_CALLBACK cb, u8 pad);
 void HuMCSelWinContextKill(void);
 
+void HuMCListenerCreate(HUMC_CONTEXTID ctxId, HUMC_CONTEXT_CALLBACK cb, u8 pad);
+void HuMCListenerKill(void);
+
 void HuMCSelAnswerTimeSet(float s);
 float HuMCSelAnswerTimeGet(void);
 int HuMCSelWinChoiceGet(void);

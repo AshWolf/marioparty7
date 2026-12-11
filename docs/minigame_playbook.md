@@ -24,7 +24,14 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - Per-function status: `python3 tools/rel_report.py <Rel>` (reads build/GP7E01/report.json
   after `ninja`; NonMatching files are still compiled and scored).
 - Function diff: `python3 tools/fdiff.py <Rel> <file> <function>` prints the differing
-  instructions only.
+  instructions only (it reads the last built .o: if the compile failed, it is stale).
+- Target asm of one function or section: `python3 tools/fasm.py <Rel> <file> <fn|.rodata|.data|.bss> [--addr]`.
+- Make a local `git commit` (WIP) after every few matched functions. Never splice code with a
+  string that also matches a prototype (assert the anchor occurs once): one bad splice wiped
+  ten matched m785 functions that had to be redone.
+- Big functions (over ~0x1000 bytes): write the whole thing first, then compare with
+  registers normalised (`re.sub(r'\b[rf]\d+\b','R',line)`) to fix structure before register
+  numbering. Give up on register-only differences after a fair try; leave the file NonMatching.
 - No m2c: the `m2c` package on PyPI is an unrelated project (not the decompiler); don't
   install it. Hand-decompile; MP7 REL code is `-O0`, so it is close to 1:1 with the asm.
 
@@ -56,8 +63,29 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 
 ## Compiler quirks / matching tricks
 
-- (fill in as learned)
+- Register allocation follows declaration order. Named locals don't share registers, even
+  with non-overlapping lifetimes; unused locals get none. When callee-saved registers run out,
+  ternary temps and locals are spilled to the stack.
+- Locals declared in a nested block get their own registers too: moving `s32 mdlId; float t;`
+  into each case's loop body cut a 0x268C-byte function's diff by half.
+- Value passed as an s16 argument: `extsh` each call means the local is s32; `mr` means s16.
+  s16 return kept in a local: use s32 (motion ids) or you get an extra extsh.
+- An initialized local array that is copied mid-function: declare it in a `{ }` block at
+  that point (otherwise the copy happens at function entry).
+- `x / 32.0` becomes a multiply by 0.03125 (variable first); `/ -32.0` stays a divide.
+- Discarded expressions are still emitted (`frame == 0;`, `GMesStatGet(..) & 0x10;`), and
+  `a == b` as a statement is `subf`. An `mr rX, r3` after a call with no use is a result
+  stored in a dead local.
+- Switch jump table size = highest case; add empty cases (`case MGSEQ_MODE_EXIT: break;`).
+- `list[count] = j; count++;`, not `list[count++] = j`. Pass `HuMCInit(GWLanguageGet())` inline.
+- A non-static inline function is not emitted; use `static inline` for an emitted helper.
+- .bss is laid out in reverse declaration order.
+- Bitfields are MSB first: `extrwi rD, rS, n, b` reads bits starting at 32-b-n.
 
 ## Header notes
 
 - GW_PLAYER is padded to 0x110 at the end; `rand8` is s32 in main.h.
+- MP7 differs from MP6 in gamework.h: GwPlayer 0x0C..0x0D are a byte plus bitfields
+  (`unk0D_2` is read by m785), not MP6's s16 masuId; GwSystem 0x0C is bitfields
+  (`unk0C_6` = 8-player mode), not storyChar.
+- mic.h has `HuMCListenerCreate`/`HuMCListenerKill` (mic minigames like m785).
