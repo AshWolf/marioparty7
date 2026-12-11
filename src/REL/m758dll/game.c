@@ -3,6 +3,7 @@
 
 extern M758_CAMPOS lbl_1_data_28[1];
 extern s32 lbl_1_data_40[6];
+extern HU3D_PARMAN_PARAM lbl_1_data_58;
 
 void fn_1_1728(void);
 void fn_1_1900(void);
@@ -11,6 +12,9 @@ void fn_1_1CC8(void);
 void fn_1_24DC(void);
 int fn_1_272C(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
 void fn_1_7C88(s32 no);
+s32 fn_1_63AC(M758_FISH *fish);
+void fn_1_653C(s32 cellNo, M758_FISH *fish);
+int fn_1_70FC(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
 void fn_1_2B1C(void);
 void fn_1_3D30(void);
 void fn_1_7490(void);
@@ -87,7 +91,7 @@ BOOL fn_1_4F8(void)
             chk = MgActorVecChaseAlways(lbl_1_bss_4F8[i].actor, &lbl_1_bss_4F8[i].target, 6.6666665f, 10.0f);
             if (chk) {
                 if (lbl_1_bss_4F8[i].moveF == 0) {
-                    Hu3DMotionShiftSet(lbl_1_bss_4F8[i].mdlId, lbl_1_bss_4F8[i].motId[0], frandmod(17), 8.0f, HU3D_MOTATTR_LOOP);
+                    Hu3DMotionShiftSet(lbl_1_bss_4F8[i].mdlId, lbl_1_bss_4F8[i].motId[3], frandmod(17), 8.0f, HU3D_MOTATTR_LOOP);
                     lbl_1_bss_4F8[i].moveF = 1;
                     lbl_1_bss_4F8[i].rotSpeed = frandmod(2) ? 1 : -1;
                     if (lbl_1_bss_4F8[i].actor->pos.x >= 540.0f || lbl_1_bss_4F8[i].actor->pos.x <= -540.0f || lbl_1_bss_4F8[i].actor->pos.z >= 540.0f
@@ -516,6 +520,287 @@ int fn_1_272C(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b)
         MgPlayerColAttrSet(player, 2);
     }
     return 1;
+}
+
+void fn_1_2B1C(void)
+{
+    MGACTOR_PARAM param;
+    s32 i;
+    s32 range;
+    s32 j;
+    s32 dataNum;
+
+    lbl_1_bss_4F4 = 25;
+    lbl_1_bss_4EC = lbl_1_bss_4F0 = 0;
+    lbl_1_bss_4E4 = lbl_1_bss_4E8 = 0;
+    for (i = 0; i < 26; i++) {
+        if (i < 6) {
+            lbl_1_bss_30[i].pos.x = 130.0f * (i - 3);
+            lbl_1_bss_30[i].pos.x += 50.0f + frandmod(30);
+            lbl_1_bss_30[i].pos.z = -800.0f - frandmod(100);
+            lbl_1_bss_30[i].start.x = lbl_1_bss_30[i].pos.x;
+            lbl_1_bss_30[i].end.x = lbl_1_bss_30[i].pos.x;
+            if (i == 0 || i == 5) {
+                range = 150;
+            }
+            else if (i == 1 || i == 4) {
+                range = 300;
+            }
+            else {
+                range = 450;
+            }
+            lbl_1_bss_30[i].start.z = -630.0f + frandmod(range);
+            lbl_1_bss_30[i].end.z = -630.0f;
+            lbl_1_bss_30[i].rotY = 0.0f;
+        }
+        else if (i < 12) {
+            lbl_1_bss_30[i].pos.x = 130.0f * (i - 9);
+            lbl_1_bss_30[i].pos.x += 50.0f + frandmod(30);
+            lbl_1_bss_30[i].pos.z = 800.0f + frandmod(100);
+            lbl_1_bss_30[i].start.x = lbl_1_bss_30[i].pos.x;
+            lbl_1_bss_30[i].end.x = lbl_1_bss_30[i].pos.x;
+            if (i == 6 || i == 11) {
+                range = 150;
+            }
+            else if (i == 7 || i == 10) {
+                range = 300;
+            }
+            else {
+                range = 450;
+            }
+            lbl_1_bss_30[i].start.z = 630.0f - frandmod(range);
+            lbl_1_bss_30[i].end.z = 630.0f;
+            lbl_1_bss_30[i].rotY = 180.0f;
+        }
+        else if (i < 18) {
+            lbl_1_bss_30[i].pos.x = -800.0f - frandmod(100);
+            lbl_1_bss_30[i].pos.z = 130.0f * (i - 15);
+            lbl_1_bss_30[i].pos.z += 50.0f + frandmod(30);
+            if (i == 12 || i == 17) {
+                range = 150;
+            }
+            else if (i == 13 || i == 16) {
+                range = 300;
+            }
+            else {
+                range = 450;
+            }
+            lbl_1_bss_30[i].start.x = -630.0f + frandmod(range);
+            lbl_1_bss_30[i].end.x = -630.0f;
+            lbl_1_bss_30[i].start.z = lbl_1_bss_30[i].pos.z;
+            lbl_1_bss_30[i].end.z = lbl_1_bss_30[i].pos.z;
+            lbl_1_bss_30[i].rotY = 90.0f;
+        }
+        else if (i < 24) {
+            lbl_1_bss_30[i].pos.x = 800.0f + frandmod(100);
+            lbl_1_bss_30[i].pos.z = 130.0f * (i - 21);
+            lbl_1_bss_30[i].pos.z += 50.0f + frandmod(30);
+            if (i == 18 || i == 23) {
+                range = 150;
+            }
+            else if (i == 19 || i == 22) {
+                range = 300;
+            }
+            else {
+                range = 450;
+            }
+            lbl_1_bss_30[i].start.x = 630.0f - frandmod(range);
+            lbl_1_bss_30[i].end.x = 630.0f;
+            lbl_1_bss_30[i].start.z = lbl_1_bss_30[i].pos.z;
+            lbl_1_bss_30[i].end.z = lbl_1_bss_30[i].pos.z;
+            lbl_1_bss_30[i].rotY = -90.0f;
+        }
+        else if (i == 24) {
+            lbl_1_bss_30[i].pos.x = 800.0f;
+            lbl_1_bss_30[i].pos.z = -800.0f;
+            lbl_1_bss_30[i].start.x = 630.0f;
+            lbl_1_bss_30[i].start.z = -630.0f;
+            lbl_1_bss_30[i].end.x = 630.0f;
+            lbl_1_bss_30[i].end.z = -630.0f;
+            lbl_1_bss_30[i].rotY = -45.0f;
+        }
+        else if (i == 25) {
+            lbl_1_bss_30[i].pos.x = -800.0f;
+            lbl_1_bss_30[i].pos.z = 800.0f;
+            lbl_1_bss_30[i].start.x = -630.0f;
+            lbl_1_bss_30[i].start.z = 630.0f;
+            lbl_1_bss_30[i].end.x = -630.0f;
+            lbl_1_bss_30[i].end.z = 630.0f;
+            lbl_1_bss_30[i].rotY = 135.0f;
+        }
+        lbl_1_bss_30[i].unk0 = 0;
+    }
+    for (i = 0; i < 26; i++) {
+        if (i < 25) {
+            dataNum = 0x88000E;
+        }
+        else {
+            dataNum = 0x880013;
+        }
+        lbl_1_bss_4F8[i].mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(dataNum, HU_MEMNUM_OVL, HEAP_MODEL));
+        Hu3DModelCameraSet(lbl_1_bss_4F8[i].mdlId, HU3D_CAM0);
+        if (i < 25) {
+            for (j = 0; j < 4; j++) {
+                lbl_1_bss_4F8[i].motId[j] = Hu3DJointMotion(lbl_1_bss_4F8[i].mdlId, HuDataSelHeapReadNum(j + 0x88000F, HU_MEMNUM_OVL, HEAP_MODEL));
+            }
+            Hu3DMotionSet(lbl_1_bss_4F8[i].mdlId, lbl_1_bss_4F8[i].motId[2]);
+            Hu3DModelShadowSet(lbl_1_bss_4F8[i].mdlId);
+        }
+        else {
+            for (j = 0; j < 4; j++) {
+                lbl_1_bss_4F8[i].motId[j] = Hu3DJointMotion(lbl_1_bss_4F8[i].mdlId, HuDataSelHeapReadNum(j + 0x880014, HU_MEMNUM_OVL, HEAP_MODEL));
+            }
+            Hu3DMotionSet(lbl_1_bss_4F8[i].mdlId, lbl_1_bss_4F8[i].motId[2]);
+            Hu3DModelAttrSet(lbl_1_bss_4F8[i].mdlId, HU3D_ATTR_DISPOFF);
+        }
+        Hu3DModelAttrSet(lbl_1_bss_4F8[i].mdlId, HU3D_MOTATTR_LOOP);
+        param.height = 70.0f;
+        param.radius = 50.0f;
+        param.param = i;
+        param.type = 5;
+        param.attr = 0;
+        param.narrowHook = fn_1_70FC;
+        param.correctHookParam = 0;
+        param.correctHook = NULL;
+        lbl_1_bss_4F8[i].actor = MgActorCreate(&param, lbl_1_bss_4F8[i].mdlId);
+        lbl_1_bss_4F8[i].actor->gravity = 150.0f;
+        fn_1_653C(fn_1_63AC(&lbl_1_bss_4F8[i]), &lbl_1_bss_4F8[i]);
+        lbl_1_bss_4F8[i].pos.y = 50.0f;
+        lbl_1_bss_4F8[i].target.y = 0.0f;
+        MgActorPosSetRaw(lbl_1_bss_4F8[i].actor, &lbl_1_bss_4F8[i].pos);
+        MgActorRotYSet(lbl_1_bss_4F8[i].actor, lbl_1_bss_4F8[i].rotY);
+        lbl_1_bss_4F8[i].unk10 = 0;
+        lbl_1_bss_4F8[i].moveF = 0;
+        lbl_1_bss_4F8[i].unk44 = 0;
+        lbl_1_bss_4F8[i].unk4C = 0;
+        lbl_1_bss_4F8[i].unk50 = 0;
+        lbl_1_bss_4F8[i].unk54 = 0;
+        lbl_1_bss_4F8[i].unk58 = 0;
+        lbl_1_bss_4F8[i].unk5C = 0;
+        lbl_1_bss_4F8[i].unk60 = 0;
+        lbl_1_bss_4F8[i].unk68 = -1;
+        lbl_1_bss_4F8[i].unk88 = 0;
+        lbl_1_bss_4F8[i].unk8C = 0;
+        lbl_1_bss_4F8[i].mdlId2 = Hu3DModelCreate(HuDataSelHeapReadNum(0x880018, HU_MEMNUM_OVL, HEAP_MODEL));
+        Hu3DModelCameraSet(lbl_1_bss_4F8[i].mdlId2, HU3D_CAM0);
+        Hu3DModelAttrSet(lbl_1_bss_4F8[i].mdlId2, HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrSet(lbl_1_bss_4F8[i].mdlId2, HU3D_MOTATTR_PAUSE);
+        Hu3DModelLayerSet(lbl_1_bss_4F8[i].mdlId2, 5);
+    }
+    lbl_1_bss_4F8[25].unk44 = frandmod(181) + 420;
+    lbl_1_bss_4F8[25].unk4C = -1;
+    lbl_1_bss_4F8[25].unk50 = -1;
+    lbl_1_bss_4DE = Hu3DModelCreate(HuDataSelHeapReadNum(0x88000E, HU_MEMNUM_OVL, HEAP_MODEL));
+    Hu3DModelCameraSet(lbl_1_bss_4DE, HU3D_CAM0);
+    Hu3DModelPosSet(lbl_1_bss_4DE, lbl_1_bss_4F8[25].actor->pos.x, lbl_1_bss_4F8[25].actor->pos.y - 300.0f, lbl_1_bss_4F8[25].actor->pos.z);
+    Hu3DModelRotSet(lbl_1_bss_4DE, 0.0f, lbl_1_bss_4F8[25].actor->rotY, 0.0f);
+    Hu3DModelShadowSet(lbl_1_bss_4DE);
+    Hu3DParManInit();
+    lbl_1_bss_4A8 = Hu3DParManCreate(HuSprAnimRead(HuDataSelHeapReadNum(0x2B0001, HU_MEMNUM_OVL, HEAP_MODEL)), 100, &lbl_1_data_58);
+    Hu3DParManAttrSet(lbl_1_bss_4A8, 0x65);
+    Hu3DParticleBlendModeSet(Hu3DParManModelIDGet(lbl_1_bss_4A8), 1);
+    Hu3DParManRotSet(lbl_1_bss_4A8, 90.0f, 0.0f, 0.0f);
+    Hu3DParManPosSet(lbl_1_bss_4A8, lbl_1_bss_4F8[25].actor->pos.x, 20.0f + lbl_1_bss_4F8[25].actor->pos.y, lbl_1_bss_4F8[25].actor->pos.z);
+    Hu3DModelCameraSet(Hu3DParManModelIDGet(lbl_1_bss_4A8), HU3D_CAM0);
+    Hu3DModelLayerSet(Hu3DParManModelIDGet(lbl_1_bss_4A8), 7);
+}
+
+s32 fn_1_63AC(M758_FISH *fish)
+{
+    s32 cellTbl[26];
+    s32 idx;
+    s32 i;
+    s32 num;
+
+    num = 0;
+    for (i = 0; i < 26; i++) {
+        if (lbl_1_bss_30[i].unk0 == 0) {
+            cellTbl[num] = i;
+            num++;
+        }
+    }
+    idx = frandmod(num);
+    fish->pos = lbl_1_bss_30[cellTbl[idx]].pos;
+    fish->target = lbl_1_bss_30[cellTbl[idx]].start;
+    fish->end = lbl_1_bss_30[cellTbl[idx]].end;
+    fish->rotY = lbl_1_bss_30[cellTbl[idx]].rotY;
+    lbl_1_bss_30[cellTbl[idx]].unk0 = 1;
+    fish->cellNo = cellTbl[idx];
+    return cellTbl[idx];
+}
+
+void fn_1_653C(s32 cellNo, M758_FISH *fish)
+{
+    switch (cellNo) {
+        case 0:
+        case 1:
+            fish->unk80 = 0;
+            fish->unk84 = 1;
+            break;
+        case 2:
+        case 3:
+            fish->unk80 = 1;
+            fish->unk84 = 2;
+            break;
+        case 4:
+        case 5:
+            fish->unk80 = 2;
+            fish->unk84 = 3;
+            break;
+        case 6:
+        case 7:
+            fish->unk80 = 0x23;
+            fish->unk84 = 0x22;
+            break;
+        case 8:
+        case 9:
+            fish->unk80 = 0x23;
+            fish->unk84 = 0x21;
+            break;
+        case 10:
+        case 11:
+            fish->unk80 = 0x21;
+            fish->unk84 = 0x20;
+            break;
+        case 12:
+        case 13:
+            fish->unk80 = 0x13;
+            fish->unk84 = 0x12;
+            break;
+        case 14:
+        case 15:
+            fish->unk80 = 0x13;
+            fish->unk84 = 0x11;
+            break;
+        case 16:
+        case 17:
+            fish->unk80 = 0x11;
+            fish->unk84 = 0x10;
+            break;
+        case 18:
+        case 19:
+            fish->unk80 = 0x30;
+            fish->unk84 = 0x31;
+            break;
+        case 20:
+        case 21:
+            fish->unk80 = 0x31;
+            fish->unk84 = 0x32;
+            break;
+        case 22:
+        case 23:
+            fish->unk80 = 0x32;
+            fish->unk84 = 0x33;
+            break;
+        case 24:
+            fish->unk80 = 3;
+            fish->unk84 = 0x30;
+            break;
+        case 25:
+            fish->unk80 = 0x10;
+            fish->unk84 = 0x23;
+            break;
+    }
 }
 
 void fn_1_7490(void)

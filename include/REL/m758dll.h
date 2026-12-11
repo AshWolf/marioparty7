@@ -55,29 +55,42 @@ typedef struct M758_COM_s {
 } M758_COM; // size 0x34
 
 typedef struct M758_CELL_s {
-    s32 unk0;
-    u8 unk4[0x2C - 0x4];
+    s32 unk0; // 0x00
+    HuVecF pos; // 0x04
+    HuVecF start; // 0x10
+    HuVecF end; // 0x1C
+    float rotY; // 0x28
 } M758_CELL; // size 0x2C
 
 typedef struct M758_FISH_s {
     s16 mdlId; // 0x00
-    u8 unk2[0x8 - 0x2];
-    s16 motId[2]; // 0x08
-    u8 unkC[0x18 - 0xC];
+    s16 motId[4]; // 0x02
+    u8 unkA[0x10 - 0xA];
+    s32 unk10; // 0x10
+    u8 unk14[0x18 - 0x14];
     s32 moveF; // 0x18
     MGACTOR *actor; // 0x1C
-    u8 unk20[0x2C - 0x20];
+    HuVecF pos; // 0x20
     HuVecF target; // 0x2C
-    u8 unk38[0x4C - 0x38];
+    HuVecF end; // 0x38
+    s32 unk44; // 0x44
+    u8 unk48[0x4C - 0x48];
     s32 unk4C; // 0x4C
     s32 unk50; // 0x50
-    u8 unk54[0x6C - 0x54];
+    s32 unk54; // 0x54
+    s32 unk58; // 0x58
+    s32 unk5C; // 0x5C
+    s32 unk60; // 0x60
+    u8 unk64[0x68 - 0x64];
+    s32 unk68; // 0x68
     float rotY; // 0x6C
     u8 unk70[0x74 - 0x70];
     float rotSpeed; // 0x74
-    u8 unk78[0x7C - 0x78];
+    s16 mdlId2; // 0x78
+    u8 unk7A[0x7C - 0x7A];
     s32 cellNo; // 0x7C
-    u8 unk80[0x88 - 0x80];
+    s32 unk80; // 0x80
+    s32 unk84; // 0x84
     s32 unk88; // 0x88
     s32 unk8C; // 0x8C
 } M758_FISH; // size 0x90
