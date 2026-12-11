@@ -574,7 +574,7 @@ config.libs = [
             Object(NonMatching, "REL/m789Dll/main.c"),
             Object(NonMatching, "REL/m789Dll/player.c"),
             Object(Matching, "REL/m789Dll/camera.c"),
-            Object(NonMatching, "REL/m789Dll/stage.c"),
+            Object(Matching, "REL/m789Dll/stage.c"),
             Object(Matching, "REL/m789Dll/light.c"),
             Object(NonMatching, "REL/m789Dll/prop.c"),
             Object(NonMatching, "REL/m789Dll/effect.c"),
