@@ -31,22 +31,25 @@ struct M714_PLAYER_s {
     s16 unk92; // 0x92
     s32 unk94; // 0x94
     float unk98; // 0x98
-    u8 unk9C[0x8];
+    float unk9C; // 0x9C
+    float unkA0; // 0xA0
     HuVecF unkA4; // 0xA4
     float unkB0; // 0xB0
     u8 unkB4[0x4];
     float unkB8; // 0xB8
     float unkBC; // 0xBC
-    u8 unkC0[0x10];
+    HuVecF unkC0; // 0xC0
+    u8 unkCC[0x4];
     MGACTOR* actor; // 0xD0
     u8 unkD4[0x4];
-    u32 unkD8; // 0xD8
+    s32 unkD8; // 0xD8
     float unkDC; // 0xDC
     u32 unkE0; // 0xE0
     float unkE4; // 0xE4
-    u8 unkE8[0x8];
+    u8 unkE8[0x4];
+    u32 unkEC; // 0xEC
     u32 unkF0; // 0xF0
-    u8 unkF4[0x4];
+    s32 unkF4; // 0xF4
     s32 unkF8; // 0xF8
 }; // M714_PLAYER size 0xFC
 
@@ -106,7 +109,7 @@ struct M714_LEAF_s {
 }; // M714_LEAF size 0x2C
 
 float fn_1_380(float angle);
-void fn_1_3D4(s16 cameraBit, HuVecF *pos, s16 seId);
+s32 fn_1_3D4(s16 cameraBit, HuVecF *pos, s16 seId);
 void fn_1_560(s16 cameraBit, HuVecF *pos, s32 seNo);
 void fn_1_6FC(s32 seNo);
 void fn_1_724(s16 pan, s16 seId);
@@ -118,6 +121,9 @@ void fn_1_3C38(OMOBJ *obj);
 void fn_1_5AF4(OMOBJ *obj);
 void fn_1_9E20(OMOBJ *obj);
 
+s32 lbl_1_data_30[4][2];
+s16 lbl_1_data_50[4];
+s16 lbl_1_data_58[4][2];
 s16 lbl_1_data_7DC[4];
 MGTIMER *lbl_1_data_7E4[4];
 s32 lbl_1_data_7F4;
@@ -128,6 +134,8 @@ HuVecF lbl_1_data_834;
 const s32 lbl_1_rodata_2C[4];
 const float lbl_1_rodata_3C[4];
 const float lbl_1_rodata_4C[4];
+const s16 lbl_1_rodata_5C[4];
+const s16 lbl_1_rodata_64[4];
 const s32 lbl_1_rodata_6C[4];
 const s32 lbl_1_rodata_1DC[10];
 void fn_1_4E30(OMOBJ *obj);
@@ -198,7 +206,7 @@ float fn_1_380(float angle)
     return angle;
 }
 
-void fn_1_3D4(s16 cameraBit, HuVecF *pos, s16 seId)
+s32 fn_1_3D4(s16 cameraBit, HuVecF *pos, s16 seId)
 {
     HuVecF pos2D;
     s16 pan;
@@ -221,7 +229,7 @@ void fn_1_3D4(s16 cameraBit, HuVecF *pos, s16 seId)
     } else {
         vol = 104.0f + 23.0f * (pos2D.y - 60.0f) / 320.0f;
     }
-    HuAudFXPlayVolPan(seId, vol, pan);
+    return HuAudFXPlayVolPan(seId, vol, pan);
 }
 
 void fn_1_560(s16 cameraBit, HuVecF *pos, s32 seNo)
@@ -1414,7 +1422,7 @@ void fn_1_6740(M714_PLAYER *player)
             player->unkD8 = i;
         }
     }
-    player->unkD8 = (player->unkD8 + 2 + lbl_1_bss_48D4) % lbl_1_bss_48D4;
+    player->unkD8 = (lbl_1_bss_48D4 + player->unkD8 + 2) % (u32)lbl_1_bss_48D4;
 }
 
 void fn_1_6878(M714_PLAYER *player)
@@ -1425,16 +1433,20 @@ void fn_1_6878(M714_PLAYER *player)
     pos = player->unkA4;
     dist = (lbl_1_bss_467C[player->unkD8].x - pos.x) * (lbl_1_bss_467C[player->unkD8].x - pos.x) + (lbl_1_bss_467C[player->unkD8].z - pos.z) * (lbl_1_bss_467C[player->unkD8].z - pos.z);
     if (dist < 360000.0f) {
-        player->unkD8 = (player->unkD8 + 1 + lbl_1_bss_48D4) % lbl_1_bss_48D4;
+        player->unkD8 = (lbl_1_bss_48D4 + player->unkD8 + 1) % (u32)lbl_1_bss_48D4;
     } else if (dist > 1440000.0f) {
-        player->unkD8 = (player->unkD8 - 1 + lbl_1_bss_48D4) % lbl_1_bss_48D4;
+        player->unkD8 = (lbl_1_bss_48D4 + player->unkD8 - 1) % (u32)lbl_1_bss_48D4;
     }
+}
+
+static inline float fn_1_Atan2Inner(float dz, float dx)
+{
+    return atan2(dz, dx);
 }
 
 static inline float fn_1_Atan2DXZ(float dz, float dx)
 {
-    float angle = atan2(dz, dx);
-    return angle;
+    return fn_1_Atan2Inner(dz, dx);
 }
 
 void fn_1_69CC(M714_PLAYER *player)
@@ -1443,16 +1455,14 @@ void fn_1_69CC(M714_PLAYER *player)
     float angle2;
     float diff;
     float rate;
-    float angle;
     u32 next;
 
     angle1 = fn_1_Atan2DXZ(lbl_1_bss_467C[player->unkD8].z - player->unkA4.z, lbl_1_bss_467C[player->unkD8].x - player->unkA4.x);
-    next = (player->unkD8 + 1 + lbl_1_bss_48D4) % lbl_1_bss_48D4;
+    next = (lbl_1_bss_48D4 + player->unkD8 + 1) % (u32)lbl_1_bss_48D4;
     angle2 = fn_1_Atan2DXZ(lbl_1_bss_467C[next].z - player->unkA4.z, lbl_1_bss_467C[next].x - player->unkA4.x);
     diff = fn_1_380(angle1 - angle2);
     rate = 0.0f;
-    angle = fn_1_380(angle1 + diff * rate);
-    player->unkDC = angle;
+    player->unkDC = fn_1_380(angle1 + diff * rate);
 }
 
 float fn_1_6C84(M714_PLAYER *player, s32 mode)
@@ -1566,5 +1576,193 @@ s32 fn_1_727C(M714_PLAYER *player, s32 mode)
             return 0;
         default:
             return 0;
+    }
+}
+
+void fn_1_7408(M714_PLAYER *player)
+{
+    if (player->unkBC > 6.0f) {
+        if (lbl_1_data_30[player->no][0] != -1) {
+            fn_1_6FC(lbl_1_data_30[player->no][0]);
+            lbl_1_data_30[player->no][0] = -1;
+            lbl_1_data_58[0][0] = -1;
+        }
+        if (lbl_1_data_50[player->no] == 0 && lbl_1_data_58[player->no][1] == -1) {
+            lbl_1_data_58[player->no][1] = 5;
+        }
+    } else {
+        if (lbl_1_data_30[player->no][1] != -1) {
+            fn_1_6FC(lbl_1_data_30[player->no][1]);
+            lbl_1_data_30[player->no][1] = -1;
+            lbl_1_data_58[player->no][1] = -1;
+        }
+        if (lbl_1_data_50[player->no] == 1 && lbl_1_data_58[player->no][0] == -1) {
+            lbl_1_data_58[player->no][0] = 5;
+        }
+    }
+    if (lbl_1_data_58[player->no][1] > 0) {
+        lbl_1_data_58[player->no][1]--;
+    }
+    if (lbl_1_data_58[player->no][1] == 0) {
+        lbl_1_data_30[player->no][1] = fn_1_3D4(1, &player->unkA4, lbl_1_rodata_64[player->no]);
+        lbl_1_data_50[player->no] = 1;
+        lbl_1_data_58[player->no][1]--;
+    }
+    if (lbl_1_data_58[player->no][0] > 0) {
+        lbl_1_data_58[player->no][0]--;
+    }
+    if (lbl_1_data_58[player->no][0] == 0) {
+        lbl_1_data_30[player->no][0] = fn_1_3D4(1, &player->unkA4, lbl_1_rodata_5C[player->no]);
+        lbl_1_data_50[player->no] = 0;
+        lbl_1_data_58[player->no][0]--;
+    }
+    if (lbl_1_data_50[player->no] == 1) {
+        fn_1_560(1, &player->unkA4, lbl_1_data_30[player->no][1]);
+    }
+    if (lbl_1_data_50[player->no] == 0) {
+        fn_1_560(1, &player->unkA4, lbl_1_data_30[player->no][0]);
+    }
+}
+
+void fn_1_7D20(M714_PLAYER *player, s32 mode)
+{
+    HuVecF pos;
+    HuVecF vel;
+    HuVecF diff;
+    HuVecF pos1;
+    HuVecF pos2;
+    u32 code;
+    float angle;
+    float stick;
+    float mag;
+    float scale;
+    s32 i;
+
+    fn_1_6878(player);
+    fn_1_69CC(player);
+    stick = fn_1_6C84(player, mode);
+    lbl_1_bss_50[player->unk2]->unk20 = 7.5f * stick;
+    if (fn_1_727C(player, mode)) {
+        stick *= 2.0f;
+        stick += 0.2f * fn_1_380(player->unk98 - player->unk9C);
+    }
+    if (fn_1_7184(player, mode)) {
+        stick *= 1.5f;
+        stick += 0.01f * fn_1_380(player->unk98 - player->unk9C);
+    }
+    player->unk98 = fn_1_380(player->unk98 + M_PI * (2.8f * stick) / 180.0);
+    MgActorRotYSet(player->actor, 90.0 - 180.0f * player->unk98 / M_PI);
+    if (mode != 3) {
+        if (fn_1_727C(player, mode)) {
+            player->unkA0 += -0.1f;
+        }
+        if (fn_1_7184(player, mode)) {
+            player->unkA0 += 0.4f;
+        }
+        player->unkA0 += -0.1f;
+        if (player->unkA0 > 3.6f) {
+            player->unkA0 = 3.6f;
+        }
+        if (player->unkA0 < 0.0f) {
+            player->unkA0 = 0.0f;
+        }
+    }
+    mag = player->unkB0 * player->unkB0 + player->unkB8 * player->unkB8;
+    if (mag < 56.25f) {
+        if (mode != 3 && fn_1_7184(player, mode)) {
+            player->unkB0 += 2.5 * cos(player->unk98);
+            player->unkB8 += 2.5 * sin(player->unk98);
+        }
+    } else if (mag < 256.0f) {
+        if (mode != 3 && fn_1_7184(player, mode)) {
+            player->unkB0 += 1.5 * cos(player->unk98);
+            player->unkB8 += 1.5 * sin(player->unk98);
+        }
+    } else {
+        player->unkB0 += player->unkA0 * cos(player->unk98);
+        player->unkB8 += player->unkA0 * sin(player->unk98);
+    }
+    if (fn_1_727C(player, mode)) {
+        mag = player->unkB0 * player->unkB0 + player->unkB8 * player->unkB8;
+        if (mag < 4.0f) {
+            player->unkB0 = 0.0f;
+            player->unkB8 = 0.0f;
+        } else {
+            mag = fn_1_sqrtf(mag);
+            scale = (mag - 2.0f) / mag;
+            player->unkB0 *= scale;
+            player->unkB8 *= scale;
+        }
+    }
+    mag = player->unkB0 * player->unkB0 + player->unkB8 * player->unkB8;
+    if (mag < 36.0f) {
+        player->unk9C = player->unk98;
+    } else {
+        player->unk9C = fn_1_Atan2DXZ(player->unkB8, player->unkB0);
+    }
+    if (mag > 1444.0f) {
+        mag = fn_1_sqrtf(mag);
+        player->unkB0 *= 38.0f / mag;
+        player->unkB8 *= 38.0f / mag;
+    }
+    if (MgActorColCodeSet(player->actor, &code) && (code & 0x100) != 0) {
+        player->unkF4++;
+        player->unkA0 += -0.35f;
+        mag = player->unkB0 * player->unkB0 + player->unkB8 * player->unkB8;
+        if (mag > 36.0f && MgSeqModeGet() == 5) {
+            if (lbl_1_bss_48DA[player->no] == 0) {
+                fn_1_3D4(1, &player->unkA4, 0x573);
+                lbl_1_bss_48DA[player->no] = 30;
+            }
+            if (player->unkEC == 0) {
+                omVibrate(player->unk2, 6.0f + fn_1_sqrtf(mag) / 12.0f, 4, 4);
+                player->unkEC = 18;
+            }
+        }
+        if (mag < 2.25f) {
+            player->unkB0 = 0.0f;
+            player->unkB8 = 0.0f;
+        } else {
+            mag = fn_1_sqrtf(mag);
+            scale = (mag - 1.5f) / mag;
+            player->unkB0 *= scale;
+            player->unkB8 *= scale;
+        }
+    }
+    MgActorPosGet(player->actor, &pos);
+    player->unkC0 = pos;
+    pos.x += player->unkB0;
+    pos.z += player->unkB8;
+    player->unkA4 = pos;
+    vel.x = player->unkB0;
+    vel.y = 0.0f;
+    vel.z = player->unkB8;
+    for (i = 0; i < 4; i++) {
+        if (i != player->no && lbl_1_bss_18[player->no][i] != 0) {
+            pos1 = player->unkA4;
+            pos2 = lbl_1_bss_38[i]->unkA4;
+            angle = fn_1_AngleGet(&pos1, &pos2);
+            vel.x -= (160.2f * cos(angle) - (pos2.x - pos1.x)) / 2.0;
+            vel.z -= (160.2f * sin(angle) - (pos2.z - pos1.z)) / 2.0;
+        }
+    }
+    MgActorVelSet(player->actor, &vel);
+    VECSubtract(&player->unkC0, &pos, &diff);
+    VECScale(&diff, &diff, 20.0f);
+    player->unkC0 = diff;
+    mag = player->unkB0 * player->unkB0 + player->unkB8 * player->unkB8;
+    if (mag < 0.64000005f) {
+        player->unkB0 = 0.0f;
+        player->unkB8 = 0.0f;
+    } else {
+        mag = fn_1_sqrtf(mag);
+        scale = (mag - 0.8f) / mag;
+        player->unkB0 *= scale;
+        player->unkB8 *= scale;
+    }
+    player->unkBC = fn_1_sqrtf(player->unkB0 * player->unkB0 + player->unkB8 * player->unkB8);
+    fn_1_7408(player);
+    if (lbl_1_bss_48DA[player->no] > 0) {
+        lbl_1_bss_48DA[player->no]--;
     }
 }
