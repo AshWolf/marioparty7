@@ -23,8 +23,12 @@ lines = path.read_text().splitlines(keepends=True)
 block = lines[start - 1:start - 1 + count]
 
 
+OBJ = f"build/GP7E01/src/REL/{rel}/{unit}.o"
+
+
 def score():
-    if subprocess.run(["ninja"], cwd=ROOT, capture_output=True).returncode:
+    # Build only this object (about 10x faster than a full ninja run).
+    if subprocess.run(["ninja", OBJ], cwd=ROOT, capture_output=True).returncode:
         return 10**9
     out = subprocess.run([sys.executable, str(ROOT / "tools/fchk.py"), rel, unit, *fns],
                          cwd=ROOT, capture_output=True, text=True).stdout

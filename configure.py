@@ -578,7 +578,7 @@ config.libs = [
             Object(Matching, "REL/m789Dll/stage.c"),
             Object(Matching, "REL/m789Dll/light.c"),
             Object(Matching, "REL/m789Dll/prop.c", cflags=cflags_rel_opt),
-            Object(NonMatching, "REL/m789Dll/effect.c", cflags=cflags_rel_opt),
+            Object(Matching, "REL/m789Dll/effect.c", cflags=cflags_rel_opt),
             Object(
                 Matching,
                 "REL/m789Dll/runtime.c",
