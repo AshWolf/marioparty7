@@ -5,8 +5,8 @@
 #include "game/sprite.h"
 #include "game/object.h"
 #include "game/data.h"
-#include "datanum/gamemes.h"
-#include "messnum/mg_inst_sys.h"
+// TODO: #include "datanum/gamemes.h" once Mario Party 7 data/message numbers are generated
+// TODO: #include "messnum/mg_inst_sys.h" once Mario Party 7 data/message numbers are generated
 
 #include "stdarg.h"
 
@@ -60,25 +60,25 @@ typedef enum {
 
 #define GAMEMES_MG_WINNER_NONE -1
 
-#define GameMesTimerCreate(time) GameMesCreate(GAMEMES_TYPE_TIMER, (int)(time), -1, -1)
-#define GameMesTimerPosCreate(time, x, y) GameMesCreate(GAMEMES_TYPE_TIMER, (int)(time), (int)(x), (int)(y))
-#define GameMesTimerValueSet(GameMesId, value) GameMesDispSet(GameMesId, GAMEMES_DISP_UPDATE, (int)(value))
-#define GameMesTimerEnd(GameMesId) GameMesDispSet(GameMesId, GAMEMES_DISP_SET, -1)
+#define GMesTimerCreate(time) GMesCreate(GAMEMES_TYPE_TIMER, (int)(time), -1, -1)
+#define GMesTimerPosCreate(time, x, y) GMesCreate(GAMEMES_TYPE_TIMER, (int)(time), (int)(x), (int)(y))
+#define GMesTimerValueSet(GMesId, value) GMesDispSet(GMesId, GAMEMES_DISP_UPDATE, (int)(value))
+#define GMesTimerEnd(GMesId) GMesDispSet(GMesId, GAMEMES_DISP_SET, -1)
 
-#define GameMesMgStartCreate() GameMesCreate(GAMEMES_TYPE_MG, GAMEMES_MG_TYPE_START)
-#define GameMesMgFinishCreate() GameMesCreate(GAMEMES_TYPE_MG, GAMEMES_MG_TYPE_FINISH)
-#define GameMesMgDrawCreate() GameMesCreate(GAMEMES_TYPE_MG, GAMEMES_MG_TYPE_DRAW)
-#define GameMesFXPlayCheck(GameMesId) (GameMesStatGet(GameMesId) & GAMEMES_STAT_FXPLAY)
-#define GameMesMgStartTypeCreate(type) GameMesCreate(type, GAMEMES_MG_TYPE_START)
-#define GameMesMgFinishTypeCreate(type) GameMesCreate(type, GAMEMES_MG_TYPE_FINISH)
-#define GameMesMgDrawTypeCreate(type) GameMesCreate(type, GAMEMES_MG_TYPE_DRAW)
+#define GMesMgStartCreate() GMesCreate(GAMEMES_TYPE_MG, GAMEMES_MG_TYPE_START)
+#define GMesMgFinishCreate() GMesCreate(GAMEMES_TYPE_MG, GAMEMES_MG_TYPE_FINISH)
+#define GMesMgDrawCreate() GMesCreate(GAMEMES_TYPE_MG, GAMEMES_MG_TYPE_DRAW)
+#define GMesFXPlayCheck(GMesId) (GMesStatGet(GMesId) & GAMEMES_STAT_FXPLAY)
+#define GMesMgStartTypeCreate(type) GMesCreate(type, GAMEMES_MG_TYPE_START)
+#define GMesMgFinishTypeCreate(type) GMesCreate(type, GAMEMES_MG_TYPE_FINISH)
+#define GMesMgDrawTypeCreate(type) GMesCreate(type, GAMEMES_MG_TYPE_DRAW)
 
-#define GameMesMgWinnerCreate(charNo1, charNo2, charNo3, charNo4) GameMesCreate(GAMEMES_TYPE_MG_WIN, GAMEMES_MG_TYPE_WIN, charNo1, charNo2, charNo3, charNo4)
-#define GameMesMgWinnerTypeCreate(type, charNo1, charNo2, charNo3, charNo4) GameMesCreate(GAMEMES_TYPE_MG_WIN, type, charNo1, charNo2, charNo3, charNo4)
-#define GameMesMgWinnerDrawCreate(type) GameMesCreate(GAMEMES_TYPE_MG_WIN, GAMEMES_MG_TYPE_DRAW)
+#define GMesMgWinnerCreate(charNo1, charNo2, charNo3, charNo4) GMesCreate(GAMEMES_TYPE_MG_WIN, GAMEMES_MG_TYPE_WIN, charNo1, charNo2, charNo3, charNo4)
+#define GMesMgWinnerTypeCreate(type, charNo1, charNo2, charNo3, charNo4) GMesCreate(GAMEMES_TYPE_MG_WIN, type, charNo1, charNo2, charNo3, charNo4)
+#define GMesMgWinnerDrawCreate(type) GMesCreate(GAMEMES_TYPE_MG_WIN, GAMEMES_MG_TYPE_DRAW)
 
 
-#define GameMesRecordCreate(val) GameMesCreate(GAMEMES_TYPE_MG_RECORD, val)
+#define GMesRecordCreate(val) GMesCreate(GAMEMES_TYPE_MG_RECORD, val)
 
 
 typedef s16 GAMEMESID;
@@ -113,31 +113,31 @@ typedef struct GameMes_s {
 	GXColor color; //0x7C
 } GAMEMES;
 
-extern GAMEMES GameMesData[GAMEMES_MAX];
+extern GAMEMES GMesData[GAMEMES_MAX];
 
-void GameMesInit(void);
-void *GameMesDataRead(unsigned int dataNum);
-void GameMesExec(void);
+void GMesInit(void);
+void *GMesDataRead(unsigned int dataNum);
+void GMesExec(void);
 
-GAMEMESID GameMesCreate(s16 mesNo, ...);
-GAMEMES *GameMesGet(GAMEMESID id);
-u8 GameMesStatGet(GAMEMESID id);
-void GameMesPosSet(GAMEMESID id, float posX, float posY);
-void GameMesDispSet(GAMEMESID id, s16 mode, s16 value);
-void GameMesKill(GAMEMESID id);
-void GameMesClose(void);
-BOOL GameMesKillCheck(void);
-void GameMesStub(void);
-void GameMesSprKill(GAMEMES *mes);
-int GameMesStrCreate(GAMEMES *mes, char *str, s16 flag);
-//int GameMesStrCopy(GAMEMES *mes, GAMEMESID id);
-void GameMesPauseCreate(void);
-void GameMesPauseCancel(void);
-void GameMesPauseEnable(BOOL enable);
-void GameMesPracticeCreate(void);
-void GameMesStartSePlay(void);
-void GameMesExitCheck(OMOBJ *obj);
-GAMEMESID GameMesStrWinCreate(GAMEMES *mes, u32 winMessId);
+GAMEMESID GMesCreate(s16 mesNo, ...);
+GAMEMES *GMesGet(GAMEMESID id);
+u8 GMesStatGet(GAMEMESID id);
+void GMesPosSet(GAMEMESID id, float posX, float posY);
+void GMesDispSet(GAMEMESID id, s16 mode, s16 value);
+void GMesKill(GAMEMESID id);
+void GMesClose(void);
+BOOL GMesKillCheck(void);
+void GMesStub(void);
+void GMesSprKill(GAMEMES *mes);
+int GMesStrCreate(GAMEMES *mes, char *str, s16 flag);
+//int GMesStrCopy(GAMEMES *mes, GAMEMESID id);
+void GMesPauseCreate(void);
+void GMesPauseCancel(void);
+void GMesPauseEnable(BOOL enable);
+void GMesPracticeCreate(void);
+void GMesEnd(void);
+void GMesExitCheck(OMOBJ *obj);
+GAMEMESID GMesStrWinCreate(GAMEMES *mes, u32 winMessId);
 
 void MgScoreBoxInit(void);
 HUSPR_GROUPID MgScoreBoxCreate(s16 sizeX, s16 sizeY);
@@ -149,41 +149,41 @@ void MgScoreBoxTPLvlSet(HUSPR_GROUPID gid, float tpLvl);
 void MgScoreBoxPosSet(HUSPR_GROUPID gid, float posX, float posY);
 void MgScoreBoxDispSet(HUSPR_GROUPID gid, BOOL disp);
 
-BOOL GameMesTimerInit(GAMEMES *mes, va_list args);
-BOOL GameMesTimerExec(GAMEMES *mes);
-BOOL GameMesMg4PInit(GAMEMES *mes, va_list args);
-BOOL GameMesMg4PExec(GAMEMES *mes);
-BOOL GameMesMg2Vs2Init(GAMEMES *mes, va_list args);
+BOOL GMesTimerInit(GAMEMES *mes, va_list args);
+BOOL GMesTimerExec(GAMEMES *mes);
+BOOL GMesMg4PInit(GAMEMES *mes, va_list args);
+BOOL GMesMg4PExec(GAMEMES *mes);
+BOOL GMesMg2Vs2Init(GAMEMES *mes, va_list args);
 
-BOOL GameMesMg2Vs2Exec(GAMEMES *mes);
-BOOL GameMesMgWinInit(GAMEMES *mes, va_list args);
-BOOL GameMesMgWinExec(GAMEMES *mes);
-BOOL GameMesMg1Vs3Init(GAMEMES *mes, va_list args);
-BOOL GameMesMg1Vs3Exec(GAMEMES *mes);
-BOOL GameMesMgBattleInit(GAMEMES *mes, va_list args);
-BOOL GameMesMgBattleExec(GAMEMES *mes);
-BOOL GameMesMgKoopaInit(GAMEMES *mes, va_list args);
-BOOL GameMesMgKoopaExec(GAMEMES *mes);
-BOOL GameMesMgLastInit(GAMEMES *mes, va_list args);
+BOOL GMesMg2Vs2Exec(GAMEMES *mes);
+BOOL GMesMgWinInit(GAMEMES *mes, va_list args);
+BOOL GMesMgWinExec(GAMEMES *mes);
+BOOL GMesMg1Vs3Init(GAMEMES *mes, va_list args);
+BOOL GMesMg1Vs3Exec(GAMEMES *mes);
+BOOL GMesMgBattleInit(GAMEMES *mes, va_list args);
+BOOL GMesMgBattleExec(GAMEMES *mes);
+BOOL GMesMgKoopaInit(GAMEMES *mes, va_list args);
+BOOL GMesMgKoopaExec(GAMEMES *mes);
+BOOL GMesMgRareInit(GAMEMES *mes, va_list args);
 
-BOOL GameMesMgLastExec(GAMEMES *mes);
-BOOL GameMesMgKettouInit(GAMEMES *mes, va_list args);
+BOOL GMesMgRareExec(GAMEMES *mes);
+BOOL GMesMgKettouInit(GAMEMES *mes, va_list args);
 
-BOOL GameMesMgKettouExec(GAMEMES *mes);
-BOOL GameMesMgDonkeyInit(GAMEMES *mes, va_list args);
-BOOL GameMesMgDonkeyExec(GAMEMES *mes);
-BOOL GameMesMg678Init(GAMEMES *mes, va_list args);
-BOOL GameMesMg678Exec(GAMEMES *mes);
-BOOL GameMesMgDrawInit(GAMEMES *mes, va_list args);
-BOOL GameMesMgDrawExec(GAMEMES *mes);
-BOOL GameMesMgRecordInit(GAMEMES *mes, va_list args);
-BOOL GameMesMgRecordExec(GAMEMES *mes);
+BOOL GMesMgKettouExec(GAMEMES *mes);
+BOOL GMesMgDonkeyInit(GAMEMES *mes, va_list args);
+BOOL GMesMgDonkeyExec(GAMEMES *mes);
+BOOL GMesMgSdInit(GAMEMES *mes, va_list args);
+BOOL GMesMgSdExec(GAMEMES *mes);
+BOOL GMesMgDrawInit(GAMEMES *mes, va_list args);
+BOOL GMesMgDrawExec(GAMEMES *mes);
+BOOL GMesMgRecordInit(GAMEMES *mes, va_list args);
+BOOL GMesMgRecordExec(GAMEMES *mes);
 
-extern GAMEMES GameMesData[GAMEMES_MAX];
-extern s16 GameMesTime;
-extern u8 GameMesCloseF;
-extern unsigned int GameMesVWait;
-extern int GameMesLanguageNo;
-extern OMOVL GameMesOvlPrev;
+extern GAMEMES GMesData[GAMEMES_MAX];
+extern s16 GMesTime;
+extern u8 GMesCloseF;
+extern unsigned int GMesVWait;
+extern int GMesLanguageNo;
+extern OMOVL GMesOvlPrev;
 
 #endif

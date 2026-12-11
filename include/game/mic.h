@@ -66,12 +66,12 @@ void HuMCClose(void);
 HUMC_CONTEXTID HuMCContextCreate(char *path);
 void HuMCContextKill(HUMC_CONTEXTID ctxId);
 
-BOOL HuMCDelayContextStart(HUMC_CONTEXTID ctxId);
-s32 HuMCDelayResultGet(void);
-s32 HuMCDelayResponseResultGet(void);
+BOOL HuMCContextSet(HUMC_CONTEXTID ctxId);
+s32 HuMCStatGet(void);
+s32 HuMCResponseGet2(void);
 
-BOOL HuMCContextStart(HUMC_CONTEXTID ctxId, HUMC_CONTEXT_CALLBACK cb);
-s32 HuMCResponseResultGet(void);
+BOOL HuMCContextCallbackSet(HUMC_CONTEXTID ctxId, HUMC_CONTEXT_CALLBACK cb);
+s32 HuMCResponseGet(void);
 HUMC_RESPONSE *HuMCCurResponseGet(void);
 
 s32 HuMCButtonGet(void);
@@ -81,8 +81,8 @@ s32 HuMCProbe(s32 chan);
 s32 HuMCMount(s32 chan);
 
 void HuMCShiftsSet(s32 shift);
-void HuMCMicSprCreate(float posX, float posY);
-void HuMCMicSprKill(void);
+void HuMicSprCreate(float posX, float posY);
+void HuMicSprKill(void);
 
 int HuMCMicGet(void);
 int HuMCMicSaveGet(void);
@@ -97,30 +97,30 @@ BOOL HuMCSelWinCheck(void);
 s16 HuMCSelModeGet(void);
 void HuMCSelModeSet(s16 mode);
 
-void HuMCListenerMQCreate(HUMC_CONTEXTID ctxId, HUMC_CONTEXT_CALLBACK cb, u8 pad);
-void HuMCListenerMQKill(void);
+void HuMCSelWinContextSet(HUMC_CONTEXTID ctxId, HUMC_CONTEXT_CALLBACK cb, u8 pad);
+void HuMCSelWinContextKill(void);
 
-void HuMCListenerMQMaxTimeSet(float s);
-float HuMCListenerMQMaxTimeGet(void);
-int HuMCListenerMQWait(void);
+void HuMCSelAnswerTimeSet(float s);
+float HuMCSelAnswerTimeGet(void);
+int HuMCSelWinChoiceGet(void);
 
 BOOL HuMCSelWinCheck(void);
 void HuMCSelWinKill(void);
-s16 HuMCSelWinWaitResponse(void);
+s16 HuMCSelWinWaitResponse(void); // Mario Party 6 name; not named in Mario Party 7 symbols.txt
 
 void HuMCSessionSet(HUMC_SESSIONID sessionId);
 void HuMCSessionClose(void);
 void HuMCSessionKill(HUMC_SESSIONID sessionId);
-BOOL HuMCRetypeResponseCheck(void);
-int HuMCRetypeResponse(u32 mesBase);
+BOOL HuMCUnkResponseCheck(void);
+int HuMCNewResponseGet(u32 mesBase);
 
-void HuMCSessionReset(void);
-void HuMCThresholdSet(s32 threshold);
+void HuMCSessionExportReset(void);
+void HuMCConfThresholdSet(s32 threshold);
 
 void HuMCPeriodicProc(void);
 
-void HuMCLevelInit(void);
-s32 HuMCLevelGet(s32 minLevel, u32 n);
+void HuMCVolSampleCreate(void);
+s32 HuMCVolGet(s32 minLevel, u32 n);
 
 
 #endif

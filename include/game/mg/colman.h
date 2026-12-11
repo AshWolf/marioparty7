@@ -55,7 +55,7 @@ typedef struct ColBodyPoint_s {
     HuVecF normal;
     u32 polyAttr;
     u16 meshNo;
-    HSFOBJECT *obj;
+    HSF_OBJECT *obj;
     s16 faceNo;
 } COLBODY_POINT;
 
@@ -73,23 +73,23 @@ struct ColBody_s {
     s32 colBit[(COLBODY_MAX+31)/32];
 };
 
-COLBODY *ColBodyGetRaw(int no);
+COLBODY *ColMapActorGet(int no);
 void ColMapClear(void);
-void ColMapInit(HU3DMODELID *mdlId, s16 mdlNum, int actorMax);
+void ColMapInit(HU3D_MODELID *mdlId, s16 mdlNum, int actorMax);
 void ColMapMaskSet(int mdlNo, u32 mask);
 u32 ColMapMaskGet(int mdlNo);
-BOOL ColCylReset(void);
-BOOL ColCylSet(void);
+BOOL ColMapAltColReset(void);
+BOOL ColMapAltColSet(void);
 void ColMapKill(void);
 BOOL ColMapInitCheck(void);
-void ColDirtyClear(void);
-void ColAttrParamSet(COL_ATTRPARAM *param, u32 polyAttr);
-void ColAttrParamGet(COL_ATTRPARAM *param, u32 polyAttr);
-void ColBodyPosSet(HuVecF *pos, int no);
-void ColBodyPosGet(HuVecF *pos, int no);
-void ColBodyParamSet(COLBODY_PARAM *param, int no);
-COLBODY *ColBodyGet(int no);
-BOOL ColPolyGet(HuVecF *pos1, HuVecF *pos2, u32 mask, HuVecF *outPos, u32 *outCode, int *outMdlNo, HSFOBJECT **outObj, int *outTriNo);
-void ColBodyExec(void);
+void ColDirtyClear(void); // fn_800821B0 in Mario Party 7 symbols.txt (same size)
+void ColMapAttrParamSet(COL_ATTRPARAM *param, u32 polyAttr);
+void ColMapAttrParamGet(COL_ATTRPARAM *param, u32 polyAttr);
+void ColMapActorPosSet(HuVecF *pos, int no);
+void ColMapActorPosGet(HuVecF *pos, int no);
+void ColMapActorParamSet(COLBODY_PARAM *param, int no);
+COLBODY *ColMapActorGetSafe(int no);
+BOOL ColMapPolyGet(HuVecF *pos1, HuVecF *pos2, u32 mask, HuVecF *outPos, u32 *outCode, int *outMdlNo, HSF_OBJECT **outObj, int *outTriNo);
+void ColMapActorExec(void);
 
 #endif

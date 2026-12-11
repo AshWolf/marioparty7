@@ -87,10 +87,10 @@ s32 CharFXPlayVol(s16 charNo, s16 seId, s16 vol);
 s32 CharFXPlayPan(s16 charNo, s16 seId, s16 pan);
 s32 CharFXPlayPos(s16 charNo, s16 seId, Vec *pos);
 
-void CharFXPlayDelayVolPan(s16 charNo, s16 seId, u8 vol, u8 pan, u16 delay);
+void CharFXPlayVolPanDelay(s16 charNo, s16 seId, u8 vol, u8 pan, u16 delay);
 void CharFXPlayDelay(s16 charNo, s16 seId, u16 delay);
-void CharFXPlayDelayVol(s16 charNo, s16 seId, u8 vol, u16 delay);
-void CharFXPlayDelayPan(s16 charNo, s16 seId, u8 pan, u16 delay);
+void CharFXPlayVolDelay(s16 charNo, s16 seId, u8 vol, u16 delay);
+void CharFXPlayPanDelay(s16 charNo, s16 seId, u8 pan, u16 delay);
 
 void CharFXStop(s16 charNo, s16 seId);
 

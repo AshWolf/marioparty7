@@ -193,7 +193,7 @@ void HuWinMesRead(void);
 void HuWinMesLanguageSet(HUWIN_LANG lang);
 void HuWinMesSet(HUWINID winId, u32 messNum);
 void HuWinInsertMesSet(HUWINID winId, u32 messNum, s16 insertMesNo);
-int HuWinAtoi(char *str);
+int HuWinNumberGet(char *str);
 
 s16 HuWinChoiceSet(HUWINID winId, s16 choiceNo);
 s16 HuWinChoiceGet(HUWINID winId, s16 choiceNo);
@@ -214,7 +214,7 @@ void HuWinComKeySet(s32 keyP1, s32 keyP2, s32 keyP3, s32 keyP4);
 void _HuWinComKeySet(s32 keyP1, s32 keyP2, s32 keyP3, s32 keyP4, s16 time);
 void HuWinComKeyGet(HUWINID winId, u32 *key);
 void HuWinComKeyReset(void);
-void HuWinPadMaskSet(HUWINID winId, s16 mask);
+void HuWinActivePadSet(HUWINID winId, s16 mask);
 
 void HuWinMesMaxSizeGet(s16 messCnt, HuVec2f *maxSize, ...);
 void HuWinInsertMesSizeGet(u32 messNum, s16 insertMesNo);
@@ -224,7 +224,7 @@ s16 HuWinKeyWaitNumGet(u32 messNum);
 void HuWinPushKeySet(HUWINID winId, s16 pushKey);
 void HuWinDisablePlayerSet(HUWINID winId, u8 playerBit);
 void HuWinDisablePlayerReset(HUWINID winId, u8 playerBit);
-void HuWinCallbackStub(HUWINID winId, u32 mess, char c);
+void HuWinGet(HUWINID winId, u32 mess, char c);
 void HuWinCallbackSet(HUWINID winId, HUWIN_CALLBACK cb);
 
 HUWINID HuWinExCreate(float x, float y, s16 w, s16 h, s16 speakerNo);

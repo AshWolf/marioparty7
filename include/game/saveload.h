@@ -19,19 +19,12 @@
 #define SAVE_ICONBANNER_CHECKSUM_OFS (SAVE_ICON_TLUT_OFS+512)
 #define SAVE_ICONBANNER_SIZE SAVE_ICONBANNER_CHECKSUM_OFS
 
-#define SAVE_BOX_SIZE (SAVE_ROUNDUP((sizeof(GWCOMMON)+(2*sizeof(GWSYSTEM))+(2*GW_PLAYER_MAX*sizeof(GWPLAYER))+sizeof(GWSDCOMMON)), 4)+2)
+// TODO: Mario Party 7 box layout not worked out yet. Mario Party 5 used
+// (sizeof common + 2 * system + 2 * GW_PLAYER_MAX players + story data, rounded to 4) + 2.
+// #define SAVE_BOX_SIZE
 
-#define SAVE_BOX_DATA_OFS (SAVE_ICONBANNER_CHECKSUM_OFS+2)
-#define SAVE_BOX_OFS(boxNo) (SAVE_BOX_DATA_OFS+(SAVE_BOX_SIZE*(boxNo)))
-
-#define SAVE_BOX_MAX 3
-#define SAVE_BOXNO_BACKUP SAVE_BOX_MAX
-
-#define SAVE_BOXBACKUP_DATA_OFS SAVE_ROUNDUP(SAVE_BOX_OFS(SAVE_BOX_MAX), SAVE_SECTOR_SIZE)
-#define SAVE_BOXBACKUP_OFS(boxNo) (SAVE_BOXBACKUP_DATA_OFS+(SAVE_BOX_SIZE*(boxNo)))
-
-#define SAVE_BUF_SIZE SAVE_ROUNDUP(SAVE_BOXBACKUP_OFS(SAVE_BOX_MAX), SAVE_SECTOR_SIZE)
-
+// saveBuf is 0x18000 bytes in Mario Party 7 symbols.txt (two 0xC000 buffers).
+#define SAVE_BUF_SIZE 0xC000
 
 extern u8 ATTRIBUTE_ALIGN(32) saveBuf[2][SAVE_BUF_SIZE];
 extern u64 SLSerialNo[2];
@@ -44,28 +37,30 @@ extern BOOL saveExecF;
 extern u8 curBoxNo;
 extern s16 curSlotNo;
 
+s32 SLFileOpen(char *fileName);
+s32 SLFileCreate(char *fileName, u32 size, void *addr);
+s32 SLFileWrite(s32 length, void *addr);
+s32 SLFileRead(s32 length, void *addr);
+s32 SLFileClose(void);
 void SLCurSlotNoSet(s16 slotNo);
 s16 SLCurSlotNoGet(void);
+void SLCurBoxNoSet(s16 boxNo);
 s16 SLCurBoxNoGet(void);
 void SLSaveFlagSet(BOOL saveFlag);
 BOOL SLSaveFlagGet(void);
-void SLSaveEmptyMark(s16 slotNo, s16 boxNo);
+void SLSaveEmptySet(s16 slotNo, s16 boxNo);
 void SLSaveDataSlotMake(s16 slotNo, BOOL eraseF, OSTime *saveTime);
 void SLSaveDataMake(BOOL eraseF, OSTime *saveTime);
 void SLSaveDataInfoSet(s16 slotNo, OSTime *saveTime);
 void SLCommonSet(void);
-void SLCommonSaveCopy(GWCOMMON *commonP, s16 slotNo, s16 boxNo);
+void SLCommonSaveCopy(GW_COMMON *commonP, s16 slotNo, s16 boxNo);
 void SLBoardSave(void);
-void SLBoardSaveStory(void);
 
 s32 SLSave(void);
 s32 SLLoad(void);
 void SLCommonLoad(void);
-void SLCommonLoadCopy(GWCOMMON *commonP, s16 slotNo, s16 boxNo);
+void SLCommonLoadCopy(GW_COMMON *commonP, s16 slotNo, s16 boxNo);
 void SLBoardLoad(void);
-void SLBoardLoadStory(void);
-void SLSdLoad(s16 slotNo, s16 boxNo, GWSDCOMMON *sdCommonP);
-void SLSdSave(s16 slotNo, s16 boxNo, GWSDCOMMON *sdCommonP);
 
 s32 SLSerialNoGet(void);
 BOOL SLSerialNoCheck(void);
@@ -84,14 +79,11 @@ u32 SLBoxDataOffsetGet(s16 boxNo);
 s32 SLStatSet(BOOL errorOutF);
 s32 SLCardMount(s16 slotNo);
 s32 SLFormat(s16 slotNo);
+void SLWinInit(void);
 void SLWinIdSet(HUWINID winId);
 s16 SLMessOut(s16 messId);
 
-void SLSaveBoardTurnExec(void);
-void SLSaveBoardEndExec(void);
-void SLSaveStoryExec(void);
-void SLSaveStaffExec(void);
-void SLSaveModeExec(s16 sdModeF);
-s32 SLSaveSdBExec(void);
+// Signatures not known yet (named in Mario Party 7 symbols.txt):
+// SLSaveLanguageGet, SLSaveBoardTurn, SLSaveBoardEnd, SLSaveMode, SLSaveCheck
 
 #endif

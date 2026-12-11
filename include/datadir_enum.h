@@ -5,6 +5,7 @@
 
 enum {
     #include "datadir_table.h"
+    DATADIR_MAX
 };
 
 #undef DATADIR
@@ -13,6 +14,7 @@ enum {
 
 enum {
     #include "datadir_table.h"
+    DATA_DIR_END = DATADIR_MAX << 16
 };
 
 #undef DATADIR

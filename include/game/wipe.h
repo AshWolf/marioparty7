@@ -53,15 +53,15 @@ void WipeExecAlways(void);
 void WipeCreate(s16 mode, s16 type, s16 maxTime);
 void WipeColorSet(u8 r, u8 g, u8 b);
 u8 WipeTypeGet(void);
-u8 WipeCheckIn(void);
-u8 WipeCheck(void);
+u8 WipeStatGet(void);
+u8 WipeCheckEnd(void);
 
 void WipeLoadCreate(void);
 void WipeLoadKill(void);
 
 static inline void WipeWait(void)
 {
-    while(WipeCheck()) {
+    while(WipeCheckEnd()) {
         HuPrcVSleep();
     }
 }

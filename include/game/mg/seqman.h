@@ -40,9 +40,9 @@ typedef void (*MGSEQ_FUNC)(s16 mode, s16 frameNo);
 #define MGSEQ_TIMER_BOTTOM 1
 #define MGSEQ_TIMER_RIGHT 2
 
-#define MgSeqWinnerSet1(charNo) MgSeqWinnerSet(charNo, CHARNO_NONE, CHARNO_NONE, CHARNO_NONE)
-#define MgSeqWinnerSet2(charNo1, charNo2) MgSeqWinnerSet(charNo1, charNo2, CHARNO_NONE, CHARNO_NONE)
-#define MgSeqWinnerSet3(charNo1, charNo2, charNo3) MgSeqWinnerSet(charNo1, charNo2, charNo3, CHARNO_NONE)
+#define MgSeqWinnerSet1(charNo) MgSeqWinSet(charNo, CHARNO_NONE, CHARNO_NONE, CHARNO_NONE)
+#define MgSeqWinnerSet2(charNo1, charNo2) MgSeqWinSet(charNo1, charNo2, CHARNO_NONE, CHARNO_NONE)
+#define MgSeqWinnerSet3(charNo1, charNo2, charNo3) MgSeqWinSet(charNo1, charNo2, charNo3, CHARNO_NONE)
 
 typedef struct MgSeqParam_s {
     s16 maxTime;
@@ -74,16 +74,15 @@ u16 MgSeqModeChangeOn();
 s32 MgSeqTimerValueGet();
 void MgSeqRecordSet(int recordVal);
 u16 MgSeqStatGet();
-u16 MgSeqWinnerSet(s16 charNo1, s16 charNo2, s16 charNo3, s16 charNo4);
+u16 MgSeqWinSet(s16 charNo1, s16 charNo2, s16 charNo3, s16 charNo4);
 u16 MgSeqDrawSet();
-void fn_8006C2E0();
 void MgSeqModeDelaySet(s16 mode, s16 delay);
 u32 MgSeqModeHookAdd(s16 mode, MGSEQ_FUNC func);
 void MgSeqModeHookReset(s16 mode);
 u32 MgSeqFrameNoGet();
-GAMEMESID MgSeqGameMesIdGet();
-void MgSeqMaxTimeSet(s16 maxTime);
-void MgSeqStatBitSet(u16 bit);
-void MgSeqStatBitReset(u16 bit);
+GAMEMESID MgSeqTimerGMesIDGet();
+void MgSeqMaxTimeSet(s16 maxTime); // Mario Party 5 name; Mario Party 7 has MgSeqTimerKill (same size) at this spot
+void MgSeqStatSet(u16 bit);
+void MgSeqStatReset(u16 bit);
 
 #endif

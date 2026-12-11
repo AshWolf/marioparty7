@@ -61,7 +61,7 @@ typedef struct GwPlayer_s {
     s16 capsuleUseNum; //0x34
     s16 starGraph[GW_PLAYER_GRAPH_SIZE]; //0x36
     s16 coinGraph[GW_PLAYER_GRAPH_SIZE]; //0x9E
-} GW_PLAYER;
+} GW_PLAYER; // TODO: 0x110 bytes in Mario Party 7 (GwPlayer is 0x880 = 8 * 0x110); this Mario Party 6 layout is 0x108
 
 typedef struct GwDecaScore_s {
 	s8 charNo; //0x00
@@ -106,7 +106,7 @@ typedef struct GwSystem_s {
 	u16 bankCoin; //0x3C
 	s16 masuCapsule[256]; //0x3E
     u8 flag[8][16]; //0x23E
-} GW_SYSTEM; //Size=0x2C0
+} GW_SYSTEM; //Size=0x2C0 in Mario Party 6. TODO: 0x2C8 in Mario Party 7
 
 typedef struct GwCommon_s {
 	char magic[4]; //0x00
@@ -165,15 +165,18 @@ typedef struct GwCommon_s {
 	u8 unk5BC;
 	u32 singlePrizeFlag[2]; //0x5C0
     u8 unk5C8[8];
-} GW_COMMON; //size=0x5D0
+} GW_COMMON; //size=0x5D0 in Mario Party 6. TODO: 0xB48 in Mario Party 7, layout not worked out yet
 
 extern GW_DECA_SCORE GwMgDecaScore[GW_PLAYER_MAX];
 extern u32 GwSingleMgFlag[3];
 extern GW_COMMON GwCommonOrig;
 extern GW_COMMON GwCommon;
 extern GW_SYSTEM GwSystem;
-extern GW_PLAYER GwPlayer[GW_PLAYER_MAX];
-extern GW_PLAYER_CONF GwPlayerConf[GW_PLAYER_MAX];
+// Mario Party 7 keeps 8 player slots here (GwPlayerConf is 0x50 bytes = 8 * 0xA in
+// symbols.txt), while 4-player arrays such as GwMgDecaScore stay at GW_PLAYER_MAX.
+#define GW_PLAYER_SLOT_MAX 8
+extern GW_PLAYER GwPlayer[GW_PLAYER_SLOT_MAX];
+extern GW_PLAYER_CONF GwPlayerConf[GW_PLAYER_SLOT_MAX];
 
 extern u32 GwSinglePrizeFlag[2];
 extern s16 GwMgTime;
@@ -340,12 +343,12 @@ static inline int GWSubGameNoGet()
 void GWInit(void);
 void GWCommonInit(void);
 int GWComKeyDelayGet(void);
-void GWRecordSet(GW_RECORD_NO recordNo, u32 recordVal);
-u32 GWRecordGet(GW_RECORD_NO recordNo);
+void GWMgRecordSet(GW_RECORD_NO recordNo, u32 recordVal);
+u32 GWMgRecordGet(GW_RECORD_NO recordNo);
 void GWCharColorGet(GW_CHARA_ID charNo, GXColor *colorP);
-void GWBoardPlayNumSet(GW_BOARD_NO boardNo, u8 num);
-void GWBoardPlayNumAdd(GW_BOARD_NO boardNo, u8 num);
-u16 GWBoardPlayNumGet(GW_BOARD_NO boardNo);
+void GWPlayNumSet(GW_BOARD_NO boardNo, u8 num);
+void GWPlayNumAdd(GW_BOARD_NO boardNo, u8 num);
+u16 GWPlayNumGet(GW_BOARD_NO boardNo);
 void GWBoardMaxStarSet(GW_BOARD_NO boardNo, s32 value, u8 charNo);
 u16 GWBoardMaxStarGet(GW_BOARD_NO boardNo, u8 charNo);
 void GWBoardMaxCoinSet(GW_BOARD_NO boardNo, s32 value, u8 charNo);
@@ -369,17 +372,17 @@ void GWSingleDataInit(void);
 void GWSinglePrizeSaveFlagSet(void);
 BOOL GWSinglePrizeSaveFlagGet(GW_SINGLE_PRIZE_FLAG flag);
 void GWSingleMgFlagSet(int mgNo);
-BOOL GWSingleMgFlagGet(int mgNo);
+BOOL GWSingleMgFlagGet(int mgNo); // Mario Party 6 name; not named in Mario Party 7 symbols.txt
 void GWBankStarAdd(u16 num);
 void GWBankStarSub(u16 num);
 u16 GWBankStarGet(void);
 u16 GWBankStarAwardGet(void);
 void GWBankStarAwardReset(void);
-void GWBankFlagSet(GW_BANK_FLAG flag);
-void GWBankFlagReset(GW_BANK_FLAG flag);
-BOOL GWBankFlagGet(GW_BANK_FLAG flag);
-void GWMiracleBookFlagSet(GW_MIRACLE_BOOK_FLAG flag);
-BOOL GWMiracleBookFlagGet(GW_MIRACLE_BOOK_FLAG flag);
+void GWSaveFlagSet(GW_BANK_FLAG flag);
+void GWSaveFlagReset(GW_BANK_FLAG flag);
+BOOL GWSaveFlagGet(GW_BANK_FLAG flag);
+void GWPageReadFlagSet(GW_MIRACLE_BOOK_FLAG flag);
+BOOL GWPageReadFlagGet(GW_MIRACLE_BOOK_FLAG flag);
 void GWMgPlayNumSet(u16 num);
 u16 GWMgPlayNumGet(void);
 void GWMgPlayNumAdd(s16 num);

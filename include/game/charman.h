@@ -6,8 +6,8 @@
 #include "game/armem.h"
 
 #include "msm_se.h"
-#include "datanum/mario.h"
-#include "datanum/mariomot.h"
+// TODO: #include "datanum/mario.h" once Mario Party 7 data/message numbers are generated
+// TODO: #include "datanum/mariomot.h" once Mario Party 7 data/message numbers are generated
 #include "game/gamework_enum.h"
 
 #define MSM_SE_CHARMIC(no) (MSM_SE_CHARMIC_MARIO+(no))
@@ -56,7 +56,7 @@ void CharMotionInit(s16 charNo);
 void CharMotionInitAsync(s16 charNo);
 void CharMotionClose(s16 charNo);
 void CharDataClose(s16 charNo);
-void CharMotionDefrag(s16 *charTbl);
+void CharMotionLoad(s16 *charTbl);
 void CharClose(s16 charNo);
 HU3D_MODELID CharModelCreate(s16 charNo, s16 model);
 
@@ -131,7 +131,8 @@ void CharLightStaticSet(BOOL staticF);
 void CharEffectWarnCreate(s16 charNo, float ofsY);
 u32 CharAttrGet(s16 charNo);
 
-extern unsigned int CharDataDirTbl[GW_CHARA_MAX][6];
+// 0x1A4 bytes in Mario Party 7 (0x150 = GW_CHARA_MAX * 6 words in Mario Party 6); dimensions not worked out yet
+extern unsigned int CharDataDirTbl[];
 extern char *CharHeadObjNameTbl[GW_CHARA_MAX+1];
 
 #endif

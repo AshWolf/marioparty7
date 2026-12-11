@@ -5,7 +5,7 @@
 #include "game/object.h"
 #include "game/process.h"
 #include "game/sprite.h"
-#include "datanum/mgconst.h"
+// TODO: #include "datanum/mgconst.h" once Mario Party 7 data/message numbers are generated
 #include "humath.h"
 
 #define MGSCORE_DIGIT_MAX 7
@@ -26,7 +26,7 @@ typedef struct MgScore_s {
     int value;
     int maxDigit;
     HUSPRID *sprId;
-    HUSPRGRPID grpId;
+    HUSPR_GROUPID grpId;
     s16 prio;
     BOOL dispF;
     BOOL validF;
@@ -52,8 +52,8 @@ void MgScoreZRotGet(MGSCORE *score, float *zRot);
 void MgScoreTPLvlSet(MGSCORE *score, float tpLvl);
 void MgScoreTPLvlGet(MGSCORE *score, float *tpLvl);
 void MgScoreColorSet(MGSCORE *score, u8 r, u8 g, u8 b);
-void MgScoreMaxDigitSet(MGSCORE *score, int maxDigit);
-void MgScoreMaxDigitGet(MGSCORE *score, int *maxDigit);
+void MgScoreDigitNumSet(MGSCORE *score, int maxDigit);
+void MgScoreDigitNumGet(MGSCORE *score, int *maxDigit);
 void MgScoreDigitWidthSet(MGSCORE *score, float digitW);
 void MgScoreDigitWidthGet(MGSCORE *score, float *digitW);
 void MgScoreDispOn(MGSCORE *score);

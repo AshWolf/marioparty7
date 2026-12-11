@@ -39,7 +39,7 @@ s32 HuDataReadChk(int dataNum);
 HUDATASTAT *HuDataGetStatus(void *dirP);
 void *HuDataGetDirPtr(int dirNum);
 HUDATASTAT *HuDataDirRead(int dirNum);
-HUDATASTAT *HuDataDirReadNum(int dirNum, s32 num);
+HUDATASTAT *HuDataDirReadNum(int dirNum, s32 num); // Mario Party 6 name; not named in Mario Party 7 symbols.txt
 HUDATASTAT *HuDataDirSet(void *dirP, int dataNum);
 void HuDataDirReadAsyncCallBack(s32 result, DVDFileInfo* fileInfo);
 s32 HuDataDirReadAsync(int dataNum);

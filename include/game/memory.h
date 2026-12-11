@@ -39,8 +39,8 @@ void *HuMemMemoryAlloc(void *heap, s32 size, u32 retAddr);
 void *HuMemMemoryAllocNum(void *heap, s32 size, u32 num, u32 retAddr);
 void *HuMemTailMemoryAlloc(void *heap, s32 size, u32 retAddr);
 void *HuMemTailMemoryAllocNum(void *heap, s32 size, u32 num, u32 retAddr);
-BOOL HuMemMemoryFileSet(void *ptr, u32 file);
-u32 HuMemMemoryFileGet(void *ptr);
+BOOL HuMemMemoryKeySet(void *ptr, u32 file);
+u32 HuMemMemoryKeyGet(void *ptr);
 BOOL HuMemMemoryNumSet(void *ptr, u32 num);
 
 void HuMemMemoryFree(void *heap, u32 retAddr);

@@ -18,7 +18,7 @@ s32 HuCardClose(CARDFileInfo *fileInfo);
 s32 HuCardWrite(CARDFileInfo *fileInfo, const void *addr, s32 length, s32 offset);
 s32 HuCardWriteAsync(CARDFileInfo *fileInfo, const void *addr, s32 length, s32 offset);
 BOOL HuCardWriteCheck(s32 *result);
-s32 HuCardWriteIdle(CARDFileInfo *fileInfo, const void *addr, s32 length, s32 offset);
+s32 HuCardWriteSleep(CARDFileInfo *fileInfo, const void *addr, s32 length, s32 offset);
 
 s32 HuCardDelete(s16 slot, const char *fileName);
 s32 HuCardSectorSizeGet(s16 slot);

@@ -104,7 +104,7 @@ struct MgActor_s {
     float velY;
     float terminalVelY;
     u16 colMesh;
-    HSFOBJECT *colObj;
+    HSF_OBJECT *colObj;
     s16 colFace;
     u32 colGroundAttr;
     int correctHookParam;
@@ -150,7 +150,7 @@ typedef struct MgActorColMapPoly_s {
     HuVecF pos;
     u32 code;
     int mdlNo;
-    HSFOBJECT *obj;
+    HSF_OBJECT *obj;
     int triNo;
 } MGACTOR_COLMAP_POLY;
 
@@ -162,6 +162,7 @@ extern "C" {
 
 BOOL MgPlayerComStkOn(MGPLAYER *playerP);
 void MgPlayerComStkOff(MGPLAYER *playerP);
+// Mario Party 5 name; no function by this name in Mario Party 7 symbols.txt
 BOOL MgPlayerVecChase(MGPLAYER *playerP, HuVecF *pos, float velZ, float radius);
 BOOL MgActorVecChase(MGACTOR *actorP, HuVecF *pos, float velZ, float radius);
 void MgPlayerVibrateCreate(MGPLAYER *playerP);
@@ -173,7 +174,7 @@ void MgActorInit(void);
 void MgActorClose(void);
 OMOBJMAN *MgActorObjectSetup(void);
 void MgPlayerPadSet(MGPLAYER *playerP, int stkX, int stkY, int btnDown, int btn);
-void MgActorColMapInit(HU3DMODELID *mdlId, s16 mdlNum, int bodyMax);
+void MgActorColMapInit(HU3D_MODELID *mdlId, s16 mdlNum, int bodyMax);
 void MgActorColAttrSet(MGACTOR *actorP, u32 mask);
 void MgActorColAttrReset(MGACTOR *actorP, u32 mask);
 u32 MgActorColAttrGet(MGACTOR *actorP, u32 mask);
@@ -183,32 +184,34 @@ MGPLAYER *MgPlayerCreateJumpAlt(s16 playerNo, MGACTOR_PARAM *param, s16 model, s
 MGACTOR *MgActorCreate(MGACTOR_PARAM *param, int mdlId);
 void MgActorColMapMaskSet(int mdlNo, u32 mask);
 u32 MgActorColMapMaskGet(int mdlNo);
-void MgActorColCylReset(void);
-void MgActorColCylSet(void);
+void MgActorAltColReset(void);
+void MgActorAltColSet(void);
 
-void MgActorKill(MGACTOR *actorP);
+void MgActorKill(MGACTOR *actorP); // fn_80085E24 in Mario Party 7 symbols.txt (same size)
 
 void MgActorExec(void);
 
 BOOL MgActorColMapPolyGet(HuVecF *pos1, HuVecF *pos2, u32 mask, MGACTOR_COLMAP_POLY *outPoly);
+// Mario Party 5 name; Mario Party 7 has MgActorPosSetHit at this spot, but a different size
 void MgActorPosUpdate(MGACTOR *actorP, HuVecF *pos);
 void MgActorPosSet(MGACTOR *actorP, HuVecF *pos);
 
-void MgPlayerPauseOn(MGPLAYER *playerP);
-void MgPlayerPauseOff(MGPLAYER *playerP, HuVecF *pos);
-void MgActorPauseOn(MGACTOR *actorP);
-void MgActorPauseOff(MGACTOR *actorP, HuVecF *pos);
+void MgPlayerDespawn(MGPLAYER *playerP);
+void MgPlayerSpawn(MGPLAYER *playerP, HuVecF *pos);
+void MgPlayerDespawnSet(MGACTOR *actorP);
+void MgPlayerSpawnSet(MGACTOR *actorP, HuVecF *pos);
 
-void MgActorColAttrParamSet(COL_ATTRPARAM *param, u32 polyAttr);
-void MgActorColAttrParamGet(COL_ATTRPARAM *param, u32 polyAttr);
+void MgActorColMapAttrParamSet(COL_ATTRPARAM *param, u32 polyAttr);
+void MgActorColMapAttrParamGet(COL_ATTRPARAM *param, u32 polyAttr);
 
 u16 MgPlayerAttrCheck(MGPLAYER *playerP, u16 attr);
 void MgPlayerAttrReset(MGPLAYER *playerP, u16 attr);
 void MgPlayerAttrSet(MGPLAYER *playerP, u16 attr);
 
-u16 MgPlayerVibAttrCheck(MGPLAYER *playerP, u16 attr);
+u16 MgPlayerColAttrCheck(MGPLAYER *playerP, u16 attr);
+// Mario Party 5 name; not named in Mario Party 7 symbols.txt
 void MgPlayerVibAttrReset(MGPLAYER *playerP, u16 attr);
-void MgPlayerVibAttrSet(MGPLAYER *playerP, u16 attr);
+void MgPlayerColAttrSet(MGPLAYER *playerP, u16 attr);
 
 u16 MgPlayerModeAttrCheck(MGPLAYER *playerP, u16 attr);
 void MgPlayerModeAttrReset(MGPLAYER *playerP, u16 attr);

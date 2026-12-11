@@ -167,10 +167,10 @@ void HuSprExecLayerCameraSet(s16 drawNo, s16 camera, s16 layer);
 void HuSprExecLayerSet(s16 drawNo, s16 layer);
 void HuSpr3DDisp(HUSPRITE *sp, Mtx *matrix, s16 layerIdx, HUSPR_RECT *rectVtx, HUSPR_RECT *rectST);
 void HuSpr3DHookSet(HUSPRID sprId, HUSPR_3DHOOK hook3D);
-HUSPR_3DDATA *HuSpr3DDataCreate(HUSPRID sprId, int size);
+HUSPR_3DDATA *HuSpr3DAlloc(HUSPRID sprId, int size);
 void HuSpr3DSet(HUSPRID sprId);
 void HuSpr3DRotSet(HUSPRID sprId, float x, float y, float z);
-void HuSpr3DFovSet(HUSPRID sprId, float fov);
-void HuSprVtxColorSet(HUSPR_GROUPID grpId, s16 memberNo, GXColor *vtxColor);
+void HuSpr3DDepthSet(HUSPRID sprId, float fov);
+void HuSpr3DColorSet(HUSPR_GROUPID grpId, s16 memberNo, GXColor *vtxColor);
 
 #endif

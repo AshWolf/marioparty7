@@ -193,7 +193,7 @@ s32 msmSeGetEntryID(s16 seId, int *seNo);
 int msmMusPlay(int musId, MSM_MUSPARAM *musParam);
 s32 msmMusStop(int musNo, s32 speed);
 s32 msmMusPauseAll(BOOL pause, s32 speed);
-s32 msmMusPause(int musNo, BOOL pause, s32 speed);
+s32 msmMusPause(int musNo, BOOL pause, s32 speed); // Mario Party 6 name; not named in Mario Party 7 symbols.txt
 s32 msmMusGetMidiCtrl(int musNo, s32 channel, s32 ctrl);
 void msmMusStopAll(BOOL checkGrp, s32 speed);
 s32 msmMusGetStatus(int musNo);

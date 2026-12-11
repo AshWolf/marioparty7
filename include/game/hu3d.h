@@ -618,8 +618,8 @@ void Hu3DModelShadowDispOff(HU3D_MODELID modelId);
 void Hu3DModelShadowMapSet(HU3D_MODELID modelId);
 void Hu3DModelShadowMapObjSet(HU3D_MODELID modelId, char *objName);
 void Hu3DModelShadowMapObjReset(HU3D_MODELID modelId, char *objName);
-void Hu3DModelShadowMapTPLvlSet(HU3D_MODELID modelId, float tpLvl);
-void Hu3DModelShadowMapObjTPLvlSet(HU3D_MODELID modelId, char *objName, float tpLvl);
+void Hu3DModelShadowMapColorSet(HU3D_MODELID modelId, float tpLvl);
+void Hu3DModelShadowMapObjColorSet(HU3D_MODELID modelId, char *objName, float tpLvl);
 void Hu3DModelAmbSet(HU3D_MODELID modelId, float ambR, float ambG, float ambB);
 void Hu3DModelHookSet(HU3D_MODELID modelId, char *objName, HU3D_MODELID hookMdlId);
 void Hu3DModelHookReset(HU3D_MODELID modelId);
@@ -842,8 +842,8 @@ void Hu3DTexLoad(void *buf, s16 w, s16 h, u32 format, GXTexWrapMode wrapS, GXTex
 
 HU3D_MODELID Hu3DModelDieCreate(void *data);
 HU3D_MODELID Hu3DModelLinkDieCreate(HU3D_MODELID linkMdlId);
-void Hu3DModelDieKill(HU3D_MODELID modelId);
-void Hu3DObjHookSet(HU3D_MODELID modelId, char *objName, HU3D_OBJ_HOOK hook);
+void Hu3DModelDieKillAll(HU3D_MODELID modelId);
+void Hu3DObjHiliteMapSet(HU3D_MODELID modelId, char *objName, HU3D_OBJ_HOOK hook);
 
 extern HuVecF PGMaxPos;
 extern HuVecF PGMinPos;

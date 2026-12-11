@@ -7,6 +7,7 @@
 
 enum {
     #include "messdir_table.h"
+    MESSDIR_MAX
 };
 
 #undef MESSDIR
