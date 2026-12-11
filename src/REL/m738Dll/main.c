@@ -121,7 +121,7 @@ void ObjectSetup(void)
     MgSeqCreate(&lbl_1_data_E8);
     MgSeqModeHookAdd(4, fn_1_65C);
     fn_1_1108(lbl_1_bss_C8);
-    fn_1_11D0(lbl_1_bss_C8, &lbl_1_data_54, &lbl_1_data_60, &lbl_1_data_6C);
+    fn_1_11D0(lbl_1_bss_C8, &lbl_1_data_54, &lbl_1_data_60, (GXColor *)&lbl_1_data_6C);
     fn_1_1330();
     fn_1_18B8(lbl_1_bss_C8, 1, 45.0f, 20.0f, 20000.0f, 1000.0f, lbl_1_data_0);
     fn_1_2950(1, HuDataSelHeapReadNum(0x740000, HU_MEMNUM_OVL, HEAP_MODEL));

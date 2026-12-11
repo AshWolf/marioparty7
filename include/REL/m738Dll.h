@@ -101,12 +101,28 @@ typedef struct M738StageParam_s {
     s32 unk24[9];
 } M738_STAGEPARAM;
 
-/* One camera of the camera object (only the fields used so far) */
+/* One camera of the camera object (0xB8) */
 typedef struct M738Cam_s {
-    u8 pad0[0xC];
+    s32 animOn; /* 0x00 */
+    s32 unk4; /* 0x04 */
+    s32 mdlId; /* 0x08 */
     M738_CAMVIEW view; /* 0x0C */
     M738_CAMVIEW view2; /* 0x28 */
-    u8 pad44[0x54];
+    HuVecF pos; /* 0x44 */
+    HuVecF up; /* 0x50 */
+    HuVecF target; /* 0x5C */
+    float fov; /* 0x68 */
+    float near; /* 0x6C */
+    float far; /* 0x70 */
+    float aspect; /* 0x74 */
+    float vpX; /* 0x78 */
+    float vpY; /* 0x7C */
+    float vpW; /* 0x80 */
+    float vpH; /* 0x84 */
+    float scX; /* 0x88 */
+    float scY; /* 0x8C */
+    float scW; /* 0x90 */
+    float scH; /* 0x94 */
     s32 mode; /* 0x98 */
     s32 time; /* 0x9C */
     float speed; /* 0xA0 */
@@ -114,8 +130,14 @@ typedef struct M738Cam_s {
 } M738_CAM;
 
 typedef struct M738CamWork_s {
-    u8 pad0[0x20];
-    M738_CAM cam[1];
+    u32 camBit; /* 0x00 */
+    float shadowDist; /* 0x04 */
+    float shadowFov; /* 0x08 */
+    HuVecF lightDir; /* 0x0C */
+    GXColor shadowCol; /* 0x18 */
+    void (*hook)(OMOBJ *obj, s32 bit, s32 camNo); /* 0x1C */
+    M738_CAM cam[16]; /* 0x20 */
+    u8 padBA0[8];
 } M738_CAMWORK;
 
 typedef void (*M738_CAMHOOK)(OMOBJ *obj, s32 arg, s32 camNo);
@@ -148,13 +170,13 @@ void fn_1_10DC(s32 no, s32 team, s32 charNo);
 
 /* b.c */
 void fn_1_1108(OMOBJMAN *objman);
-void fn_1_11D0(OMOBJMAN *objman, HuVecF *pos, HuVecF *rot, M738_CAMPARAM *param);
+void fn_1_11D0(OMOBJMAN *objman, HuVecF *pos, HuVecF *target, GXColor *color);
 void fn_1_1330(void);
-void fn_1_18B8(OMOBJMAN *objman, s32 camNum, float fov, float near, float far, float zoom, M738_CAMVIEW *view);
+void fn_1_18B8(OMOBJMAN *objman, u32 camBit, float fov, float near, float far, float dist, M738_CAMVIEW *view);
 void fn_1_2504(M738_CAMHOOK hook);
-void fn_1_2950(s32 no, void *data);
-s32 fn_1_2EA8(s32 arg);
-void fn_1_34D8(OMOBJMAN *objman, M738_STAGEPARAM *param);
+void fn_1_2950(u32 camBit, void *data);
+s32 fn_1_2EA8(u32 camBit);
+void fn_1_34D8(OMOBJMAN *objman, void *param);
 float fn_1_4D7C(float a, float b, float t);
 void fn_1_5250(HuVecF *a, HuVecF *b, float t, HuVecF *out);
 void fn_1_6948(OMOBJMAN *objman);
