@@ -40,9 +40,23 @@ typedef struct M768_WORK_s M768_WORK;
 struct M768_PLAYER_s {
     u8 unk0[0x4];
     s16 unk4; // 0x4
-    u8 unk6[0x8E];
+    s16 unk6; // 0x6
+    s16 unk8; // 0x8
+    s16 unkA; // 0xA
+    u8 unkC[0x4];
+    s16 unk10; // 0x10
+    u8 unk12[0xE];
+    s16 mdlId; // 0x20
+    u8 unk22[0x62];
+    float unk84; // 0x84
+    float unk88; // 0x88
+    u8 unk8C[0x2];
+    s16 motNo; // 0x8E
+    s32 unk90; // 0x90
     HuVecF pos; // 0x94
-    u8 unkA0[0x14];
+    u8 unkA0[0x4];
+    float rotY; // 0xA4
+    u8 unkA8[0xC];
     s32 unkB4; // 0xB4
     s32 unkB8; // 0xB8
     s32 unkBC; // 0xBC
@@ -62,7 +76,8 @@ struct M768_STAGESUB_s {
 
 struct M768_STAGE_s {
     M768_WORK* work; // 0x0
-    u8 unk4[0x4];
+    s16 unk4; // 0x4
+    u8 unk6[0x2];
     s32 unk8; // 0x8
     s16 mdlId0; // 0xC
     s16 mdlId1; // 0xE
@@ -85,7 +100,7 @@ struct M768_MODEL_s {
     s16 motId[10]; // 0x56
     u8 unk6A[0x2];
     HuVecF unk6C; // 0x6C
-    u8 unk78[0x4];
+    float unk78; // 0x78
     s16 mdlId3[2]; // 0x7C
     float unk80; // 0x80
     s32 unk84; // 0x84
@@ -120,7 +135,13 @@ struct M768_CAMERA_s {
 }; // M768_CAMERA size 0xA4
 
 struct M768_OBJECT_s {
-    u8 unk0[0x64];
+    u8 unk0[0x4];
+    s16 mode; // 0x4
+    u8 unk6[0x2];
+    s32 time; // 0x8
+    u8 unkC[0x36];
+    s16 mdlId; // 0x42
+    u8 unk44[0x20];
 }; // M768_OBJECT size 0x64
 
 struct M768_WORK_s {
@@ -145,7 +166,9 @@ struct M768_WORK_s {
     s32 unk2C0; // 0x2C0
     s32 unk2C4; // 0x2C4
     s32 unk2C8; // 0x2C8
-    u8 unk2CC[0x1C];
+    u8 unk2CC[0x14];
+    s32 unk2E0; // 0x2E0
+    u8 unk2E4[0x4];
 }; // M768_WORK size 0x2E8
 
 void fn_1_79C(M768_WORK *work, OMOBJMAN *objman);
@@ -192,5 +215,12 @@ void fn_1_3BE4(M768_CAMERA *camera, s32 time, float a, float b, float c);
 void fn_1_35DC(M768_CAMERA *camera, s32 cameraBit);
 void fn_1_3A38(M768_CAMERA *camera);
 void fn_1_3C10(M768_CAMERA *camera);
+s32 fn_1_82DC(M768_PLAYER *player, HuVecF *dir, float speed);
+extern HuVecF lbl_1_data_190[3];
+s32 fn_1_B954(M768_WORK *work);
+s32 fn_1_C140(M768_WORK *work);
+void fn_1_C83C(M768_WORK *work);
+void fn_1_CA2C(s16 cameraBit, HuVecF *pos, s32 type);
+s32 fn_1_744(s16 streamId);
 
 #endif
