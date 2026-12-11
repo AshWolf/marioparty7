@@ -2,6 +2,44 @@ Sections:
 	.text       type:code align:4
 	.ctors      type:rodata align:4
 	.dtors      type:rodata align:4
-	.rodata     type:rodata align:8
+	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m791dll/main.c:
+	.text       start:0x000000A0 end:0x000002CC
+	.rodata     start:0x00000000 end:0x00000020
+	.data       start:0x00000000 end:0x00000068
+	.bss        start:0x00000000 end:0x00000074
+
+REL/m791dll/sub1.c:
+	.text       start:0x000002CC end:0x00003A9C
+	.rodata     start:0x00000020 end:0x000000D0
+	.data       start:0x00000068 end:0x000001D8
+
+REL/m791dll/sub2.c:
+	.text       start:0x00003A9C end:0x00006D8C
+	.rodata     start:0x000000D0 end:0x00000100
+	.data       start:0x000001D8 end:0x00000248
+
+REL/m791dll/sub3.c:
+	.text       start:0x00006D8C end:0x000073BC
+	.rodata     start:0x00000100 end:0x00000120
+	.data       start:0x00000248 end:0x00000268
+
+REL/m791dll/sub4.c:
+	.text       start:0x000073BC end:0x00007C88
+	.rodata     start:0x00000120 end:0x00000158
+	.data       start:0x00000268 end:0x00000308
+
+REL/m791dll/sub5.c:
+	.text       start:0x00007C88 end:0x0000990C
+	.rodata     start:0x00000158 end:0x000001C8
+	.data       start:0x00000308 end:0x00000366
+
+REL/m791dll/runtime.c:
+	.text       start:0x0000990C end:0x0000A350
+	.rodata     start:0x000001C8 end:0x000001E0

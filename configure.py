@@ -735,6 +735,23 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m791dll",  # Minigame m791
+        objects=[
+            Object(NonMatching, "REL/m791dll/main.c"),
+            Object(NonMatching, "REL/m791dll/sub1.c"),
+            Object(NonMatching, "REL/m791dll/sub2.c"),
+            Object(NonMatching, "REL/m791dll/sub3.c"),
+            Object(NonMatching, "REL/m791dll/sub4.c"),
+            Object(NonMatching, "REL/m791dll/sub5.c"),
+            Object(
+                Matching,
+                "REL/m791dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
