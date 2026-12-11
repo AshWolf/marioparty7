@@ -60,7 +60,11 @@ typedef struct M762_UNK15C_s {
     s32 unk14;
     s32 unk18;
     s32 unk1C;
-    u8 unk20[0x48 - 0x20];
+    s32 stkX; // 0x20
+    s32 stkY; // 0x24
+    s32 btnDown; // 0x28
+    s32 btn; // 0x2C
+    u8 unk30[0x48 - 0x30];
 } M762_UNK15C; // size 0x48
 
 typedef struct M762_UNK64_s {
@@ -132,7 +136,10 @@ void fn_1_338C(void);
 void fn_1_39E4(M762_PLAYER *work, s32 no);
 void fn_1_4A1C(M762_PLAYER *work, s32 no);
 void fn_1_6348(s32 no);
-s32 fn_1_9258(s32 seNo, s16 mdlId, s16 camBit, s32 fxId, s32 no);
+void fn_1_9244(M762_UNK15C *com, s32 stkX, s32 stkY, s32 btnDown, s32 btn);
+s32 fn_1_9258(s32 seNo, s16 mdlId, s16 camNo, s32 seId, s32 no);
+s32 fn_1_92E8(s32 seNo, s16 mdlId, s16 camNo, s32 seId);
+void fn_1_9480(void);
 void fn_1_518C(void);
 void fn_1_51D8(void);
 s32 fn_1_51F8(HU3D_MODELID *mdlP);
@@ -1623,4 +1630,78 @@ void fn_1_60DC(void)
 
 void fn_1_6344(void)
 {
+}
+
+void fn_1_9244(M762_UNK15C *com, s32 stkX, s32 stkY, s32 btnDown, s32 btn)
+{
+    com->stkX = stkX;
+    com->stkY = stkY;
+    com->btnDown = btnDown;
+    com->btn = btn;
+}
+
+s32 fn_1_9258(s32 seNo, s16 mdlId, s16 camNo, s32 seId, s32 no)
+{
+    s32 id;
+    s16 pan;
+
+    pan = (no == 0) ? 0x38 : 0x48;
+    if (seNo == -1) {
+        id = seId;
+    }
+    else {
+        id = HuAudFXPlay(seNo);
+    }
+    HuAudFXPanning(id, pan);
+    return id;
+}
+
+s32 fn_1_92E8(s32 seNo, s16 mdlId, s16 camNo, s32 seId)
+{
+    HuVecF pos;
+    HuVecF pos2d;
+    float scale;
+    float y;
+    s32 id;
+    s32 volMin = 104;
+    s16 vol;
+    s32 volMax = 127;
+
+    scale = 480.0f / (volMax - volMin);
+    pos = Hu3DData[mdlId].pos;
+    Hu3D3Dto2D(&pos, camNo, &pos2d);
+    if (pos2d.x < 0.0f || pos2d.x > 576.0f) {
+        return -1;
+    }
+    if (pos2d.y < 0.0f || pos2d.y > 480.0f) {
+        return -1;
+    }
+    y = pos2d.y;
+    vol = volMin + (s32)(y / scale);
+    if (seNo == -1) {
+        id = seId;
+    }
+    else {
+        id = HuAudFXPlay(seNo);
+    }
+    HuAudFXVolSet(id, vol);
+    return id;
+}
+
+void fn_1_9480(void)
+{
+    s32 i;
+    s32 motNo;
+
+    for (i = 0; i < 3; i++) {
+        if (lbl_1_bss_64[i].unk24 == 0) {
+            motNo = frandmod(3);
+            Hu3DMotionShiftSet(lbl_1_bss_64[i].mdlId, lbl_1_bss_64[i].motId[motNo], 0.0f, 8.0f, 0x40000001);
+            lbl_1_bss_64[i].unk24 = (motNo == 0) ? 52 : (motNo == 1) ? 52 : 32;
+        }
+        else {
+            lbl_1_bss_64[i].unk24--;
+        }
+    }
+    HuPrcVSleep();
 }
