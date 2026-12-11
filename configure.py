@@ -805,6 +805,19 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m734dll",  # Minigame m734
+        objects=[
+            Object(Matching, "REL/m734dll/main.c"),
+            Object(NonMatching, "REL/m734dll/game.c"),
+            Object(
+                Matching,
+                "REL/m734dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
