@@ -139,6 +139,13 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - An empty sequence hook that still calls the check: `if (fn() != 0) { return; }`
   gives `cmpwi; bne` (an empty `if (fn() == 0) {}` gives cntlzw instead).
 
+- **Shared camera/light/sound library ("b.c")**: m738's 0x1108-0x6C14 (72 functions:
+  light, fog, camera views and fit, shadow, model/motion cache, SE pan/volume, angle and
+  segment-distance helpers) appears in m742, m770, m706, m769, m771, m772, m773, m774. Spot
+  it by function-size signature in the auto asm (first sizes 48,1,1,66,22,25,45,10,26,26
+  instructions). m773 has 73 (two extra small ones). Port src/REL/m738Dll/b.c rather than
+  rewriting; check each REL's constants and extras.
+
 ## C++ RELs (skipped for now)
 
 - RELs whose .data has "Sequence Manager Example ObjectSetup" are C++: `new` through a
@@ -541,6 +548,26 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - (m773) An inlined finder whose result is parked on the stack, with each later loop in fresh
   registers: put each loop's work/item/i in its own `{ }` block.
 - tools/casmc.sh now keeps body stack loads (old grep hid `lwz rX,0x2c(r1)` lines).
+
+- Params used only once stay in their stack slot (`stw r5,0x8(r1)` / `stfs f1,0x8(r1)`
+  then reloaded); params used twice or more are moved to saved registers. Not a bug to fix.
+- An inlined helper called with `&local` keeps that local in a register (the inliner
+  substitutes it); `&arr[i]` stays on the stack. A dead branch inside an inline (constant
+  flag) still reserves its temps' FPRs, so unused saved f-regs hint at inlined calls.
+- Non-static `inline` functions are emitted only if a call comes before the definition.
+  When the target has the function out-of-line AND inlined later, define it normally and
+  add a `static inline` copy (`fn_i`) for the later callers (tools/inline_dup.py does it).
+- Odd float constants: 0x3C23D70B is `0.1f * 0.1f` (folded), and double 0x3FB99999A0000000
+  is `0.1f` promoted (e.g. `fabs(x) < 0.1f`).
+- A clamp that evaluates the inner min twice is `MAX(MIN(x, 1.0f), 0.0f)` with macros
+  `MIN(a,b) ((b) < (a) ? (b) : (a))`, `MAX(a,b) ((b) > (a) ? (b) : (a))`.
+- `x / 2.0f` loads x before the constant; `x * 0.5f` (either order) loads the constant
+  first. Stack: the first-declared aggregate gets the highest address.
+- tools/fdiff.py does not rebuild: run fchk.py first or you diff a stale .o. casm.py can
+  fold `la r4,sym` + `lwz r3,0(r4)` into `lwz r3, sym` (it is a copy from sym): check the
+  raw .s when an access looks odd.
+- Swapped saved-GPR pairs that no declaration order fixes (permute.py found nothing in m738
+  fn_1_6948) come from use counts; leave them after a few tries.
 
 ## Optimized files (-O4,p)
 

@@ -2,6 +2,8 @@
 #include "REL/m738Dll.h"
 #include "game/audio.h"
 #include "game/hsfex.h"
+#include "game/gamework.h"
+#include "game/charman.h"
 
 double tan(double x);
 
@@ -423,7 +425,18 @@ void fn_1_2314(u32 camBit, HuVecF *dir, HuVecF *target, float fov, float dist)
     Hu3DShadowMultiTPLvlSet(0.4f, camBit);
 }
 
-inline s32 fn_1_24C0(u32 bit)
+s32 fn_1_24C0(u32 bit)
+{
+    s32 i;
+    for (i = 0; i < 16; i++, bit >>= 1) {
+        if (bit & 1) {
+            return i;
+        }
+    }
+    return 0;
+}
+
+static inline s32 fn_1_24C0_i(u32 bit)
 {
     s32 i;
     for (i = 0; i < 16; i++, bit >>= 1) {
@@ -804,7 +817,7 @@ inline s32 fn_1_38B8(u32 camBit, HuVecF *pos)
     HuVecF pos2d;
     float x;
     work = lbl_1_bss_354->data;
-    cam = &work->cam[fn_1_24C0(camBit)];
+    cam = &work->cam[fn_1_24C0_i(camBit)];
     Hu3D3Dto2D(pos, camBit, &pos2d);
     x = pos2d.x / 576.0f;
     x = (0.9f * cam->vpX) + (x * (0.9f * cam->vpW));
@@ -831,7 +844,7 @@ inline s32 fn_1_3AD8(u32 camBit, HuVecF *pos)
     if (lbl_1_bss_350 != NULL) {
         work = lbl_1_bss_350->data;
         camWork = lbl_1_bss_354->data;
-        cam = &camWork->cam[fn_1_24C0(camBit)];
+        cam = &camWork->cam[fn_1_24C0_i(camBit)];
         for (param = work->param; param->bit != 0; param++) {
             if (param->bit & camBit) {
                 MTXLookAt(mtx, &cam->pos, &cam->up, &cam->target);
@@ -972,7 +985,26 @@ void fn_1_4A88(void)
     }
 }
 
-inline s32 fn_1_4AE0(s32 dataNum)
+s32 fn_1_4AE0(s32 dataNum)
+{
+    s32 i;
+    s32 id;
+    if (dataNum != -1) {
+        for (i = 0; i < 80; i++) {
+            id = lbl_1_bss_210[i];
+            if (dataNum == id) {
+                return i;
+            }
+            if (id == -1) {
+                lbl_1_bss_210[i] = dataNum;
+                return i;
+            }
+        }
+    }
+    return -1;
+}
+
+static inline s32 fn_1_4AE0_i(s32 dataNum)
 {
     s32 i;
     s32 id;
@@ -995,7 +1027,7 @@ s32 fn_1_4B64(s32 dataNum)
 {
     s32 idx;
     s32 mdlId;
-    idx = fn_1_4AE0(dataNum);
+    idx = fn_1_4AE0_i(dataNum);
     if (idx >= 0) {
         mdlId = lbl_1_bss_D0[idx];
         if (mdlId == -1) {
@@ -1014,7 +1046,7 @@ s32 fn_1_4C6C(s32 mdlId, s32 dataNum)
 {
     s32 idx;
     s32 motId;
-    idx = fn_1_4AE0(dataNum);
+    idx = fn_1_4AE0_i(dataNum);
     if (idx >= 0) {
         motId = lbl_1_bss_D0[idx];
         if (motId == -1) {
@@ -1046,3 +1078,321 @@ float fn_1_4D7C(float a, float b, float t)
     return d;
 }
 
+
+float fn_1_4E98(float a, float b)
+{
+    float d;
+    d = fmodf(b - a, 360);
+    if (d < 0.0f) {
+        d += 360.0f;
+    }
+    if (d > 180.0f) {
+        d -= 360.0f;
+    }
+    return d;
+}
+
+float fn_1_4F4C(HuVecF *a, HuVecF *b)
+{
+    float dx;
+    float dz;
+    dx = b->x - a->x;
+    dz = b->z - a->z;
+    return 180.0 * (atan2(dx, dz) / M_PI);
+}
+
+static inline float fn_1_4F4C_i(HuVecF *a, HuVecF *b)
+{
+    float dx;
+    float dz;
+    dx = b->x - a->x;
+    dz = b->z - a->z;
+    return 180.0 * (atan2(dx, dz) / M_PI);
+}
+
+float fn_1_4FE8(HuVecF *a, HuVecF *b)
+{
+    float angle;
+    angle = fn_1_4F4C_i(a, b);
+    if (angle < 0.0f) {
+        angle += 360.0f;
+    }
+    return angle;
+}
+
+float fn_1_50E4(HuVecF *a, HuVecF *b)
+{
+    float dx;
+    float dz;
+    dx = b->x - a->x;
+    dz = b->z - a->z;
+    return sqrtf(dx * dx + dz * dz);
+}
+
+void fn_1_5250(HuVecF *a, HuVecF *b, float t, HuVecF *out)
+{
+    out->x = a->x + t * (b->x - a->x);
+    out->y = a->y + t * (b->y - a->y);
+    out->z = a->z + t * (b->z - a->z);
+}
+
+extern int __float_nan[];
+extern int __float_huge[];
+
+static inline double M738Sqrt(double x)
+{
+    if (x > 0.0) {
+        double guess = __frsqrte(x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        return x * guess;
+    }
+    else if (x == 0) {
+        return 0;
+    }
+    else if (x) {
+        return *(float *)__float_nan;
+    }
+    return *(float *)__float_huge;
+}
+
+s32 fn_1_52A8(HuVecF *start, HuVecF *end, float grav, float vy, HuVecF *vel)
+{
+    float dist;
+    float h;
+    float dy;
+    float speed;
+    dy = end->y - start->y;
+    if (dy > 0.0) {
+        h = 2.0 * grav * dy;
+        if (vy < h) {
+            vy = h;
+        }
+    }
+    vel->x = end->x - start->x;
+    vel->y = vy;
+    vel->z = end->z - start->z;
+    dist = PSVECMag(vel);
+    if (0.0 == dist) {
+        if (0.0 == dy) {
+            vel->y = 0.0f;
+        }
+        return 1;
+    }
+    h = 2.0 * (dist - dy);
+    if (h <= 0.0) {
+        return 1;
+    }
+    speed = M738Sqrt(grav * (dist * dist) / h);
+    PSVECScale(vel, vel, speed / dist);
+    vel->y = speed;
+    return dist / speed;
+}
+
+#define M738_MIN(a, b) (((b) < (a)) ? (b) : (a))
+#define M738_MAX(a, b) (((b) > (a)) ? (b) : (a))
+#define M738_CLAMP01(x) M738_MAX(M738_MIN(x, 1.0f), 0.0f)
+
+s32 fn_1_5614(HuVecF *p0, HuVecF *p1, HuVecF *q0, HuVecF *q1, HuVecF *out0, HuVecF *out1);
+void fn_1_5AEC(HuVecF *p0, HuVecF *p1, HuVecF *d0, HuVecF *q0, HuVecF *q1, HuVecF *d1, HuVecF *out0, HuVecF *out1);
+void fn_1_5FFC(HuVecF *p0, HuVecF *d0, HuVecF *q0, HuVecF *d1, float s, float u, HuVecF *out0, HuVecF *out1);
+
+void fn_1_5948(HuVecF *p, HuVecF *d, HuVecF *q, s32 noClamp, HuVecF *out, float *t);
+
+s32 fn_1_5614(HuVecF *p0, HuVecF *p1, HuVecF *q0, HuVecF *q1, HuVecF *out0, HuVecF *out1)
+{
+    HuVecF d0;
+    HuVecF d1;
+    HuVecF r;
+    float t;
+    float s;
+    float sq0;
+    float a;
+    float u;
+    float sq1;
+    float denom;
+    float b;
+    float c;
+    t = 0.0f;
+    PSVECSubtract(p1, p0, &d0);
+    PSVECSubtract(q1, q0, &d1);
+    sq0 = PSVECSquareMag(&d0);
+    sq1 = PSVECSquareMag(&d1);
+    if (sq0 < (0.1f * 0.1f)) {
+        *out0 = *p0;
+        fn_1_5948(q0, &d1, p0, 0, out1, &t);
+    }
+    else if (sq1 < (0.1f * 0.1f)) {
+        *out1 = *q0;
+        fn_1_5948(p0, &d0, q0, 0, out0, &t);
+    }
+    else {
+        PSVECSubtract(q0, p0, &r);
+        a = -PSVECDotProduct(&d0, &d1);
+        denom = sq0 * sq1 - a * a;
+        if (fabs(denom) < 0.1f) {
+            fn_1_5AEC(p0, p1, &d0, q0, q1, &d1, out0, out1);
+        }
+        else {
+            b = PSVECDotProduct(&d0, &r);
+            c = -PSVECDotProduct(&d1, &r);
+            s = (sq0 * c - b * a) / denom;
+            u = (b - a * s) / sq0;
+            PSVECScale(&d0, out0, u);
+            PSVECAdd(out0, p0, out0);
+            PSVECScale(&d1, out1, s);
+            PSVECAdd(out1, q0, out1);
+            if (u < 0.0f || u > 1.0f || s < 0.0f || s > 1.0f) {
+                fn_1_5FFC(p0, &d0, q0, &d1, u, s, out0, out1);
+            }
+        }
+    }
+    return PSVECSquareDistance(out0, out1) < (0.1f * 0.1f);
+}
+
+inline void fn_1_5948(HuVecF *p, HuVecF *d, HuVecF *q, s32 noClamp, HuVecF *out, float *t)
+{
+    float sq;
+    HuVecF v;
+    sq = PSVECSquareMag(d);
+    if (sq < (0.1f * 0.1f)) {
+        *out = *p;
+        return;
+    }
+    PSVECSubtract(q, p, &v);
+    *t = PSVECDotProduct(d, &v) / sq;
+    if (noClamp == 0) {
+        *t = M738_CLAMP01(*t);
+    }
+    PSVECScale(d, out, *t);
+    PSVECAdd(out, p, out);
+}
+
+void fn_1_5AEC(HuVecF *p0, HuVecF *p1, HuVecF *d0, HuVecF *q0, HuVecF *q1, HuVecF *d1, HuVecF *out0, HuVecF *out1)
+{
+    HuVecF v;
+    float s[2];
+    float t;
+    fn_1_5948(p0, d0, q0, 1, out0, &s[0]);
+    fn_1_5948(p0, d0, q1, 1, &v, &s[1]);
+    if (s[0] < 0.0f && s[1] < 0.0f) {
+        *out0 = *p0;
+        if (s[0] < s[1]) {
+            *out1 = *q1;
+        }
+        else {
+            *out1 = *q0;
+        }
+    }
+    else if (s[0] > 1.0f && s[1] > 1.0f) {
+        *out0 = *p1;
+        if (s[0] < s[1]) {
+            *out1 = *q0;
+        }
+        else {
+            *out1 = *q1;
+        }
+    }
+    else {
+        t = 0.5f * (M738_CLAMP01(s[0]) + M738_CLAMP01(s[1]));
+        PSVECScale(d0, out0, t);
+        PSVECAdd(out0, p0, out0);
+        fn_1_5948(q0, d1, out0, 1, out1, &t);
+    }
+}
+
+void fn_1_5FFC(HuVecF *p0, HuVecF *d0, HuVecF *q0, HuVecF *d1, float s, float u, HuVecF *out0, HuVecF *out1)
+{
+    if ((s < 0.0f || s > 1.0f) && (u < 0.0f || u > 1.0f)) {
+        s = M738_CLAMP01(s);
+        PSVECScale(d0, out0, s);
+        PSVECAdd(out0, p0, out0);
+        fn_1_5948(q0, d1, out0, 1, out1, &u);
+        if (u < 0.0f || u > 1.0f) {
+            u = M738_CLAMP01(u);
+            PSVECScale(d1, out1, u);
+            PSVECAdd(out1, q0, out1);
+            fn_1_5948(p0, d0, out1, 0, out0, &s);
+            fn_1_5948(q0, d1, out0, 0, out1, &u);
+        }
+    }
+    else if (s < 0.0f || s > 1.0f) {
+        s = M738_CLAMP01(s);
+        PSVECScale(d0, out0, s);
+        PSVECAdd(out0, p0, out0);
+        fn_1_5948(q0, d1, out0, 0, out1, &u);
+    }
+    else if (u < 0.0f || u > 1.0f) {
+        u = M738_CLAMP01(u);
+        PSVECScale(d1, out1, u);
+        PSVECAdd(out1, q0, out1);
+        fn_1_5948(p0, d0, out1, 0, out0, &s);
+    }
+}
+
+extern OMOBJ *lbl_1_bss_42C;
+extern OMOBJ *lbl_1_bss_40C[8];
+void fn_1_6C14(OMOBJ *obj);
+void fn_1_6C64(OMOBJ *obj);
+void fn_1_6E58(OMOBJ *obj);
+
+void fn_1_6948(OMOBJMAN *objman)
+{
+    s32 i;
+    s32 idx;
+    s32 team;
+    OMOBJ *obj;
+    s32 changed;
+    s32 teamTbl[8];
+    s32 noTbl[8];
+    s32 order[8];
+    s32 teamMax[2];
+    s32 num = fn_1_EFC();
+    s32 cnt[2] = { 0, 0 };
+    s32 teamIdx[2];
+    changed = 0;
+    for (i = 0; i < 8; i++) {
+        lbl_1_bss_40C[i] = NULL;
+    }
+    lbl_1_bss_42C = omAddObjEx(objman, 14, 0, 0, -1, fn_1_6C64);
+    fn_1_6C14(lbl_1_bss_42C);
+    teamMax[0] = fn_1_F0C(0);
+    teamMax[1] = fn_1_F0C(1);
+    teamIdx[0] = 0;
+    teamIdx[1] = teamMax[0];
+    for (i = 0; i < 8; i++) {
+        team = GwPlayerConf[i].grpNo;
+        teamTbl[i] = team;
+        if (team < 2 && cnt[team] < teamMax[team]) {
+            cnt[team]++;
+            idx = teamIdx[team]++;
+            order[i] = idx;
+            noTbl[idx] = i;
+        }
+    }
+    if (cnt[0] != teamMax[0] || cnt[1] != teamMax[1]) {
+        changed = 1;
+    }
+    if (changed) {
+        for (i = 0; i < num; i++) {
+            noTbl[i] = i;
+            teamTbl[i] = (i < teamMax[0]) ? 0 : 1;
+            order[i] = i;
+        }
+    }
+    omMakeGroupEx(objman, 0, num);
+    for (i = 0; i < num; i++) {
+        obj = lbl_1_bss_40C[i] = omAddObjEx(objman, 10, 1, 4, 0, fn_1_6E58);
+        obj->work[0] = idx = noTbl[i];
+        obj->work[1] = team = teamTbl[idx];
+        obj->work[2] = order[idx];
+        fn_1_10DC(i, team, GwPlayerConf[idx].charNo);
+    }
+}
+
+void fn_1_6BF0(void)
+{
+    CharModelKill(-1);
+}
