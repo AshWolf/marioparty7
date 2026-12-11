@@ -350,6 +350,17 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   `add r0, r0, rX` operand order for `tbl[grp * 2 + side]` (m707 fn_1_79C).
 - Bitfields are MSB first: `extrwi rD, rS, n, b` reads bits starting at 32-b-n.
 
+- Fragment workspace: `tools/fragbuild.sh <Rel> <dir>` builds include/REL/<Rel>.h from
+  `<dir>/hinc.c` + structgen(`spec.txt`) + `hdecl.h`, and src/REL/<Rel>/<f>.c from
+  `head_<f>.c` + `fn_<f>/*`; `tools/casmc.sh <Rel> <file> fn...` prints asm without
+  prologue/epilogue/spills. Keep the workspace outside the repo.
+- (m729 com.c, `-inline auto`) Inlined helpers that return a flag (any-bit-set over a
+  list) leave the caller comparing a register nobody wrote (`cmpwi r29,1` with r29 never
+  set) and the real result parked on the stack. MWCC does this by itself: write plain
+  `a = helper(); b = helper2(); if (a == 1 && b == 0)` and reuse the same two variables
+  for later results (`a = fn_1_C1AC(...)`), and it matches.
+- A callee that opens with `stw r4,0x8(r1); lwz r3,0x8(r1)` takes a struct by value
+  (`HuVecF pos`), and callers copy the struct into a stack temp first.
 - `-inline auto` files (m715, m780): a static inline helper with by-value `HuVecF` params
   explains a temp built at one stack slot and word-copied to another (`lwz/stw` x3) before
   per-field use. A pointer kept in a saved register only to be passed (`addi r28,r1,X;

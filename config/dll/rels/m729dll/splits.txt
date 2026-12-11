@@ -2,6 +2,23 @@ Sections:
 	.text       type:code align:4
 	.ctors      type:rodata align:4
 	.dtors      type:rodata align:4
-	.rodata     type:rodata align:8
+	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m729dll/main.c:
+	.text       start:0x000000A0 end:0x00009328
+	.rodata     start:0x00000000 end:0x00000410
+	.data       start:0x00000000 end:0x0000022F
+	.bss        start:0x00000000 end:0x00000A78
+
+REL/m729dll/com.c:
+	.text       start:0x00009328 end:0x0000DDB0
+	.rodata     start:0x00000410 end:0x00000518
+
+REL/m729dll/runtime.c:
+	.text       start:0x0000DDB0 end:0x0000E7F4
+	.rodata     start:0x00000518 end:0x00000530
