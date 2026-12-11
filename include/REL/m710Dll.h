@@ -15,6 +15,7 @@
 #include "game/process.h"
 #include "game/sprite.h"
 #include "game/mg/seqman.h"
+#include "game/mg/score.h"
 
 typedef struct M710_PARTICLE_s {
     HU3D_MODELID mdlId;
@@ -32,13 +33,28 @@ typedef struct M710_PLAYER_s {
     s32 charNo;
     u8 unk8[0x20];
     HuVecF pos;
-    u8 unk34[0x88];
+    u8 unk34[0x18];
+    HuVecF unk4C;
+    u8 unk58[0x2A];
+    HU3D_MODELID unk82;
+    HU3D_MODELID unk84;
+    s16 unk86;
+    s32 score;
+    s32 unk8C;
+    MGSCORE *scoreP;
+    u8 unk94[0x28];
     s32 unkBC;
+    s32 mode;
 } M710_PLAYER;
 
 typedef struct M710_GAME_s {
     s32 mode;
 } M710_GAME;
+
+typedef struct M710_HOOKDATA_s {
+    HuVecF pos[10];
+    float dist[10][10];
+} M710_HOOKDATA;
 
 typedef struct M710_SE_s {
     s32 num;
@@ -57,15 +73,18 @@ extern OMOBJ *lbl_1_bss_9C8;
 extern s32 lbl_1_bss_58;
 extern s32 lbl_1_bss_4;
 extern HuVecF lbl_1_data_3BC;
+extern OMOBJ *lbl_1_bss_A54;
+extern s16 lbl_1_bss_9D8;
+extern M710_HOOKDATA lbl_1_data_5A8;
+extern s16 lbl_1_data_7B0;
+extern HuVecF lbl_1_bss_9DC[10];
 
-static inline void M710SeAdd(M710_SE *se, float x, float z)
-{
-    if (se->num < 3) {
-        se->x[se->num] = x;
-        se->z[se->num] = z;
-        se->num++;
+#define M710SeAdd(se, posX, posZ)               \
+    if ((se)->num < 3) {                          \
+        (se)->x[(se)->num] = (posX);              \
+        (se)->z[(se)->num] = (posZ);              \
+        (se)->num++;                              \
     }
-}
 
 void fn_1_601C(void);
 void fn_1_61FC(void);
@@ -76,6 +95,9 @@ void fn_1_6634(OMOBJ *obj);
 void fn_1_681C(OMOBJ *obj);
 void fn_1_6E4C(void);
 void fn_1_6EBC(OMOBJ *obj);
+void fn_1_72FC(OMOBJ *obj);
+void fn_1_7544(OMOBJ *obj);
+void fn_1_7F08(void);
 void fn_1_7108(OMOBJ *obj);
 void fn_1_728C(void);
 
