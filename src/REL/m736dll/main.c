@@ -2,14 +2,34 @@
 
 typedef struct M736_PLAYER_s {
     MGPLAYER *player; // 0x00
-    u8 unk4[0x1C - 0x4];
+    u8 unk4[0x10 - 0x4];
+    HuVecF pos; // 0x10
     s16 unk1C; // 0x1C
     s16 no; // 0x1E
-    u8 unk20[2];
+    s16 slot; // 0x20
     s16 grpNo; // 0x22
-    u8 unk24[0x62 - 0x24];
+    s16 charNo; // 0x24
+    s16 padNo; // 0x26
+    s32 motNo; // 0x28
+    s16 unk2C; // 0x2C
+    s16 unk2E; // 0x2E
+    s32 time; // 0x30
+    float speed; // 0x34
+    u8 unk38[4];
+    s32 unk3C; // 0x3C
+    u8 unk40[0x4C - 0x40];
+    float unk4C; // 0x4C
+    u8 unk50[4];
+    float unk54; // 0x54
+    s16 type; // 0x58
+    s16 comDif; // 0x5A
+    s16 unk5C; // 0x5C
+    s16 unk5E; // 0x5E
+    s16 unk60; // 0x60
     s16 unk62; // 0x62
-    u8 unk64[0x7C - 0x64];
+    s16 unk64; // 0x64
+    u8 unk66[0x78 - 0x66];
+    float unk78; // 0x78
 } M736_PLAYER; // size 0x7C
 
 typedef struct M736_ROCKET_s {
@@ -21,17 +41,11 @@ typedef struct M736_ROCKET_s {
 } M736_ROCKET; // size 0x1FC
 
 typedef struct M736_STAGE_s {
-    struct M736_STAGEOBJ_s *unk0; // 0x00
-    u8 unk4[0xC - 0x4];
+    OMOBJ *mdlObj; // 0x00
+    s16 mdlId; // 0x04
+    s16 motId[2]; // 0x06
+    s16 time; // 0x0A
 } M736_STAGE; // size 0xC
-
-typedef struct M736_STAGEOBJ_s {
-    u8 unk0[0x40];
-    struct {
-        u8 unk0[4];
-        s16 mdlId; // 0x04
-    } *unk40; // 0x40
-} M736_STAGEOBJ;
 
 void fn_1_2CC(void);
 void fn_1_6C8(OMOBJ *obj);
@@ -50,6 +64,8 @@ void fn_1_27A8(OMOBJ *obj);
 void fn_1_2838(OMOBJ *obj);
 void fn_1_2604(OMOBJ *obj);
 void fn_1_2CA0(OMOBJ *obj);
+void fn_1_316C(OMOBJ *obj);
+void fn_1_363C(OMOBJ *obj);
 void fn_1_52F8(OMOBJ *obj);
 void fn_1_9558(void);
 
@@ -64,6 +80,8 @@ extern HuVecF lbl_1_data_1A24[2];
 extern HuVecF lbl_1_data_1A3C[4];
 extern HuVecF lbl_1_data_1A6C[4];
 extern HuVecF lbl_1_data_1A9C[4];
+extern s16 lbl_1_data_1ACC[4];
+extern unsigned int lbl_1_data_1AD4[6];
 
 M736_STAGE *lbl_1_bss_50;
 s16 lbl_1_bss_4C;
@@ -74,8 +92,10 @@ s32 lbl_1_bss_2C;
 s16 lbl_1_bss_28;
 s32 lbl_1_bss_24;
 s16 lbl_1_bss_20;
-s32 lbl_1_bss_18[2];
-s32 lbl_1_bss_10[2];
+s32 lbl_1_bss_1C;
+float lbl_1_bss_18;
+s32 lbl_1_bss_14;
+s32 lbl_1_bss_10;
 MGTIMER *lbl_1_bss_C;
 MGTIMER *lbl_1_bss_8;
 OMOBJMAN *lbl_1_bss_4;
@@ -118,6 +138,12 @@ void ObjectSetup(void)
     }
     HuPrcChildCreate(fn_1_2CC, 100, 0x3000, 0, lbl_1_bss_4);
 }
+
+static const s8 lbl_1_rodata_54[16] = { 0, 0, 0, 0, -1, 15, 20, 16, -105, -1, 0, -10, 12, -4, -28, 5 };
+static const s32 lbl_1_rodata_64[4] = { 60, 42, 34, 16 };
+static const s32 lbl_1_rodata_74[4] = { 80, 60, 40, 10 };
+static const s32 lbl_1_rodata_84[6] = { DATA_MAKE_NUM(0x72, 0x00), DATA_MAKE_NUM(0x72, 0x02), DATA_MAKE_NUM(0x72, 0x09), DATA_MAKE_NUM(0x72, 0x0B), DATA_MAKE_NUM(0x72, 0x0A), DATA_MAKE_NUM(0x72, 0x03) };
+static const s32 lbl_1_rodata_9C[5] = { DATA_MAKE_NUM(0x72, 0x05), DATA_MAKE_NUM(0x72, 0x04), DATA_MAKE_NUM(0x72, 0x08), DATA_MAKE_NUM(0x72, 0x07), DATA_MAKE_NUM(0x72, 0x06) };
 
 void fn_1_2CC(void)
 {
@@ -307,7 +333,7 @@ void fn_1_964(OMOBJ *obj)
                 }
                 if (MgTimerValueGet(lbl_1_bss_8) < lbl_1_data_30) {
                     if ((GwPlayerConf[lbl_1_bss_44[lbl_1_bss_28]->playerNo[0]].type == 0 || GwPlayerConf[lbl_1_bss_44[lbl_1_bss_28]->playerNo[1]].type == 0) && !_CheckFlag(0x10010)) {
-                        lbl_1_bss_10[0] = 1;
+                        lbl_1_bss_10 = 1;
                         lbl_1_data_30 = MgTimerValueGet(lbl_1_bss_8);
                         MgSeqRecordSet(lbl_1_data_30);
                     }
@@ -349,7 +375,7 @@ void fn_1_E58(OMOBJ *obj)
     M736_MAIN *work = obj->data;
 
     work->time++;
-    if (work->time > 60 && lbl_1_bss_10[0]) {
+    if (work->time > 60 && lbl_1_bss_10) {
         MgTimerRecordSet(lbl_1_bss_8, -1);
     }
     work->time == (s16)60;
@@ -358,7 +384,7 @@ void fn_1_E58(OMOBJ *obj)
             if (MgSeqFrameNoGet() == 60) {
                 MgSeqModeNext();
             }
-        } else if (lbl_1_bss_10[0]) {
+        } else if (lbl_1_bss_10) {
             if (MgSeqFrameNoGet() == 270) {
                 MgSeqModeNext();
             }
@@ -443,7 +469,7 @@ void fn_1_1350(M736_CAMERA *cam, HuVecF target1, HuVecF target2, HuVecF ofs, flo
     cam->pos[0].y = cam->target[0].y + ofs.y;
     cam->pos[0].z = cam->target[0].z + ofs.z;
     Hu3DCameraPosSetV(1, &cam->pos[0], &lbl_1_data_1A18, &cam->target[0]);
-    Hu3DModelPosGet(lbl_1_bss_50->unk0->unk40->mdlId, &mdlPos);
+    Hu3DModelPosGet(lbl_1_bss_50->mdlObj->mdlId[2], &mdlPos);
     up.x = 0.0f;
     up.y = 1.0f;
     up.z = 0.0f;
@@ -657,4 +683,188 @@ void fn_1_215C(OMOBJ *obj)
 void fn_1_25DC(void)
 {
     MgActorColMapMaskSet(0, 7);
+}
+
+void fn_1_2604(OMOBJ *obj)
+{
+    M736_STAGE *work = obj->data;
+    s32 i;
+    s32 num;
+    HU3D_MODELID mdlList[100];
+
+    frandom(OSGetTick());
+    work->mdlObj = omAddObjEx(lbl_1_bss_4, 0x7FDA, 6, 0, -1, NULL);
+    for (i = 0; i < 6; i++) {
+        work->mdlObj->mdlId[i] = Hu3DModelCreateData(lbl_1_rodata_84[i]);
+    }
+    Hu3DModelShadowMapSet(work->mdlObj->mdlId[0]);
+    Hu3DModelAttrSet(work->mdlObj->mdlId[5], HU3D_ATTR_DISPOFF);
+    Hu3DModelLayerSet(work->mdlObj->mdlId[3], 1);
+    work->motId[0] = Hu3DJointMotion(work->mdlObj->mdlId[2], HuDataSelHeapReadNum(DATA_MAKE_NUM(0x72, 0x0C), HU_MEMNUM_OVL, HEAP_MODEL));
+    work->motId[1] = Hu3DJointMotion(work->mdlObj->mdlId[2], HuDataSelHeapReadNum(DATA_MAKE_NUM(0x72, 0x0D), HU_MEMNUM_OVL, HEAP_MODEL));
+    num = 0;
+    mdlList[num++] = work->mdlObj->mdlId[5];
+    MgActorColMapInit(mdlList, num, 4);
+    MgActorColMapMaskSet(0, 7);
+    work->time = 0;
+    fn_1_140(obj, fn_1_27A8);
+}
+
+void fn_1_27A8(OMOBJ *obj)
+{
+    M736_STAGE *work = obj->data;
+
+    MgSeqModeGet() == 5;
+    MgSeqModeGet() == 6;
+    if (MgSeqModeGet() == 7) {
+        work->time = 0;
+        fn_1_140(obj, fn_1_2838);
+    } else {
+        work->time++;
+    }
+}
+
+void fn_1_2838(OMOBJ *obj)
+{
+    M736_STAGE *work = obj->data;
+    HU3D_MODELID mdlId;
+    HuVecF pos;
+
+    work->time++;
+    if (work->time == 60 && lbl_1_bss_28 != -1) {
+        if (lbl_1_bss_10) {
+            GWMgRecordSet(5, lbl_1_data_30);
+        }
+        Hu3DMotionSet(work->mdlObj->mdlId[2], work->motId[0]);
+        Hu3DModelShadowSet(work->mdlObj->mdlId[2]);
+        Hu3DModelAttrSet(work->mdlObj->mdlId[3], HU3D_ATTR_DISPOFF);
+        mdlId = Hu3DModelCreateData(lbl_1_rodata_9C[2]);
+        Hu3DModelShadowMapSet(mdlId);
+        work->mdlId = Hu3DModelCreateData(lbl_1_rodata_9C[lbl_1_bss_28 + 3]);
+        HuAudFXPlayVolPan(0x60B, 127, 64);
+    }
+    if (work->time >= 60 && lbl_1_bss_28 != -1) {
+        if (Hu3DMotionEndCheck(work->mdlObj->mdlId[2])) {
+            lbl_1_bss_20++;
+            Hu3DMotionSet(work->mdlObj->mdlId[2], work->motId[1]);
+            Hu3DMotionTimeSet(work->mdlObj->mdlId[2], 0.0f);
+        }
+        Hu3DModelObjPosGet(work->mdlObj->mdlId[2], "mg736_rocket_move-null1", &pos);
+        Hu3DModelPosSetV(work->mdlId, &pos);
+    }
+    if ((MgSeqModeGet() == 8 && MgSeqFrameNoGet() >= 60) || MgSeqModeGet() > 8) {
+        Hu3DModelPosGet(work->mdlObj->mdlId[2], &pos);
+        pos.y += 2.0f * lbl_1_bss_18;
+        Hu3DModelPosSetV(work->mdlObj->mdlId[2], &pos);
+        Hu3DModelPosGet(work->mdlObj->mdlId[4], &pos);
+        pos.y += 2.0f * lbl_1_bss_18;
+        Hu3DModelPosSetV(work->mdlObj->mdlId[4], &pos);
+        lbl_1_bss_18 += 0.03f;
+        Hu3DModelObjPosGet(work->mdlObj->mdlId[2], "mg736_rocket_move-null1", &pos);
+        Hu3DModelPosSetV(work->mdlId, &pos);
+    }
+}
+
+#pragma push
+#pragma auto_inline on
+void fn_1_2B30(M736_PLAYER *player, s32 motNo, float shift, u32 attr)
+{
+    if (player->motNo != motNo) {
+        player->motNo = motNo;
+        CharMotionShiftSet(player->charNo, player->player->omObj->mtnId[motNo], 0.0f, shift, attr);
+    }
+}
+#pragma pop
+
+void fn_1_2BAC(M736_PLAYER *player)
+{
+    s16 motNo;
+
+    if (player->unk2E == 0) {
+        motNo = 0;
+        player->speed = 1.0f;
+    } else {
+        motNo = 1;
+        player->speed = 1.5f;
+    }
+    if (player->motNo != motNo) {
+        fn_1_2B30(player, motNo, 5.0f, 0x40000001);
+    }
+    CharMotionSpeedSet(player->charNo, player->speed);
+    Hu3DMotionSpeedSet(player->player->actor->mdlId, player->speed);
+}
+
+void fn_1_2CA0(OMOBJ *obj)
+{
+    M736_PLAYER *work = obj->data;
+    s32 camBit;
+    s32 flag;
+    MGACTOR_PARAM param = { 0 };
+
+    work->time = 0;
+    work->charNo = GwPlayerConf[work->no].charNo;
+    flag = 1;
+    if (GwPlayerConf[work->no].grpNo != 0 && GwPlayerConf[work->no].grpNo != 2) {
+        flag = 0;
+    }
+    work->grpNo = (flag) ? 0 : 1;
+    work->padNo = GwPlayerConf[work->no].padNo;
+    work->comDif = GwPlayerConf[work->no].comDif;
+    work->unk1C = 0;
+    camBit = (work->grpNo == 0) ? 1 : 2;
+    if (work->grpNo == 0) {
+        lbl_1_bss_44[0]->playerNo[lbl_1_bss_30] = work->no;
+        lbl_1_data_1ACC[1 - lbl_1_bss_30] = work->no;
+        work->unk2C = work->slot = lbl_1_bss_30++;
+    } else {
+        lbl_1_bss_44[1]->playerNo[lbl_1_bss_2C - 2] = work->no;
+        lbl_1_data_1ACC[5 - lbl_1_bss_2C] = work->no;
+        work->unk2C = work->slot = lbl_1_bss_2C++;
+    }
+    param.height = 150.0f;
+    param.radius = 26.0f;
+    param.param = work->no;
+    param.type = 0;
+    param.attr = 0;
+    param.correctHookParam = 0;
+    param.narrowHook = NULL;
+    param.correctHook = NULL;
+    work->player = MgPlayerCreate(work->no, &param, 4, camBit, 1, lbl_1_data_1AD4);
+    work->speed = 1.0f;
+    work->type = GwPlayerConf[work->no].type;
+    work->unk5C = 0;
+    work->unk5E = 0;
+    work->unk60 = 0;
+    work->unk62 = 0;
+    work->unk78 = 0.0f;
+    work->unk64 = -1;
+    work->unk3C = 0;
+    work->unk4C = work->unk54 = 0.0f;
+    MgPlayerComStkOn(work->player);
+    MgActorColMaskSet(work->player->actor, (work->grpNo == 0) ? 1 : 2);
+    Hu3DModelCameraSet(work->player->actor->mdlId, camBit);
+    MgPlayerDespawn(work->player);
+    Hu3DModelShadowSet(work->player->actor->mdlId);
+    Hu3DModelPosSetV(work->player->actor->mdlId, &lbl_1_data_1A3C[work->slot]);
+    work->pos = lbl_1_data_1A3C[work->slot];
+    work->pos.y = 0.0f;
+    if ((work->slot & 1) == 0) {
+        Hu3DModelRotSet(work->player->actor->mdlId, 0.0f, 90.0f, 0.0f);
+    } else {
+        Hu3DModelRotSet(work->player->actor->mdlId, 0.0f, -90.0f, 0.0f);
+    }
+    Hu3DModelAttrSet(work->player->actor->mdlId, HU3D_ATTR_DISPOFF);
+    fn_1_140(obj, fn_1_316C);
+}
+
+void fn_1_316C(OMOBJ *obj)
+{
+    M736_PLAYER *work = obj->data;
+
+    if (MgSeqModeGet() == 2) {
+        Hu3DModelAttrReset(work->player->actor->mdlId, HU3D_ATTR_DISPOFF);
+        work->time = 0;
+        fn_1_140(obj, fn_1_363C);
+        return;
+    }
 }
