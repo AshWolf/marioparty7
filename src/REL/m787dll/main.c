@@ -241,12 +241,15 @@ void fn_1_A980(void);
 void fn_1_B800(void);
 void fn_1_B8C4(void);
 
-float lbl_1_bss_0;
-u16 lbl_1_bss_2588;
-M787_WORK *lbl_1_bss_258C;
-char lbl_1_data_28C[];
+extern char lbl_1_data_28C[];
 extern void (*lbl_1_data_B8[])(void);
 extern u32 lbl_1_data_28[];
+M787_WORK *lbl_1_bss_258C;
+u16 lbl_1_bss_2588;
+s32 lbl_1_bss_8[240][10];
+s32 lbl_1_bss_4;
+float lbl_1_bss_0;
+
 typedef struct M787_OBJNAME {
     s32 id;
     char *name;
@@ -285,10 +288,8 @@ extern u32 lbl_1_data_178[];
 extern float lbl_1_data_274[2][3];
 void fn_1_6B70(HU3D_DRAW_OBJ *drawObj, HSF_MATERIAL *material);
 void HuSprTexLoad(ANIMDATA *anim, s16 bmpNo, s16 texMapId, GXTexWrapMode wrapS, GXTexWrapMode wrapT, GXTexFilter filter);
-extern s32 lbl_1_bss_4;
 extern u32 lbl_1_data_104[];
 void fn_1_93EC(void);
-extern s32 lbl_1_bss_8[240][10];
 extern char lbl_1_data_2DC[];
 extern char lbl_1_data_314[];
 extern char lbl_1_data_34C[];
@@ -330,6 +331,35 @@ extern char lbl_1_data_67F[];
 extern char lbl_1_data_688[];
 extern char lbl_1_data_68E[];
 extern char lbl_1_data_697[];
+
+void fn_1_1B4(void); void fn_1_2BC(void); void fn_1_534(void); void fn_1_664(void); void fn_1_760(void); void fn_1_844(void); void fn_1_B54(void); void fn_1_BF4(void); void fn_1_DC4(void);
+void fn_1_AC08(s16 mode, s16 frameNo); void fn_1_ACB0(s16 mode, s16 frameNo); void fn_1_AF20(void); void fn_1_B0E4(s16 mode, s16 frameNo); void fn_1_B130(s16 mode, s16 frameNo); void fn_1_B134(s16 mode, s16 frameNo); void fn_1_B31C(s16 mode, s16 frameNo); void fn_1_B458(s16 mode, s16 frameNo); void fn_1_B45C(s16 mode, s16 frameNo);
+MGSEQ_PARAM lbl_1_data_0 = { 0, 0, fn_1_AC08, fn_1_ACB0, (MGSEQ_FUNC)fn_1_AF20, fn_1_B0E4, fn_1_B130, fn_1_B134, fn_1_B31C, fn_1_B458, fn_1_B45C };
+u32 lbl_1_data_28[] = { 0x00010000, 0x00010001, 0x00010002, 0x00010003, 0x00010004, 0x00010005, 0x00010006, 0x00010007, 0x00010008, 0x00010009, 0x0001000A, 0x0001000B };
+u32 lbl_1_data_58[] = { 0x00A5000B, 0x00A5000C, 0x00A5000D, 0x00A5000E, 0x00A5000F, 0x00A50010, 0x00A50011, 0x00A50012, 0x00A50013, 0x00A50014, 0x00A50015, 0x00A50016 };
+float lbl_1_data_88[] = { 30.0f, 30.0f, 30.0f, 30.0f, 0.0f, 30.0f, 30.0f, 30.0f, 0.0f, 30.0f, 30.0f, 30.0f };
+void (*lbl_1_data_B8[])(void) = { fn_1_1B4, fn_1_2BC, fn_1_534, fn_1_664, fn_1_760, fn_1_844, fn_1_B54, fn_1_BF4, fn_1_DC4 };
+u32 lbl_1_data_DC[] = { 0x00A5001C, 0x00A5001D, 0x00A5001E, 0x00A5001F, 0x00A50020, 0x00A50021, 0x00A50022 };
+u32 lbl_1_data_F8[] = { 0x00A50024, 0x00A50023 };
+u32 lbl_1_data_100[] = { 0x00A50025 };
+u32 lbl_1_data_104[] = { 0x00A5001B };
+char lbl_1_data_108[] = "fune-player1";
+char lbl_1_data_115[] = "fune-player2";
+char lbl_1_data_122[] = "fune-player3";
+char lbl_1_data_12F[] = "fune-player4";
+M787_OBJNAME lbl_1_data_13C[] = { { 0x00A50017, lbl_1_data_108 }, { 0x00A50018, lbl_1_data_115 }, { 0x00A50019, lbl_1_data_122 }, { 0x00A5001A, lbl_1_data_12F } };
+u32 lbl_1_data_15C[] = { 0x00A50000, 0x00A50009, 0x00A50005 };
+u32 lbl_1_data_168[] = { 0x00A50027 };
+u32 lbl_1_data_16C[] = { 0x00A5002A, 0x00A5002B };
+u32 lbl_1_data_174[] = { 0x00A5002C };
+u32 lbl_1_data_178[] = { 0x00A50028, 0x00A50029 };
+u32 lbl_1_data_180[] = { 400, 400, 390, 390, 387, 387, 387, 387, 387, 387, 387, 385, 385, 385, 385, 385, 385, 385, 381, 381, 381, 381, 381, 381, 381 };
+u32 lbl_1_data_1E4[] = { 400, 400, 390, 386, 380, 380 };
+M787_MOTATTR lbl_1_data_1FC[] = { { 0x00B00000, 0x40000001 }, { 0x00B00001, 0x40000001 }, { 0x00AA0028, 0x40000001 }, { 0, 0 }, { 0x00B00006, 0 }, { 0x00B00007, 0 } };
+M787_MOTATTR lbl_1_data_22C[] = { { 0x00A50001, 1 }, { 0x00A50002, 0 }, { 0x00A50003, 0 }, { 0x00A50004, 0 } };
+M787_MOTATTR lbl_1_data_24C[] = { { 0x00A50006, 1 }, { 0x00A50007, 0 }, { 0xFFFFFFFF, 0 }, { 0x00A50008, 0 }, { 0x00A5000A, 1 } };
+float lbl_1_data_274[2][3] = { { 0.03f, 0.0f, 0.0f }, { 0.0f, 0.03f, 0.0f } };
+char lbl_1_data_28C[] = "c000m1-itemhook-r";
 
 void fn_1_A0(void)
 {
@@ -1367,6 +1397,37 @@ s32 fn_1_4294(void)
     return 1;
 }
 
+char lbl_1_data_2DC[] = "******** 0: Block Position Error x = %d, y = %d*******\n";
+char lbl_1_data_314[] = "******** 1: Block Position Error x = %d, y = %d*******\n";
+char lbl_1_data_34C[] = "******** 2: Block Position Error x = %d, y = %d*******\n";
+char lbl_1_data_384[] = "******** 3: Block Position Error x = %d, y = %d*******\n";
+char lbl_1_data_3BC[] = "******** 4: Block Position Error x = %d, y = %d*******\n";
+char lbl_1_data_3F4[] = "******** 5: Block Position Error left = %d, right = %d Max = %d*******\n";
+char lbl_1_data_43C[] = "******** left : %f ,right : %f *********\n";
+char lbl_1_data_466[] = "******** 6: Block Position Error Width = %d, Height = %d *******\n";
+char lbl_1_data_4A8[] = "******** 7: Block Position Over Width = %d,Height = %d *******\n";
+char lbl_1_data_4E8[] = "******** : Block ReSet : %d Square, num =  %d*******\n";
+char lbl_1_data_51E[] = "-------- Block Postion Error!! x = %d, y = %d--------------\n";
+char lbl_1_data_55B[] = "-------- %dm Block Postion Clear!! --------------\n";
+char lbl_1_data_58E[] = "******** : Block Max = %d : *******\n";
+char lbl_1_data_5B3[] = " RESET \n";
+char lbl_1_data_5BC[] = ": %d,%d :\n";
+char lbl_1_data_5C7[] = "POS SET \n";
+char lbl_1_data_5D1[] = "Result %d\n";
+char lbl_1_data_5DC[] = "----------------M787_MINIGAMEDLLSTART--------------------\n";
+char lbl_1_data_617[] = "----------------M787_MINIGAMEDLLEND--------------------\n";
+char lbl_1_data_650[] = "X:%f";
+char lbl_1_data_655[] = "Y:%f";
+char lbl_1_data_65A[] = "Z:%f";
+char lbl_1_data_65F[] = "Zoom:%f";
+char lbl_1_data_667[] = "posX:%f";
+char lbl_1_data_66F[] = "posY:%f";
+char lbl_1_data_677[] = "posZ:%f";
+char lbl_1_data_67F[] = "score:%f";
+char lbl_1_data_688[] = "MC_GP";
+char lbl_1_data_68E[] = "MC_KOOPA";
+char lbl_1_data_697[] = "MC_MINIGAME";
+
 void fn_1_44F8(void)
 {
     lbl_1_bss_258C->eff->flag0 = 0;
@@ -1930,7 +1991,7 @@ void fn_1_6B70(HU3D_DRAW_OBJ *drawObj, HSF_MATERIAL *material)
     Mtx lightMtx;
     Mtx invMtx;
     HU3D_CAMERA *camera = &Hu3DCamera[Hu3DCameraNo];
-    GXColor color = { 0xFF, 0xFF, 0xFF, 0xFF };
+    GXColor color = { 0xFF, 0xFF, 0xFF, 0x00 };
     Hu3DFbCopyExec(0, 0, 640, 480, GX_TF_RGB565, 0, lbl_1_bss_258C->refl->texBuf);
     GXPixModeSync();
     Hu3DTexLoad(lbl_1_bss_258C->refl->texBuf, 640, 480, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, TRUE, GX_TEXMAP0);
@@ -2549,9 +2610,9 @@ void fn_1_9CA8(s32 row, s32 col, s32 num)
 
 void fn_1_9FF4(void)
 {
-    HuVecF pos = { 0.0f, 0.0f, 0.0f };
-    HuVecF dir = { 0.0f, 0.0f, 0.0f };
-    GXColor color = { 0, 0, 0, 0 };
+    HuVecF pos = { -2000.0f, 10000.0f, -400.0f };
+    HuVecF dir = { -0.4f, -0.8f, -0.8f };
+    GXColor color = { 0xA0, 0xA0, 0xA0, 0x00 };
     HU3D_LIGHTID lightId;
     lightId = Hu3DGLightCreateV(&pos, &dir, &color);
     Hu3DGLightStaticSet(lightId, TRUE);

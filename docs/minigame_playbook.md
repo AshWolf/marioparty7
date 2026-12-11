@@ -424,6 +424,15 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - (m788) A function pointer called through a saved register needs an explicit local
   (`func = blk->func; func(blk, t);`). A stack-only `li r0,0` store is an unused
   `s32 unused = 0;` (s16 too).
+- (m787) A top-tested loop whose `continue` jumps back to the test: `while (TRUE) { if (c)
+  break; ... }` (a plain `while (c)` puts the test at the bottom).
+- (m787) Including stdlib.h inlines `abs`; declare `int abs(int x);` to keep `bl abs`.
+  math.h's double `sqrt(e)` recomputes `e` per use with no stack slot; `sqrtf` uses one.
+- (m787) Three camera views written at 0x1C steps with constant offsets and per-call HuVecF
+  copies: a `static inline` setter `(s32 no, HuVecF center, HuVecF rot, float zoom)` writing
+  `work->camView[no]` (constant `no` folds into the offset). The struct had `camView[3]`.
+- (m787) GPR order stuck after a few tries: a small script that permutes the local
+  declaration order and runs fchk finds it in minutes (fn_1_7678, 5 locals).
 - strs.py prints a newline as `\\n`; the bytes (0a) decide, so write `\n` in C.
 - Filtering casm output with grep: filter only stack save/restore lines, or you hide real
   stores (`stw` to work fields) and chase phantom diffs.
@@ -491,6 +500,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   (`unk0D_2` is read by m785), not MP6's s16 masuId; GwSystem 0x0C is bitfields
   (`unk0C_6` = 8-player mode), not storyChar.
 - mic.h has `HuMCListenerCreate`/`HuMCListenerKill` (mic minigames like m785).
+- hu3d.h: MP7 `Hu3DLLightSpotSet(mdlId, lightId, float cutoff, GXSpotFn)` (fixed in m787).
+- structgen.py knows HUMC_CONTEXTID/CALLBACK, HU3D_MODELID/LIGHTID, HUSPR_GROUPID, HUWINID sizes;
+  add others to its SZ table or with a `size NAME N` line in the spec.
 - MgActor uses the MP6 layout (colGroundAttr at 0x90); MgPlayer offsets match MP5/MP6
   (subMode 0x26, mode 0x28, timer 0x2C, actor 0x3C).
   MGACTOR: pos 0x50, rotY 0x68, gravity 0x6C. MGPLAYER: omObj 0x8, motNo 0x10.
