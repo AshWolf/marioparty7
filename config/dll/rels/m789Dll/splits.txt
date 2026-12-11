@@ -12,13 +12,13 @@ REL/executor_b.c:
 REL/m789Dll/main.c:
 	.text       start:0x000000A0 end:0x00002258
 	.rodata     start:0x00000000 end:0x000000A8
-	.data       start:0x00000000 end:0x000007D4
+	.data       start:0x00000000 end:0x000007E0
 	.bss        start:0x00000000 end:0x00004D7C
 
 REL/m789Dll/player.c:
 	.text       start:0x00002258 end:0x0000446C
 	.rodata     start:0x000000A8 end:0x000001C0
-	.data       start:0x000007D4 end:0x00000838
+	.data       start:0x000007E0 end:0x00000838
 
 REL/m789Dll/camera.c:
 	.text       start:0x0000446C end:0x00004AF0

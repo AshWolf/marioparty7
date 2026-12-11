@@ -60,17 +60,6 @@ typedef struct M789_SE_s {
         lbl_1_bss_7C[no].num++;                                     \
     }
 
-typedef struct M789_PLAYER_s {
-    u8 unk0[8];
-    s32 charNo;
-    u8 unkC[0xC];
-    s16 mdl;
-    u8 unk1A[0x90 - 0x1A];
-    s32 unk90;
-    u8 unk94[0xCC - 0x94];
-    s16 light;
-    u8 unkCE[0x10C - 0xCE];
-} M789_PLAYER;
 
 typedef struct M789_STAGE_s {
     s16 mdl[2];
@@ -101,8 +90,56 @@ typedef struct M789_PROP_s {
     s32 mode;
 } M789_PROP;
 
+typedef struct M789_PLAYER_s {
+    s32 no;
+    s32 partnerNo;
+    s32 charNo;
+    s32 grpNo;
+    s32 padNo;
+    s32 btnMask;
+    s16 mdl;
+    s16 mot[15];
+    s16 curMot;
+    HuVecF pos;
+    HuVecF unk48;
+    HuVecF rot;
+    HuVecF moveTarget;
+    HuVecF lookTarget;
+    float rotAngle;
+    float rotSpeed;
+    float rotDir;
+    HuVecF vel;
+    s32 unk90;
+    HuVecF bezier[4];
+    s16 rotTime;
+    s16 rotMax;
+    s16 time;
+    s16 maxTime;
+    s16 light;
+    u8 unkCE[0xDC - 0xCE];
+    s32 unkDC;
+    s32 comF;
+    s32 comDif;
+    s16 comTime;
+    s16 comMax;
+    s32 mode;
+    s32 holdF;
+    s32 unkF4;
+    M789_PROP *prop;
+    struct M789_PLAYER_s *partner;
+    struct M789_PLAYER_s *other;
+    s32 moveF;
+    s32 rotF;
+} M789_PLAYER;
+
 extern M789_PLAYER *lbl_1_bss_8;
 extern s32 lbl_1_bss_4C;
+extern s32 lbl_1_bss_50;
+extern HuVecF lbl_1_bss_180[2];
+extern HuVecF lbl_1_bss_198[5];
+extern HuVecF lbl_1_bss_1D4[8];
+extern s32 lbl_1_data_2E4[15][15];
+extern HuVecF lbl_1_data_7D4;
 extern OMOBJMAN *lbl_1_bss_54;
 extern M789_SE lbl_1_bss_7C[8];
 extern OMOBJ *lbl_1_bss_234[8];
@@ -111,6 +148,25 @@ extern OMOBJ *lbl_1_bss_264;
 extern OMOBJ *lbl_1_bss_268;
 
 void fn_1_A0(HuVecF *p0, HuVecF *p1, HuVecF *p2, HuVecF *p3, float t, HuVecF *out);
+
+void fn_1_2AE4(M789_PLAYER *player, s32 mode);
+void fn_1_2DB4(OMOBJ *obj);
+void fn_1_35A8(void);
+void fn_1_3A30(M789_PLAYER *player, HuVecF *target);
+s32 fn_1_3A54(M789_PLAYER *player);
+void fn_1_3CA4(M789_PLAYER *player);
+s32 fn_1_3CDC(M789_PLAYER *player);
+void fn_1_3CEC(M789_PLAYER *player, HuVecF *target);
+s32 fn_1_3E84(M789_PLAYER *player);
+void fn_1_3F14(M789_PLAYER *player);
+void fn_1_3F20(M789_PLAYER *player);
+void fn_1_40C8(M789_PLAYER *player);
+void fn_1_40EC(M789_PLAYER *player);
+s32 fn_1_4110(M789_PLAYER *player);
+void fn_1_4118(M789_PLAYER *player, M789_PROP *prop);
+void fn_1_4220(M789_PLAYER *player);
+void fn_1_4370(M789_PLAYER *player, HuVecF *out);
+void fn_1_6308(M789_PROP *work);
 
 s16 fn_1_5540(HU3D_MODELID modelId);
 s16 fn_1_5624(HU3D_MODELID modelId);
