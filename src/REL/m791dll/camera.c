@@ -1,20 +1,5 @@
 #include "REL/m791dll.h"
 
-typedef struct M791_CAMERA_s M791_CAMERA;
-typedef void (*M791_CAMERA_FUNC)(M791_CAMERA *work);
-
-struct M791_CAMERA_s {
-    s16 no; // 0x00
-    float fov; // 0x04
-    float time; // 0x08
-    HuVecF pos; // 0x0C
-    HuVecF up; // 0x18
-    HuVecF target; // 0x24
-    HuVecF posSpeed; // 0x30
-    HuVecF targetSpeed; // 0x3C
-    M791_CAMERA_FUNC func; // 0x48
-}; // size 0x4C
-
 typedef struct M791_CAMPOS_s {
     HuVecF pos;
     HuVecF target;

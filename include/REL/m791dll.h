@@ -102,13 +102,30 @@ struct M791_EFFECT_s {
 typedef struct M791_GAME_s {
     s8 mode; // 0x00
     s8 subMode; // 0x01
-    u8 unk2[6];
+    s8 winGrp; // 0x02
+    u8 unk3[5];
     s32 count; // 0x08
-    u8 unkC[8];
-    u32 flags; // 0x14
+    s32 level; // 0x0C
+    s32 bonusNum; // 0x10
+    s32 flags; // 0x14
     float time; // 0x18
     float maxTime; // 0x1C
 } M791_GAME; // size 0x20
+
+typedef struct M791_CAMERA_s M791_CAMERA;
+typedef void (*M791_CAMERA_FUNC)(M791_CAMERA *work);
+
+struct M791_CAMERA_s {
+    s16 no; // 0x00
+    float fov; // 0x04
+    float time; // 0x08
+    HuVecF pos; // 0x0C
+    HuVecF up; // 0x18
+    HuVecF target; // 0x24
+    HuVecF posSpeed; // 0x30
+    HuVecF targetSpeed; // 0x3C
+    M791_CAMERA_FUNC func; // 0x48
+}; // size 0x4C
 
 extern OMOBJ *lbl_1_bss_70;
 extern OMOBJ *lbl_1_bss_68;
@@ -123,6 +140,6 @@ void fn_1_6D8C(s32 no);
 void fn_1_7310(void);
 void fn_1_73BC(void);
 void fn_1_7C88(void);
-void fn_1_96DC(s32 seNo, HuVecF *pos, s32 arg2);
+void fn_1_96DC(s32 seNo, HuVecF *pos, s16 arg2);
 
 #endif
