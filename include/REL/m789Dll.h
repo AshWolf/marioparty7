@@ -65,7 +65,9 @@ typedef struct M789_PLAYER_s {
     s32 charNo;
     u8 unkC[0xC];
     s16 mdl;
-    u8 unk1A[0xCC - 0x1A];
+    u8 unk1A[0x90 - 0x1A];
+    s32 unk90;
+    u8 unk94[0xCC - 0x94];
     s16 light;
     u8 unkCE[0x10C - 0xCE];
 } M789_PLAYER;
@@ -74,12 +76,41 @@ typedef struct M789_STAGE_s {
     s16 mdl[2];
 } M789_STAGE;
 
+typedef struct M789_PROP_s {
+    s16 mdl[3];
+    s16 mot[2];
+    s16 curMot;
+    HuVecF pos;
+    HuVecF rot;
+    HuVecF end;
+    HuVecF bezier[4];
+    s16 bzTime;
+    s16 bzMax;
+    HuVecF target;
+    Quaternion quatStart;
+    Quaternion quatEnd;
+    s16 rotTime;
+    s16 rotMax;
+    s32 bzF;
+    s32 rotF;
+    s16 time;
+    s16 maxTime;
+    s16 unkA0;
+    s16 unkA2;
+    s16 unkA4;
+    s32 mode;
+} M789_PROP;
+
+extern M789_PLAYER *lbl_1_bss_8;
 extern s32 lbl_1_bss_4C;
 extern OMOBJMAN *lbl_1_bss_54;
 extern M789_SE lbl_1_bss_7C[8];
 extern OMOBJ *lbl_1_bss_234[8];
 extern s16 lbl_1_bss_260;
 extern OMOBJ *lbl_1_bss_264;
+extern OMOBJ *lbl_1_bss_268;
+
+void fn_1_A0(HuVecF *p0, HuVecF *p1, HuVecF *p2, HuVecF *p3, float t, HuVecF *out);
 
 s16 fn_1_5540(HU3D_MODELID modelId);
 s16 fn_1_5624(HU3D_MODELID modelId);

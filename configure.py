@@ -243,8 +243,9 @@ cflags_rel = [
 # _ctors in r0 before r31 (tools/rel_queue.py marks them "opt").
 cflags_rel_opt = [
     *cflags_base,
-    "-O2,p",
-    "-schedule off",  # -O4,p in cflags_base turns scheduling on; a later -O2 does not undo it
+    "-O4,p",
+    "-schedule off",  # scheduling stays on from -O4,p unless turned off; the target is unscheduled
+    "-opt nopeephole",
     "-inline noauto",
     "-char unsigned",
     "-fp_contract off",
@@ -576,8 +577,8 @@ config.libs = [
             Object(Matching, "REL/m789Dll/camera.c"),
             Object(Matching, "REL/m789Dll/stage.c"),
             Object(Matching, "REL/m789Dll/light.c"),
-            Object(NonMatching, "REL/m789Dll/prop.c"),
-            Object(NonMatching, "REL/m789Dll/effect.c"),
+            Object(Matching, "REL/m789Dll/prop.c", cflags=cflags_rel_opt),
+            Object(NonMatching, "REL/m789Dll/effect.c", cflags=cflags_rel_opt),
             Object(
                 Matching,
                 "REL/m789Dll/runtime.c",

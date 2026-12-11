@@ -36,13 +36,13 @@ REL/m789Dll/light.c:
 
 REL/m789Dll/prop.c:
 	.text       start:0x00005738 end:0x00006314
-	.rodata     start:0x000002A8 end:0x0000030C
-	.data       start:0x00000A50 end:0x00000A88
+	.rodata     start:0x000002A8 end:0x00000300
+	.data       start:0x00000A50 end:0x00000A78
 
 REL/m789Dll/effect.c:
 	.text       start:0x00006314 end:0x00006B90
-	.rodata     start:0x0000030C end:0x00000360
-	.data       start:0x00000A88 end:0x00000A91
+	.rodata     start:0x00000300 end:0x00000360
+	.data       start:0x00000A78 end:0x00000A91
 
 REL/m789Dll/runtime.c:
 	.text       start:0x00006B90 end:0x000075D4
