@@ -15,18 +15,18 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 4. Shared helpers repeat across RELs: before decompiling one, grep this repo's matched
    RELs (`src/REL/*/main.c`) for its strings or odd constants. The debug camera
    (`"RotX (L-stk)"`), SE pan (`Hu3D3Dto2D`, 576/48/80) and voice pan/volume loops of m743
-   came from m715 with only constants and field names changed.
+   came from m715 with only constants and field names changed. m788's fn_1_98FC is a
+   different debug camera (`"VECX:%f"`..`"ATAN:%f"`, pad stick moves pos/target).
 5. Pick the next REL: `python3 tools/rel_queue.py` lists the unstarted m7xx RELs by .text
    size; take the first (m718 has no REL).
 6. `python3 tools/new_rel.py <Rel> "Minigame <name>"` (after a plain `ninja`, so the auto
    asm exists). Check its split plan, then `python3 configure.py && ninja`; the build must
    still say 130 OK with the new C files NonMatching (they link from asm).
 7. Before writing code, run `tools/datamap.py` and look for repeated constants: if the REL
-   is several files, split it first (see "Compiler quirks"). The repeat can hide: in m740
-   the second pool starts `100f, 0f, 0 (pad), 0.5d, 3.0d` at 0x434, and the only clue was
-   a 0.0f a file-1 literal should have absorbed (found only after all 64 functions were
-   written). m743's clue was a second 35.0f at the end of main's range: the CPU functions
-   at 0x9A0C belonged to cpu.c. Then decompile function by
+   is several files, split it first (see "Compiler quirks"). Run `secdiff .rodata` on the
+   NonMatching build too: a repeated 0.0f/1.0f/35.0f near the end of the range, or a
+   float padded to 8 bytes before more floats, marks a second file (m740 at 0x434, m743
+   cpu.c at 0x9A0C, m788 fb.c at 0x210: all found late). Then decompile function by
    function (see "Workflow"), mark files Matching, `ninja`, commit
    (stage `config/dll/rels/<Rel>` too: new_rel.py writes splits and symbol names there),
    push, add a row to `docs/minigame_log.md`, update this playbook.
@@ -119,8 +119,8 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   ternary temps and locals are spilled to the stack.
 - Three floats that the target keeps on the stack at 4-byte steps (not in f2x registers)
   are one `HuVecF` with x/y/z used as separate values (m746 fn_1_1FB4).
-- Two local arrays in the wrong stack order: swap their declarations (later declared gets
-  the lower address at -O0 too, m746 fn_1_AE8/6124).
+- Two local arrays (or HuVecFs) in the wrong stack order: swap their declarations (later
+  declared gets the lower address at -O0 too, m746 fn_1_AE8/6124, m788).
 - A non-static `inline` function defined before its caller is expanded there with
   constants propagated, and is still emitted at its own address when an earlier function
   calls it through a header prototype (m746 fn_1_3A28).
@@ -178,7 +178,6 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   second in its own nested `{ }` block.
 - A cos() result held in a saved FPR is a compiler temp from one inline expression
   (`mag * sin(a) / cos(a)`, cos evaluated first), not a local (m762 fn_1_1B1C).
-- `x / 4.0f` gives `fmuls x, 0.25` (x first); `x * 0.25f` loads the constant first.
 - Viewport/scissor floats kept on the stack, not in FPRs: they were float arrays
   (`float vpXW[2], vpYH[2]`).
 - A param passed through `clrlwi 16` is u16 (MgPlayerCreate camBit). `extsh` means s16.
@@ -309,9 +308,6 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   appearance: use nested blocks to fix stack order. Declaration order sets the rest.
 - `theta += M_PI/2` and `theta = theta + M_PI/2` give different fadd operand order.
 - A macro argument that is a ternary is re-evaluated at each use (one saved reg each).
-- Struct passed by value (`HuVecF a` param): callers copy it to a stack temp and pass a
-  pointer, often keeping that pointer in a stack slot or a saved register; the callee looks
-  like it took a pointer. Write the callee by value if a caller shows the copies (m736).
 - An inlined helper's return value is a temp register picked before nested-block locals;
   a switch helper returning s16 avoids an extra extsh in the inlined caller (m736 fn_1_4098).
 - `fmr` chain after `frsp` (f27 -> f26 -> f30) with extra saved float registers: copy the
@@ -349,7 +345,6 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   constant first. A ternary stored straight into a field has no fmr; via a local it does.
 - A float constant held in a saved register (f30 = 75) is a local (`dist = 75.0f;`). Two
   float locals in swapped saved registers: swap their declarations.
-- Stack: the later-declared local gets the lower address, for HuVecF as well as arrays.
 - A loop whose first test comes at the bottom with a down-counter is
   `i = 0; n = 7; do { ...; i++; n--; } while (n != 0);`.
 - Two int counters on the stack instead of in registers: `s32 num[2]`. `!x;` as a statement
@@ -358,9 +353,6 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - MGACTOR jump code used across minigames (height H):
   `if (a->gravity) { x = 1.0f + 8.0f * ((100.0f * H) / a->gravity);
   velY = a->gravity + a->gravity * ((-1.0f + sqrtf(x)) / 2.0f); } else velY = 0.0f;`
-- Big REL in one main.c: keep functions in fragment files (a.c, b.c, …) concatenated by a
-  small script, and keep each function's target asm in its own .s for fdiff. Editing one
-  fragment at a time is much faster than one 8000-line file.
 - Unsolved (m780 sub.c fn_1_7274): target puts `frsp` before storing plain float locals
   x/z to the GX FIFO (computed args and y don't get it). Double params or double locals
   make it worse.
@@ -372,8 +364,8 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   after them, then call `frand(0)` (a cast to a function pointer gives bctrl).
 - (m791) Winner star inline: `{ s32 playerNo = no; if (!_CheckFlag(0x10010))
   GwPlayer[playerNo].unk32 = 10; }` as a macro; each use gets its own saved register.
-- (m791) Float range test whose branches look inverted (bne/beq swapped against
-  `x <= 0 || x >= 640`): `if (!(x <= 0.0f && x >= 640.0f)) return;` matched.
+- (m791, m788) Float range test whose branches look inverted (`cror eq,lt,eq; bne` then
+  `cror eq,gt,eq; beq`): `if (!(x <= 0.0f && x >= 640.0f)) return;` matched.
 - (m791) A 4-byte zero in the middle of .data (before a string): `s32 lbl_1_data_XXX[1] = { 0 };`
   just before the function that owns the string. Check GXColor locals' alpha byte in rodump.
 - (m728) Constant placement: `a + b + 1` compiles as `a + (b + 1)`; write `1 + a + b` to get
@@ -401,8 +393,6 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - (m743) A double constant like 0x3FC99999A0000000 is a float literal in a double
   expression (`4.0 + 0.2f * sin(..)`), not `0.2`; the instructions are the same, only
   secdiff .rodata shows it.
-- (m743) Two saved registers swapped (FPR or GPR): reorder the local declarations, or
-  declare them uninitialized in the wanted order and assign later.
 - (m721) An emitted helper that is also inlined (no pragma needed): keep the full function
   and add a `static inline fn_X_inl` copy that callers use. Nested `_inl` copies work. Locals
   of each inlined copy get their own registers; their declaration order in the copy sets them.
@@ -419,6 +409,16 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   (`pos[2] = fn(...)`). `-56.0*cos` stick math: copy m743's cpu.c helpers.
 - (m721) fchk/fdiff can pass a wrong same-file float constant (lfs of 400 instead of 600):
   the REL byte check in check_all catches it; run it before each push.
+- (m788) `if (p)` gives `cmplwi`; `p != NULL` gives `li r0,0; cmplw`. `(s32)frandmod(n) >= k`
+  gives cmpwi (no cast: cmplwi). A float computed and stored to the stack but never read is a
+  dead local; the real math used another value (fn_1_97A8).
+- (m788) A callback typed to return s32 but with no `return` puts its value in r4 instead of
+  r3: declare it `void` and cast where it is stored (`(M788_BLKFUNC)fn_1_8760`).
+- (m788) A self-inlined recursive quicksort: K&R version inside `#pragma push` /
+  `auto_inline on` / `pop`, with the swap helper defined after it so it stays a call.
+- (m788) A function pointer called through a saved register needs an explicit local
+  (`func = blk->func; func(blk, t);`). A stack-only `li r0,0` store is an unused
+  `s32 unused = 0;` (s16 too).
 - strs.py prints a newline as `\\n`; the bytes (0a) decide, so write `\n` in C.
 - Filtering casm output with grep: filter only stack save/restore lines, or you hide real
   stores (`stw` to work fields) and chase phantom diffs.
