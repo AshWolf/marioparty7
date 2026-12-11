@@ -200,9 +200,7 @@ struct M787_WORK_s {
     M787_MDL* unk430; // 0x430
     M787_EFF* eff; // 0x434
     M787_REFL* refl; // 0x438
-    u8 unk43C[0x1C];
-    OM_CAMERA_VIEW camView; // 0x458
-    OM_CAMERA_VIEW camView2; // 0x474
+    OM_CAMERA_VIEW camView[3]; // 0x43C
     MGTIMER* timer; // 0x490
     OMOBJMAN* objman; // 0x494
 }; // M787_WORK size 0x498
@@ -501,7 +499,7 @@ void fn_1_BF4(void)
         if (lbl_1_bss_258C->ship->unk2 == 0) {
             fn_1_44F8();
         }
-        omCameraViewSet(&lbl_1_bss_258C->camView);
+        omCameraViewSet(&lbl_1_bss_258C->camView[1]);
         fn_1_170C(5, lbl_1_bss_258C->cur);
         WipeCreate(1, 0, 120);
         for (i = lbl_1_bss_258C->cur + 1; i < 4; i++) {
@@ -549,7 +547,7 @@ s32 fn_1_E44(void)
                 if (lbl_1_bss_258C->ship->unk2 == 0) {
                     fn_1_44F8();
                 }
-                omCameraViewSet(&lbl_1_bss_258C->camView2);
+                omCameraViewSet(&lbl_1_bss_258C->camView[2]);
                 Hu3DModelAttrSet(lbl_1_bss_258C->ship->mdlId, 1);
                 if (lbl_1_bss_258C->timer) {
                     MgTimerKill(lbl_1_bss_258C->timer);
@@ -2529,4 +2527,71 @@ void fn_1_9CA8(s32 row, s32 col, s32 num)
             }
         }
     }
+}
+
+void fn_1_9FF4(void)
+{
+    HuVecF pos = { 0.0f, 0.0f, 0.0f };
+    HuVecF dir = { 0.0f, 0.0f, 0.0f };
+    GXColor color = { 0, 0, 0, 0 };
+    HU3D_LIGHTID lightId;
+    lightId = Hu3DGLightCreateV(&pos, &dir, &color);
+    Hu3DGLightStaticSet(lightId, TRUE);
+    Hu3DGLightInfinitytSet(lightId);
+}
+
+static inline void fn_1_CameraViewSet(s32 no, HuVecF center, HuVecF rot, float zoom)
+{
+    if (lbl_1_bss_258C != NULL) {
+        lbl_1_bss_258C->camView[no].center.x = center.x;
+        lbl_1_bss_258C->camView[no].center.y = center.y;
+        lbl_1_bss_258C->camView[no].center.z = center.z;
+        lbl_1_bss_258C->camView[no].rot.x = rot.x;
+        lbl_1_bss_258C->camView[no].rot.y = rot.y;
+        lbl_1_bss_258C->camView[no].rot.z = rot.z;
+        lbl_1_bss_258C->camView[no].zoom = zoom;
+    }
+}
+
+void fn_1_A0A8(void)
+{
+    HuVecF center;
+    HuVecF rot;
+    Hu3DCameraCreate(1);
+    Hu3DCameraViewportSet(1, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
+    Hu3DCameraPerspectiveSet(1, 45.0f, 60.0f, 25000.0f, 1.2f);
+    omAddObjEx(lbl_1_bss_258C->objman, OM_OUTVIEW_PRIO, 0, 0, -1, omOutView);
+    if (!lbl_1_bss_258C->flag4 && !lbl_1_bss_258C->flag3) {
+        center.x = 0.0f;
+        center.y = -150.0f;
+        center.z = 250.0f;
+        rot.x = -10.0f;
+        rot.y = 0.0f;
+        rot.z = 0.0f;
+        fn_1_CameraViewSet(0, center, rot, 1000.0f);
+    }
+    else {
+        center.x = 0.0f;
+        center.y = -4550.0f;
+        center.z = 250.0f;
+        rot.x = -10.0f;
+        rot.y = 0.0f;
+        rot.z = 0.0f;
+        fn_1_CameraViewSet(0, center, rot, 1000.0f);
+    }
+    center.x = 0.0f;
+    center.y = -150.0f;
+    center.z = 250.0f;
+    rot.x = -10.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    fn_1_CameraViewSet(1, center, rot, 1000.0f);
+    center.x = 0.0f;
+    center.y = 150.0f;
+    center.z = -900.0f;
+    rot.x = 0.0f;
+    rot.y = 0.0f;
+    rot.z = 0.0f;
+    fn_1_CameraViewSet(2, center, rot, 1000.0f);
+    omCameraViewSet(&lbl_1_bss_258C->camView[0]);
 }
