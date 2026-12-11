@@ -79,9 +79,21 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 
 ## Compiler quirks / matching tricks
 
-- Register allocation follows declaration order. Named locals don't share registers, even
+- Register allocation mostly follows declaration order, but use counts matter too: in
+  m746 fn_1_40F8 a pointer param moved to the right register only after
+  `*p = x; p++;` (more uses) replaced `*p++ = x`. Named locals don't share registers, even
   with non-overlapping lifetimes; unused locals get none. When callee-saved registers run out,
   ternary temps and locals are spilled to the stack.
+- Three floats that the target keeps on the stack at 4-byte steps (not in f2x registers)
+  are one `HuVecF` with x/y/z used as separate values (m746 fn_1_1FB4).
+- Two local arrays in the wrong stack order: swap their declarations (later declared gets
+  the lower address at -O0 too, m746 fn_1_AE8/6124).
+- A non-static `inline` function defined before its caller is expanded there with
+  constants propagated, and is still emitted at its own address when an earlier function
+  calls it through a header prototype (m746 fn_1_3A28).
+- Volatile-only register differences (fdiff -r says "instructions match") spread across a
+  big -O0 function: two sessions of rewrites never fixed one (m785 fn_1_156C, m746
+  fn_1_1FB4). Stop there, leave the file NonMatching and move on.
 - Locals declared in a nested block get their own registers too: moving `s32 mdlId; float t;`
   into each case's loop body cut a 0x268C-byte function's diff by half.
 - Value passed as an s16 argument: `extsh` each call means the local is s32; `mr` means s16.
