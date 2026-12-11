@@ -41,7 +41,7 @@ MGSCORE *MgScoreInit(int digitFile);
 void MgScoreKill(MGSCORE *score);
 int MgScoreModeGet(MGSCORE *score);
 void MgScoreValueIntSet(MGSCORE *score, int value);
-void MgScoreValueSet(MGSCORE *score, int value);
+void MgScoreValueSet(MGSCORE *score, float value);
 int MgScoreValueGet(MGSCORE *score);
 void MgScorePosSet(MGSCORE *score, float posX, float posY);
 void MgScorePosGet(MGSCORE *score, float *posX, float *posY);

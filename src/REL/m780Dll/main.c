@@ -2,6 +2,11 @@
 #include "math.h"
 #include "game/flag.h"
 #include "game/mg/seqman.h"
+#include "game/mg/score.h"
+#include "game/gamemes.h"
+#include "game/charman.h"
+#include "game/wipe.h"
+#include "game/gamework.h"
 
 typedef struct M780_SOUND_s {
     s32 num; // 0x00
@@ -139,7 +144,7 @@ s32 lbl_1_bss_318;
 s32 lbl_1_bss_314;
 s32 lbl_1_bss_310;
 s32 lbl_1_bss_2F0[8];
-s32 lbl_1_bss_2D0[8];
+float lbl_1_bss_2D0[8];
 s32 lbl_1_bss_2CC;
 M780_SOUND lbl_1_bss_44[9];
 s32 lbl_1_bss_40;
@@ -307,4 +312,342 @@ void fn_1_C08(OMOBJ *obj)
     lbl_1_bss_314 = 0;
     lbl_1_bss_310 = 0;
     obj->objFunc = fn_1_CF0;
+}
+
+typedef struct M780_PLAYER_s {
+    s32 no; // 0x00
+    s32 partner; // 0x04
+    s32 charNo; // 0x08
+    s32 team; // 0x0C
+    s32 unk10; // 0x10
+    s32 unk14; // 0x14
+    s16 mdlId; // 0x18
+    s16 charMdl; // 0x1A
+    s16 mot[3]; // 0x1C
+    s16 curMot; // 0x22
+    s16 hookNo; // 0x24
+    s32 unk28; // 0x28
+    HuVecF pos; // 0x2C
+    u8 unk38[0x60 - 0x38];
+    HuVecF rot; // 0x60
+    float score; // 0x6C
+    s16 scoreBox; // 0x70
+    MGSCORE *score1; // 0x74
+    MGSCORE *score2; // 0x78
+    u8 unk7C[0xA0 - 0x7C];
+    s32 com; // 0xA0
+    s32 comDif; // 0xA4
+    float unkA8; // 0xA8
+    float unkAC; // 0xAC
+    float unkB0; // 0xB0
+    s32 unkB4; // 0xB4
+    s32 unkB8; // 0xB8
+} M780_PLAYER; // Size 0xBC
+
+typedef struct M780_HOOK_s {
+    s16 mdlId; // 0x00
+    s16 *mot; // 0x04
+    s16 motNo; // 0x08
+    char *name; // 0x0C
+    s16 player; // 0x10
+    u8 unk12[6];
+    HuVecF pos; // 0x18
+    HuVecF unk24; // 0x24
+    u8 unk30[0x48 - 0x30];
+    HuVecF unk48; // 0x48
+    u8 unk54[4];
+    s16 parman; // 0x58
+    s16 mdlId2; // 0x5A
+    u8 unk5C[0x80 - 0x5C];
+} M780_HOOK; // Size 0x80
+
+typedef struct M780_CAMWORK_s {
+    u8 unk0[0x1C];
+    u8 unk1C; // 0x1C
+    s32 unk20; // 0x20
+    u8 unk24; // 0x24
+    float unk28; // 0x28
+    float unk2C; // 0x2C
+} M780_CAMWORK; // Size 0x30
+
+#define M780_SE_ADD(n, px, pz)                                     \
+    if (lbl_1_bss_44[n].num < 8) {                                 \
+        lbl_1_bss_44[n].x[lbl_1_bss_44[n].num] = px;               \
+        lbl_1_bss_44[n].z[lbl_1_bss_44[n].num] = pz;               \
+        lbl_1_bss_44[n].num++;                                     \
+    }
+
+void fn_1_CF0(OMOBJ *obj)
+{
+    M780_HOOK *h[8];
+    M780_PLAYER *p[8];
+    s32 i;
+    M780_CAMWORK *work = lbl_1_bss_364->data;
+
+    for (i = 0; i < 8; i++) {
+        p[i] = lbl_1_bss_344[i]->data;
+        h[i] = lbl_1_bss_324[p[i]->hookNo]->data;
+    }
+    lbl_1_bss_31C = MgSeqModeGet();
+    lbl_1_bss_0 = MgSeqFrameNoGet();
+    if (lbl_1_bss_31C == 5) {
+        work->unk28 = -1.0f;
+        work->unk2C = -1.0f;
+        for (i = 0; i < 8; i++) {
+            if (p[i]->unkB4 == 0) {
+                work->unk28 = (work->unk28 < h[i]->pos.z) ? h[i]->pos.z : work->unk28;
+                work->unk2C = (work->unk2C < h[i]->unk24.z) ? h[i]->unk24.z : work->unk2C;
+            }
+        }
+        if (lbl_1_bss_318 == 8) {
+            MgSeqModeNext();
+            obj->objFunc = fn_1_ED8;
+        }
+    }
+}
+
+void fn_1_ED8(OMOBJ *obj)
+{
+    M780_PLAYER *p[8];
+    M780_HOOK *h[8];
+    s32 i;
+    s32 j;
+    s32 team;
+    HSF_MATERIAL *mat;
+    s32 matNum;
+    void *rain;
+
+    lbl_1_bss_31C = MgSeqModeGet();
+    lbl_1_bss_0 = MgSeqFrameNoGet();
+    for (i = 0; i < 8; i++) {
+        p[i] = lbl_1_bss_344[i]->data;
+        h[i] = lbl_1_bss_324[p[i]->hookNo]->data;
+        if (p[i]->unkB8) {
+            mat = Hu3DData[p[i]->charMdl].hsf->material;
+            matNum = Hu3DData[p[i]->charMdl].hsf->materialNum;
+            for (j = 0; j < matNum; j++, mat++) {
+                mat->color[0] = 0xC0;
+                mat->color[1] = 0xC0;
+                mat->color[2] = 0;
+                mat->litColor[0] = 0x40;
+                mat->litColor[1] = 0x40;
+                mat->litColor[2] = 0;
+                mat->shadowColor[0] = 0x10;
+                mat->shadowColor[1] = 0x10;
+                mat->shadowColor[2] = 0;
+            }
+        }
+    }
+    rain = lbl_1_bss_320->data;
+    if (lbl_1_bss_31C == 7) {
+        if (lbl_1_bss_314 == 8) {
+            if (lbl_1_bss_0 == 0) {
+                MgSeqModeNext();
+                MgSeqWinSet(-1, -1, -1, -1);
+            }
+        } else if (lbl_1_bss_0 == 0) {
+            WipeCreate(WIPE_MODE_OUT, WIPE_TYPE_NORMAL, 60);
+            switch (lbl_1_bss_3C) {
+                case 1:
+                    if (lbl_1_bss_44[1].seNo != -1) {
+                        HuAudFXFadeOut(lbl_1_bss_44[1].seNo, 1000);
+                    }
+                    break;
+                case 2:
+                    if (lbl_1_bss_44[2].seNo != -1) {
+                        HuAudFXFadeOut(lbl_1_bss_44[2].seNo, 1000);
+                    }
+                    break;
+            }
+        } else if (lbl_1_bss_0 == 60) {
+            for (i = 0; i < 8; i++) {
+                Hu3DModelPosSetV(p[i]->charMdl, &h[i]->pos);
+                p[i]->rot.y = -90.0f;
+                Hu3DModelRotSetV(p[i]->charMdl, &p[i]->rot);
+                Hu3DModelAttrReset(p[i]->charMdl, HU3D_ATTR_DISPOFF);
+                Hu3DModelAttrSet(p[i]->mdlId, HU3D_ATTR_DISPOFF);
+                Hu3DModelAttrSet(h[i]->mdlId, HU3D_ATTR_DISPOFF);
+                MgScoreBoxDispSet(p[i]->scoreBox, TRUE);
+                if (p[i]->unkB8) {
+                    MgScoreBoxTPLvlSet(p[i]->scoreBox, 0.35f);
+                }
+                lbl_1_bss_2D0[i] = floor(100.0 * (0.005 + p[i]->score));
+                p[i]->score = lbl_1_bss_2D0[i] / 100.0;
+                lbl_1_bss_2F0[i] = p[i]->no;
+            }
+            fn_1_204(&lbl_1_bss_2F0[0], &lbl_1_bss_2D0[0], 8);
+            CZoom = lbl_1_data_578[5].zoom;
+            Center.x = lbl_1_data_578[5].center.x;
+            Center.y = lbl_1_data_578[5].center.y;
+            Center.z = lbl_1_data_578[5].center.z;
+            CRot.x = lbl_1_data_578[5].rot.x;
+            CRot.y = lbl_1_data_578[5].rot.y;
+            CRot.z = lbl_1_data_578[5].rot.z;
+        } else if (lbl_1_bss_0 == 120) {
+            float min = 10100.0f;
+            for (i = 0; i < 8; i++) {
+                if (min > lbl_1_bss_2D0[i]) {
+                    min = lbl_1_bss_2D0[i];
+                }
+            }
+            for (i = 0; i < 8; i++) {
+                if (10100.0 != min && min == lbl_1_bss_2D0[i] && !lbl_1_data_28[p[lbl_1_bss_2F0[i]]->no]) {
+                    lbl_1_data_28[p[lbl_1_bss_2F0[i]]->no] = 1;
+                    if (lbl_1_bss_374) {
+                        lbl_1_data_28[p[lbl_1_bss_2F0[i]]->partner] = 1;
+                        lbl_1_bss_310 += 2;
+                    } else {
+                        lbl_1_bss_310++;
+                    }
+                }
+            }
+            WipeCreate(WIPE_MODE_IN, 5, 60);
+        } else if (lbl_1_bss_0 == 180) {
+            MgSeqModeChangeOff();
+            M780_SE_ADD(5, 0.0f, 0.0f);
+            if (lbl_1_bss_314 != 8) {
+                float z = 1.0 + p[lbl_1_bss_2F0[0]]->pos.z;
+                lbl_1_data_658 = lbl_1_data_658 * (1.0 - (lbl_1_data_578[6].center.z - z) / lbl_1_data_578[6].center.z);
+                if (lbl_1_data_658 < 60) {
+                    lbl_1_data_658 = 60;
+                }
+                lbl_1_data_578[6].center.z = z;
+            }
+            omCameraViewMove(&lbl_1_data_578[6], lbl_1_data_658, 0);
+        } else if (lbl_1_bss_0 > 180 && lbl_1_bss_0 <= lbl_1_data_658 + 180) {
+            u8 mask = 0;
+            for (i = 0; i < 8; i++) {
+                if (100.0 * (100.0 - p[i]->score) <= Center.z && p[i]->score < 101.0) {
+                    HuVecF pos = p[i]->pos;
+                    pos.y += CharModelHeightGet(p[i]->charNo);
+                    Hu3D3Dto2D(&pos, 1, &pos);
+                    MgScorePosSet(p[i]->score2, pos.x, pos.y);
+                    MgScoreValueSet(p[i]->score2, (p[i]->score > 99.99) ? 99.99 : p[i]->score);
+                    MgScoreDispOn(p[i]->score2);
+                    MgScoreValueSet(p[i]->score1, (p[i]->score > 99.99) ? 99.99 : p[i]->score);
+                    MgScoreDispOn(p[i]->score1);
+                    if (lbl_1_bss_2F0[0] != p[i]->no) {
+                        mask |= 1 << i;
+                    } else {
+                        lbl_1_bss_C = 1;
+                    }
+                } else if (!p[i]->unkB8) {
+                    MgScoreValueSet(p[i]->score1, (100.0 - Center.z / 100.0f > 99.99) ? 99.99 : 100.0 - Center.z / 100.0f);
+                    MgScoreDispOn(p[i]->score1);
+                }
+            }
+            if (mask != lbl_1_bss_14) {
+                M780_SE_ADD(6, 0.0f, 0.0f);
+                lbl_1_bss_14 = mask;
+            }
+            if (lbl_1_bss_C && !lbl_1_bss_10) {
+                M780_SE_ADD(7, 0.0f, 0.0f);
+                if (lbl_1_bss_44[5].seNo != -1) {
+                    HuAudFXStop(lbl_1_bss_44[5].seNo);
+                }
+                lbl_1_bss_10 = 1;
+            }
+        } else if (lbl_1_bss_0 == lbl_1_data_658 + 210) {
+            for (i = 0; i < 8; i++) {
+                M780_PLAYER *player = lbl_1_bss_344[i]->data;
+                M780_HOOK *hook = lbl_1_bss_324[player->hookNo]->data;
+                s32 vol = -1;
+                HuVecF pos;
+                HuVecF pos2d;
+                float x;
+                s16 pan;
+                Hu3DModelPosGet(hook->mdlId, &pos);
+                Hu3D3Dto2D(&pos, 1, &pos2d);
+                x = pos2d.x;
+                vol = (x < 0.0f || x > 576.0f) ? 88 : -1;
+                pan = 64.0f + 63.0f * (0.25f * (2.0f * (x / 576.0f) - 1.0f)) + 0.5;
+                CharModelVoicePanSet(player->charNo, pan);
+                if (vol != -1) {
+                    CharModelVoiceVolSet(player->charNo, vol);
+                }
+            }
+            MgSeqModeChangeOn();
+            if (lbl_1_bss_0 < 240) {
+                MgSeqModeNext();
+            }
+            if (lbl_1_bss_310 == 8 || lbl_1_bss_310 == 0) {
+                MgSeqWinSet(-1, -1, -1, -1);
+                for (i = 0; i < 8; i++) {
+                    CharMotionShiftSet(p[i]->charNo, p[i]->mot[2], 0.0f, 4.0f, 0);
+                    p[i]->curMot = p[i]->mot[2];
+                }
+            } else if (lbl_1_bss_374) {
+                s16 num = 0;
+                s16 winner[7];
+                for (i = 0; i < 8; i++) {
+                    if (lbl_1_data_28[p[i]->no]) {
+                        CharMotionShiftSet(p[i]->charNo, p[i]->mot[1], 0.0f, 4.0f, 0);
+                        p[i]->curMot = p[i]->mot[1];
+                        {
+                            s32 playerNo = p[i]->no;
+                            if (!_CheckFlag(0x10010)) {
+                                GwPlayer[playerNo].unk32 = 10;
+                            }
+                        }
+                    } else {
+                        CharMotionShiftSet(p[i]->charNo, p[i]->mot[2], 0.0f, 4.0f, 0);
+                        p[i]->curMot = p[i]->mot[2];
+                    }
+                }
+                for (team = 0; team < 4; team++) {
+                    for (i = 0; i < 8; i++) {
+                        if (team == p[i]->team) {
+                            if (lbl_1_data_28[p[i]->no]) {
+                                if (p[i]->no < p[i]->partner) {
+                                    winner[num++] = p[i]->charNo;
+                                    winner[num++] = p[p[i]->partner]->charNo;
+                                } else {
+                                    winner[num++] = p[p[i]->partner]->charNo;
+                                    winner[num++] = p[i]->charNo;
+                                }
+                            }
+                            break;
+                        }
+                    }
+                }
+                switch (num) {
+                    case 2:
+                        MgSeq8PWinSet(winner[0], winner[1], -1, -1, -1, -1, -1, -1);
+                        break;
+                    case 4:
+                        MgSeq8PWinSet(winner[0], winner[1], winner[2], winner[3], -1, -1, -1, -1);
+                        break;
+                    case 6:
+                        MgSeq8PWinSet(winner[0], winner[1], winner[2], winner[3], winner[4], winner[5], -1, -1);
+                        break;
+                }
+            } else {
+                s16 winner[7] = { -1, -1, -1, -1, -1, -1, -1 };
+                s16 num = 0;
+                for (i = 0; i < 8; i++) {
+                    if (lbl_1_data_28[p[i]->no]) {
+                        CharMotionShiftSet(p[i]->charNo, p[i]->mot[1], 0.0f, 4.0f, 0);
+                        p[i]->curMot = p[i]->mot[1];
+                        {
+                            s32 playerNo = p[i]->no;
+                            if (!_CheckFlag(0x10010)) {
+                                GwPlayer[playerNo].unk32 = 10;
+                            }
+                        }
+                    } else {
+                        CharMotionShiftSet(p[i]->charNo, p[i]->mot[2], 0.0f, 4.0f, 0);
+                        p[i]->curMot = p[i]->mot[2];
+                    }
+                }
+                for (team = 0; team < 4; team++) {
+                    for (i = 0; i < 8; i++) {
+                        if (team == p[i]->team && lbl_1_data_28[i]) {
+                            winner[num++] = p[i]->charNo;
+                        }
+                    }
+                }
+                MgSeq8PWinSet(winner[0], winner[1], winner[2], winner[3], winner[4], winner[5], winner[6], -1);
+            }
+        }
+    }
 }
