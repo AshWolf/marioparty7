@@ -31,29 +31,80 @@ typedef struct M710_PARTICLE_s {
 typedef struct M710_PLAYER_s {
     s32 unk0;
     s32 charNo;
-    u8 unk8[8];
+    s32 grpNo;
+    s32 padNo;
     HU3D_MODELID mdlId;
-    u8 unk12[0x16];
+    HU3D_MOTIONID motId[9];
+    HU3D_MOTIONID motNo;
+    s16 unk26;
     HuVecF pos;
-    u8 unk34[0x18];
+    HuVecF unk34;
+    HuVecF rot;
     HuVecF unk4C;
-    u8 unk58[0x2A];
+    HuVecF unk58;
+    HuVecF unk64;
+    HuVecF unk70;
+    u8 unk7C;
+    s16 unk7E;
+    s16 unk80;
     HU3D_MODELID unk82;
     HU3D_MODELID unk84;
     s16 unk86;
     s32 score;
-    s32 unk8C;
+    s16 scoreBox;
+    s16 unk8E;
     MGSCORE *scoreP;
-    u8 unk94[0x28];
+    s32 com;
+    s32 comDif;
+    s16 unk9C;
+    s16 unk9E;
+    s16 unkA0;
+    s16 unkA2;
+    HuVecF unkA4;
+    s16 unkB0;
+    s32 unkB4;
+    s32 unkB8;
     s32 unkBC;
     s32 mode;
 } M710_PLAYER;
 
 typedef struct M710_GAME_s {
     s32 mode;
-    s32 unk4[3];
+    s32 unk4;
+    s16 time;
+    s16 maxTime;
+    s16 unkC;
+    s16 unkE;
     s32 state;
 } M710_GAME;
+
+typedef struct M710_STAGE_s {
+    HU3D_MODELID mdlId[4];
+    s16 time;
+    s16 unkA;
+    s16 unkC;
+    s16 unkE;
+    s16 unk10;
+} M710_STAGE;
+
+typedef struct M710_RUMBLE_s {
+    s16 time;
+    s16 wait;
+    s16 num;
+} M710_RUMBLE;
+
+typedef struct M710_ITEM_s {
+    HU3D_MODELID mdlId[3];
+    HuVecF pos;
+    s16 time;
+    s16 maxTime;
+    s32 state;
+} M710_ITEM;
+
+typedef struct M710_PROP_s {
+    M710_ITEM item[10];
+    HU3D_MODELID mdlId;
+} M710_PROP;
 
 typedef struct M710_HOOKDATA_s {
     HuVecF pos[10];

@@ -35,8 +35,8 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   `python3 tools/secdiff.py <Rel> <file> [.rodata .data .bss]`. Use before marking a file Matching.
 - Which rodata/data/bss each function uses (to find file boundaries):
   `python3 tools/datamap.py <Rel> [file]`.
-- Quick check of many functions: `python3 tools/fchk.py <Rel> <file> [fn ...]` prints
-  OK/DIFF per function (fdiff ignores symbol names, so also run rel_report for
+- Quick check of many functions: `python3 tools/fchk.py <Rel> <file> [fn ...]` rebuilds
+  the .o, then prints OK/DIFF per function (fdiff alone does NOT rebuild: run ninja first) (fdiff ignores symbol names, so also run rel_report for
   wrong-variable references).
 - Make a local `git commit` (WIP) after every few matched functions. Never splice code with a
   string that also matches a prototype (assert the anchor occurs once): one bad splice wiped
@@ -254,6 +254,16 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   grows by 8 bytes and the hash fails (129 OK). Move the boundary and make the object extern.
 - Strings and string-pointer tables that nobody references still belong to main.c; put
   them after the last function so they land after the jump tables.
+- (m710) A local array `player[4]` filled by a loop and then used in a chained
+  `p[0]->x = p[1]->x = ... = 1` stores in the wrong order and drops the array: write the
+  store as a loop too. A clamp `(v < 0) ? 0 : (v >= 127 ? 127 : v)` whose target computes
+  into r0 then `mr`s the result needs a separate temp `v` (not the result variable).
+- (m710) `GWVibrateGet()` inline gives cmpwi, `GwCommon.vibrateF` gives cmplwi.
+  `frandom(OSGetTime() & 0xFFFFFFFF)` gives `li r0,-1; and`. An MgSeq frame handler with
+  sequential `cmpwi/bne` is an if/else-if chain, not a switch. Pass omOutView(NULL).
+- (m710) Unrolled 4-player calls (`MgScoreBoxDispSet(p0->box,1); ...p3`) matched only as
+  eight explicit statements, not loops. A double `beq` to one label is
+  `if (A && B && x != y) { if (x != y) {...} }`.
 - Filler .bss gaps (a 4-byte hole between known variables): define unreferenced dummies in
   the right place in the reverse-order list.
 

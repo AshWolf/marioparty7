@@ -1,19 +1,6 @@
 #include "REL/nomath.h"
 #include "REL/m710Dll.h"
 
-typedef struct M710_ITEM_s {
-    HU3D_MODELID mdlId[3];
-    HuVecF pos;
-    s16 time;
-    s16 maxTime;
-    s32 state;
-} M710_ITEM;
-
-typedef struct M710_PROP_s {
-    M710_ITEM item[10];
-    HU3D_MODELID mdlId;
-} M710_PROP;
-
 char *lbl_1_data_580[10] = { "itemhook1", "itemhook2", "itemhook3", "itemhook4", "itemhook5", "itemhook6", "itemhook7",
     "itemhook8", "itemhook9", "itemhook10" };
 M710_HOOKDATA lbl_1_data_5A8 = {

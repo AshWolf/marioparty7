@@ -1,15 +1,6 @@
 #include "REL/nomath.h"
 #include "REL/m710Dll.h"
 
-typedef struct M710_STAGE_s {
-    HU3D_MODELID mdlId[4];
-    s16 time;
-    s16 unkA;
-    s16 unkC;
-    s16 unkE;
-    s16 unk10;
-} M710_STAGE;
-
 void fn_1_6EBC(OMOBJ *obj)
 {
     M710_STAGE *work = obj->data;
