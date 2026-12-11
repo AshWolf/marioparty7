@@ -2,6 +2,29 @@ Sections:
 	.text       type:code align:4
 	.ctors      type:rodata align:4
 	.dtors      type:rodata align:4
-	.rodata     type:rodata align:8
+	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m774Dll/main.c:
+	.text       start:0x000000A0 end:0x00001C98
+	.rodata     start:0x00000000 end:0x00000130
+	.data       start:0x00000000 end:0x00000120
+	.bss        start:0x00000000 end:0x00001604
+
+REL/m774Dll/b.c:
+	.text       start:0x00001C98 end:0x000079E4
+	.rodata     start:0x00000130 end:0x00000208
+	.data       start:0x00000120 end:0x00000130
+
+REL/m774Dll/c.c:
+	.text       start:0x000079E4 end:0x000111F0
+	.rodata     start:0x00000208 end:0x00000F50
+	.data       start:0x00000130 end:0x000010F8
+
+REL/m774Dll/runtime.c:
+	.text       start:0x000111F0 end:0x00011C34
+	.rodata     start:0x00000F50 end:0x00000F68
