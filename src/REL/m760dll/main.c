@@ -30,7 +30,8 @@ typedef struct M760_PLAYER_s {
     s32 unk1C; // 0x1C
     s32 unk20; // 0x20
     s32 espTime; // 0x24
-    u8 unk28[0x5C - 0x28];
+    u8 unk28[0x58 - 0x28];
+    float rotY; // 0x58
     s32 padNo; // 0x5C
     s16 espId; // 0x60
     s16 unk62;
@@ -65,7 +66,7 @@ typedef struct M760_ENEMY_s {
     float chaseRot; // 0x48
     s32 playerNo; // 0x4C
     s32 time; // 0x50
-    u8 unk54[0x58 - 0x54];
+    s32 unk54; // 0x54
     s32 unk58; // 0x58
 } M760_ENEMY; // Size 0x5C
 
@@ -1138,6 +1139,263 @@ void fn_1_3A9C(void)
         } else if (Hu3DMotionEndCheck(lbl_1_bss_118[i].mdlId) && (actor->colGroundAttr & 0x407F)) {
             lbl_1_bss_118[i].unk1C = 0;
             lbl_1_bss_118[i].unk58 = 0;
+        }
+    }
+}
+
+void fn_1_432C(void)
+{
+    s32 i;
+    MGACTOR *actor;
+    float x;
+    float velY;
+    BOOL ret;
+
+    for (i = 0; i < 3; i++) {
+        if (lbl_1_bss_118[i].time == 0) {
+            actor = lbl_1_bss_118[i].actor;
+            if (lbl_1_bss_118[i].unk1C == -1) {
+                if (actor->gravity) {
+                    x = 1.0f + 8.0f * ((100.0f * 300.0f) / actor->gravity);
+                    velY = actor->gravity + actor->gravity * ((-1.0f + sqrtf(x)) / 2.0f);
+                } else {
+                    velY = 0.0f;
+                }
+                MgActorVelYSet(actor, velY);
+                Hu3DMotionShiftSet(lbl_1_bss_118[i].mdlId, lbl_1_bss_118[i].mot[5], 0.0f, 8.0f, 0);
+                lbl_1_bss_118[i].mode = 5;
+                lbl_1_bss_118[i].unk1C = 1;
+            }
+            lbl_1_bss_118[i].target.x = -265.0f + i * 265;
+            lbl_1_bss_118[i].target.y = 0.0f;
+            lbl_1_bss_118[i].target.z = -300.0f;
+            ret = MgActorVecChaseAlways(actor, &lbl_1_bss_118[i].target, 10.0f, 5.0f);
+            if (lbl_1_bss_118[i].unk1C == 0) {
+                if (lbl_1_bss_118[i].mode != 7) {
+                    Hu3DMotionShiftSet(lbl_1_bss_118[i].mdlId, lbl_1_bss_118[i].mot[7], 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+                    lbl_1_bss_118[i].mode = 7;
+                    lbl_1_bss_118[i].rotY = 0.0f;
+                    MgActorRotYSet(actor, lbl_1_bss_118[i].rotY);
+                }
+            } else if (Hu3DMotionEndCheck(lbl_1_bss_118[i].mdlId) && (actor->colGroundAttr & 0x407F)) {
+                lbl_1_bss_118[i].unk1C = 0;
+            }
+        } else {
+            lbl_1_bss_118[i].time--;
+        }
+    }
+}
+
+void fn_1_47C4(void)
+{
+    s32 i;
+    MGACTOR *actor;
+    s32 j;
+    s32 rand;
+    s32 end;
+    float x;
+    float velY;
+    BOOL ret;
+    s32 num[2];
+
+    if (!lbl_1_bss_40) {
+        fn_1_5060(1);
+        end = num[0] = num[1] = 0;
+        for (i = 0; i < 2; i++) {
+            if (lbl_1_bss_540[i].result == 0) {
+                num[0]++;
+            }
+            if (lbl_1_bss_540[i].result == -1) {
+                num[1]++;
+            }
+        }
+        if (num[0] == 2 || num[1] == 2) {
+            end = 1;
+        }
+        if (!end) {
+            for (i = 0; i < lbl_1_bss_100; i++) {
+                for (j = 0; j < 2; j++) {
+                    if (lbl_1_bss_540[j].result == -1) {
+                        lbl_1_bss_118[i].playerNo = j;
+                    }
+                }
+            }
+        } else {
+            num[0] = num[1] = 0;
+            for (i = 0; i < lbl_1_bss_100; i++) {
+                for (j = 0; j < 2; j++) {
+                    if (j == lbl_1_bss_118[i].playerNo) {
+                        num[j]++;
+                    }
+                }
+            }
+            if (num[0] >= lbl_1_bss_100 / 2) {
+                for (i = 0; i < lbl_1_bss_100; i++) {
+                    if (lbl_1_bss_118[i].playerNo == 0 && lbl_1_bss_118[i].unk54 >= lbl_1_bss_100 / 2) {
+                        lbl_1_bss_118[i].playerNo = 1;
+                    }
+                }
+            } else {
+                for (i = 0; i < lbl_1_bss_100; i++) {
+                    if (lbl_1_bss_118[i].playerNo == 1 && lbl_1_bss_118[i].unk54 >= lbl_1_bss_100 / 2) {
+                        lbl_1_bss_118[i].playerNo = 0;
+                    }
+                }
+            }
+        }
+        lbl_1_bss_40 = 1;
+    }
+    for (i = 0; i < lbl_1_bss_100; i++) {
+        if (lbl_1_bss_14[i] == 1) {
+            rand = frandmod(3);
+            if (rand == 0) {
+                if (lbl_1_bss_118[i].mode != 7) {
+                    Hu3DMotionShiftSet(lbl_1_bss_118[i].mdlId, lbl_1_bss_118[i].mot[7], frandmod(20), 10.0f, HU3D_MOTATTR_LOOP);
+                    lbl_1_bss_118[i].mode = 7;
+                }
+            } else if (rand == 1) {
+                if (lbl_1_bss_118[i].mode != 4) {
+                    Hu3DMotionShiftSet(lbl_1_bss_118[i].mdlId, lbl_1_bss_118[i].mot[4], frandmod(20), 10.0f, HU3D_MOTATTR_LOOP);
+                    lbl_1_bss_118[i].mode = 4;
+                }
+            } else if (rand == 2) {
+                if (lbl_1_bss_118[i].mode != 6) {
+                    Hu3DMotionShiftSet(lbl_1_bss_118[i].mdlId, lbl_1_bss_118[i].mot[6], frandmod(20), 10.0f, HU3D_MOTATTR_LOOP);
+                    lbl_1_bss_118[i].mode = 6;
+                }
+            }
+            lbl_1_bss_14[i] = -1;
+        } else if (lbl_1_bss_14[i] != -1) {
+            actor = lbl_1_bss_118[i].actor;
+            lbl_1_bss_118[i].target = lbl_1_bss_540[lbl_1_bss_118[i].playerNo].player->actor->pos;
+            ret = MgActorVecChaseAlways(actor, &lbl_1_bss_118[i].target, 10.0f, lbl_1_bss_118[i].chaseRot);
+            if (lbl_1_bss_118[i].unk1C == 0) {
+                if (actor->gravity) {
+                    x = 1.0f + 8.0f * ((100.0f * 300.0f) / actor->gravity);
+                    velY = actor->gravity + actor->gravity * ((-1.0f + sqrtf(x)) / 2.0f);
+                } else {
+                    velY = 0.0f;
+                }
+                MgActorVelYSet(actor, velY);
+                Hu3DMotionShiftSet(lbl_1_bss_118[i].mdlId, lbl_1_bss_118[i].mot[5], 0.0f, 8.0f, 0);
+                lbl_1_bss_118[i].mode = 5;
+                lbl_1_bss_118[i].unk1C = 1;
+            } else if (Hu3DMotionEndCheck(lbl_1_bss_118[i].mdlId) && (actor->colGroundAttr & 0x407F)) {
+                lbl_1_bss_118[i].unk1C = 0;
+                lbl_1_bss_118[i].unk58 = 0;
+            }
+        }
+    }
+}
+
+void fn_1_5060(s32 arg0)
+{
+    s32 i;
+    s32 j;
+    HuVecF pos;
+    HuVecF playerPos;
+    HuVecF dir;
+    float dist[10][2];
+
+    for (i = 0; i < lbl_1_bss_100; i++) {
+        Hu3DModelPosGet(lbl_1_bss_118[i].mdlId, &pos);
+        pos.y = 0.0f;
+        lbl_1_bss_118[i].playerNo = 0;
+        for (j = 0; j < 2; j++) {
+            playerPos = lbl_1_bss_540[j].player->actor->pos;
+            playerPos.y = 0.0f;
+            VECSubtract(&playerPos, &pos, &dir);
+            dist[i][j] = VECMag(&dir);
+            if (j > 0 && dist[i][lbl_1_bss_118[i].playerNo] > dist[i][j]) {
+                lbl_1_bss_118[i].playerNo = j;
+            }
+        }
+    }
+    for (i = 0; i < lbl_1_bss_100; i++) {
+        lbl_1_bss_118[i].unk54 = 0;
+        for (j = 0; j < lbl_1_bss_100; j++) {
+            if (i != j && lbl_1_bss_118[i].playerNo == lbl_1_bss_118[j].playerNo
+                && dist[i][lbl_1_bss_118[i].playerNo] > dist[j][lbl_1_bss_118[j].playerNo]) {
+                lbl_1_bss_118[i].unk54++;
+            }
+        }
+        if (!arg0) {
+            lbl_1_bss_118[i].chaseRot = 90.0f + lbl_1_bss_118[i].unk54;
+        } else {
+            lbl_1_bss_118[i].chaseRot = 200.0f;
+        }
+    }
+}
+
+void fn_1_5364(void)
+{
+    s32 i;
+    s32 rand;
+
+    for (i = 0; i < 10; i++) {
+        MgActorColAttrSet(lbl_1_bss_118[i].actor, 4);
+        rand = frandmod(3);
+        if (rand == 0) {
+            if (lbl_1_bss_118[i].mode != 7) {
+                Hu3DMotionShiftSet(lbl_1_bss_118[i].mdlId, lbl_1_bss_118[i].mot[7], frandmod(20), 10.0f, HU3D_MOTATTR_LOOP);
+                lbl_1_bss_118[i].mode = 7;
+            }
+        } else if (rand == 1) {
+            if (lbl_1_bss_118[i].mode != 4) {
+                Hu3DMotionShiftSet(lbl_1_bss_118[i].mdlId, lbl_1_bss_118[i].mot[4], frandmod(20), 10.0f, HU3D_MOTATTR_LOOP);
+                lbl_1_bss_118[i].mode = 4;
+            }
+        } else if (rand == 2) {
+            if (lbl_1_bss_118[i].mode != 6) {
+                Hu3DMotionShiftSet(lbl_1_bss_118[i].mdlId, lbl_1_bss_118[i].mot[6], frandmod(20), 10.0f, HU3D_MOTATTR_LOOP);
+                lbl_1_bss_118[i].mode = 6;
+            }
+        }
+    }
+}
+
+void fn_1_55C0(s32 arg0)
+{
+    s32 i;
+    HuVecF *src;
+    s16 motNo;
+    HuVecF pos;
+
+    for (i = 0; i < lbl_1_bss_100; i++) {
+        if (arg0 == 0) {
+            HuVecF start = { 480.0f, 0.0f, 300.0f };
+            src = &start;
+            lbl_1_bss_118[i].pos = *src;
+            lbl_1_bss_118[i].pos.x += 200.0f * i;
+            Hu3DModelPosSetV(lbl_1_bss_118[i].mdlId, &lbl_1_bss_118[i].pos);
+            Hu3DModelRotSet(lbl_1_bss_118[i].mdlId, 0.0f, -90.0f, 0.0f);
+            motNo = (i == 1) ? 10 : 1;
+            Hu3DMotionSet(lbl_1_bss_118[i].mdlId, lbl_1_bss_118[i].mot[motNo]);
+            Hu3DModelAttrSet(lbl_1_bss_118[i].mdlId, HU3D_MOTATTR_LOOP);
+            Hu3DMotionSpeedSet(lbl_1_bss_118[i].mdlId, 1.32f);
+        } else {
+            lbl_1_bss_118[i].pos.x -= 2.5f;
+            Hu3DModelPosSetV(lbl_1_bss_118[i].mdlId, &lbl_1_bss_118[i].pos);
+        }
+    }
+    for (i = 0; i < 2; i++) {
+        if (lbl_1_bss_540[i].result == -1) {
+            Hu3DModelPosGet(lbl_1_bss_118[1].mdlId, &pos);
+            pos.y += 70.0f;
+            if (lbl_1_bss_540[i].charNo == 3) {
+                pos.x += 30.0f;
+            } else if (lbl_1_bss_540[i].charNo == 4) {
+                pos.y += 10.0f;
+            } else if (lbl_1_bss_540[i].charNo == 7 || lbl_1_bss_540[i].charNo == 9) {
+                pos.y += 2.0f;
+                pos.z += 10.0f;
+            }
+            Hu3DModelPosSetV(lbl_1_bss_540[i].mdlId, &pos);
+            if (arg0 == 0) {
+                CharMotionSet(lbl_1_bss_540[i].charNo, lbl_1_bss_540[i].mot[7]);
+                lbl_1_bss_540[i].rotY = 90.0f;
+            }
+            Hu3DModelRotSet(lbl_1_bss_540[i].mdlId, 0.0f, lbl_1_bss_540[i].rotY, 0.0f);
         }
     }
 }
