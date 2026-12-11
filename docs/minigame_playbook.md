@@ -50,6 +50,9 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - Data initializers from target bytes: `python3 tools/cinit.py` prints rodata/data as C
   (`.4byte`, `.2byte` as s16, `.byte` as hex). MGSEQ_PARAM hooks written as `void f(void)`
   need `(MGSEQ_FUNC)` casts in the initializer.
+- Twin per-team functions (same code with index 0 and 1): write one Python template with the
+  index as a parameter and generate both (m755 7AA8 matched on the second build). Read both
+  asm listings first; the team-0 twin often has extra branches, so patch its output.
 - Make a local `git commit` (WIP) after every few matched functions. Never splice code with a
   string that also matches a prototype (assert the anchor occurs once): one bad splice wiped
   ten matched m785 functions that had to be redone.
@@ -217,7 +220,15 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   come right after it, so define each .data object just before the first function that
   follows it in the target (use `extern` in the header for earlier users). Zero scalars go to
   .bss; a zero aggregate (`HuVecF x = {0}`) stays in .data.
-- .bss is laid out in reverse declaration order.
+- .bss is laid out in reverse declaration order. When the target's .bss starts with a
+  4-byte pad (`pad_05_00000000_bss`), declare a dummy `lbl_1_bss_0` last (m755).
+- `call1() == call2()` runs call2 first (m755: `Hu3DMotionMotionMaxTimeGet(m) ==
+  Hu3DMotionTimeGet(m)` gives the TimeGet call first). Call arguments that hold calls are
+  also evaluated right to left (a PosSet with two `sin` args computes the y arg first).
+- An initialized local array (`s32 idx[7] = {1, ...}`, `char *names[2] = {"a", "b"}`) shows
+  as lwz/stw copies from a rodata object at the top of the function; its strings land in
+  .data in declaration order.
+- A table compared with `cmpw` against a u16 pad value is `s32`, not `u32` (u32 gives cmplw).
 - `x * t / 2` gives `fmul 0.5` (`* 0.5f` written out reassociates differently). For
   `fmuls x, 0.5` with x first, write `x / 2.0f`; `x * 0.5f` loads the constant first.
   Same for 0.125: `dir.x / 8.0f` loads dir.x first (m736 fn_1_40E0).
