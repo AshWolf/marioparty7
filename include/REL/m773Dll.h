@@ -131,7 +131,8 @@ struct M773Col_s {
             HuVecF oldPos;
             HuVecF oldVel;
             float radius;
-            u8 pad4C[8];
+            float unk4C;
+            float height;
             float weight;
             s32 unk58;
             s32 unk5C;
@@ -233,6 +234,108 @@ void fn_1_3768(OMOBJMAN *objman, void *param);
 float fn_1_500C(float a, float b, float t);
 
 /* c.c */
+typedef struct M773PlayerParam_s {
+    float unk0;
+    float height; /* 0x4 */
+    float unk8;
+    float unkC;
+    float unk10;
+    float unk14;
+    float unk18;
+    float unk1C;
+    s32 motWin; /* 0x20 */
+    s32 motWin2; /* 0x24 */
+    s32 motLose; /* 0x28 */
+    s32 motIdle; /* 0x2C */
+    s32 motPush; /* 0x30 */
+    s32 motHit; /* 0x34 */
+    float unk38;
+    float unk3C;
+    float unk40;
+    float unk44;
+} M773_PLAYERPARAM;
+
+typedef struct M773Player_s {
+    M773_COL col;
+    u8 unkD8[0xF0 - 0xD8];
+    u32 no; /* 0xF0 */
+    s32 unkF4;
+    s32 idx; /* 0xF8 */
+    s32 fc; /* 0xFC */
+    s32 camBit; /* 0x100 */
+    HuVecF pos; /* 0x104 */
+    HuVecF vel; /* 0x110 */
+    HuVecF rot; /* 0x11C */
+    HuVecF camPos; /* 0x128 */
+    u32 btnDown; /* 0x134 */
+    u32 btn; /* 0x138 */
+    float stickAngle; /* 0x13C */
+    float stickMag; /* 0x140 */
+    s32 motNo; /* 0x144 */
+    s32 motTime; /* 0x148 */
+    s32 motReq; /* 0x14C */
+    float motSpeed; /* 0x150 */
+    s32 mode; /* 0x154 */
+    s32 time; /* 0x158 */
+    HuVecF startPos; /* 0x15C */
+    s32 com; /* 0x168 */
+    s32 comDif; /* 0x16C */
+    s32 comMode; /* 0x170 */
+    s32 comTime; /* 0x174 */
+    float comHeight; /* 0x178 */
+    s32 unk17C;
+    u8 unk180[0x188 - 0x180];
+    s32 motEnd; /* 0x188 */
+    s32 effOn; /* 0x18C */
+    HuVecF colPos; /* 0x190 */
+    u32 motAttr; /* 0x19C */
+    s32 timer; /* 0x1A0 */
+    s32 blinkTime; /* 0x1A4 */
+    s32 side; /* 0x1A8 */
+    s32 pushCnt; /* 0x1AC */
+    float pushSpd; /* 0x1B0 */
+    float motRate; /* 0x1B4 */
+    s32 turnTime; /* 0x1B8 */
+    s32 hitTime; /* 0x1BC */
+    M773_PLAYERPARAM param; /* 0x1C0 */
+} M773_PLAYER;
+
+typedef struct M773PlayerWork_s {
+    M773_PLAYER player;
+    s32 playerNo; /* 0x208 */
+    s32 charNo; /* 0x20C */
+    s32 mode; /* 0x210 */
+    s32 unk214;
+    s32 unk218;
+    s32 unk21C;
+} M773_PLAYERWORK;
+
+void fn_1_6CF8(OMOBJ *obj);
+void fn_1_6D48(OMOBJ *obj);
+void fn_1_6EFC(OMOBJ *obj);
+void fn_1_72EC(OMOBJ *obj);
+s32 fn_1_7438(M773_PLAYER *player);
+s32 fn_1_7638(M773_PLAYER *player);
+s32 fn_1_7AAC(M773_PLAYER *player);
+s32 fn_1_7C74(M773_PLAYER *player);
+void fn_1_7D8C(OMOBJ *obj);
+void fn_1_7EEC(OMOBJ *obj);
+void fn_1_7FDC(M773_PLAYER *player);
+void fn_1_8004(M773_PLAYER *player, s32 motNo, float speed);
+void fn_1_8050(OMOBJ *obj);
+void fn_1_80B8(OMOBJ *obj, s32 motNo);
+s32 fn_1_8244(OMOBJ *obj);
+void fn_1_82D0(M773_PLAYER *player);
+s32 fn_1_8808(M773_COL *col, M773_COL *other);
+void fn_1_8B4C(M773_PLAYER *player);
+void fn_1_8BBC(M773_PLAYER *player);
+void fn_1_8F78(M773_PLAYER *player);
+void fn_1_8FAC(M773_PLAYER *player, s32 mdlId);
+
+/* b.c (used by c.c) */
+s32 fn_1_3B1C(HuVecF *pos);
+void fn_1_44A0(s32 seNo, HuVecF *pos);
+void fn_1_4C54(s32 seNo, s32 id, HuVecF *pos, s32 a, s32 b);
 void fn_1_6BD8(OMOBJMAN *objman);
 void fn_1_6CD4(void);
 
@@ -241,8 +344,9 @@ void fn_1_929C(OMOBJMAN *objman);
 void fn_1_9384(void);
 
 /* d.c */
-s32 fn_1_915C(s16 no);
-void fn_1_91FC(s16 no, HuVecF *pos);
+s32 fn_1_915C(u32 no);
+void fn_1_91FC(u32 no, HuVecF *pos);
+float fn_1_BF5C(s32 no, float y);
 
 /* effect.c */
 void fn_1_C158(OMOBJMAN *objman);
