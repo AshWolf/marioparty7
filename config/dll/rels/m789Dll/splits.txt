@@ -2,6 +2,52 @@ Sections:
 	.text       type:code align:4
 	.ctors      type:rodata align:4
 	.dtors      type:rodata align:4
-	.rodata     type:rodata align:8
+	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor_b.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m789Dll/main.c:
+	.text       start:0x000000A0 end:0x00002258
+	.rodata     start:0x00000000 end:0x000000A8
+	.data       start:0x00000000 end:0x000007D4
+	.bss        start:0x00000000 end:0x00004D7C
+
+REL/m789Dll/player.c:
+	.text       start:0x00002258 end:0x0000446C
+	.rodata     start:0x000000A8 end:0x000001C0
+	.data       start:0x000007D4 end:0x00000838
+
+REL/m789Dll/camera.c:
+	.text       start:0x0000446C end:0x00004AF0
+	.rodata     start:0x000001C0 end:0x000001F8
+	.data       start:0x00000838 end:0x00000978
+
+REL/m789Dll/stage.c:
+	.text       start:0x00004AF0 end:0x00005540
+	.rodata     start:0x000001F8 end:0x00000270
+	.data       start:0x00000978 end:0x00000A50
+
+REL/m789Dll/light1.c:
+	.text       start:0x00005540 end:0x00005624
+	.rodata     start:0x00000270 end:0x0000028C
+
+REL/m789Dll/light2.c:
+	.text       start:0x00005624 end:0x00005738
+	.rodata     start:0x0000028C end:0x000002A8
+
+REL/m789Dll/prop.c:
+	.text       start:0x00005738 end:0x00006314
+	.rodata     start:0x000002A8 end:0x0000030C
+	.data       start:0x00000A50 end:0x00000A88
+
+REL/m789Dll/effect.c:
+	.text       start:0x00006314 end:0x00006B90
+	.rodata     start:0x0000030C end:0x00000360
+	.data       start:0x00000A88 end:0x00000A91
+
+REL/m789Dll/runtime.c:
+	.text       start:0x00006B90 end:0x000075D4
+	.rodata     start:0x00000360 end:0x00000378

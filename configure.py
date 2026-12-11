@@ -239,6 +239,21 @@ cflags_rel = [
     "-DMATH_EXPORT_CONST",
 ]
 
+# Optimized RELs (bootDll, m701, m702, m703, m704, m710, m789, ...): their _prolog keeps
+# _ctors in r0 before r31 (tools/rel_queue.py marks them "opt").
+cflags_rel_opt = [
+    *cflags_base,
+    "-O2,p",
+    "-schedule off",  # -O4,p in cflags_base turns scheduling on; a later -O2 does not undo it
+    "-inline noauto",
+    "-char unsigned",
+    "-fp_contract off",
+    "-sdata 0",
+    "-sdata2 0",
+    "-pool off",
+    "-DMATH_EXPORT_CONST",
+]
+
 # Game flags
 cflags_game = [
     *cflags_base,
@@ -290,11 +305,11 @@ def DolphinLib(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
 
 
 # Helper function for REL script objects
-def Rel(lib_name: str, objects: List[Object]) -> Dict[str, Any]:
+def Rel(lib_name: str, objects: List[Object], cflags: List[str] = cflags_rel) -> Dict[str, Any]:
     return {
         "lib": lib_name,
         "mw_version": "GC/1.3.2",
-        "cflags": cflags_rel,
+        "cflags": cflags,
         "host": True,
         "objects": objects,
     }
@@ -484,6 +499,7 @@ config.libs = [
         "host": True,
         "objects": [
             Object(Matching, "REL/executor.c"),  # shared by every REL's splits
+            Object(Matching, "REL/executor_b.c", cflags=cflags_rel_opt),  # for optimized RELs
         ],
     },
     Rel(
@@ -551,6 +567,27 @@ config.libs = [
                 mw_version=config.linker_version,
             ),
         ],
+    ),
+    Rel(
+        "m789Dll",  # Minigame m789
+        objects=[
+            Object(NonMatching, "REL/m789Dll/main.c"),
+            Object(NonMatching, "REL/m789Dll/player.c"),
+            Object(NonMatching, "REL/m789Dll/camera.c"),
+            Object(NonMatching, "REL/m789Dll/stage.c"),
+            Object(NonMatching, "REL/m789Dll/light1.c"),
+            Object(NonMatching, "REL/m789Dll/light2.c"),
+            Object(NonMatching, "REL/m789Dll/prop.c"),
+            Object(NonMatching, "REL/m789Dll/effect.c"),
+            Object(
+                Matching,
+                "REL/m789Dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+                cflags=cflags_rel,
+            ),
+        ],
+        cflags=cflags_rel_opt,
     ),
 ]
 
