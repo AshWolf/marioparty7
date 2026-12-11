@@ -104,7 +104,7 @@ void fn_1_5AC(void)
                 pos = *(i == 0 ? &lbl_1_data_88[0] : (i == 1 ? &lbl_1_data_88[2] : (i == 2 ? &lbl_1_data_88[6] : &lbl_1_data_88[8])));
                 pos.x += (i % 2) ? 300.0f : -300.0f;
                 pos.y += 300.0f;
-                if (MgActorVecChase((MGACTOR *)lbl_1_bss_204[i].player, &pos, 10.0f, 30.0f) && i == 3) {
+                if (MgActorVecChase(lbl_1_bss_204[i].player, &pos, 10.0f, 30.0f) && i == 3) {
                     lbl_1_bss_10++;
                 }
             }
@@ -873,7 +873,7 @@ void fn_1_3A60(s32 playerNo)
                 comStkF = 1;
                 MgPlayerComStkOn(lbl_1_bss_204[playerNo].player);
                 speed = (lbl_1_bss_144[playerNo].comDif == 3) ? 10.0f : ((lbl_1_bss_144[playerNo].comDif == 2) ? 8.0f : ((lbl_1_bss_144[playerNo].comDif == 1) ? 6.0f : 5.0f));
-                found = MgActorVecChase((MGACTOR *)lbl_1_bss_204[playerNo].player, &target, speed, 100.0f);
+                found = MgActorVecChase(lbl_1_bss_204[playerNo].player, &target, speed, 100.0f);
             }
             if (found == -1) {
                 MgPlayerComStkOff(lbl_1_bss_204[playerNo].player);

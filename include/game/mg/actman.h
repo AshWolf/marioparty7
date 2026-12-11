@@ -166,7 +166,7 @@ BOOL MgPlayerComStkOn(MGPLAYER *playerP);
 void MgPlayerComStkOff(MGPLAYER *playerP);
 // Mario Party 5 name; no function by this name in Mario Party 7 symbols.txt
 BOOL MgPlayerVecChase(MGPLAYER *playerP, HuVecF *pos, float velZ, float radius);
-BOOL MgActorVecChase(MGACTOR *actorP, HuVecF *pos, float velZ, float radius);
+BOOL MgActorVecChase(MGPLAYER *playerP, HuVecF *pos, float velZ, float radius);
 void MgPlayerVibrateCreate(MGPLAYER *playerP);
 void MgPlayerVibrateKill(MGPLAYER *playerP);
 BOOL MgPlayerModeLandSet(MGPLAYER *playerP, int mode);

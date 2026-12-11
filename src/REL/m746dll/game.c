@@ -1254,7 +1254,7 @@ void fn_1_5100(s32 playerNo)
                     target.y = 0.0f;
                     stkF = 1;
                     MgPlayerComStkOn(lbl_1_bss_210[playerNo].player);
-                    chaseF = MgActorVecChase((MGACTOR *)lbl_1_bss_210[playerNo].player, &target, 10.0f, 220.0f);
+                    chaseF = MgActorVecChase(lbl_1_bss_210[playerNo].player, &target, 10.0f, 220.0f);
                 }
                 if (chaseF) {
                     MgPlayerComStkOff(lbl_1_bss_210[playerNo].player);
