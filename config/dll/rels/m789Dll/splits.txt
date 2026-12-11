@@ -30,13 +30,9 @@ REL/m789Dll/stage.c:
 	.rodata     start:0x000001F8 end:0x00000270
 	.data       start:0x00000978 end:0x00000A50
 
-REL/m789Dll/light1.c:
-	.text       start:0x00005540 end:0x00005624
-	.rodata     start:0x00000270 end:0x0000028C
-
-REL/m789Dll/light2.c:
-	.text       start:0x00005624 end:0x00005738
-	.rodata     start:0x0000028C end:0x000002A8
+REL/m789Dll/light.c:
+	.text       start:0x00005540 end:0x00005738
+	.rodata     start:0x00000270 end:0x000002A8
 
 REL/m789Dll/prop.c:
 	.text       start:0x00005738 end:0x00006314

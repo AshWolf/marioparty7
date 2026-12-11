@@ -573,10 +573,9 @@ config.libs = [
         objects=[
             Object(NonMatching, "REL/m789Dll/main.c"),
             Object(NonMatching, "REL/m789Dll/player.c"),
-            Object(NonMatching, "REL/m789Dll/camera.c"),
+            Object(Matching, "REL/m789Dll/camera.c"),
             Object(NonMatching, "REL/m789Dll/stage.c"),
-            Object(NonMatching, "REL/m789Dll/light1.c"),
-            Object(NonMatching, "REL/m789Dll/light2.c"),
+            Object(Matching, "REL/m789Dll/light.c"),
             Object(NonMatching, "REL/m789Dll/prop.c"),
             Object(NonMatching, "REL/m789Dll/effect.c"),
             Object(
@@ -587,7 +586,6 @@ config.libs = [
                 cflags=cflags_rel,
             ),
         ],
-        cflags=cflags_rel_opt,
     ),
 ]
 
