@@ -168,7 +168,10 @@ struct M787_BLOCK_s {
     s16 mdlId; // 0x2
     float x; // 0x4
     float y; // 0x8
-    u8 unkC[0x10];
+    float z; // 0xC
+    float rotX; // 0x10
+    float rotY; // 0x14
+    float rotZ; // 0x18
     float radius; // 0x1C
 }; // M787_BLOCK size 0x20
 
@@ -304,6 +307,13 @@ void fn_1_7A50(void);
 void fn_1_7BA4(void);
 s32 fn_1_7CF8(void);
 void fn_1_8234(void);
+extern u32 lbl_1_data_180[];
+extern u32 lbl_1_data_1E4[];
+extern char lbl_1_data_58E[];
+void fn_1_993C(s32 row, s32 col, s32 idx);
+extern char lbl_1_data_5B3[];
+extern char lbl_1_data_5BC[];
+extern char lbl_1_data_5C7[];
 
 void fn_1_A0(void)
 {
@@ -2397,5 +2407,126 @@ s32 fn_1_8CC4(void)
     }
     else {
         return 0;
+    }
+}
+
+void fn_1_93EC(void)
+{
+    s32 row;
+    s32 i;
+    s32 col;
+    s32 unused;
+    row = 0;
+    col = 0;
+    i = 0;
+    unused = 0;
+    for (i = 0; i < 250; i++) {
+        if (lbl_1_bss_258C->block[i] != NULL) {
+            lbl_1_bss_258C->block[i]->x = 0.0f;
+            lbl_1_bss_258C->block[i]->y = 0.0f;
+            lbl_1_bss_258C->block[i]->z = 0.0f;
+            lbl_1_bss_258C->block[i]->radius = 0.0f;
+            lbl_1_bss_258C->block[i]->active = 0;
+            Hu3DModelPosSet(lbl_1_bss_258C->block[i]->mdlId, lbl_1_bss_258C->block[i]->x, lbl_1_bss_258C->block[i]->y, lbl_1_bss_258C->block[i]->z);
+            Hu3DModelRotSet(lbl_1_bss_258C->block[i]->mdlId, 0.0f, 0.0f, 0.0f);
+            Hu3DModelAttrSet(lbl_1_bss_258C->block[i]->mdlId, HU3D_ATTR_DISPOFF);
+        }
+    }
+    do {
+        lbl_1_bss_258C->blockNum = 0;
+        for (row = 0; row < lbl_1_bss_4 - 5; row++) {
+            for (col = 0; col < 10; col++) {
+                if (!lbl_1_bss_258C->flag4 && !lbl_1_bss_258C->flag3) {
+                    lbl_1_bss_8[row][col] = abs(frandmod(lbl_1_data_180[0]));
+                    lbl_1_bss_8[row][col] = (lbl_1_bss_8[row][col] >= lbl_1_data_180[row / 10 + 1]) ? 1 : 0;
+                }
+                else {
+                    lbl_1_bss_8[row][col] = abs(frandmod(lbl_1_data_1E4[0]));
+                    lbl_1_bss_8[row][col] = (lbl_1_bss_8[row][col] >= lbl_1_data_1E4[row / 10 + 1]) ? 1 : 0;
+                }
+                if (lbl_1_bss_8[row][col] != 0) {
+                    lbl_1_bss_258C->blockNum += 1;
+                }
+            }
+        }
+    } while (fn_1_8CC4() != 0);
+    OSReport(lbl_1_data_58E, lbl_1_bss_258C->blockNum);
+    for (row = 0, i = 0; row < lbl_1_bss_4; row++) {
+        for (col = 0; col < 10; col++) {
+            if (i >= 250) {
+                break;
+            }
+            if (lbl_1_bss_8[row][col] != 0) {
+                fn_1_993C(row, col, i);
+                i++;
+            }
+        }
+    }
+    for (row = i; row < 250; row++) {
+        if (lbl_1_bss_258C->block[row] != NULL) {
+            lbl_1_bss_258C->block[row]->active = 0;
+            Hu3DModelAttrSet(lbl_1_bss_258C->block[row]->mdlId, HU3D_ATTR_DISPOFF);
+        }
+    }
+}
+
+void fn_1_993C(s32 row, s32 col, s32 idx)
+{
+    lbl_1_bss_258C->block[idx]->x = 50.0f + 100.0f * col - 500.0f;
+    lbl_1_bss_258C->block[idx]->y = -1.0f * (50.0f + 100.0f * row);
+    lbl_1_bss_258C->block[idx]->z = 0.0f;
+    lbl_1_bss_258C->block[idx]->radius = 30.0f;
+    lbl_1_bss_258C->block[idx]->active = 1;
+    lbl_1_bss_258C->block[idx]->rotX = (s32)frandmod(360);
+    lbl_1_bss_258C->block[idx]->rotY = (s32)frandmod(360);
+    lbl_1_bss_258C->block[idx]->rotZ = (s32)frandmod(360);
+    Hu3DModelPosSet(lbl_1_bss_258C->block[idx]->mdlId, lbl_1_bss_258C->block[idx]->x, lbl_1_bss_258C->block[idx]->y, lbl_1_bss_258C->block[idx]->z);
+    Hu3DModelRotSet(lbl_1_bss_258C->block[idx]->mdlId, lbl_1_bss_258C->block[idx]->rotX, lbl_1_bss_258C->block[idx]->rotY, lbl_1_bss_258C->block[idx]->rotZ);
+    Hu3DModelAttrReset(lbl_1_bss_258C->block[idx]->mdlId, HU3D_ATTR_DISPOFF);
+}
+
+void fn_1_9CA8(s32 row, s32 col, s32 num)
+{
+    s32 i;
+    s32 j;
+    s32 end;
+    i = row - num;
+    end = row;
+    if (row - num < 10) {
+        i = 10;
+    }
+    if (end >= lbl_1_bss_4 - 5) {
+        end = lbl_1_bss_4 - 5;
+    }
+    OSReport(lbl_1_data_5B3);
+    for (; i <= end; i++) {
+        for (j = 0; j < 10; j++) {
+            if (lbl_1_bss_8[i][j] != 0) {
+                lbl_1_bss_258C->blockNum -= 1;
+                lbl_1_bss_8[i][j] = 0;
+                OSReport(lbl_1_data_5BC, i, j);
+            }
+        }
+    }
+    i = row - num;
+    if (row - num < 10) {
+        i = 10;
+    }
+    OSReport(lbl_1_data_5C7);
+    for (; i <= end; i++) {
+        for (j = 0; j < 10; j++) {
+            if (!lbl_1_bss_258C->flag4 && !lbl_1_bss_258C->flag3) {
+                lbl_1_bss_8[i][j] = abs(frandmod(lbl_1_data_180[0]));
+                lbl_1_bss_8[i][j] = (lbl_1_bss_8[i][j] >= lbl_1_data_180[i / 10 + 1]) ? 1 : 0;
+            }
+            else {
+                lbl_1_bss_8[i][j] = abs(frandmod(lbl_1_data_1E4[0]));
+                lbl_1_bss_8[i][j] = (lbl_1_bss_8[i][j] >= lbl_1_data_1E4[i / 10 + 1]) ? 1 : 0;
+            }
+            if (lbl_1_bss_8[i][j] != 0) {
+                lbl_1_bss_258C->blockNum += 1;
+                OSReport(lbl_1_data_5BC, i, j);
+            }
+        }
     }
 }
