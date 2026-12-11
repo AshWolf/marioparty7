@@ -5,3 +5,20 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m788dll/main.c:
+	.text       start:0x000000A0 end:0x0000B0EC
+	.rodata     start:0x00000000 end:0x00000210
+	.data       start:0x00000000 end:0x00000303
+	.bss        start:0x00000000 end:0x000000FC
+
+REL/m788dll/fb.c:
+	.text       start:0x0000B0EC end:0x0000BB74
+	.rodata     start:0x00000210 end:0x00000228
+
+REL/m788dll/runtime.c:
+	.text       start:0x0000BB74 end:0x0000C5B8
+	.rodata     start:0x00000228 end:0x00000240

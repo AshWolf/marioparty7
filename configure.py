@@ -831,6 +831,19 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m788dll",  # Minigame m788
+        objects=[
+            Object(Matching, "REL/m788dll/main.c"),
+            Object(Matching, "REL/m788dll/fb.c"),
+            Object(
+                Matching,
+                "REL/m788dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
