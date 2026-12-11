@@ -41,7 +41,7 @@ typedef struct M791_MAIN_s {
 } M791_MAIN;
 
 extern OMOBJ *lbl_1_bss_70;
-extern s32 lbl_1_bss_68[2];
+extern OMOBJ *lbl_1_bss_68;
 extern OMOBJ *lbl_1_bss_48[8];
 extern OMOBJ *lbl_1_bss_28[8];
 extern OMOBJ *lbl_1_bss_8[8];

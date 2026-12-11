@@ -743,7 +743,7 @@ config.libs = [
             Object(NonMatching, "REL/m791dll/button.c"),
             Object(Matching, "REL/m791dll/effect.c"),
             Object(Matching, "REL/m791dll/map.c"),
-            Object(NonMatching, "REL/m791dll/camera.c"),
+            Object(Matching, "REL/m791dll/camera.c"),
             Object(NonMatching, "REL/m791dll/game.c"),
             Object(
                 Matching,

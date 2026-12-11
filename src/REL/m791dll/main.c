@@ -3,7 +3,8 @@
 #include "REL/m791dll.h"
 
 OMOBJ *lbl_1_bss_70;
-s32 lbl_1_bss_68[2];
+s32 lbl_1_bss_6C;
+OMOBJ *lbl_1_bss_68;
 OMOBJ *lbl_1_bss_48[8];
 OMOBJ *lbl_1_bss_28[8];
 OMOBJ *lbl_1_bss_8[8];
