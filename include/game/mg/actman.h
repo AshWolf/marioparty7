@@ -201,6 +201,11 @@ void MgActorPosSet(MGACTOR *actorP, HuVecF *pos);
 void MgActorPosSetRaw(MGACTOR *actorP, HuVecF *pos);
 void MgActorRotYSet(MGACTOR *actorP, float rotY);
 void MgActorVelYSet(MGACTOR *actorP, float velY);
+void MgActorPosGet(MGACTOR *actorP, HuVecF *pos);
+void MgActorGravitySet(MGACTOR *actorP, float gravity);
+void MgActorVelSet(MGACTOR *actorP, HuVecF *vel);
+// MP7 symbol name; returns the last contacted collision mesh (fn_80086CE8 in MP6)
+BOOL MgActorModeSet(MGACTOR *actorP, int *mesh);
 BOOL MgActorVecChaseAlways(MGACTOR *actorP, HuVecF *pos, float speed, float rotSpeed);
 
 void MgPlayerDespawn(MGPLAYER *playerP);
