@@ -12,6 +12,8 @@ void fn_1_1CC8(void);
 void fn_1_24DC(void);
 int fn_1_272C(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
 void fn_1_7C88(s32 no);
+void fn_1_938C(M758_COM *com, s32 stkX, s32 stkY, s32 btnDown, s32 btn);
+s32 fn_1_93A0(s32 no);
 s32 fn_1_63AC(M758_FISH *fish);
 void fn_1_45D0(M758_FISH *fish);
 void fn_1_564C(M758_FISH *fish);
@@ -1697,6 +1699,121 @@ void fn_1_7490(void)
 
     num += fn_1_74FC(&mdl[num]);
     MgActorColMapInit(mdl, num, num + 30);
+}
+
+void fn_1_7C88(s32 no)
+{
+    HuVecF fishPos;
+    HuVecF playerPos;
+    HuVecF diff;
+    float dist;
+    float mag;
+
+    fn_1_938C(&lbl_1_bss_1398[no], 0, 0, 0, 0);
+    if (MgPlayerModeAttrCheck(lbl_1_bss_1408[no].player, 2)) {
+        return;
+    }
+    if (lbl_1_bss_1408[no].player->mode == 0 && lbl_1_bss_1398[no].unkC > 0) {
+        lbl_1_bss_1398[no].unkC--;
+        return;
+    }
+    if (lbl_1_bss_1408[no].player->actor->colGroundAttr & 0x407F) {
+        if (lbl_1_bss_1408[no].player->mode != 5) {
+            if (lbl_1_bss_1398[no].unk8 == 0) {
+                lbl_1_bss_1398[no].unk10 = fn_1_93A0(no);
+                lbl_1_bss_1398[no].unk8 = 15;
+            }
+            else {
+                lbl_1_bss_1398[no].unk8--;
+            }
+        }
+        playerPos = lbl_1_bss_1408[no].player->actor->pos;
+        fishPos = lbl_1_bss_4F8[lbl_1_bss_1398[no].unk10].actor->pos;
+        playerPos.y = fishPos.y = 0.0f;
+        PSVECSubtract(&fishPos, &playerPos, &diff);
+        lbl_1_bss_1398[no].unk30 = 180.0 * (atan2(diff.x, diff.z) / M_PI);
+        if (lbl_1_bss_1408[no].player->mode != 5 && !MgPlayerModeAttrCheck(lbl_1_bss_1408[no].player, 1)) {
+            dist = PSVECMag(&diff);
+            if (lbl_1_bss_1398[no].unk0 == 3) {
+                mag = 56.0f;
+                fn_1_938C(&lbl_1_bss_1398[no], mag * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), mag * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0, 0);
+                if (dist < 100.0f) {
+                    MGPLAYER *player = lbl_1_bss_1408[no].player;
+                    MgActorVelYSet(player->actor, (player->actor->gravity) ? player->actor->gravity + player->actor->gravity * ((-1.0f + sqrtf(1.0f + 8.0f * ((100.0f * 180.0f) / player->actor->gravity))) / 2.0f) : 0.0f);
+                }
+            }
+            else if (lbl_1_bss_1398[no].unk0 == 2) {
+                mag = 46.0f;
+                fn_1_938C(&lbl_1_bss_1398[no], mag * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), mag * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0, 0);
+                if (dist < 110.0f) {
+                    MGPLAYER *player = lbl_1_bss_1408[no].player;
+                    MgActorVelYSet(player->actor, (player->actor->gravity) ? player->actor->gravity + player->actor->gravity * ((-1.0f + sqrtf(1.0f + 8.0f * ((100.0f * 200.0f) / player->actor->gravity))) / 2.0f) : 0.0f);
+                }
+            }
+            else if (lbl_1_bss_1398[no].unk0 == 1) {
+                mag = 46.0f;
+                fn_1_938C(&lbl_1_bss_1398[no], mag * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), mag * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0, 0);
+                if (dist < 110.0f) {
+                    MGPLAYER *player = lbl_1_bss_1408[no].player;
+                    MgActorVelYSet(player->actor, (player->actor->gravity) ? player->actor->gravity + player->actor->gravity * ((-1.0f + sqrtf(1.0f + 8.0f * ((100.0f * 200.0f) / player->actor->gravity))) / 2.0f) : 0.0f);
+                }
+            }
+            else {
+                mag = 41.0f;
+                fn_1_938C(&lbl_1_bss_1398[no], mag * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), mag * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0, 0);
+                if (dist < 130.0f) {
+                    MGPLAYER *player = lbl_1_bss_1408[no].player;
+                    MgActorVelYSet(player->actor, (player->actor->gravity) ? player->actor->gravity + player->actor->gravity * ((-1.0f + sqrtf(1.0f + 8.0f * ((100.0f * 220.0f) / player->actor->gravity))) / 2.0f) : 0.0f);
+                }
+            }
+        }
+        if (lbl_1_bss_1408[no].player->actor->colGroundAttr & 0xBF80) {
+            lbl_1_bss_1398[no].unk8 = 0;
+        }
+    }
+    else if (!MgPlayerModeAttrCheck(lbl_1_bss_1408[no].player, 0xC)) {
+        if (lbl_1_bss_1398[no].unk0 == 3) {
+            if (lbl_1_bss_1408[no].player->actor->pos.y > 80.0f) {
+                fn_1_938C(&lbl_1_bss_1398[no], 56.0 * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 56.0 * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0, 0);
+                if (lbl_1_bss_1408[no].player->actor->pos.y > 120.0f) {
+                    fn_1_938C(&lbl_1_bss_1398[no], 56.0 * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 56.0 * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0x100, 0);
+                    lbl_1_bss_1398[no].unk8 = 0;
+                    lbl_1_bss_1398[no].unkC = 0;
+                }
+            }
+        }
+        else if (lbl_1_bss_1398[no].unk0 == 2) {
+            if (lbl_1_bss_1408[no].player->actor->pos.y > 85.0f) {
+                fn_1_938C(&lbl_1_bss_1398[no], 56.0 * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 56.0 * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0, 0);
+                if (lbl_1_bss_1408[no].player->actor->pos.y > 120.0f) {
+                    fn_1_938C(&lbl_1_bss_1398[no], 56.0 * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 56.0 * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0x100, 0);
+                    lbl_1_bss_1398[no].unk8 = 0;
+                    lbl_1_bss_1398[no].unkC = 0;
+                }
+            }
+        }
+        else if (lbl_1_bss_1398[no].unk0 == 1) {
+            if (lbl_1_bss_1408[no].player->actor->pos.y > 90.0f) {
+                fn_1_938C(&lbl_1_bss_1398[no], 56.0 * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 56.0 * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0, 0);
+                if (lbl_1_bss_1408[no].player->actor->pos.y > 120.0f) {
+                    fn_1_938C(&lbl_1_bss_1398[no], 56.0 * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 56.0 * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0x100, 0);
+                    lbl_1_bss_1398[no].unk8 = 0;
+                    lbl_1_bss_1398[no].unkC = 15;
+                }
+            }
+        }
+        else {
+            if (lbl_1_bss_1408[no].player->actor->pos.y > 150.0f) {
+                fn_1_938C(&lbl_1_bss_1398[no], 56.0 * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 56.0 * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0, 0);
+                if (lbl_1_bss_1408[no].player->actor->pos.y > 170.0f) {
+                    fn_1_938C(&lbl_1_bss_1398[no], 56.0 * sin(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 56.0 * -cos(M_PI * lbl_1_bss_1398[no].unk30 / 180.0), 0x100, 0);
+                    lbl_1_bss_1398[no].unk8 = 0;
+                    lbl_1_bss_1398[no].unkC = 30;
+                }
+            }
+        }
+    }
+    MgPlayerPadSet(lbl_1_bss_1408[no].player, lbl_1_bss_1398[no].stkX, lbl_1_bss_1398[no].stkY, lbl_1_bss_1398[no].btnDown, lbl_1_bss_1398[no].btn);
 }
 
 void fn_1_74DC(void)

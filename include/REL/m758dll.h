@@ -51,7 +51,8 @@ typedef struct M758_COM_s {
     s32 stkY; // 0x20
     s32 btnDown; // 0x24
     s32 btn; // 0x28
-    u8 unk2C[0x34 - 0x2C];
+    u8 unk2C[0x30 - 0x2C];
+    float unk30; // 0x30
 } M758_COM; // size 0x34
 
 typedef struct M758_CELL_s {
