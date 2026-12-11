@@ -7,14 +7,12 @@
 #include "game/frand.h"
 #include "game/gamework.h"
 #include "game/hu3d.h"
+#include "game/main.h"
 #include "game/memory.h"
 #include "game/object.h"
 #include "game/pad.h"
 #include "game/wipe.h"
 #include "game/mg/seqman.h"
-
-/* Defined in the DOL (0x80005B60); no shared header declares it yet. */
-int rand8(void);
 
 /* Player state (OMOBJ data, 0xFC bytes) */
 typedef struct M778Player_s {
@@ -85,13 +83,6 @@ typedef struct M778Sound_s {
     /* 0x48 */ s16 pitch;
 } M778_SOUND;
 
-/* Mario Party 7 keeps GwPlayer entries 0x110 bytes apart; the shared header still has the 0x108 Mario Party 6 layout. */
-typedef struct M778GwPlayer_s {
-    u8 unk0[0x32];
-    s16 unk32;
-    u8 unk34[0x110 - 0x34];
-} M778_GWPLAYER;
-#define M778GwPlayer ((M778_GWPLAYER *)GwPlayer)
 
 #define M778_PAN(x) (64.0f + 63.0f * (0.25f * ((x) / 525.0f)) + 0.5)
 
@@ -123,10 +114,9 @@ HuVecF lbl_1_data_C0[2] = {
     { 155.0f, 0.0f, 0.0f },
 };
 
-#define M778_DATANUM(dir, file) (((dir) << 16) | (file))
 #define M778_MOT(dir) \
-    { M778_DATANUM(dir, 0x00), M778_DATANUM(dir, 0x03), M778_DATANUM(dir - 6, 0x6D), M778_DATANUM(dir, 0x02), M778_DATANUM(dir - 6, 0x35), \
-      M778_DATANUM(dir - 6, 0x6E), M778_DATANUM(dir, 0x15), M778_DATANUM(dir, 0x06), M778_DATANUM(dir - 6, 0x31) }
+    { DATA_MAKE_NUM(dir, 0x00), DATA_MAKE_NUM(dir, 0x03), DATA_MAKE_NUM(dir - 6, 0x6D), DATA_MAKE_NUM(dir, 0x02), DATA_MAKE_NUM(dir - 6, 0x35), \
+      DATA_MAKE_NUM(dir - 6, 0x6E), DATA_MAKE_NUM(dir, 0x15), DATA_MAKE_NUM(dir, 0x06), DATA_MAKE_NUM(dir - 6, 0x31) }
 
 u32 lbl_1_data_D8[12][9] = {
     M778_MOT(0xB0),
@@ -377,7 +367,7 @@ void fn_1_954(OMOBJ *obj)
                             Hu3DModelPosSetV(list[i]->mdlId, &lbl_1_data_C0[j]);
                             playerNo = list[i]->no;
                             if (!_CheckFlag(0x10010)) {
-                                M778GwPlayer[playerNo].unk32 = 10;
+                                GwPlayer[playerNo].unk32 = 10;
                             }
                             j++;
                         }
@@ -395,7 +385,7 @@ void fn_1_954(OMOBJ *obj)
                             Hu3DModelPosSet(list[i]->mdlId, 0.0f, 0.0f, 0.0f);
                             playerNo2 = list[i]->no;
                             if (!_CheckFlag(0x10010)) {
-                                M778GwPlayer[playerNo2].unk32 = 10;
+                                GwPlayer[playerNo2].unk32 = 10;
                             }
                         }
                         else {

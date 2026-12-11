@@ -57,11 +57,12 @@ typedef struct GwPlayer_s {
     s16 mgCoinBonus; //0x28
     s32 mgScore; //0x2C
     s16 star; //0x30
-    s16 starMax; //0x32
+    s16 unk32; //0x32 starMax in Mario Party 6; minigames set it to 10 for winners (m778)
     s16 capsuleUseNum; //0x34
     s16 starGraph[GW_PLAYER_GRAPH_SIZE]; //0x36
     s16 coinGraph[GW_PLAYER_GRAPH_SIZE]; //0x9E
-} GW_PLAYER; // TODO: 0x110 bytes in Mario Party 7 (GwPlayer is 0x880 = 8 * 0x110); this Mario Party 6 layout is 0x108
+    u8 unk108[8]; //0x108 TODO: Mario Party 7 adds 8 bytes somewhere in this Mario Party 6 layout; placed at the end until found
+} GW_PLAYER; //size=0x110 (GwPlayer is 0x880 = 8 * 0x110)
 
 typedef struct GwDecaScore_s {
 	s8 charNo; //0x00

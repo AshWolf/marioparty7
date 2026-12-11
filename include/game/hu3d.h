@@ -322,28 +322,28 @@ struct Hu3DModel_s {
     u32 motAttr; //0x54
     float ambR; //0x58
     float ambB; //0x5C
-    float ambG; //0x64
-    HU3D_MOTWORK motWork; //0x68
-    HU3D_MOTWORK motOvlWork; //0x78
-    HU3D_MOTWORK motShiftWork; //0x88
-    HU3D_MOTWORK motShapeWork; //0x98
-    float clusterTime[HU3D_CLUSTER_MAX]; //0xA8
-    float clusterSpeed[HU3D_CLUSTER_MAX]; //0xB8
+    float ambG; //0x60
+    HU3D_MOTWORK motWork; //0x64
+    HU3D_MOTWORK motOvlWork; //0x74
+    HU3D_MOTWORK motShiftWork; //0x84
+    HU3D_MOTWORK motShapeWork; //0x94
+    float clusterTime[HU3D_CLUSTER_MAX]; //0xA4
+    float clusterSpeed[HU3D_CLUSTER_MAX]; //0xB4
     union {
-        HSF_DATA *hsf; //0xC8
-        HU3D_MODEL_HOOK hookFunc; //0xC8
+        HSF_DATA *hsf; //0xC4
+        HU3D_MODEL_HOOK hookFunc; //0xC4
     };
-    HSF_DATA *hsfLink; //0xCC
-    HuVecF pos; //0xD0
-    HuVecF rot; //0xDC
-    HuVecF scale; //0xE8
-    Mtx mtx; //0xF4
-    void *hookData; //0x124
-    HU3D_TIMING_HOOK timingHook; //0x128
-    HSF_OBJECT *timingHookObj; //0x12C
-    HU3D_MAT_HOOK matHook; //0x130
-    u32 endCounter; //0x134
-};
+    HSF_DATA *hsfLink; //0xC8
+    HuVecF pos; //0xCC
+    HuVecF rot; //0xD8
+    HuVecF scale; //0xE4
+    Mtx mtx; //0xF0
+    void *hookData; //0x120
+    HU3D_TIMING_HOOK timingHook; //0x124
+    HSF_OBJECT *timingHookObj; //0x128
+    HU3D_MAT_HOOK matHook; //0x12C
+    u32 endCounter; //0x130
+}; //size=0x134
 
 typedef struct Hu3DCamera_s {
     float fov; //0x00

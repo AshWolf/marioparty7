@@ -60,13 +60,17 @@ checked for matching.
 | Object | Headers | Mario Party 7 |
 | --- | --- | --- |
 | `GwCommon` (and `GwCommonBackup`, `GwCommonOrig`) | 0x5D0 | 0xB48 |
-| `GwPlayer` | 0x840 (8 x 0x108) | 0x880 (8 x 0x110) |
 | `GwSystem` | 0x2C0 | 0x2C8 |
 | `MgModePlayNum` | 1 | 2 (may be `s16`) |
 
 `curFileInfo` also shows 0x14 vs 0x20, but that is padding before the
 32-byte-aligned `saveBuf`. `CharDataDirTbl` is declared without dimensions
 (0x1A4 bytes in Mario Party 7).
+
+`GW_PLAYER` is now 0x110 bytes, but only by 8 bytes of padding (`unk108`) at
+the end: where Mario Party 7 really adds them is still unknown. The s16 at 0x32
+(`starMax` in Mario Party 6) is named `unk32`, since m778 sets it to 10 for
+minigame winners.
 
 ### Named functions with no prototype yet
 
@@ -86,7 +90,7 @@ game/hsfanim.c: Hu3DAnimSet
 game/hsfdraw.c: Hu3DModelImmDraw Hu3DModelImmDrawEnd Hu3DModelImmDrawInit objJoint objMap objNull objReplica objRoot
 game/hsfman.c: Hu3DBloomCreate Hu3DBloomFadeSet Hu3DBloomPowerSet Hu3DBloomSet Hu3DCameraReflectCreate Hu3DCameraReflectKill Hu3DModelShadowMapReset
 game/hsfmotion.c: Hu3DMotionTimingHookReset
-game/main.c: HuLoadProcStart main rand8
+game/main.c: HuLoadProcStart main
 game/mgscore.c: MgScoreSpeedSet MgScoreUnitSet MgScoreValueIntGet MgScoreValueIntSet MgScoreValueNowSet
 game/mic.c: HuMCListenerCreate HuMCListenerKill HuMCThreadPriSet heap_Alloc heap_Calloc heap_Close heap_Free heap_Open heap_Realloc
 game/objmain.c: omMain omMasterInit

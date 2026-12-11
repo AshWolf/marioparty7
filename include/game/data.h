@@ -13,6 +13,7 @@
 #define HU_DECODE_TYPE_RLE 5
 #define HU_DECODE_TYPE_ZLIB 7
 
+#define DATA_MAKE_NUM(dir, file) (((dir) << 16) | (file))
 #define HU_DATANUM_NONE -1
 #define HU_DATA_STAT_NONE -1
 
