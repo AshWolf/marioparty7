@@ -25,6 +25,11 @@ void fn_1_5F6C(s16 mode, s16 frameNo);
 void fn_1_5F70(s16 mode, s16 frameNo);
 void fn_1_5FA0(s16 mode, s16 frameNo);
 
+const float lbl_1_rodata_10[3] = { 20.0f, 30.0f, 40.0f };
+const float lbl_1_rodata_1C[4] = { 20.0f, 15.0f, 10.0f, 5.0f };
+const float lbl_1_rodata_2C[3] = { 10.0f, 20.0f / 3.0f, 5.0f };
+const float lbl_1_rodata_38 = -100.0f;
+
 MGSEQ_PARAM lbl_1_data_0 = { 0, 0, fn_1_5CA8, fn_1_5CC8, fn_1_5EE4, fn_1_5F24, fn_1_5F28, fn_1_5F68, fn_1_5F6C, fn_1_5F70, fn_1_5FA0 };
 s32 lbl_1_data_28[8] = { 0 };
 HuVecF lbl_1_data_48 = { 0.0f, 5000.0f, 0.0f };
@@ -319,8 +324,8 @@ typedef struct M780_PLAYER_s {
     s32 partner; // 0x04
     s32 charNo; // 0x08
     s32 team; // 0x0C
-    s32 unk10; // 0x10
-    s32 unk14; // 0x14
+    s32 padNo; // 0x10
+    s32 btn; // 0x14
     s16 mdlId; // 0x18
     s16 charMdl; // 0x1A
     s16 mot[3]; // 0x1C
@@ -649,5 +654,287 @@ void fn_1_ED8(OMOBJ *obj)
                 MgSeq8PWinSet(winner[0], winner[1], winner[2], winner[3], winner[4], winner[5], winner[6], -1);
             }
         }
+    }
+}
+
+static inline float M780ScoreGet(float z)
+{
+    return 100.0 - z / 100.0f;
+}
+
+static inline float M780RandRange(float range)
+{
+    return range * (frandf() - 0.5);
+}
+
+static inline BOOL M780MotionEndCheck(s16 mdlId)
+{
+    float maxTime = Hu3DMotionMaxTimeGet(mdlId);
+    return Hu3DData[mdlId].motWork.speed + Hu3DMotionTimeGet(mdlId) >= maxTime;
+}
+
+void fn_1_2BD0(OMOBJ *obj);
+
+void fn_1_2484(OMOBJ *obj)
+{
+    M780_PLAYER *player = obj->data;
+    s32 i;
+    M780_PLAYER *other;
+    HuVecF pos;
+
+    player->unkB4 = 0;
+    player->unkB8 = 0;
+    player->unk28 = 0;
+    player->mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(lbl_1_data_90[player->charNo], HU_MEMNUM_OVL, HEAP_MODEL));
+    player->charMdl = CharModelCreate(player->charNo, 16);
+    CharEffectLayerSet(7);
+    Hu3DModelAttrSet(player->charMdl, HU3D_ATTR_NOCULL);
+    for (i = 0; i < 3; i++) {
+        player->mot[i] = CharMotionCreate(player->charNo, lbl_1_data_120[player->charNo][i]);
+    }
+    CharMotionSet(player->charNo, player->mot[0]);
+    Hu3DModelAttrSet(player->charMdl, HU3D_ATTR_DISPOFF);
+    for (i = 0; i < 8; i++) {
+        other = lbl_1_bss_344[i]->data;
+        if (player->no != other->no && player->team == other->team) {
+            player->partner = other->no;
+            other->partner = player->no;
+            if (player->no < other->no) {
+                player->btn = PAD_BUTTON_TRIGGER_L;
+                other->btn = PAD_BUTTON_TRIGGER_R;
+            } else {
+                player->btn = PAD_BUTTON_TRIGGER_R;
+                other->btn = PAD_BUTTON_TRIGGER_L;
+            }
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (player->team == i) {
+            if (player->no < player->partner) {
+                player->hookNo = player->team * 2;
+            } else {
+                player->hookNo = player->team * 2 + 1;
+            }
+            player->pos = lbl_1_data_C0[player->hookNo];
+            break;
+        }
+    }
+    player->rot.x = player->rot.y = player->rot.z = 0.0f;
+    Hu3DModelLayerSet(player->mdlId, 0);
+    Hu3DModelAttrSet(player->mdlId, HU3D_MOTATTR_LOOP);
+    Hu3DModelShadowSet(player->mdlId);
+    Hu3DModelShadowSet(player->charMdl);
+    if (player->com) {
+        switch (player->comDif) {
+            case 0:
+            case 1:
+            case 2:
+                do {
+                    player->unkA8 = 100.0 * frandf();
+                } while ((100.0 - lbl_1_rodata_1C[player->comDif] - lbl_1_rodata_10[lbl_1_bss_3C] <= player->unkA8
+                             && player->unkA8 <= 100.0 - lbl_1_rodata_1C[player->comDif])
+                    || player->unkA8 < lbl_1_data_1B0[player->comDif] || player->unkA8 > lbl_1_data_1C0[player->comDif]);
+                player->unkA8 *= 100.0f;
+                player->unkAC = 0.0f;
+                player->unkB0 = 0.0f;
+                break;
+            case 3:
+                player->unkA8 = 100.0 * (100.0 - lbl_1_rodata_10[lbl_1_bss_3C]);
+                player->unkAC = 100.0f * M780RandRange(lbl_1_rodata_10[lbl_1_bss_3C] / 2.0f);
+                player->unkB0 = 100.0 * -(9.0 * (lbl_1_rodata_10[lbl_1_bss_3C] / 4.0f) / 10.0);
+                break;
+        }
+    }
+    player->score = 100.0f;
+    player->scoreBox = MgScoreBoxCreateChar(155, 48, player->charNo);
+    MgScoreBoxPosSet(player->scoreBox, lbl_1_data_1D0[player->hookNo][0], lbl_1_data_1D0[player->hookNo][1]);
+    MgScoreBoxCharColorSet(player->scoreBox, player->team);
+    MgScoreBoxTPLvlSet(player->scoreBox, 1.0f);
+    MgScoreBoxDispSet(player->scoreBox, FALSE);
+    player->score1 = MgScoreCreate(DATA_MAKE_NUM(0xBA, 0x19), DATA_MAKE_NUM(0xBA, 0x1E), FALSE);
+    MgScoreDigitNumSet(player->score1, 4);
+    MgScorePosSet(player->score1, lbl_1_data_1D0[player->hookNo][0] - 28.0f, lbl_1_data_1D0[player->hookNo][1]);
+    MgScoreSpeedSet(player->score1, 2);
+    MgScoreColorSet(player->score1, 255, 216, 21);
+    MgScoreValueSet(player->score1, player->score);
+    MgScoreDispOff(player->score1);
+    player->score2 = MgScoreCreate(DATA_MAKE_NUM(0xBA, 0x1C), DATA_MAKE_NUM(0xBA, 0x20), FALSE);
+    MgScoreDigitNumSet(player->score2, 4);
+    MgScoreSpeedSet(player->score2, 2);
+    MgScoreScaleSet(player->score2, 0.75f, 0.75f);
+    MgScoreValueSet(player->score2, player->score);
+    MgScoreColorSet(player->score2, 255, 255, 255);
+    MgScoreDigitWidthSet(player->score2, 18.0f);
+    MgScorePriSet(player->score2, player->hookNo + 0x7FF7);
+    MgScoreDispOff(player->score2);
+    pos = player->pos;
+    pos.y += CharModelHeightGet(player->charNo);
+    Hu3D3Dto2D(&pos, 1, &pos);
+    MgScorePosSet(player->score2, pos.x, pos.y);
+    obj->objFunc = fn_1_2BD0;
+}
+
+void fn_1_2BD0(OMOBJ *obj)
+{
+    M780_PLAYER *player = obj->data;
+    M780_HOOK *hook = lbl_1_bss_324[player->hookNo]->data;
+
+    lbl_1_bss_31C = MgSeqModeGet();
+    lbl_1_bss_0 = MgSeqFrameNoGet();
+    if (lbl_1_bss_31C == 2 && lbl_1_bss_0 == 0) {
+        Hu3DModelHookSet(hook->mdlId, hook->name, player->mdlId);
+        hook->player = player->hookNo;
+        obj->objFunc = NULL;
+    }
+}
+
+void fn_1_2C90(OMOBJ *obj)
+{
+}
+
+void fn_1_2EBC(OMOBJ *obj);
+
+void fn_1_2C94(OMOBJ *obj)
+{
+    M780_HOOK *hook = obj->data;
+    s32 no = obj->work[0];
+    s32 i;
+
+    hook->mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(lbl_1_data_278[no], HU_MEMNUM_OVL, HEAP_MODEL));
+    Hu3DModelShadowSet(hook->mdlId);
+    hook->mot = HuMemDirectMallocNum(HEAP_HEAP, 8, HU_MEMNUM_OVL);
+    for (i = 0; i < 4; i++) {
+        hook->mot[i] = Hu3DJointMotion(hook->mdlId, HuDataSelHeapReadNum(lbl_1_data_298[no][i], HU_MEMNUM_OVL, HEAP_MODEL));
+    }
+    Hu3DMotionSet(hook->mdlId, hook->mot[0]);
+    Hu3DModelAttrSet(hook->mdlId, HU3D_MOTATTR_PAUSE);
+    hook->name = lbl_1_data_258[no];
+    hook->pos = lbl_1_data_C0[no];
+    Hu3DModelPosSetV(hook->mdlId, &hook->pos);
+    hook->unk24.x = hook->unk24.y = 0.0f;
+    hook->unk24.z = 2000.0f;
+    hook->unk48.x = hook->unk48.y = hook->unk48.z = 0.0f;
+    switch (lbl_1_bss_3C) {
+        case 0:
+            hook->parman = fn_1_7910(0);
+            break;
+        case 1:
+            hook->parman = fn_1_7910(1);
+            break;
+        case 2:
+            hook->parman = fn_1_7910(2);
+            break;
+    }
+    hook->mdlId2 = Hu3DModelCreate(HuDataSelHeapReadNum(DATA_MAKE_NUM(0x9E, 0x30), HU_MEMNUM_OVL, HEAP_MODEL));
+    Hu3DModelAttrSet(hook->mdlId2, HU3D_ATTR_DISPOFF);
+    Hu3DModelAttrSet(hook->mdlId2, HU3D_MOTATTR_PAUSE);
+    obj->objFunc = fn_1_2EBC;
+}
+
+void fn_1_2F38(OMOBJ *obj);
+
+void fn_1_2EBC(OMOBJ *obj)
+{
+    M780_HOOK *hook = obj->data;
+
+    lbl_1_bss_31C = MgSeqModeGet();
+    if (lbl_1_bss_31C == 5) {
+        Hu3DModelAttrReset(hook->mdlId, HU3D_MOTATTR_PAUSE);
+        hook->motNo = 0;
+        obj->objFunc = fn_1_2F38;
+    }
+}
+
+void fn_1_3368(OMOBJ *obj);
+void fn_1_362C(OMOBJ *obj);
+void fn_1_3B9C(OMOBJ *obj);
+void fn_1_3EA8(OMOBJ *obj);
+
+void fn_1_2F38(OMOBJ *obj)
+{
+    M780_HOOK *hook = obj->data;
+    M780_PLAYER *player;
+    s32 i;
+
+    for (i = 0; i < 8; i++) {
+        if (hook->player == ((M780_PLAYER *)lbl_1_bss_344[i]->data)->hookNo) {
+            player = lbl_1_bss_344[i]->data;
+        }
+    }
+    if (hook->motNo == 0) {
+        Hu3DMotionCalc(hook->mdlId);
+        if (Hu3DMotionEndCheck(hook->mdlId)) {
+            Hu3DMotionSet(hook->mdlId, hook->mot[1]);
+            hook->motNo = 1;
+        }
+        if (!player->com && (HuPadBtnDown[player->padNo] & player->btn)) {
+            {
+                M780_CAMWORK *work = lbl_1_bss_364->data;
+                work->unk1C |= lbl_1_data_570[hook->player];
+                work->unk24 |= lbl_1_data_570[hook->player];
+            }
+            player->unk28 = 1;
+            M780_SE_ADD(3, hook->pos.x, hook->pos.z);
+            obj->objFunc = fn_1_3368;
+        }
+    } else if (hook->motNo == 1) {
+        hook->pos.z += 0.016666668f * hook->unk24.z;
+        Hu3DModelPosSetV(hook->mdlId, &hook->pos);
+        player->pos = hook->pos;
+        player->score = M780ScoreGet(hook->pos.z);
+    }
+    if ((!player->com && hook->motNo == 1 && (HuPadBtnDown[player->padNo] & player->btn))
+        || (player->com && hook->pos.z >= player->unkA8 + player->unkAC + player->unkB0)) {
+        Hu3DMotionShiftSet(hook->mdlId, hook->mot[2], 0.0f, 4.0f, 0);
+        hook->motNo = 2;
+        {
+            M780_CAMWORK *work = lbl_1_bss_364->data;
+            work->unk1C |= lbl_1_data_570[hook->player];
+        }
+        M780_SE_ADD(3, hook->pos.x, hook->pos.z);
+        obj->objFunc = fn_1_362C;
+    }
+    if (hook->pos.z > 10000.0) {
+        Hu3DMotionShiftSet(hook->mdlId, hook->mot[2], 0.0f, 4.0f, HU3D_MOTATTR_LOOP);
+        hook->motNo = 2;
+        obj->objFunc = fn_1_3B9C;
+    }
+}
+
+void fn_1_3368(OMOBJ *obj)
+{
+    M780_HOOK *hook = obj->data;
+    M780_PLAYER *player;
+    s32 i;
+    s16 mdlId;
+    BOOL end;
+    BOOL end2;
+
+    for (i = 0; i < 8; i++) {
+        if (hook->player == ((M780_PLAYER *)lbl_1_bss_344[i]->data)->hookNo) {
+            player = lbl_1_bss_344[i]->data;
+        }
+    }
+    Hu3DMotionCalc(hook->mdlId);
+    mdlId = hook->mdlId;
+    end = Hu3DData[mdlId].motWork.speed + Hu3DMotionTimeGet(mdlId) >= Hu3DMotionMaxTimeGet(mdlId);
+    end2 = end;
+    if (!end2) {
+        if (Hu3DData[hook->mdlId].motWork.speed > 0.1) {
+            Hu3DData[hook->mdlId].motWork.speed -= 0.015;
+        } else {
+            Hu3DData[hook->mdlId].motWork.speed = 0.0f;
+            hook->unk24.z = 0.0f;
+            player->pos = hook->pos;
+            player->score = M780ScoreGet(hook->pos.z);
+            hook->motNo = 3;
+            obj->objFunc = fn_1_3EA8;
+        }
+    } else {
+        hook->unk24.z = 800.0f;
+        player->pos = hook->pos;
+        player->score = M780ScoreGet(hook->pos.z);
+        hook->motNo = 3;
+        obj->objFunc = fn_1_3EA8;
     }
 }
