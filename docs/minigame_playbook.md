@@ -150,6 +150,11 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
   include/REL/camlib.h. The `tan` in the shadow setup is an inline `tanf` wrapper.
   One command now does all of it: `python3 tools/libsetup.py <Rel> "Minigame mXXX"` (new_rel,
   find library, split main/b/c, port, fchk; m774 and m771 were 73/73 with no edits).
+  Its "not in map" list names m773 functions this REL lacks or changed: delete the missing
+  ones from the port, rewrite the changed one (compare casm of both, normalised), and always
+  run secdiff afterwards, because fchk ignores relocation targets and a constant can differ
+  (m742: shadow fov 10.0f, not 20.0f; it also drops m773's fn_1_278C and the four
+  segment-distance helpers, and its camera-fit function has no aspect correction block).
   By hand: `tools/new_rel.py`, then `python3 tools/mksplit.py <Rel> main=A0
   b=<start> c=<start> ...` (text starts; rodata/data follow from datamap, all .bss stays
   in main) and `python3 tools/apply_split.py <Rel>`. A function libport reports as "not in

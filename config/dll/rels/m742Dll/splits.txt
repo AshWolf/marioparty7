@@ -5,3 +5,26 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m742Dll/main.c:
+	.text       start:0x000000A0 end:0x00002770
+	.rodata     start:0x00000000 end:0x00000170
+	.data       start:0x00000000 end:0x00000158
+	.bss        start:0x00000000 end:0x00000FC4
+
+REL/m742Dll/b.c:
+	.text       start:0x00002770 end:0x00006D00
+	.rodata     start:0x00000170 end:0x00000238
+	.data       start:0x00000158 end:0x00000168
+
+REL/m742Dll/c.c:
+	.text       start:0x00006D00 end:0x00012238
+	.rodata     start:0x00000238 end:0x000008A8
+	.data       start:0x00000168 end:0x000012F0
+
+REL/m742Dll/runtime.c:
+	.text       start:0x00012238 end:0x00012C7C
+	.rodata     start:0x000008A8 end:0x000008C0
