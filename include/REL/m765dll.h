@@ -30,18 +30,72 @@
 
 typedef struct M765_PLAYER_s M765_PLAYER;
 typedef struct M765_WORK_s M765_WORK;
+typedef struct M765_EFFECT_s M765_EFFECT;
+typedef struct M765_STAGE_s M765_STAGE;
+typedef struct M765_CAMERA_s M765_CAMERA;
 
 struct M765_PLAYER_s {
     M765_WORK *work; // 0x0
     u8 unk4[0xC];
     struct MgPlayer_s *mgPlayer; // 0x10
-    u8 unk14[0x68];
+    u8 unk14[0x60];
+    s32 unk74; // 0x74
+    s32 unk78; // 0x78
     s32 unk7C; // 0x7C
     u8 unk80[0xC];
     s32 unk8C; // 0x8C
     s32 unk90; // 0x90
     u8 unk94[0x50];
 }; // M765_PLAYER size 0xE4
+
+struct M765_EFFECT_s {
+    u8 unk0[0x434];
+    s16 mdlIdA[12]; // 0x434
+    s16 mdlIdB[12]; // 0x44C
+    u8 unk464[0xE42];
+    s16 mdlIdC; // 0x12A6
+    u8 unk12A8[0x100];
+}; // M765_EFFECT size 0x13A8
+
+struct M765_STAGE_s {
+    u8 unk0[0x6];
+    s16 mdlId6; // 0x6
+    s16 mdlId8; // 0x8
+    u8 unkA[0xC];
+    s16 mdlId16; // 0x16
+    s16 mdlId18; // 0x18
+    u8 unk1A[0x28];
+    s16 mdlId42; // 0x42
+    u8 unk44[0x10];
+}; // M765_STAGE size 0x54
+
+struct M765_CAMERA_s {
+    M765_WORK *work; // 0x0
+    s32 cameraBit; // 0x4
+    s16 unk8; // 0x8
+    u8 unkA[0x2];
+    HuVecF unkC; // 0xC
+    HuVecF unk18; // 0x18
+    HuVecF unk24; // 0x24
+    HuVecF unk30; // 0x30
+    HuVecF unk3C; // 0x3C
+    HuVecF unk48; // 0x48
+    HuVecF unk54; // 0x54
+    HuVecF unk60; // 0x60
+    HuVecF unk6C; // 0x6C
+    float unk78; // 0x78
+    float unk7C; // 0x7C
+    float unk80; // 0x80
+    s32 unk84; // 0x84
+    s32 unk88; // 0x88
+    u16 unk8C; // 0x8C
+    u8 unk8E[0x2];
+    s32 unk90; // 0x90
+    float unk94; // 0x94
+    float unk98; // 0x98
+    float unk9C; // 0x9C
+    float unkA0; // 0xA0
+}; // M765_CAMERA size 0xA4
 
 struct M765_WORK_s {
     OMOBJMAN *objman; // 0x0
@@ -54,12 +108,19 @@ struct M765_WORK_s {
     s32 unk14; // 0x14
     s32 mesId; // 0x18
     s32 bgmNo; // 0x1C
-    u8 unk20[0x8];
+    s32 seNo; // 0x20
+    s16 lightId; // 0x24
+    u8 unk26[0x2];
     M765_PLAYER player[4]; // 0x28
-    u8 effect[0x13A8]; // 0x3B8
-    u8 stage[0x104]; // 0x1760
+    M765_EFFECT effect; // 0x3B8
+    M765_STAGE stage; // 0x1760
+    M765_CAMERA camera; // 0x17B4
+    HuVecF unk1858; // 0x1858
     s32 unk1864; // 0x1864
-    u8 unk1868[0xE4];
+    s32 unk1868; // 0x1868
+    s16 colList[0x6E]; // 0x186C
+    s16 colNum; // 0x1948
+    u8 unk194A[0x2];
 }; // M765_WORK size 0x194C
 
 extern M765_WORK *lbl_1_bss_0;
@@ -87,5 +148,27 @@ void fn_1_B928(M765_WORK *work);
 s32 fn_1_BD0C(M765_WORK *work);
 void fn_1_C464(M765_WORK *work);
 s32 fn_1_C554(M765_WORK *work);
+
+void fn_1_1978(M765_EFFECT *effect, M765_WORK *work);
+void fn_1_28E0(M765_EFFECT *effect);
+void fn_1_2AA4(M765_EFFECT *effect);
+void fn_1_5FA0(M765_STAGE *stage, M765_WORK *work);
+void fn_1_7060(M765_STAGE *stage);
+void fn_1_71D8(M765_STAGE *stage);
+void fn_1_7294(M765_CAMERA *camera, M765_WORK *work);
+void fn_1_74B8(M765_CAMERA *camera);
+void fn_1_74E8(M765_CAMERA *camera);
+void fn_1_8810(M765_PLAYER *player, s32 no, M765_WORK *work);
+void fn_1_8AD4(M765_PLAYER *player);
+void fn_1_8B14(M765_PLAYER *player);
+void fn_1_D2E4(void);
+void fn_1_D33C(void);
+void fn_1_DCD0(void);
+Quaternion fn_1_10A8(Vec *a, Vec *b);
+HuVecF fn_1_1418(Vec *a, Vec *b);
+void fn_1_1494(Vec *a, Vec *b);
+void fn_1_158C(Vec *a, Vec *b, Vec *c, Vec *out);
+s32 fn_1_1774(Vec *n, float d, Vec *a, Vec *b, u16 *flag);
+void fn_1_1938(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
 
 #endif

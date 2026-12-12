@@ -114,8 +114,8 @@ void fn_1_370(s16 mode, s16 frameNo)
 void fn_1_3CC(s16 mode, s16 frameNo)
 {
     M765_WORK *work = lbl_1_bss_0;
-    void *effect = &work->effect;
-    void *stage = &work->stage;
+    M765_EFFECT *effect = &work->effect;
+    M765_STAGE *stage = &work->stage;
     s32 i;
     M765_PLAYER *player;
     MgSeqModeChangeOff();
