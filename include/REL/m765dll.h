@@ -162,21 +162,26 @@ struct M765_EFFECT_s {
 }; // M765_EFFECT size 0x13A8
 
 struct M765_STAGE_s {
-    u8 unk0[0x6];
+    M765_WORK *work; // 0x0
+    s16 mdlId4; // 0x4
     s16 mdlId6; // 0x6
     s16 mdlId8; // 0x8
-    u8 unkA[0xC];
-    s16 mdlId16; // 0x16
-    s16 mdlId18; // 0x18
-    u8 unk1A[0x28];
+    s16 mdlIdA; // 0xA
+    s16 mdlIdC; // 0xC
+    u8 unkE[0x2];
+    s16 mdlId10[2]; // 0x10
+    u8 unk14[0x2];
+    s16 mdlId16[2]; // 0x16
+    s16 mdlId1A; // 0x1A
+    s16 mdlId1C[10]; // 0x1C
+    s16 mdlId30; // 0x30
+    s16 mdlId32[3]; // 0x32
+    s16 mdlId38; // 0x38
+    s16 mdlId3A[2]; // 0x3A
+    s16 mdlId3E[2]; // 0x3E
     s16 mdlId42; // 0x42
     s16 mdlId44; // 0x44
-    s16 motId46; // 0x46
-    u8 unk48[0x4];
-    s16 motId4C; // 0x4C
-    s16 motId4E; // 0x4E
-    s16 motId50; // 0x50
-    s16 motId52; // 0x52
+    s16 motId[7]; // 0x46
 }; // M765_STAGE size 0x54
 
 struct M765_CAMERA_s {

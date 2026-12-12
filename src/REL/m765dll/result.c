@@ -18,7 +18,7 @@ void fn_1_B928(M765_WORK *work)
     HuVecF shadowTarget;
     HuVecF shadowUp;
     pos = (HuVecF) { 140.0f, 355.0f, -12800.0f };
-    Hu3DMotionSet(stage->mdlId44, stage->motId50);
+    Hu3DMotionSet(stage->mdlId44, stage->motId[5]);
     Hu3DModelPosSetV(stage->mdlId44, &pos);
     Hu3DModelRotSet(stage->mdlId44, 0.0f, 0.0f, 0.0f);
     Hu3DModelAttrReset(stage->mdlId44, HU3D_ATTR_DISPOFF);
@@ -64,7 +64,7 @@ s32 fn_1_BD0C(M765_WORK *work)
                 work->seNo = fn_1_5DC(0x6DC);
             }
             if (work->unk14 == 40) {
-                Hu3DMotionShiftSet(stage->mdlId44, stage->motId52, 0.0f, 4.0f, HU3D_MOTATTR_NONE);
+                Hu3DMotionShiftSet(stage->mdlId44, stage->motId[6], 0.0f, 4.0f, HU3D_MOTATTR_NONE);
                 lbl_1_bss_190[0] = lbl_1_bss_190[1] = lbl_1_bss_190[2] = lbl_1_bss_190[3] = 0;
                 work->unk10++;
                 work->unk14 = 0;

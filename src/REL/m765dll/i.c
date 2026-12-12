@@ -47,7 +47,7 @@ s32 fn_1_C5AC(M765_WORK *work)
                 lbl_1_data_938[i]->motNo = 8;
                 lbl_1_data_938[i]->motLoop = 0;
             }
-            Hu3DMotionShiftSet(stage->mdlId44, stage->motId4E, 0.0f, 4.0f, HU3D_MOTATTR_NONE);
+            Hu3DMotionShiftSet(stage->mdlId44, stage->motId[4], 0.0f, 4.0f, HU3D_MOTATTR_NONE);
             fn_1_7B4(0x68);
             work->unk10++;
             work->unk14 = 0;
@@ -91,7 +91,7 @@ s32 fn_1_C7B8(M765_WORK *work)
             }
             break;
         case 3:
-            Hu3DMotionShiftSet(stage->mdlId44, stage->motId4C, 0.0f, 4.0f, HU3D_MOTATTR_NONE);
+            Hu3DMotionShiftSet(stage->mdlId44, stage->motId[3], 0.0f, 4.0f, HU3D_MOTATTR_NONE);
             fn_1_7B4(0x69);
             work->unk10++;
             work->unk14 = 0;
@@ -150,7 +150,7 @@ void fn_1_C9C0(M765_WORK *work)
     pos = (HuVecF) { 140.0f, 355.0f, -12600.0f };
     Hu3DModelPosSetV(stage->mdlId44, &pos);
     Hu3DModelRotSet(stage->mdlId44, 0.0f, 0.0f, 0.0f);
-    Hu3DMotionSet(stage->mdlId44, stage->motId46);
+    Hu3DMotionSet(stage->mdlId44, stage->motId[0]);
     Hu3DModelAttrReset(stage->mdlId44, HU3D_ATTR_DISPOFF);
     for (i = 0; i < 3; i++) {
         Hu3DModelAttrSet(effect->cpu[i].mdlId0, HU3D_ATTR_DISPOFF);

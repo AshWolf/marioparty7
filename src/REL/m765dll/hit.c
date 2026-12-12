@@ -31,8 +31,8 @@ void fn_1_9B4(M765_WORK *work, OMOBJMAN *objman)
     work->colNum = 0;
     work->colList[work->colNum++] = work->stage.mdlId6;
     work->colList[work->colNum++] = work->stage.mdlId8;
-    work->colList[work->colNum++] = work->stage.mdlId16;
-    work->colList[work->colNum++] = work->stage.mdlId18;
+    work->colList[work->colNum++] = work->stage.mdlId16[0];
+    work->colList[work->colNum++] = work->stage.mdlId16[1];
     work->colList[work->colNum++] = work->stage.mdlId42;
     for (i = 0; i < 12; i++) {
         work->colList[work->colNum++] = effect->mdlIdA[i];

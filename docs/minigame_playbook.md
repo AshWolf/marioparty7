@@ -678,5 +678,5 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   fn_1_5688 off only by scratch register (r4 vs r3; tried s32/double extra params, no luck);
   k.c has fn_1_E350, E4E4 and E514 matching (CPU pad logic, M765_PAD in the header), only
   fn_1_EA80 (1318 lines, the jumptable in k's .data) is left there. Still unwritten:
-  c.c fn_1_1978, 28E0, 2AA4, 4A34, 4E3C, 5A08; d.c fn_1_5FA0, 7060, 71D8; g.c fn_1_9E78,
-  A2B0, A308, B8B4. The header has all fields used so far.
+  c.c fn_1_1978, 28E0, 2AA4, 4A34, 4E3C, 5A08; d.c fn_1_5FA0 (7060 and 71D8 match);
+  g.c fn_1_9E78, A308, B8B4 (A2B0 matches). M765_STAGE now has its full array layout. The header has all fields used so far.
