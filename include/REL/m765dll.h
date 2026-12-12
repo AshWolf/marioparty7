@@ -51,38 +51,50 @@ typedef struct M765_EFFWORK_s {
 struct M765_PLAYER_s {
     M765_WORK *work; // 0x0
     s16 mode; // 0x4
-    u8 unk6[0xA];
+    s16 subMode; // 0x6
+    u8 unk8[0x4];
+    s32 time; // 0xC
     struct MgPlayer_s *mgPlayer; // 0x10
     s16 no; // 0x14
-    u8 unk16[0x6];
+    u8 unk16[0x2];
+    s32 charNo; // 0x18
     s16 mdlId; // 0x1C
-    u8 unk1E[0x1A];
+    s16 motId[12]; // 0x1E
+    u8 unk36[0x2];
     HuVecF *pos; // 0x38
     HuVecF *rot; // 0x3C
     float unk40; // 0x40
-    u8 unk44[0x2];
+    s16 motNoNext; // 0x44
     s16 motNo; // 0x46
     s32 motLoop; // 0x48
     float velY; // 0x4C
-    u8 unk50[0x14];
+    HuVecF vel; // 0x50
+    s32 unk5C; // 0x5C
+    HuVecF *unk60; // 0x60
     float *unk64; // 0x64
-    u8 unk68[0xC];
+    u8 unk68[0x8];
+    s16 unk70; // 0x70
+    s16 unk72; // 0x72
     s32 unk74; // 0x74
     s32 unk78; // 0x78
     s32 unk7C; // 0x7C
-    u8 unk80[0xC];
+    u8 unk80[0x8];
+    s32 unk88; // 0x88
     s32 unk8C; // 0x8C
     s32 unk90; // 0x90
     u8 unk94[0x50];
 }; // M765_PLAYER size 0xE4
 
 typedef struct M765_CPU_s {
-    s16 mdlId0; // 0x0
-    s16 mdlId1; // 0x2
-    s16 mdlId2; // 0x4
-    u8 unk6[0x36];
-    s16 mdlId3; // 0x3C
-    u8 unk3E[0x52];
+    u8 unk0[0x28];
+    s16 mdlId0; // 0x28
+    s16 mdlId1; // 0x2A
+    s16 mdlId2; // 0x2C
+    u8 unk2E[0x6];
+    HuVecF pos; // 0x34
+    u8 unk40[0x24];
+    s16 mdlId3; // 0x64
+    u8 unk66[0x2A];
 } M765_CPU; // size 0x90
 
 struct M765_EFFECT_s {
@@ -90,12 +102,14 @@ struct M765_EFFECT_s {
     s16 unk4; // 0x4
     u8 unk6[0x6];
     s32 unkC; // 0xC
-    u8 unk10[0x38];
-    M765_CPU cpu[3]; // 0x48
-    u8 unk1F8[0x23C];
+    u8 unk10[0x10];
+    M765_CPU cpu[3]; // 0x20
+    u8 unk1D0[0x264];
     s16 mdlIdA[12]; // 0x434
     s16 mdlIdB[12]; // 0x44C
-    u8 unk464[0xE42];
+    s16 mdlIdD[12]; // 0x464
+    s16 mdlIdE[12]; // 0x47C
+    u8 unk494[0xE12];
     s16 mdlIdC; // 0x12A6
     u8 unk12A8[0x100];
 }; // M765_EFFECT size 0x13A8
@@ -192,7 +206,7 @@ void fn_1_80C(int seNo, HuVecF *pos, s32 vol, s32 pan);
 void fn_1_9B4(M765_WORK *work, OMOBJMAN *objman);
 void fn_1_D4C(M765_WORK *work);
 s32 fn_1_DF4(M765_WORK *work, s32 arg1);
-void fn_1_98FC(M765_PLAYER *player, s32 arg1, s32 arg2);
+void fn_1_98FC(M765_PLAYER *player, s32 spawn, s16 motNo);
 void fn_1_B928(M765_WORK *work);
 s32 fn_1_BD0C(M765_WORK *work);
 void fn_1_C464(M765_WORK *work);
