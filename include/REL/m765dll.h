@@ -38,9 +38,20 @@ struct M765_PLAYER_s {
     M765_WORK *work; // 0x0
     u8 unk4[0xC];
     struct MgPlayer_s *mgPlayer; // 0x10
-    u8 unk14[0x24];
+    s16 no; // 0x14
+    u8 unk16[0x6];
+    s16 mdlId; // 0x1C
+    u8 unk1E[0x1A];
     HuVecF *pos; // 0x38
-    u8 unk3C[0x38];
+    HuVecF *rot; // 0x3C
+    float unk40; // 0x40
+    u8 unk44[0x2];
+    s16 motNo; // 0x46
+    s32 motLoop; // 0x48
+    float velY; // 0x4C
+    u8 unk50[0x14];
+    float *unk64; // 0x64
+    u8 unk68[0xC];
     s32 unk74; // 0x74
     s32 unk78; // 0x78
     s32 unk7C; // 0x7C
@@ -68,7 +79,10 @@ struct M765_STAGE_s {
     s16 mdlId18; // 0x18
     u8 unk1A[0x28];
     s16 mdlId42; // 0x42
-    u8 unk44[0x10];
+    s16 mdlId44; // 0x44
+    u8 unk46[0xA];
+    s16 motId50; // 0x50
+    s16 motId52; // 0x52
 }; // M765_STAGE size 0x54
 
 struct M765_CAMERA_s {
@@ -176,5 +190,8 @@ void fn_1_1494(Vec *a, Vec *b);
 void fn_1_158C(Vec *a, Vec *b, Vec *c, Vec *out);
 s32 fn_1_1774(Vec *n, float d, Vec *a, Vec *b, u16 *flag);
 void fn_1_1938(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+
+s32 fn_1_C5AC(M765_WORK *work);
+s32 fn_1_C7B8(M765_WORK *work);
 
 #endif
