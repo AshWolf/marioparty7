@@ -123,21 +123,40 @@ typedef struct M765_CPU_s {
     u8 unk84[0xC];
 } M765_CPU; // size 0x90
 
+typedef struct M765_OBJECT_s {
+    struct M765_EFFECT_s *effect; // 0x0
+    s16 mode; // 0x4
+    u8 unk6[0x2];
+    s32 time; // 0x8
+    u8 unkC[0x4];
+    s16 no; // 0x10
+    s16 mdlId; // 0x12
+    HuVecF pos; // 0x14
+    u8 unk20[0x1C];
+    MGACTOR *col; // 0x3C
+    s16 no2; // 0x40
+    u8 unk42[0x2];
+} M765_OBJECT; // size 0x44
+
 struct M765_EFFECT_s {
-    u8 unk0[0x4];
+    M765_WORK *work; // 0x0
     s16 unk4; // 0x4
     u8 unk6[0x6];
     s32 unkC; // 0xC
     u8 unk10[0x10];
     M765_CPU cpu[3]; // 0x20
-    u8 unk1D0[0x264];
+    M765_OBJECT object[9]; // 0x1D0
     s16 mdlIdA[12]; // 0x434
     s16 mdlIdB[12]; // 0x44C
     s16 mdlIdD[12]; // 0x464
     s16 mdlIdE[12]; // 0x47C
     u8 unk494[0xE12];
     s16 mdlIdC; // 0x12A6
-    u8 unk12A8[0xF8];
+    u8 unk12A8[0x8];
+    HuVecF unk12B0[4]; // 0x12B0
+    u8 unk12E0[0xB0];
+    s16 unk1390[4]; // 0x1390
+    u8 unk1398[0x8];
     float unk13A0; // 0x13A0
     u8 unk13A4[0x4];
 }; // M765_EFFECT size 0x13A8

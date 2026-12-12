@@ -674,6 +674,9 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 ## Next run starts here
 
 - m765dll: split into 11 files at its rodata pools; all .bss in main.c. Matching: main, hit,
-  camera, f, result, i, j. Left to do: c.c (1978..5FA0), d.c (fn_1_5FA0, 1072 lines),
-  g.c (fn_1_A308, 1387 lines) and k.c (pad/CPU code, fn_1_EA80 1318 lines, owns the jumptable
-  .data moved from j.c). The header has all fields used so far.
+  camera, f, result, i, j. Partly written: c.c has fn_1_581C and fn_1_5998 matching and
+  fn_1_5688 off only by scratch register (r4 vs r3; tried s32/double extra params, no luck);
+  k.c has fn_1_E350, E4E4 and E514 matching (CPU pad logic, M765_PAD in the header), only
+  fn_1_EA80 (1318 lines, the jumptable in k's .data) is left there. Still unwritten:
+  c.c fn_1_1978, 28E0, 2AA4, 4A34, 4E3C, 5A08; d.c fn_1_5FA0, 7060, 71D8; g.c fn_1_9E78,
+  A2B0, A308, B8B4. The header has all fields used so far.
