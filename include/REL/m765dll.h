@@ -36,7 +36,8 @@ typedef struct M765_CAMERA_s M765_CAMERA;
 
 struct M765_PLAYER_s {
     M765_WORK *work; // 0x0
-    u8 unk4[0xC];
+    s16 mode; // 0x4
+    u8 unk6[0xA];
     struct MgPlayer_s *mgPlayer; // 0x10
     s16 no; // 0x14
     u8 unk16[0x6];
@@ -61,8 +62,23 @@ struct M765_PLAYER_s {
     u8 unk94[0x50];
 }; // M765_PLAYER size 0xE4
 
+typedef struct M765_CPU_s {
+    s16 mdlId0; // 0x0
+    s16 mdlId1; // 0x2
+    s16 mdlId2; // 0x4
+    u8 unk6[0x36];
+    s16 mdlId3; // 0x3C
+    u8 unk3E[0x52];
+} M765_CPU; // size 0x90
+
 struct M765_EFFECT_s {
-    u8 unk0[0x434];
+    u8 unk0[0x4];
+    s16 unk4; // 0x4
+    u8 unk6[0x6];
+    s32 unkC; // 0xC
+    u8 unk10[0x38];
+    M765_CPU cpu[3]; // 0x48
+    u8 unk1F8[0x23C];
     s16 mdlIdA[12]; // 0x434
     s16 mdlIdB[12]; // 0x44C
     u8 unk464[0xE42];
@@ -80,7 +96,10 @@ struct M765_STAGE_s {
     u8 unk1A[0x28];
     s16 mdlId42; // 0x42
     s16 mdlId44; // 0x44
-    u8 unk46[0xA];
+    s16 motId46; // 0x46
+    u8 unk48[0x4];
+    s16 motId4C; // 0x4C
+    s16 motId4E; // 0x4E
     s16 motId50; // 0x50
     s16 motId52; // 0x52
 }; // M765_STAGE size 0x54
