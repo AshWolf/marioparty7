@@ -1117,6 +1117,28 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m765dll",  # Minigame m765
+        objects=[
+            Object(NonMatching, "REL/m765dll/main.c"),
+            Object(NonMatching, "REL/m765dll/hit.c"),
+            Object(NonMatching, "REL/m765dll/c.c"),
+            Object(NonMatching, "REL/m765dll/d.c"),
+            Object(NonMatching, "REL/m765dll/camera.c"),
+            Object(NonMatching, "REL/m765dll/f.c"),
+            Object(NonMatching, "REL/m765dll/g.c"),
+            Object(NonMatching, "REL/m765dll/result.c"),
+            Object(NonMatching, "REL/m765dll/i.c"),
+            Object(NonMatching, "REL/m765dll/j.c"),
+            Object(NonMatching, "REL/m765dll/k.c"),
+            Object(
+                Matching,
+                "REL/m765dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 

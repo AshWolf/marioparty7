@@ -20,12 +20,16 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
    Whole library files repeat too: m744's spline.c is m715 fn_1_6030..6BBC reordered, and
    its collision/camera/pool/task-list files (no strings) were each one small file each
    with its own .rodata pool: split them first, they match fast; main/player can wait.
-5. Pick the next REL: `python3 tools/rel_queue.py` lists the unstarted m7xx RELs by .text
+5. Before decompiling a new REL, run `python3 tools/twinfind.py <Rel>` (seconds): it lists
+   every function that already exists, exactly or at 90%+, in a Matching file of another
+   REL, with the file to copy from. m765 found 35 of 104 (m764/m768 main and hit, m767
+   camera), which also shows where its files start. Port with libmatch/libport.
+6. Pick the next REL: `python3 tools/rel_queue.py` lists the unstarted m7xx RELs by .text
    size; take the first (m718 has no REL).
-6. `python3 tools/new_rel.py <Rel> "Minigame <name>"` (after a plain `ninja`, so the auto
+7. `python3 tools/new_rel.py <Rel> "Minigame <name>"` (after a plain `ninja`, so the auto
    asm exists). Check its split plan, then `python3 configure.py && ninja`; the build must
    still say 130 OK with the new C files NonMatching (they link from asm).
-7. Before writing code, run `tools/datamap.py` and look for repeated constants: if the REL
+8. Before writing code, run `tools/datamap.py` and look for repeated constants: if the REL
    is several files, split it first (see "Compiler quirks"). Run `secdiff .rodata` on the
    NonMatching build too: a repeated 0.0f/1.0f/35.0f near the end of the range, or a
    float padded to 8 bytes before more floats, marks a second file (m740 at 0x434, m743
@@ -648,3 +652,12 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 - score.h: `MgScoreValueIntSet`, `MgScoreUnitSet`. actman.h: `MgActorColMaskSet`.
 - configure.py: `-inline noauto` is in cflags_rel only. Adding it to the game/board/zlib/
   libhu flags breaks main.dol (and so all 130 hashes).
+
+## Next run starts here
+
+- m765dll: split into 11 files at its rodata pools (main, hit, c, d, camera, f, g, result,
+  i, j, k); all .bss in main.c. main.c code is 24/24 (ported from m764 main.c) but still
+  NonMatching: it must define every .bss object of the REL, and its MGSEQ_PARAM .data object
+  is 0x2C in the target (one trailing zero word more than the struct). hit.c and camera.c
+  are near-copies of m764 hit.c and m767 camera.c (see twinfind). include/REL/m765dll.h has
+  only the fields main.c needs.
