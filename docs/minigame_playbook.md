@@ -674,6 +674,6 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 ## Next run starts here
 
 - m765dll: split into 11 files at its rodata pools; all .bss in main.c. Matching: main, hit,
-  camera, f, result, i, j. Left to do: c.c (rest of 9B4..1978 range), d.c (fn_1_5FA0, 1072 lines),
+  camera, f, result, i, j. Left to do: c.c (1978..5FA0), d.c (fn_1_5FA0, 1072 lines),
   g.c (fn_1_A308, 1387 lines) and k.c (pad/CPU code, fn_1_EA80 1318 lines, owns the jumptable
   .data moved from j.c). The header has all fields used so far.
