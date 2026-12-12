@@ -38,7 +38,9 @@ struct M765_PLAYER_s {
     M765_WORK *work; // 0x0
     u8 unk4[0xC];
     struct MgPlayer_s *mgPlayer; // 0x10
-    u8 unk14[0x60];
+    u8 unk14[0x24];
+    HuVecF *pos; // 0x38
+    u8 unk3C[0x38];
     s32 unk74; // 0x74
     s32 unk78; // 0x78
     s32 unk7C; // 0x7C
@@ -157,7 +159,11 @@ void fn_1_7060(M765_STAGE *stage);
 void fn_1_71D8(M765_STAGE *stage);
 void fn_1_7294(M765_CAMERA *camera, M765_WORK *work);
 void fn_1_74B8(M765_CAMERA *camera);
+void fn_1_73E8(M765_CAMERA *camera, s32 cameraBit);
 void fn_1_74E8(M765_CAMERA *camera);
+void fn_1_77F4(M765_CAMERA *camera);
+void fn_1_79A0(M765_CAMERA *camera, s32 time, float a, float b, float c);
+void fn_1_79CC(M765_CAMERA *camera);
 void fn_1_8810(M765_PLAYER *player, s32 no, M765_WORK *work);
 void fn_1_8AD4(M765_PLAYER *player);
 void fn_1_8B14(M765_PLAYER *player);
