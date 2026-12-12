@@ -1,5 +1,22 @@
+/* The original passes an s32 camera bit to Hu3D3Dto2D and Hu3D2Dto3D with no extsh: declare them with an int param here. */
+#define Hu3D3Dto2D Hu3D3Dto2D_s16
+#define Hu3D2Dto3D Hu3D2Dto3D_s16
 #include "REL/nomath.h"
 #include "REL/m765dll.h"
+#undef Hu3D3Dto2D
+#undef Hu3D2Dto3D
+void Hu3D3Dto2D(HuVecF *src, int cameraBit, HuVecF *dst);
+void Hu3D2Dto3D(HuVecF *src, int cameraBit, HuVecF *dst);
+
+typedef struct M765_PAD_s {
+    u8 unk0[0x4];
+    s32 unk4; // 0x4
+    u8 unk8[0x34];
+    s32 stkX; // 0x3C
+    s32 stkY; // 0x40
+    s32 btn; // 0x44
+    s32 btnDown; // 0x48
+} M765_PAD;
 
 u32 lbl_1_data_848[12] = { 0x00B00000, 0x00B00001, 0x00B00002, 0x00B0000A, 0x00B00015, 0x00B00016, 0x00B00018, 0x00B0001B, 0x00B00006, 0x00AA0031, 0x00AA0035, 0x00B00013 };
 
@@ -8,6 +25,11 @@ extern MGPLAYER *lbl_1_bss_180[4];
 void fn_1_9A88(MGACTOR *actor, int param);
 void fn_1_E350(void *pad, M765_PLAYER *player);
 void fn_1_E4E4(void *pad);
+void fn_1_E514(M765_PAD *pad);
+s32 fn_1_9504(M765_PLAYER *player);
+void fn_1_9C1C(HuVecF *pos, s16 cameraBit, HuVecF *out);
+
+#define ABS(x) (((x) >= 0.0f) ? (x) : -(x))
 
 void fn_1_8810(M765_PLAYER *player, s32 no, M765_WORK *work)
 {
@@ -59,11 +81,158 @@ void fn_1_8AD4(M765_PLAYER *player)
     memset(player, 0, sizeof(M765_PLAYER));
 }
 
-void fn_1_8B14(M765_PLAYER *player)
+/* Not matching yet: the target compiles this switch (cases 0, 10, 20, 30, 40) to a jump table;
+   this code gives a compare chain. Everything else in the function matches. */
+s32 fn_1_8B14(M765_PLAYER *player)
 {
+    M765_WORK *work = player->work;
+    M765_CAMERA *camera = &work->camera;
+    M765_EFFECT *effect = &work->effect;
+    M765_PAD *pad = (M765_PAD *)&player->unk8C;
+    M765_PLAYER *other;
+    M765_PLAYER *nearest;
+    s32 i;
+    s32 done;
+    float t;
+    float dist;
+    float diff;
+    float minDist;
+    float step;
+    float pan;
+    float vol;
+    float shiftTime;
+    HuVecF dir;
+    HuVecF pos3d;
+    HuVecF scr;
+    HuVecF scr2;
+    Hu3D3Dto2D(player->pos, camera->cameraBit, &scr);
+    t = 2.0f * (scr.x / 576.0f - 0.5f);
+    t = (t > 1.0f) ? 1.0f : ((t < -1.0f) ? -1.0f : t);
+    pan = 64.0f + 16.0f * t;
+    CharModelVoicePanSet(player->charNo, pan);
+    t = scr.y / 480.0f;
+    t = (t > 1.0f) ? 1.0f : ((t < 0.0f) ? 0.0f : t);
+    vol = 104.0f + 23.0f * t;
+    CharModelVoiceVolSet(player->charNo, vol);
+    nearest = NULL;
+    minDist = 1e9f;
+    for (i = 0; i < 4; i++) {
+        other = &work->player[i];
+        if (other != player && other->unk74 == 0 && player->unk74 == 0) {
+            VECSubtract(other->pos, player->pos, &dir);
+            dir.y = 0.0f;
+            dist = VECMag(&dir);
+            dist = (dist < 0.0f) ? 0.0f : dist;
+            if (dist < minDist) {
+                minDist = dist;
+                nearest = other;
+            }
+        }
+    }
+    player->nearest = nearest;
+    player->nearDist = (nearest) ? minDist : 0.0f;
+    if (pad->unk4 && player->unk74 == 0) {
+        fn_1_E514(pad);
+        MgPlayerPadSet(player->mgPlayer, pad->stkX, pad->stkY, pad->btnDown, pad->btn);
+    }
+    switch (player->mode) {
+        case 0:
+            if (player->unk74 == 0 && player->unk78 == 0 && player->unk60->y < -180.0f) {
+                player->modeTime = 0;
+                player->mode = 10;
+                player->time = 0;
+                player->subMode = 0;
+            }
+            else if (player->unk60->z <= -11060.0f && player->unk60->y <= 50.0f && player->unk74 == 0 && player->mgPlayer->mode == 0) {
+                fn_1_98FC(player, 0, 2);
+                Hu3DModelScaleSet(player->mdlId, 1.0f, 1.0f, 1.0f);
+                Hu3DModelAttrReset(player->mdlId, HU3D_ATTR_DISPOFF);
+                player->pos->y = player->unk60->y = 0.0f;
+                player->unk78 = 1;
+                player->modeTime = 0;
+                player->mode = 30;
+                player->time = 0;
+                player->subMode = 0;
+            }
+            break;
+        case 10:
+            if (fn_1_9504(player)) {
+                player->mode = 20;
+                player->modeTime = 0;
+            }
+            break;
+        case 20:
+            Hu3DModelAttrSet(player->mdlId, HU3D_ATTR_DISPOFF);
+            MgPlayerVibrateKill(player->mgPlayer);
+            player->mode++;
+            player->modeTime = 0;
+            break;
+        case 30:
+            done = 1;
+            if (player->pos->z > -11660.0f) {
+                step = -10.0f;
+                player->motNo = 2;
+                player->motLoop = 1;
+                if (player->nearest && player->nearDist < 150.0f && player->pos->z > player->nearest->pos->z) {
+                    player->motNo = 0;
+                    player->motLoop = 1;
+                    step = 0.0f;
+                }
+                player->pos->z += step;
+                done = 0;
+            }
+            diff = (180.0f - player->rot->y > 180.0f) ? (180.0f - player->rot->y - 360.0f) : ((180.0f - player->rot->y <= -180.0f) ? (360.0f + (180.0f - player->rot->y)) : (180.0f - player->rot->y));
+            if (ABS(diff) > 5.0f) {
+                player->rot->y += (diff < 0.0f) ? -5.0f : 5.0f;
+                done = 0;
+            }
+            else {
+                player->rot->y = 180.0f;
+            }
+            if (done) {
+                player->motNo = 0;
+                player->motLoop = 1;
+                player->mode++;
+                player->modeTime = 0;
+            }
+            break;
+        case 40:
+            break;
+    }
+    if (!player->unk7C || player->unk74) {
+        MgPlayerPadSet(player->mgPlayer, 0, 0, 0, 0);
+    }
+    if (!player->unk5C && player->motNoNext != player->motNo && Hu3DMotionShiftIDGet(player->mdlId) < 0) {
+        shiftTime = 4.0f;
+        player->motNoNext = player->motNo;
+        Hu3DModelAttrReset(player->mdlId, HU3D_MOTATTR_LOOP);
+        Hu3DMotionShiftSet(player->mdlId, player->motId[player->motNoNext], 0.0f, shiftTime, (player->motLoop) ? HU3D_MOTATTR_LOOP : HU3D_MOTATTR_NONE);
+    }
+    if (player->unk60->y < -500.0f) {
+        player->unk60->y = 1000.0f;
+        player->mgPlayer->actor->velY = 0.0f;
+    }
+    if (player->unk74 == 0 && work->mode == 4) {
+        fn_1_9C1C(player->unk60, camera->cameraBit, &scr2);
+        if (scr2.y < 60.0f) {
+            if (player->unk60->z >= -10800.0f) {
+                scr2.y = 60.0f;
+                Hu3D2Dto3D(&scr2, camera->cameraBit, &pos3d);
+                player->unk60->x = pos3d.x;
+                player->unk60->z = pos3d.z;
+            }
+        }
+        else if (scr2.y > 420.0f) {
+            scr2.y = 420.0f;
+            Hu3D2Dto3D(&scr2, camera->cameraBit, &pos3d);
+            player->unk60->x = pos3d.x;
+            player->unk60->z = pos3d.z;
+        }
+        player->unkD8 = scr2;
+    }
+    player->modeTime++;
+    return 0;
 }
-
-#define ABS(x) (((x) >= 0.0f) ? (x) : -(x))
 
 s32 fn_1_9504(M765_PLAYER *player)
 {

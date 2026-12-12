@@ -52,7 +52,7 @@ struct M765_PLAYER_s {
     M765_WORK *work; // 0x0
     s16 mode; // 0x4
     s16 subMode; // 0x6
-    u8 unk8[0x4];
+    s32 modeTime; // 0x8
     s32 time; // 0xC
     struct MgPlayer_s *mgPlayer; // 0x10
     s16 no; // 0x14
@@ -72,7 +72,8 @@ struct M765_PLAYER_s {
     s32 unk5C; // 0x5C
     HuVecF *unk60; // 0x60
     float *unk64; // 0x64
-    u8 unk68[0x8];
+    M765_PLAYER *nearest; // 0x68
+    float nearDist; // 0x6C
     s16 unk70; // 0x70
     s16 unk72; // 0x72
     s32 unk74; // 0x74
@@ -82,7 +83,8 @@ struct M765_PLAYER_s {
     s32 unk88; // 0x88
     s32 unk8C; // 0x8C
     s32 unk90; // 0x90
-    u8 unk94[0x50];
+    u8 unk94[0x44];
+    HuVecF unkD8; // 0xD8
 }; // M765_PLAYER size 0xE4
 
 typedef struct M765_CPU_s {
@@ -227,7 +229,7 @@ void fn_1_79A0(M765_CAMERA *camera, s32 time, float a, float b, float c);
 void fn_1_79CC(M765_CAMERA *camera);
 void fn_1_8810(M765_PLAYER *player, s32 no, M765_WORK *work);
 void fn_1_8AD4(M765_PLAYER *player);
-void fn_1_8B14(M765_PLAYER *player);
+s32 fn_1_8B14(M765_PLAYER *player);
 void fn_1_D2E4(void);
 void fn_1_D33C(void);
 void fn_1_DCD0(void);

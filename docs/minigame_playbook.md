@@ -660,11 +660,19 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 - configure.py: `-inline noauto` is in cflags_rel only. Adding it to the game/board/zlib/
   libhu flags breaks main.dol (and so all 130 hashes).
 
+- A compare like `if (dir.x != 0.0f || ...)` loads the constant first; the target's
+  `lfs var; lfs 0.0` order comes from `if (dir.x || dir.z)` (m765 fn_1_9504).
+- `x / 2.0f` and `0.5f * x` differ: `lfs x; lfs 0.5; fmuls` is `x / 2.0f` (m765 fn_1_9C1C).
+- An s16 parameter that is only stored needs to be declared s16, or an extra extsh appears;
+  check the argument order against which register gets stored first (m765 fn_1_9A18).
+- A .data jumptable at the end of a file's .data range belongs to the next file: if secdiff
+  shows a missing jumptable object, move it in splits.txt (m765 j.c to k.c).
+
 ## Next run starts here
 
-- m765dll: split into 11 files at its rodata pools (main, hit, c, d, camera, f, g, result,
-  i, j, k); all .bss in main.c. main.c code is 24/24 (ported from m764 main.c) but still
-  NonMatching: it must define every .bss object of the REL, and its MGSEQ_PARAM .data object
-  is 0x2C in the target (one trailing zero word more than the struct). hit.c and camera.c
-  are near-copies of m764 hit.c and m767 camera.c (see twinfind). include/REL/m765dll.h has
-  only the fields main.c needs.
+- m765dll: split into 11 files at its rodata pools; all .bss in main.c. Matching: main, hit,
+  camera, result, i, j. f.c has 7/8 functions; fn_1_8B14 (player update) differs only in its
+  `switch (player->mode)` (cases 0, 10, 20, 30, 40): the target uses a jump table, ours a
+  compare chain. Left to do: f.c's switch, c.c (9B4..1978 rest), d.c (fn_1_5FA0, 1072 lines),
+  g.c (fn_1_A308, 1387 lines) and k.c (pad/CPU code, fn_1_EA80 1318 lines, owns the jumptable
+  .data moved from j.c). The header has all fields used so far.
