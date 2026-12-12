@@ -108,7 +108,11 @@ struct M765_PLAYER_s {
 }; // M765_PLAYER size 0xE4
 
 typedef struct M765_CPU_s {
-    u8 unk0[0x28];
+    M765_EFFECT *effect; // 0x0
+    u8 unk4[0x10];
+    s16 no; // 0x14
+    s16 unk16; // 0x16
+    u8 unk18[0x10];
     s16 mdlId0; // 0x28
     s16 mdlId1; // 0x2A
     s16 mdlId2; // 0x2C
@@ -120,7 +124,8 @@ typedef struct M765_CPU_s {
     HuVecF pos2; // 0x68
     u8 unk74[0xC];
     s32 active; // 0x80
-    u8 unk84[0xC];
+    u8 unk84[0x8];
+    s32 unk8C; // 0x8C
 } M765_CPU; // size 0x90
 
 typedef struct M765_OBJECT_s {
