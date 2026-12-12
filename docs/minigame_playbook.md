@@ -665,14 +665,15 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 - `x / 2.0f` and `0.5f * x` differ: `lfs x; lfs 0.5; fmuls` is `x / 2.0f` (m765 fn_1_9C1C).
 - An s16 parameter that is only stored needs to be declared s16, or an extra extsh appears;
   check the argument order against which register gets stored first (m765 fn_1_9A18).
+- A switch that the target compiles to a jump table but ours to a compare chain: add empty
+  case labels (they map to the default target) until MWCC picks a table. m765 fn_1_8B14 had
+  cases 0/10/20/30/40 and needed `case 21: case 31: case 40: break;`; cases 1..9 did not work.
 - A .data jumptable at the end of a file's .data range belongs to the next file: if secdiff
   shows a missing jumptable object, move it in splits.txt (m765 j.c to k.c).
 
 ## Next run starts here
 
 - m765dll: split into 11 files at its rodata pools; all .bss in main.c. Matching: main, hit,
-  camera, result, i, j. f.c has 7/8 functions; fn_1_8B14 (player update) differs only in its
-  `switch (player->mode)` (cases 0, 10, 20, 30, 40): the target uses a jump table, ours a
-  compare chain. Left to do: f.c's switch, c.c (9B4..1978 rest), d.c (fn_1_5FA0, 1072 lines),
+  camera, f, result, i, j. Left to do: c.c (rest of 9B4..1978 range), d.c (fn_1_5FA0, 1072 lines),
   g.c (fn_1_A308, 1387 lines) and k.c (pad/CPU code, fn_1_EA80 1318 lines, owns the jumptable
   .data moved from j.c). The header has all fields used so far.

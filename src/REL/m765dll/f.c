@@ -81,8 +81,6 @@ void fn_1_8AD4(M765_PLAYER *player)
     memset(player, 0, sizeof(M765_PLAYER));
 }
 
-/* Not matching yet: the target compiles this switch (cases 0, 10, 20, 30, 40) to a jump table;
-   this code gives a compare chain. Everything else in the function matches. */
 s32 fn_1_8B14(M765_PLAYER *player)
 {
     M765_WORK *work = player->work;
@@ -196,6 +194,8 @@ s32 fn_1_8B14(M765_PLAYER *player)
                 player->modeTime = 0;
             }
             break;
+        case 21:
+        case 31:
         case 40:
             break;
     }

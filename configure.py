@@ -1125,7 +1125,7 @@ config.libs = [
             Object(NonMatching, "REL/m765dll/c.c"),
             Object(NonMatching, "REL/m765dll/d.c"),
             Object(Matching, "REL/m765dll/camera.c"),
-            Object(NonMatching, "REL/m765dll/f.c"),
+            Object(Matching, "REL/m765dll/f.c"),
             Object(NonMatching, "REL/m765dll/g.c"),
             Object(Matching, "REL/m765dll/result.c"),
             Object(Matching, "REL/m765dll/i.c"),
