@@ -2,6 +2,13 @@
 
 Read this first on every run. Keep it short: edit and prune, don't just append.
 
+## Credit check (rule, before anything else)
+
+The matching session cannot read the weekly Duet credit. After every pushed minigame, send
+the main chat coordinator a message asking for the current credit figure, and do not start
+the next minigame until it answers with a figure under the weekly limit. No answer means
+wait, not continue. (Dec 11: the run kept starting minigames after the $500 was spent.)
+
 ## Start here (checklist)
 
 1. Clone the fork, `git checkout minigames` (fetch it with `git fetch --depth=20 origin minigames`).
