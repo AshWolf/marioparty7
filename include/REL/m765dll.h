@@ -48,6 +48,26 @@ typedef struct M765_EFFWORK_s {
     s16 no; // 0x38
 } M765_EFFWORK; // size 0x3C
 
+typedef struct M765_PAD_s {
+    M765_PLAYER *player; // 0x0
+    s32 type; // 0x4
+    s16 dif; // 0x8
+    s16 mode; // 0xA
+    u8 unkC[0x4];
+    s32 time; // 0x10
+    u8 unk14[0x4];
+    s16 wait; // 0x18
+    u8 unk1A[0x2];
+    float target; // 0x1C
+    u8 unk20[0x10];
+    s32 near; // 0x30
+    u8 unk34[0x8];
+    s32 stkX; // 0x3C
+    s32 stkY; // 0x40
+    s32 btn; // 0x44
+    s32 btnDown; // 0x48
+} M765_PAD; // size 0x4C
+
 struct M765_PLAYER_s {
     M765_WORK *work; // 0x0
     s16 mode; // 0x4
@@ -96,7 +116,11 @@ typedef struct M765_CPU_s {
     HuVecF pos; // 0x34
     u8 unk40[0x24];
     s16 mdlId3; // 0x64
-    u8 unk66[0x2A];
+    u8 unk66[0x2];
+    HuVecF pos2; // 0x68
+    u8 unk74[0xC];
+    s32 active; // 0x80
+    u8 unk84[0xC];
 } M765_CPU; // size 0x90
 
 struct M765_EFFECT_s {
@@ -113,7 +137,9 @@ struct M765_EFFECT_s {
     s16 mdlIdE[12]; // 0x47C
     u8 unk494[0xE12];
     s16 mdlIdC; // 0x12A6
-    u8 unk12A8[0x100];
+    u8 unk12A8[0xF8];
+    float unk13A0; // 0x13A0
+    u8 unk13A4[0x4];
 }; // M765_EFFECT size 0x13A8
 
 struct M765_STAGE_s {

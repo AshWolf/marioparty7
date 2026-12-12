@@ -8,23 +8,14 @@
 void Hu3D3Dto2D(HuVecF *src, int cameraBit, HuVecF *dst);
 void Hu3D2Dto3D(HuVecF *src, int cameraBit, HuVecF *dst);
 
-typedef struct M765_PAD_s {
-    u8 unk0[0x4];
-    s32 unk4; // 0x4
-    u8 unk8[0x34];
-    s32 stkX; // 0x3C
-    s32 stkY; // 0x40
-    s32 btn; // 0x44
-    s32 btnDown; // 0x48
-} M765_PAD;
 
 u32 lbl_1_data_848[12] = { 0x00B00000, 0x00B00001, 0x00B00002, 0x00B0000A, 0x00B00015, 0x00B00016, 0x00B00018, 0x00B0001B, 0x00B00006, 0x00AA0031, 0x00AA0035, 0x00B00013 };
 
 extern MGPLAYER *lbl_1_bss_180[4];
 
 void fn_1_9A88(MGACTOR *actor, int param);
-void fn_1_E350(void *pad, M765_PLAYER *player);
-void fn_1_E4E4(void *pad);
+void fn_1_E350(M765_PAD *pad, M765_PLAYER *player);
+void fn_1_E4E4(M765_PAD *pad);
 void fn_1_E514(M765_PAD *pad);
 s32 fn_1_9504(M765_PLAYER *player);
 void fn_1_9C1C(HuVecF *pos, s16 cameraBit, HuVecF *out);
@@ -44,7 +35,7 @@ void fn_1_8810(M765_PLAYER *player, s32 no, M765_WORK *work)
     player->unk74 = 0;
     player->unk7C = 0;
     player->unk5C = 0;
-    fn_1_E350(&player->unk8C, player);
+    fn_1_E350((M765_PAD *)&player->unk8C, player);
     param.height = 150.0f;
     param.radius = 40.0f;
     param.param = no;
@@ -77,7 +68,7 @@ void fn_1_8810(M765_PLAYER *player, s32 no, M765_WORK *work)
 
 void fn_1_8AD4(M765_PLAYER *player)
 {
-    fn_1_E4E4(&player->unk8C);
+    fn_1_E4E4((M765_PAD *)&player->unk8C);
     memset(player, 0, sizeof(M765_PLAYER));
 }
 
@@ -129,7 +120,7 @@ s32 fn_1_8B14(M765_PLAYER *player)
     }
     player->nearest = nearest;
     player->nearDist = (nearest) ? minDist : 0.0f;
-    if (pad->unk4 && player->unk74 == 0) {
+    if (pad->type && player->unk74 == 0) {
         fn_1_E514(pad);
         MgPlayerPadSet(player->mgPlayer, pad->stkX, pad->stkY, pad->btnDown, pad->btn);
     }
