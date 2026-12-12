@@ -5,3 +5,26 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m706Dll/main.c:
+	.text       start:0x000000A0 end:0x000021F4
+	.rodata     start:0x00000000 end:0x00000118
+	.data       start:0x00000000 end:0x00000190
+	.bss        start:0x00000000 end:0x00000ABC
+
+REL/m706Dll/b.c:
+	.text       start:0x000021F4 end:0x00007F40
+	.rodata     start:0x00000118 end:0x000001F0
+	.data       start:0x00000190 end:0x000001A0
+
+REL/m706Dll/c.c:
+	.text       start:0x00007F40 end:0x00011ED0
+	.rodata     start:0x000001F0 end:0x000007D8
+	.data       start:0x000001A0 end:0x000014F0
+
+REL/m706Dll/runtime.c:
+	.text       start:0x00011ED0 end:0x00012914
+	.rodata     start:0x000007D8 end:0x000007F0

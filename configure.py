@@ -1103,6 +1103,20 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m706Dll",  # Minigame m706
+        objects=[
+            Object(NonMatching, "REL/m706Dll/main.c"),
+            Object(Matching, "REL/m706Dll/b.c"),
+            Object(NonMatching, "REL/m706Dll/c.c"),
+            Object(
+                Matching,
+                "REL/m706Dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
