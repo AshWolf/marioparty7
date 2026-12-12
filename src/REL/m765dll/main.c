@@ -14,6 +14,16 @@ void fn_1_594(s16 mode, s16 frameNo);
 s32 lbl_1_data_0 = 1;
 MGSEQ_PARAM lbl_1_data_4 = { 0, 0, fn_1_E8, fn_1_1E0, fn_1_24C, fn_1_370, fn_1_3CC, fn_1_49C, fn_1_4F0, fn_1_594, fn_1_180 };
 
+s16 lbl_1_bss_1B8;
+s32 lbl_1_bss_1B0[2];
+s32 lbl_1_bss_1A8[2];
+s32 lbl_1_bss_1A0[2];
+s32 lbl_1_bss_190[4];
+s32 lbl_1_bss_180[4];
+s32 lbl_1_bss_14[0x5B];
+s16 lbl_1_bss_12;
+s16 lbl_1_bss_10;
+s16 lbl_1_bss_A[3]; // unreferenced padding
 s16 lbl_1_bss_8;
 OMOBJMAN *lbl_1_bss_4;
 M765_WORK *lbl_1_bss_0;
