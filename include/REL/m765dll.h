@@ -34,6 +34,20 @@ typedef struct M765_EFFECT_s M765_EFFECT;
 typedef struct M765_STAGE_s M765_STAGE;
 typedef struct M765_CAMERA_s M765_CAMERA;
 
+typedef struct M765_EFFWORK_s {
+    u32 flag; // 0x0
+    GXColor color; // 0x4
+    GXColor colorEnd; // 0x8
+    HuVecF vel; // 0xC
+    HuVecF decay; // 0x18
+    float gravity; // 0x24
+    float unk28; // 0x28
+    float scaleSpeed; // 0x2C
+    float alphaSpeed; // 0x30
+    float colorSpeed; // 0x34
+    s16 no; // 0x38
+} M765_EFFWORK; // size 0x3C
+
 struct M765_PLAYER_s {
     M765_WORK *work; // 0x0
     s16 mode; // 0x4
