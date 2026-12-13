@@ -48,7 +48,8 @@ typedef struct CamLibCamWork_s {
     GXColor shadowCol; /* 0x18 */
     void (*hook)(OMOBJ *obj, s32 bit, s32 camNo); /* 0x1C */
     CAMLIB_CAM cam[16]; /* 0x20 */
-    u8 padBA0[8];
+    s32 mode; /* 0xBA0 */
+    s32 time; /* 0xBA4 */
 } CAMLIB_CAMWORK;
 
 typedef void (*CAMLIB_CAMHOOK)(OMOBJ *obj, s32 arg, s32 camNo);
