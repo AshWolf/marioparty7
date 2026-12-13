@@ -1189,7 +1189,7 @@ config.libs = [
         "m786dll",  # Minigame m786
         objects=[
             Object(NonMatching, "REL/m786dll/main.c"),
-            Object(NonMatching, "REL/m786dll/com.c"),
+            Object(Matching, "REL/m786dll/com.c"),
             Object(
                 Matching,
                 "REL/m786dll/runtime.c",
