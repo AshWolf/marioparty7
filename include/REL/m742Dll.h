@@ -270,7 +270,7 @@ struct M742Player_s {
     s32 unk344; /* 0x344 */
     s32 unk348; /* 0x348 */
     s32 unk34C; /* 0x34C */
-    s32 unk350; /* 0x350 */
+    u32 unk350; /* 0x350 */
     M742_PLAYER *partner; /* 0x354 */
     s32 unk358; /* 0x358 */
     HuVecF subPos[2]; /* 0x35C */
@@ -299,6 +299,99 @@ typedef struct M742MotData_s {
     float shift;
     u32 attr;
 } M742_MOTDATA;
+
+typedef struct M742ObjData_s {
+    s32 num;
+    s32 local;
+    s32 kind;
+    s16 noBase;
+    s16 layer;
+    u32 attr;
+    s32 shadow;
+    s32 dataNum;
+    M742_MOTDATA *mot;
+    HuVecF *pos;
+    float rotY;
+    OMOBJ_FUNC func;
+} M742_OBJDATA;
+
+typedef struct M742ObjWork_s {
+    M742_PLAYER player;
+    M742_OBJDATA *data; /* 0x3F8 */
+    s32 no; /* 0x3FC */
+    s32 time; /* 0x400 */
+    HuVecF basePos; /* 0x404 */
+    s32 unk410;
+    s32 mode; /* 0x414 */
+    s32 unk418;
+    s32 unk41C;
+    s32 unk420;
+    s32 unk424;
+    s32 unk428;
+    float unk42C;
+    float unk430;
+    HuVecF unk434;
+    HuVecF unk440;
+    Mtx mtx; /* 0x44C */
+    Mtx unk47C;
+    Quaternion quat; /* 0x4AC */
+    u8 pad4BC[0x4D0 - 0x4BC];
+    s32 unk4D0;
+    s32 unk4D4;
+    s32 unk4D8;
+    s32 unk4DC;
+    M742_PLAYERSUB sub[2]; /* 0x4E0 */
+} M742_OBJWORK;
+
+/* Collision templates: the first bytes of a M742_COL, copied in before registering */
+typedef struct M742ColMapInit_s {
+    u32 flags;
+    u32 mask;
+    u32 id;
+    s32 no;
+    s32 type;
+    void *user;
+    void *owner;
+    void (*func)(void *user);
+    s32 hit;
+    s32 mdlNo;
+    u32 mdlMask;
+    s32 mdlId;
+} M742_COLMAPINIT;
+
+typedef struct M742ColCylInit_s {
+    u32 flags;
+    u32 mask;
+    u32 id;
+    s32 no;
+    s32 type;
+    void *user;
+    void *owner;
+    void (*func)(void *user);
+    s32 hit;
+    HuVecF center;
+    float radius;
+    s32 inside;
+} M742_COLCYLINIT;
+
+typedef struct M742ColPolyInit_s {
+    u32 flags;
+    u32 mask;
+    u32 id;
+    s32 no;
+    s32 type;
+    void *user;
+    void *owner;
+    void (*func)(void *user);
+    s32 hit;
+    s32 axis;
+    s32 init;
+    s32 closed;
+    M742_COLSEG *seg;
+    M742_COLSEG *hitSeg;
+    s32 segNum;
+    HuVecF move;
+} M742_COLPOLYINIT;
 
 
 /* b.c */
