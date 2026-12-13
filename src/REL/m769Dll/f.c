@@ -4,33 +4,6 @@
 #include "game/gamework.h"
 #include "game/mg/score.h"
 
-typedef struct M769ScorePlayer_s {
-    s32 value;
-    float x;
-    float y;
-    s32 boxId;
-    s32 grpId;
-    MGSCORE *score;
-    s32 mode;
-    float scale;
-} M769_SCOREPLAYER;
-
-typedef struct M769ScoreBtn_s {
-    s32 on;
-    s32 unk4;
-    s32 unk8;
-    s32 grpId;
-    float x;
-    float y;
-} M769_SCOREBTN;
-
-typedef struct M769ScoreWork_s {
-    s32 mode;
-    M769_SCOREPLAYER player[4];
-    s32 unk84;
-    M769_SCOREBTN btn[4];
-} M769_SCOREWORK;
-
 void fn_1_D87C(M769_SCOREPLAYER *player);
 void fn_1_DF04(OMOBJ *obj);
 void fn_1_DF40(OMOBJ *obj);

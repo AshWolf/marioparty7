@@ -199,7 +199,7 @@ typedef struct M769PlayerSub_s {
     float unk8;
     float unkC;
     HuVecF *pos;
-    void *data;
+    HuVecF *ofs;
 } M769_PLAYERSUB;
 
 typedef struct M769Player_s {
@@ -355,5 +355,34 @@ M769_COL *fn_1_FCC0(s32 no);
 M769_COL *fn_1_FD30(u32 id, s32 no);
 
 void fn_1_5D88(HuVecF *a, HuVecF *b, float t, HuVecF *out);
+
+#include "game/mg/score.h"
+
+typedef struct M769ScorePlayer_s {
+    s32 value;
+    float x;
+    float y;
+    s32 boxId;
+    s32 grpId;
+    MGSCORE *score;
+    s32 mode;
+    float scale;
+} M769_SCOREPLAYER;
+
+typedef struct M769ScoreBtn_s {
+    s32 on;
+    s32 unk4;
+    s32 unk8;
+    s32 grpId;
+    float x;
+    float y;
+} M769_SCOREBTN;
+
+typedef struct M769ScoreWork_s {
+    s32 mode;
+    M769_SCOREPLAYER player[4];
+    s32 unk84;
+    M769_SCOREBTN btn[4];
+} M769_SCOREWORK;
 
 #endif

@@ -120,7 +120,7 @@ HuVecF lbl_1_data_210[4] = { { -400.0f, 2680.0f, -400.0f }, { -225.0f, 2680.0f, 
 float lbl_1_data_240[7] = { 0.0f };
 M769_PLAYERPARAM lbl_1_data_25C = { 50.0f, 200.0f, 10.0f, 16.666666f, -1.3333334f, { 0, 6, 7, 1, 2, 3, 4, 5 }, 0 };
 M769_CHARPARAM lbl_1_data_294[1] = { { -1, 0 } };
-float lbl_1_data_29C[3] = { 5.0f, -7.0f, -15.0f };
+HuVecF lbl_1_data_29C = { 5.0f, -7.0f, -15.0f };
 s32 lbl_1_data_2A8[7] = { 0x72D, 0x72E, 0x72F, 0x730, 0, 0, 0 };
 M769_MOTDATA lbl_1_data_2C4[6] = {
     { 0x930001, 0.2f, 0x40000001 },
@@ -330,7 +330,7 @@ void fn_1_77AC(OMOBJ *obj)
     player->sub.unk8 = 25.0f;
     player->sub.unkC = 20.0f;
     player->sub.pos = &player->savePos;
-    player->sub.data = lbl_1_data_29C;
+    player->sub.ofs = &lbl_1_data_29C;
     fn_1_D260(&player->sub);
     M769PlayerAdd(player);
     player->col.u.actor.oldPos = player->pos;
