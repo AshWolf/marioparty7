@@ -76,7 +76,7 @@ s32 fn_1_AEFC(u32 no);
 
 extern OMOBJ *lbl_1_bss_3C4;
 extern OMOBJ *lbl_1_bss_3B4[4];
-extern M706_PLAYER *lbl_1_bss_364[4];
+extern M706_PLAYER *lbl_1_bss_364[20];
 extern s32 lbl_1_bss_360;
 
 u32 lbl_1_data_1A0[9] = { 0xB00000, 0xAA005E, 0xAA005F, 0xAA0060, 0xAA0061, 0xAA0084, 0xAA0085, 0xB00006, 0xB00007 };

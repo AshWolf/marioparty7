@@ -501,6 +501,21 @@ s32 fn_1_B53C(OMOBJ *obj)
     return 0;
 }
 
+void fn_1_B5D0(OMOBJ *obj)
+{
+    s32 mdlId;
+    M706_OBJWORK *work;
+    M706_PLAYER *player;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    player->rot.y = fmodf(player->rot.y, 360);
+    player->rot.x = player->rot.z = 0.0f;
+    Hu3DModelPosSetV(mdlId, &player->pos);
+    Hu3DModelRotSetV(mdlId, &player->rot);
+    work->time++;
+}
+
 void fn_1_B6AC(s32 mdlId, char *name, HuVecF *pos, HuVecF *rot)
 {
     HSF_OBJECT *hsfObj = Hu3DModelObjPtrGet(mdlId, name);
@@ -519,21 +534,6 @@ void fn_1_B6AC(s32 mdlId, char *name, HuVecF *pos, HuVecF *rot)
 }
 
 void fn_1_B758(OMOBJ *obj) { }
-
-void fn_1_B5D0(OMOBJ *obj)
-{
-    s32 mdlId;
-    M706_OBJWORK *work;
-    M706_PLAYER *player;
-    work = obj->data;
-    player = &work->player;
-    mdlId = obj->mdlId[0];
-    player->rot.y = fmodf(player->rot.y, 360);
-    player->rot.x = player->rot.z = 0.0f;
-    Hu3DModelPosSetV(mdlId, &player->pos);
-    Hu3DModelRotSetV(mdlId, &player->rot);
-    work->time++;
-}
 
 void fn_1_B75C(OMOBJ *obj)
 {
