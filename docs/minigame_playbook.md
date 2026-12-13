@@ -880,6 +880,28 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - s16 pan/volume from a float: `pan = 64.0f + 16.0f * t;` then clamp with if/else if.
 - `return x >= 1024;` makes the srawi/subfc form; `if (x >= 1024) return 1; return 0;` the branch.
 
+### Tricks found on m706 (Dec 2026)
+
+- fchk OK on every function is not enough: two functions out of order still break the REL.
+  fchk now prints `ORDER:` when the order differs; also confirm with `sha1sum` of the REL.
+- Big function with r17-r31 in use: an inlined copy of a small helper (static inline duplicate
+  of its body) adds the helper's locals as registers.
+- Call result kept in a callee-saved register: give it a named local (`char *hook = ...`).
+- `s32 x` from an s16-returning call gives extsh; `s32` held across calls gives the stack spill.
+- Pointer argument computed after the float arguments: the original prototype has the
+  pointer last, e.g. `(float z, float dist, HuVecF *out)`.
+- Float registers follow declaration order (first declared gets f31); split
+  `tz = -speed; tz *= k;` when the target negates first.
+- Unused locals that the target stores to the stack (`param = &player->param`) stay in.
+- A function body inlined into a later caller (camera lerp 12B0 inside 1370): call a
+  static inline copy of it, keeping the real function as is.
+- Unused return value of a u16 function stored without extsh: declare the local `u16`.
+- `if (f() == 0) { }` gives cntlzw; `if (f() != 0) { return; }` gives cmpwi/bne.
+- Calls to camlib functions with float args need the prototype in scope, otherwise the
+  floats go as doubles (lfd).
+- A rodata object with a trailing zero (size 0x34 for 4 HuVecF): declare it as a flat
+  `float[13]` and cast, so the section size matches.
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
@@ -977,14 +999,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - m774Dll: all-C. d.c NonMatching (A728/ABD8/B260, register only); rest Matching.
   M774_OBJWORK in the header is d.c's object work (0x2B8); d.c's M774_BLOCK is a trap door.
 
-- m771Dll (C, sibling of m770): main, c, d, e, g Matching; f.c 10/11. Port from m770 with
-  tools/portfns.py; M771_PLAYER offsets are 4 past the header comments (see header).
-
-- m769Dll: whole (8 files). Sibling of m770/m771; d.c is the stage, fruit items and
-  score flights, h.c the split-screen viewports.
-
-- m770Dll (C, 6 files): whole (e.c D878 fixed with the chained grpId assignment). c.c's .data holds d.c's object table (lbl_1_data_3D4) because d.c's .data has to
-  start 8-aligned (0x508). Player struct is 0x244 (work 0x25C); fully named up to 0x244.
+- m769Dll, m770Dll, m771Dll, m706Dll: done (whole). Their headers name the shared player structs.
 
 - m776dll (C, one 0x12488-byte main.c, NonMatching): 56/62 functions match. Left: ObjectSetup
   (only mode at 0x8 vs work9994 at 0xC on the stack; tried fn-level, block, inline local and
@@ -1005,13 +1020,6 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - m765dll, m766dll and m764dll: all-C (see minigame_log.md); leftovers are listed in
   nonmatching_functions.md.
 
-- m765dll: split into 11 files at its rodata pools; all .bss in main.c. Matching: main, hit,
-  camera, f, result, i, j. Partly written: c.c has fn_1_581C and fn_1_5998 matching and
-  fn_1_5688 off only by scratch register (r4 vs r3; tried s32/double extra params, no luck);
-  k.c has fn_1_E350, E4E4 and E514 matching (CPU pad logic, M765_PAD in the header), only
-  fn_1_EA80 (1318 lines, the jumptable in k's .data) is left there. Still unwritten:
-  c.c fn_1_1978, 28E0, 2AA4, 4A34, 4E3C, 5A08; d.c fn_1_5FA0 (7060 and 71D8 match);
-  g.c A308 (A2B0, 9E78, B8B4 match). M765_STAGE now has its full array layout. The header has all fields used so far.
 - Big missing functions often inline helpers that already exist as standalone C in the same
   file (m728 fn_1_8A9C inlined six of them). Spot them by their constants and loops, copy
   them with tools/inline_dup.py, and the function is mostly glue (m728: 97-99% first try).
