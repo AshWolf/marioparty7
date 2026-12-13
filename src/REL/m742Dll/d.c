@@ -747,6 +747,216 @@ void fn_1_C770(OMOBJ *obj)
     obj->objFunc = fn_1_C9C0;
 }
 
+
+void fn_1_C9C0(OMOBJ *obj)
+{
+    M742_OBJWORK *work;
+    M742_PLAYER *player;
+    s32 mdlId;
+    s32 linkId;
+    s32 linkId2;
+    s32 idx;
+    s32 result;
+    float dz;
+    HuVecF p;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    linkId = work->unk4D0;
+    linkId2 = work->unk4D4;
+    switch (work->mode) {
+        case 0:
+            work->mode++;
+            work->unk420 = 90.0 + 6.0 * work->no;
+            break;
+        case 1:
+            if (--work->unk420 > 0) {
+                break;
+            }
+            work->mode = 3;
+            work->unk41C = 10;
+            player->pos.x = 800.0 * M742_RANDS();
+            break;
+        case 2:
+            if (!work->unk410 && MgSeqModeGet() == 6) {
+                work->unk410 = 1;
+                work->mode = 12;
+                player->vel.x = 0.0f;
+                player->vel.y = 0.0f;
+                player->vel.z = 0.0f;
+                fn_1_B3F8(obj, 0);
+            }
+            fn_1_ED18(player->no, &p, NULL);
+            dz = p.z - player->pos.z;
+            if (dz > 1200.0 || dz < -400.0) {
+                break;
+            }
+            if (--work->unk420 > 0) {
+                break;
+            }
+            work->mode++;
+            work->unk41C = 10;
+            player->pos.x = 600.0 * M742_RANDS();
+        case 3:
+            if (!(work->unk41C & 1)) {
+                p = player->pos;
+                p.y = 0.0f;
+                fn_1_F6B0(player->no, &p, 40.0f, 20.0f, 5.0f, 1);
+            }
+            if (--work->unk41C > 0) {
+                break;
+            }
+            work->mode++;
+            player->pos.y = -480.0f;
+            work->unk434.y = 20.0f;
+            player->vel.y = 5.0f;
+            work->unk41C = (work->unk434.y - player->pos.y) / player->vel.y;
+            fn_1_B3F8(obj, 1);
+            Hu3DModelAttrReset(mdlId, 1);
+            Hu3DModelAttrReset(mdlId, 0x40000001);
+            Hu3DModelAttrReset(mdlId, 0x40000004);
+            Hu3DModelAttrSet(mdlId, 0x40000002);
+            Hu3DMotionTimeSet(mdlId, 0.0f);
+            Hu3DModelAttrReset(linkId, 1);
+            Hu3DModelAttrReset(linkId, 0x40000002);
+            Hu3DMotionTimeSet(linkId, 0.0f);
+            break;
+        case 4:
+            if (!(work->unk41C & 3)) {
+                p = player->pos;
+                p.y = 0.0f;
+                fn_1_F6B0(player->no, &p, 40.0f, 20.0f, 5.0f, 1);
+            }
+            if (--work->unk41C <= 9) {
+                Hu3DModelAttrReset(mdlId, 0x40000002);
+            }
+            if ((player->pos.y += player->vel.y) >= work->unk434.y) {
+                player->vel.y = 0.0f;
+            }
+            if (Hu3DMotionEndCheck(linkId)) {
+                Hu3DModelAttrSet(linkId, 1);
+                Hu3DModelAttrReset(linkId2, 1);
+                Hu3DModelAttrSet(linkId2, 0x40000002);
+                Hu3DMotionTimeSet(linkId2, 0.0f);
+                work->mode++;
+                work->unk4D8 = 0;
+            }
+            break;
+        case 5:
+            if (!(work->unk41C & 1)) {
+                p = player->pos;
+                p.y = 0.0f;
+                fn_1_F6B0(player->no, &p, 40.0f, 20.0f, 5.0f, 1);
+            }
+            if (--work->unk41C <= 9) {
+                Hu3DModelAttrReset(mdlId, 0x40000002);
+                if (!work->unk4D8 && MgSeqModeGet() != 2 && (player->camBit & work->unk4DC)) {
+                    fn_1_545C(player->camBit, 0x641, &player->pos);
+                    work->unk4D8 = 1;
+                }
+            }
+            if ((player->pos.y += player->vel.y) < work->unk434.y) {
+                break;
+            }
+            Hu3DModelAttrReset(mdlId, 0x40000002);
+            work->mode++;
+            break;
+        case 6:
+            if (!M742ObjMotEndCheck(obj)) {
+                break;
+            }
+            fn_1_B3F8(obj, 0);
+            work->mode++;
+            work->unk420 = (s32)(60.0 * M742_RANDF()) + 60;
+        case 7:
+            if (work->unk410) {
+                break;
+            }
+            if (MgSeqModeGet() == 6 && work->unk420 > 15) {
+                work->unk420 = 15;
+            }
+            if (--work->unk420 > 0) {
+                break;
+            }
+            work->mode++;
+            work->unk41C = 15;
+            fn_1_B3F8(obj, 2);
+            Hu3DModelAttrReset(mdlId, 0x40000001);
+            break;
+        case 8:
+            if (!(work->unk41C & 1)) {
+                p = player->pos;
+                p.y = 0.0f;
+                fn_1_F6B0(player->no, &p, 30.0f, 10.0f, 10.0f, 1);
+            }
+            if (--work->unk41C > 0) {
+                break;
+            }
+            work->mode++;
+            work->unk41C = 0;
+        case 9:
+            if (!(work->unk41C & 1)) {
+                p = player->pos;
+                p.y = 0.0f;
+                fn_1_F6B0(player->no, &p, 40.0f, 20.0f, 5.0f, 1);
+            }
+            if (++work->unk41C < 9) {
+                break;
+            }
+            work->mode++;
+            work->unk41C = 0;
+            if (MgSeqModeGet() != 2 && (player->camBit & work->unk4DC)) {
+                fn_1_545C(player->camBit, 0x642, &player->pos);
+            }
+        case 10:
+            if (!(work->unk41C & 1)) {
+                p = player->pos;
+                p.y = 0.0f;
+                fn_1_F6B0(player->no, &p, 40.0f, 20.0f, 5.0f, 1);
+            }
+            if ((player->pos.y -= 5.0) > -40.0) {
+                break;
+            }
+            work->mode++;
+            work->unk41C = 0;
+            Hu3DModelAttrReset(linkId2, 0x40000002);
+            break;
+        case 11:
+            if ((player->pos.y -= 5.0) > -200.0) {
+                break;
+            }
+            work->mode = 2;
+            work->unk420 = (s32)(30.0 * M742_RANDF()) + 30;
+            Hu3DModelAttrSet(mdlId, 1);
+            Hu3DModelAttrSet(linkId2, 1);
+            break;
+        case 12:
+            if (!fn_1_2184()) {
+                break;
+            }
+            player->col[0].col.flags = 0;
+            result = fn_1_2614(0);
+            if (!result) {
+                break;
+            }
+            idx = work->no >> 1;
+            work->unk420 = lbl_1_data_1090[idx];
+            if (result) {
+                player->pos = lbl_1_data_1030[idx];
+            } else {
+                player->pos = lbl_1_data_1060[idx];
+            }
+            work->mode++;
+        case 13:
+            if (--work->unk420 > 0) {
+                break;
+            }
+            work->mode = 3;
+            work->unk41C = 2;
+            break;
+    }
+    M742ObjMotUpdate(obj);
+}
 HuVecF lbl_1_data_10D8 = { 0.0f, 100.0f, 0.0f };
 M742_COLSEG lbl_1_data_10E4[4] = {
     { { 160.0f, 0.0f, -50.0f }, 1 },
