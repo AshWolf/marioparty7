@@ -809,6 +809,16 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   `#pragma auto_inline on` / `reset` (it must be defined before the caller).
 - Renaming header fields breaks other files of the REL: run a full `ninja` before fchk loops.
 
+### Tricks found on m765 (Dec 2026)
+
+- `MtxPtr src = Hu3DData[id].mtx;` then `src[0][3]`: indexing `Hu3DData[id].mtx[..]` directly
+  changes the codegen.
+- Nested ternary clamp `((v) > (max) ? (max) : (v) < (min) ? (min) : (v))` gives the target's
+  branch shape, with stack temps when registers run out.
+- Jump tables for a REL live in the auto_..._data.s split (`jumptable_1_data_XXX`); logicchk
+  lists them as a symbol diff, which is expected for compiler-made tables.
+- `cond ? NULL : &a[n]` fails to compile in a macro used with `->`: cast NULL to the type.
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
@@ -928,7 +938,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - m763dll: done apart from d 6E00, event FB8C and j 11CC4 (register or volatile swaps only);
   not worth a session.
 
-- m766dll and m764dll: all-C (see minigame_log.md); leftovers are listed in
+- m765dll, m766dll and m764dll: all-C (see minigame_log.md); leftovers are listed in
   nonmatching_functions.md.
 
 - m765dll: split into 11 files at its rodata pools; all .bss in main.c. Matching: main, hit,

@@ -53,15 +53,18 @@ typedef struct M765_PAD_s {
     s32 type; // 0x4
     s16 dif; // 0x8
     s16 mode; // 0xA
-    u8 unkC[0x4];
+    s16 subMode; // 0xC
+    u8 unkE[0x2];
     s32 time; // 0x10
-    u8 unk14[0x4];
+    s32 time2; // 0x14
     s16 wait; // 0x18
-    u8 unk1A[0x2];
+    s16 nextRail; // 0x1A
     float target; // 0x1C
-    u8 unk20[0x10];
+    HuVecF goal; // 0x20
+    s32 flag; // 0x2C
     s32 near; // 0x30
-    u8 unk34[0x8];
+    float dirX; // 0x34
+    float dirZ; // 0x38
     s32 stkX; // 0x3C
     s32 stkY; // 0x40
     s32 btn; // 0x44
@@ -110,7 +113,10 @@ struct M765_PLAYER_s {
 typedef struct M765_CPU_s {
     M765_EFFECT *effect; // 0x0
     s16 mode; // 0x4
-    u8 unk6[0xE];
+    u8 unk6[0x2];
+    s32 time; // 0x8
+    u8 unkC[0x4];
+    s32 time2; // 0x10
     s16 no; // 0x14
     s16 unk16; // 0x16
     char name[0x10]; // 0x18
@@ -120,26 +126,44 @@ typedef struct M765_CPU_s {
     u8 unk2E[0x2];
     float unk30; // 0x30
     HuVecF pos; // 0x34
-    u8 unk40[0x24];
+    HuVecF prevPos; // 0x40
+    float speed; // 0x4C
+    s16 dir; // 0x50
+    u8 unk52[0x2];
+    M765_PLAYER *target; // 0x54
+    HuVecF pos58; // 0x58
     s16 mdlId3; // 0x64
     u8 unk66[0x2];
     HuVecF pos2; // 0x68
-    u8 unk74[0xC];
+    HuVecF pos2Prev; // 0x74
     s32 active; // 0x80
-    u8 unk84[0x8];
+    float hitY; // 0x84
+    s16 dispCnt; // 0x88
+    u8 unk8A[0x2];
     s32 unk8C; // 0x8C
 } M765_CPU; // size 0x90
+
+typedef struct M765_RAIL_s {
+    s32 active; // 0x0
+    s16 mdlId; // 0x4
+    s16 linkMdlId; // 0x6
+    HuVecF pos; // 0x8
+    HuVecF rot; // 0x14
+    s16 next[2]; // 0x20
+} M765_RAIL; // size 0x24
 
 typedef struct M765_OBJECT_s {
     struct M765_EFFECT_s *effect; // 0x0
     s16 mode; // 0x4
     u8 unk6[0x2];
     s32 time; // 0x8
-    u8 unkC[0x4];
+    s32 active; // 0xC
     s16 no; // 0x10
     s16 mdlId; // 0x12
     HuVecF pos; // 0x14
-    u8 unk20[0x1C];
+    HuVecF rot; // 0x20
+    HuVecF vel; // 0x2C
+    struct M765_CPU_s *cpu; // 0x38
     MGACTOR *col; // 0x3C
     s16 no2; // 0x40
     u8 unk42[0x2];
@@ -148,24 +172,35 @@ typedef struct M765_OBJECT_s {
 struct M765_EFFECT_s {
     M765_WORK *work; // 0x0
     s16 unk4; // 0x4
-    u8 unk6[0x6];
+    u8 unk6[0x2];
+    s32 time; // 0x8
     s32 unkC; // 0xC
-    u8 unk10[0x10];
+    s16 mdlId10; // 0x10
+    u8 unk12[0x2];
+    HuVecF unk14; // 0x14
     M765_CPU cpu[3]; // 0x20
     M765_OBJECT object[9]; // 0x1D0
     s16 mdlIdA[12]; // 0x434
     s16 mdlIdB[12]; // 0x44C
     s16 mdlIdD[12]; // 0x464
     s16 mdlIdE[12]; // 0x47C
-    u8 unk494[0xE12];
+    M765_RAIL railA[50]; // 0x494
+    M765_RAIL railB[50]; // 0xB9C
+    s16 mdlId12A4; // 0x12A4
     s16 mdlIdC; // 0x12A6
-    u8 unk12A8[0x8];
-    HuVecF unk12B0[4]; // 0x12B0
-    u8 unk12E0[0xB0];
-    s16 unk1390[4]; // 0x1390
-    u8 unk1398[0x8];
+    ANIMDATA *anim; // 0x12A8
+    s16 particleId; // 0x12AC
+    u8 unk12AE[0x2];
+    HuVecF blastPos[4]; // 0x12B0
+    s16 cnt[80]; // 0x12E0
+    s16 hitCnt; // 0x1380
+    u8 unk1382[2];
+    HuVecF hitPos; // 0x1384
+    s16 blastTime[4]; // 0x1390
+    s16 blastMdlId[4]; // 0x1398
     float unk13A0; // 0x13A0
-    u8 unk13A4[0x4];
+    s16 lightId; // 0x13A4
+    u8 unk13A6[0x2];
 }; // M765_EFFECT size 0x13A8
 
 struct M765_STAGE_s {
@@ -273,7 +308,16 @@ s32 fn_1_C554(M765_WORK *work);
 
 void fn_1_1978(M765_EFFECT *effect, M765_WORK *work);
 void fn_1_28E0(M765_EFFECT *effect);
-void fn_1_2AA4(M765_EFFECT *effect);
+s32 fn_1_2AA4(M765_EFFECT *effect);
+void fn_1_581C(M765_OBJECT *object, s16 no, M765_EFFECT *effect);
+void fn_1_4E3C(M765_EFFECT *effect);
+void fn_1_5998(M765_OBJECT *object);
+void fn_1_5A08(M765_OBJECT *object);
+void fn_1_D3D8(HuVecF *pos, s16 no, Mtx mtx);
+void fn_1_9E78(M765_CPU *cpu, s16 no, M765_EFFECT *effect);
+void fn_1_A2B0(M765_CPU *cpu);
+s32 fn_1_A308(M765_CPU *cpu);
+void fn_1_B8B4(M765_CPU *cpu, s16 no, char *name);
 void fn_1_5FA0(M765_STAGE *stage, M765_WORK *work);
 void fn_1_7060(M765_STAGE *stage);
 void fn_1_71D8(M765_STAGE *stage);

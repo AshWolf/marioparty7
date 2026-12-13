@@ -48,7 +48,11 @@ runs). Note anything about behaviour that should be tested in game.
 | m764dll | effect | fn_1_1EBC | 0x1198 | 99.41 | Effect state machine. Only one register swap in a CPU reset loop |
 | m764dll | player | fn_1_5C8C | 0x2D0 | 99.58 |  |
 | m764dll | player | fn_1_6828 | 0x280 | 99.69 |  |
+| m765dll | c | fn_1_1978 | 0xF68 | 99.87 | Register numbering only |
+| m765dll | c | fn_1_2AA4 | 0x1F90 | 95.78 | Main effect update (rails, camera, light). logicchk clean, 68 calls in order |
 | m765dll | c | fn_1_5688 | 0x194 | 98.71 |  |
+| m765dll | g | fn_1_A308 | 0x15AC | 95.82 | Train AI. logicchk clean (75 calls), rodata order right |
+| m765dll | k | fn_1_EA80 | 0x1498 | 96.55 | CPU pad AI (subMode switch). logicchk clean (45 calls) |
 | m766dll | event | fn_1_FDF8 | 0x1200 | 96.30 | Ending event. Calls and constants match; temp registers differ. |
 | m766dll | f | fn_1_7A2C | 0x15B8 | 99.78 | Player update, twin of m768 fn_1_4EA8. effect/pad registers swapped; target has no extsh on the Hu3D3Dto2D camera bit. |
 | m766dll | g | fn_1_A584 | 0x20C0 | 97.85 | Effect object update. Calls and constants match; register and stack temps differ. |
