@@ -24,6 +24,8 @@ void fn_1_9158(M771_PLAYER *player, s32 mdlId);
 CAMLIB_CAM *fn_1_2570(u32 camBit);
 void fn_1_F674(s32 no, float *x, float *y);
 void fn_1_B294(void);
+void fn_1_AF08(OMOBJ *obj);
+void fn_1_A43C(OMOBJ *obj);
 s32 fn_1_10FC(void);
 s32 fn_1_4760(s32 seNo, HuVecF *pos);
 extern HuVecF lbl_1_data_738;
@@ -1035,6 +1037,98 @@ s32 fn_1_E1E0(void)
         }
     }
     return count;
+}
+
+void fn_1_A1F8(OMOBJ *obj)
+{
+    static const HuVecF posTbl[5] = { { -300.0f, 200.0f, -300.0f }, { 300.0f, 200.0f, -300.0f }, { -300.0f, 200.0f, 300.0f }, { 300.0f, 200.0f, 300.0f }, { -300.0f, 200.0f, 300.0f } };
+    static const float rotTbl[5] = { 45.0f, 315.0f, 135.0f, 225.0f, 135.0f };
+    static const s32 mdlTbl[5] = { 0x95001A, 0x95001B, 0x95001C, 0x95001D, 0x95001E };
+    M771_COL *col;
+    M771_OBJWORK *work;
+    M771_PLAYER *player;
+    M771_COLPARAM *param;
+    s32 hookMdlId;
+    s32 mdlId;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    player->unk1C4 = 1;
+    Hu3DModelAttrSet(mdlId, 1);
+    player->no = work->no;
+    lbl_1_bss_394[work->no] = player;
+    player->pos = posTbl[work->no];
+    work->basePos = player->pos;
+    player->rot.y = rotTbl[work->no];
+    work->unk330 = 0;
+    hookMdlId = fn_1_50B4(mdlTbl[work->no]);
+    work->unk334 = hookMdlId;
+    Hu3DModelLayerSet(hookMdlId, 3);
+    Hu3DModelAttrSet(hookMdlId, 0x40000002);
+    Hu3DModelAttrSet(hookMdlId, 1);
+    col = &player->col;
+    col->flags = 0;
+    col->mask = fn_1_1060(player->no) | 0x100 | 0x10 | 0x40 | 0x80;
+    col->id = 1;
+    col->no = work->no;
+    col->type = 0;
+    col->user = obj;
+    col->func = (void (*)(void *))fn_1_AF08;
+    col->u.actor.hook = (M771_COLHOOK)fn_1_AEBC;
+    col->u.actor.pos = &player->pos;
+    col->u.actor.vel = &player->vel;
+    col->u.actor.oldPos = *col->u.actor.pos;
+    col->u.actor.radius = 75.0f;
+    col->u.actor.weight = 0.0f;
+    col->u.actor.unk5C = player->no;
+    col->u.actor.colOn = 1;
+    col->u.actor.unk64 = 1;
+    param = &col->u.actor.param;
+    param->unk0 = col->u.actor.height;
+    param->unk4 = col->u.actor.radius;
+    param->unk10 = 1;
+    param->unk14 = work->no;
+    param->unk18 = -1;
+    param->unk8 = 0.2f;
+    param->unk2C = 0x1000005;
+    fn_1_113E0(col);
+    obj->objFunc = fn_1_A43C;
+}
+
+static inline float M771Absf(float x)
+{
+    return fabs(x);
+}
+
+void fn_1_AF08(OMOBJ *obj)
+{
+    float y;
+    M771_OBJWORK *work;
+    M771_PLAYER *player;
+    s32 mdlId;
+    s32 hookMdlId;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    hookMdlId = work->unk334;
+    player->rot.x = fmodf(player->rot.x, 360);
+    player->rot.y = fmodf(player->rot.y, 360);
+    player->rot.z = fmodf(player->rot.z, 360);
+    y = player->pos.y - player->col.u.actor.radius;
+    if (y < -50.0) {
+        player->unk1C4 = 0;
+    }
+    if (M771Absf(fn_1_53E8(player->rot.z, 0.0f)) < 45.0) {
+        y += 60.0;
+    }
+    else {
+        y += 85.0;
+    }
+    Hu3DModelPosSet(mdlId, player->pos.x, y, player->pos.z);
+    Hu3DModelRotSetV(mdlId, &player->rot);
+    Hu3DModelPosSet(hookMdlId, player->pos.x, y, player->pos.z);
+    Hu3DModelRotSet(hookMdlId, 0.0f, player->rot.y, 0.0f);
+    work->time++;
 }
 
 s32 fn_1_AEBC(M771_COL *col, M771_COL *other)
