@@ -14,12 +14,6 @@ typedef struct M772MotTbl_s {
     u32 attr;
 } M772_MOTTBL;
 
-typedef struct M772ObjMot_s {
-    s32 dataNum;
-    float shift;
-    u32 attr;
-} M772_OBJMOT;
-
 /* main.c */
 s32 fn_1_1218(s32 no);
 s32 fn_1_1524(s32 no);
@@ -119,7 +113,7 @@ M772_PLAYERPARAM lbl_1_data_2BC = {
     50.0f, 200.0f, 10.0f, 20.0f, -1.5f, 0, { { 3, 1.8f }, { 4, 1.2f } }, { 5, 6, 7, 8, 9, 10, 11 }, { 0x3F666666 }
 };
 
-M772_OBJMOT lbl_1_data_304[13] = {
+M772_MOTDATA lbl_1_data_304[13] = {
     { 0x960001, 0.2f, 0x40000001 },
     { -1, 0.0f, 0 },
     { -1, 0.0f, 0 },

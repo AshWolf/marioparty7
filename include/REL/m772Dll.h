@@ -279,7 +279,7 @@ typedef struct M772Player_s {
     s32 unk1D4; /* 0x1D4 */
     s32 unk1D8; /* 0x1D8 */
     float unk1DC; /* 0x1DC */
-    s32 unk1E0;
+    float unk1E0;
     s32 unk1E4; /* 0x1E4 */
     s32 unk1E8; /* 0x1E8 */
     HuVecF unk1EC; /* 0x1EC */
@@ -323,20 +323,43 @@ typedef struct M772ObjData_s {
     OMOBJ_FUNC func;
 } M772_OBJDATA;
 
+/* A collision entry with the 0x18 bytes that follow it in every owner */
+typedef struct M772ColInit_s {
+    M772_COL col;
+    u8 pad[0x18];
+} M772_COLINIT;
+
 typedef struct M772ObjWork_s {
     M772_PLAYER player;
     M772_OBJDATA *data; /* 0x24C */
     s32 no; /* 0x250 */
     s32 time; /* 0x254 */
     HuVecF basePos; /* 0x258 */
-    u8 unk264[0x45C - 0x264];
+    s32 unk264;
+    s32 unk268;
+    s32 unk26C;
+    s32 unk270;
+    s32 unk274;
+    s32 unk278;
+    s32 unk27C;
+    s32 unk280;
+    float unk284;
+    u8 unk288[0x324 - 0x288];
+    void *unk324;
+    s32 unk328;
+    s32 unk32C;
+    float unk330;
+    s32 unk334;
+    HuVecF unk338;
+    s32 unk344;
+    s32 unk348;
+    float unk34C;
+    float unk350;
+    float unk354;
+    s32 unk358;
+    M772_COLINIT col; /* 0x35C */
+    HuVecF unk450;
 } M772_OBJWORK;
-
-/* A collision entry with the 0x18 bytes that follow it in every owner */
-typedef struct M772ColInit_s {
-    M772_COL col;
-    u8 pad[0x18];
-} M772_COLINIT;
 
 typedef struct M772Item_s {
     s32 kind; /* 0x0 */
