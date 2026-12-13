@@ -297,12 +297,9 @@ typedef struct M706ObjData_s {
 } M706_OBJDATA;
 
 typedef struct M706Shadow_s {
-    s32 active;
-    s32 unk4;
-    float alpha;
-    float radius;
-    float rot;
-    HuVecF *pos;
+    s32 active; /* 0x00 */
+    float radius; /* 0x04 */
+    HuVecF *pos; /* 0x08 */
 } M706_SHADOW;
 
 /* A collision entry with the 0x18 bytes that follow it in every owner */
