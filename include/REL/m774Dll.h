@@ -256,7 +256,7 @@ typedef struct M774Player_s {
     s32 timer; /* 0x194 */
     s32 hitTime; /* 0x198 */
     float stepDist; /* 0x19C */
-    s32 unk1A0;
+    float unk1A0;
     M774_PLAYERPARAM param; /* 0x1A4 */
 } M774_PLAYER;
 
@@ -313,29 +313,21 @@ typedef struct M774ColInit_s {
 
 typedef struct M774ObjWork_s {
     M774_PLAYER player;
-    M774_OBJDATA *data; /* 0x24C */
-    s32 no; /* 0x250 */
-    s32 time; /* 0x254 */
-    HuVecF basePos; /* 0x258 */
-    s32 unk264;
-    s32 unk268;
-    s32 unk26C;
-    s32 unk270;
-    s32 unk274;
-    s32 unk278;
-    s32 unk27C;
-    s32 unk280;
-    float unk284;
-    u8 unk288[0x324 - 0x288];
-    void *unk324;
-    s32 unk328;
-    s32 unk32C;
-    float unk330;
-    void *unk334;
-    HuVecF unk338;
-    M774_SHADOW shadow; /* 0x344 */
-    M774_COLINIT col; /* 0x35C */
-    HuVecF unk450;
+    M774_OBJDATA *data; /* 0x1DC */
+    s32 no; /* 0x1E0 */
+    s32 time; /* 0x1E4 */
+    HuVecF basePos; /* 0x1E8 */
+    s32 unk1F4;
+    s32 seq; /* 0x1F8 */
+    s32 unk1FC;
+    s32 timer; /* 0x200 */
+    u8 unk204[0x218 - 0x204];
+    float wave1; /* 0x218 */
+    float unk21C;
+    float wave2; /* 0x220 */
+    u8 unk224[0x2B0 - 0x224];
+    void *blocks; /* 0x2B0 */
+    s32 shadowOn; /* 0x2B4 */
 } M774_OBJWORK;
 
 typedef struct M774Item_s {

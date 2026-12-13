@@ -73,6 +73,9 @@ runs). Note anything about behaviour that should be tested in game.
 | m773Dll | player | fn_1_6EFC | 0x3F0 | 99.66 |  |
 | m773Dll | stageobj | fn_1_A67C | 0x164 | 99.66 |  |
 | m773Dll | stageobj | fn_1_AFA0 | 0xB0 | 98.98 |  |
+| m774Dll | d | fn_1_A728 | 0x38C | 99.04 | logicchk clean; stack slots and one inline temp differ |
+| m774Dll | d | fn_1_ABD8 | 0x688 | 97.77 | logicchk clean; register allocation only (trap door setup) |
+| m774Dll | d | fn_1_B260 | 0x770 | 98.52 | logicchk clean; register allocation and an Absd-style inline |
 | m776Dll | main | ObjectSetup | 0x984 | 99.98 |  |
 | m780Dll | sub | fn_1_7274 | 0x69C | 99.01 |  |
 | m785Dll | main | fn_1_156C | 0x268C | 96.77 | Main game loop. Only register numbering differs from the target, so behaviour should be identical |

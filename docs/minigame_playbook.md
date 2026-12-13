@@ -224,6 +224,18 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Compiler quirks / matching tricks
 
+- m774 lessons (Dec 13): (1) the filtered-asm F pattern hides `lwz r0/r1x, X(r1)`, so a
+  call arg or loop bound that seems to come from an "uninitialized" r0/r18 is really a stack
+  slot (inline params and inline return values live there). Read casm unfiltered before
+  calling it a compiler bug. (2) Argument load order follows the prototype's declaration
+  order, not the register: `F1C4(pos, float, float, float, u8)` and `(pos, u8, float...)`
+  use the same registers but load r4 after or before the floats. Declare the order the
+  target loads. (3) secdiff `cut -c1-80` hides diffs inside long entries; cmp the REL when
+  check_all fails (main.c CAMFIT fov 45/320 found that way). (4) An unreferenced file-scope
+  static const struct is still emitted and explains a rodata gap. (5) Pass a file-scope
+  static const GXColor by value, not a local copy. (6) twinfind "exact" ignores immediates:
+  recheck loop counts (m769 used 5 screen test points, m774 8).
+
 - Sibling RELs from the same developer share whole files: m768 camera.c is m764 camera.c with
   new constants (debug camera with "PX:%f" prints, shake, lerp). Before writing a file, look for
   a matched REL with the same function sizes, strings or call pattern and copy it.
@@ -961,6 +973,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   then `#undef omVibrate` and an s32 prototype after them (m776).
 
 ## Next run starts here
+
+- m774Dll: all-C. d.c NonMatching (A728/ABD8/B260, register only); rest Matching.
+  M774_OBJWORK in the header is d.c's object work (0x2B8); d.c's M774_BLOCK is a trap door.
 
 - m771Dll (C, sibling of m770): main, c, d, e, g Matching; f.c 10/11. Port from m770 with
   tools/portfns.py; M771_PLAYER offsets are 4 past the header comments (see header).
