@@ -111,12 +111,16 @@ typedef struct M763_EFFOBJA_s {
 } M763_EFFOBJA; // size 0x24
 
 typedef struct M763_EFFOBJB_s {
-    u8 unk0[0xC];
+    M763_EFFECT *effect; // 0x0
+    s16 mode; // 0x4
+    u8 unk6[0x2];
+    s32 time; // 0x8
     s16 mdlIdC; // 0xC
     s16 mdlIdE; // 0xE
-    u8 unk10[0xC];
+    HuVecF pos; // 0x10
     s32 unk1C; // 0x1C
-    u8 unk20[0x8];
+    float unk20; // 0x20
+    s32 seNo; // 0x24
 } M763_EFFOBJB; // size 0x28
 
 typedef struct M763_EFFSUB_s {
@@ -253,7 +257,8 @@ void fn_1_77C(void);
 s32 fn_1_79C(s16 streamId);
 s32 fn_1_7C4(s16 streamId);
 s32 fn_1_7EC(s16 streamId, s16 chanNo);
-void fn_1_81C(int seNo, HuVecF *pos, s32 vol, s32 pan);void fn_1_1BF8(M763_EFFECT *effect, M763_WORK *work);
+void fn_1_81C(int seNo, HuVecF *pos, s32 vol, s32 pan);
+void fn_1_1BF8(M763_EFFECT *effect, M763_WORK *work);
 void fn_1_2250(M763_EFFECT *effect);
 void fn_1_2314(M763_EFFECT *effect);
 void fn_1_AC40(M763_STAGE *stage, M763_WORK *work);
@@ -297,4 +302,8 @@ void fn_1_49FC(M763_PLAYER *player, float angle, s32 knockback);
 void fn_1_4A6C(MGACTOR *actor, int param);
 void fn_1_4B34(M763_PAD *pad, M763_PLAYER *player);
 void fn_1_4C24(M763_PAD *pad);
+void fn_1_E3AC(M763_EFFOBJB *obj, M763_EFFECT *effect);
+void fn_1_E5C0(M763_EFFOBJB *obj);
+void fn_1_E608(M763_EFFOBJB *obj);
+M763_EFFOBJB *fn_1_E9CC(HuVecF *pos);
 #endif
