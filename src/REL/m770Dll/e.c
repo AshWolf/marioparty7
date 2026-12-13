@@ -87,8 +87,8 @@ HuVecF lbl_1_data_660[4] = {
 void fn_1_D878(OMOBJ *obj)
 {
     M770_SCOREPLAYER *player;
-    HUSPR_GROUPID grpId;
     s32 i;
+    HUSPR_GROUPID grpId;
     s32 j;
     MGSCORE *score;
     HUSPR_GROUPID boxId;
@@ -113,8 +113,7 @@ void fn_1_D878(OMOBJ *obj)
         MgScorePriSet(score, 10);
         player->mode = 0;
         player->scale = 1.0f;
-        grpId = HuSprGrpCreate(2);
-        player->grpId = grpId;
+        player->grpId = grpId = HuSprGrpCreate(2);
         HuSprGrpMemberSet(grpId, 0, HuSprCreate(anim, 50, 0));
         HuSprPosSet(grpId, 0, -11.0f, 0.0f);
         HuSprGrpMemberSet(grpId, 1, HuSprCreate(anim2, 50, 0));

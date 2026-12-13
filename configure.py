@@ -1018,7 +1018,7 @@ config.libs = [
             Object(Matching, "REL/m770Dll/b.c"),
             Object(Matching, "REL/m770Dll/c.c"),
             Object(Matching, "REL/m770Dll/d.c"),
-            Object(NonMatching, "REL/m770Dll/e.c"),
+            Object(Matching, "REL/m770Dll/e.c"),
             Object(Matching, "REL/m770Dll/f.c"),
             Object(
                 Matching,
@@ -1036,7 +1036,7 @@ config.libs = [
             Object(Matching, "REL/m769Dll/c.c"),
             Object(NonMatching, "REL/m769Dll/d.c"),
             Object(NonMatching, "REL/m769Dll/e.c"),
-            Object(NonMatching, "REL/m769Dll/f.c"),
+            Object(Matching, "REL/m769Dll/f.c"),
             Object(Matching, "REL/m769Dll/g.c"),
             Object(NonMatching, "REL/m769Dll/h.c"),
             Object(
