@@ -204,6 +204,13 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   template first, then stores the variable over it.
 - Float compare operand order: `if (f)` and `if (!f)` load the variable first; `f != 0.0f`
   and `f == 0.0f` load the literal first (m768 effect.c).
+  The same goes for `a * 0.5f` (literal loaded first) and `a / 2.0f`, which the compiler
+  turns into a multiply by 0.5 with the variable loaded first (m766 c.c fn_1_3F54).
+- Float register swaps between two locals: `python3 tools/declperm.py <Rel> <file> <fn>
+  '<json orders>'` rebuilds once per declaration order and prints fchk for each (m766 c.c:
+  moving `t` up to just after `dist` fixed three functions).
+- A `switch (frand() % 3)` whose value sits in a saved register needs a local:
+  `rnd = frand() % 3; switch (rnd)`.
 - Particle helper template (16 per-camera particle models, 150 slots, 0x38-byte work entry per
   slot, hook fades color/scale): m768 effect.c. fn_1_D0D8 (m767 fn_1_B888) has an r27/r28 swap
   of param and `i` that declaration order, param order and a partial permute didn't fix.
@@ -743,10 +750,13 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 
 - m766dll (same developer as m765/m767/m768, one player): 11 files. Matching: main (m765 main),
   hit, camera (m767 camera + m765's fn_1_6800 debug camera), model (m767 model), chara
-  (m767 chara + m768 effect C948/C998 at the tail). Partly: j.c 4/5 (m768 effect.c; 123BC
-  has an r27/r28 param-vs-i swap that 6-line permute didn't fix), event.c 3/4 (only the
-  0x1200-byte cutscene fn_1_FDF8 left; cases 0-2 are m768 fn_1_ADDC), f.c 6/9 (player:
-  7A2C, 8FE4 ~ m765 fn_1_9504, 9374 left). c, g, h are game-specific and unwritten.
+  (m767 chara + m768 effect C948/C998 at the tail), c (15/15). Partly: j.c 4/5 (m768 effect.c;
+  123BC has an r27/r28 param-vs-i swap that 6-line permute didn't fix), event.c 3/4 (only the
+  0x1200-byte cutscene fn_1_FDF8 left; cases 0-2 are m768 fn_1_ADDC), f.c 5/9 (player:
+  7A2C, 8FE4 ~ m765 fn_1_9504, 9374 left). g and h are unwritten. Easy wins in g: C86C,
+  C8AC (0.98 twin of m763 g CC0C), D1A8 (0.99 twin of m763 player 4B34). h holds the hit
+  list (fn_1_ED54 init, EDD0 kill, EE24 set callback, EE2C run, EE74 add entry); c.c's
+  fn_1_38B8 is its callback. M766_EFFECT is fully laid out (obj[16], b[16], sub at 0xCD8).
   Player: motId[15], motLoop 0x48, unk5C spawn flag, pad at 0x88, a second model at 0xDC.
 
 - m765dll: split into 11 files at its rodata pools; all .bss in main.c. Matching: main, hit,
