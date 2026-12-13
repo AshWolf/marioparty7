@@ -532,6 +532,118 @@ void fn_1_18314(M786_GAME *game, M786_COM *com)
     }
 }
 
+void fn_1_186D0(M786_GAME *game, M786_COM *com)
+{
+    s32 result;
+    s32 flag;
+    s32 near;
+    M786_AVOID *avoid;
+    float angle;
+
+    result = 0;
+    flag = 0;
+    near = 0;
+    flag = fn_1_179D8(game);
+    near = fn_1_17A28(game, com, 500.0f);
+    result = fn_1_1748C(com, 0x7E);
+    avoid = fn_1_174F4(com, 0x1000);
+    com->unk2D8 = com->stkOn;
+    switch (com->unk2C4) {
+        case 0:
+        case 2:
+        case 4:
+            if (avoid != NULL && result == 0 && flag == 0 && near == 0) {
+                if (frandmod(4) != 0 && com->unk2E4 == 0) {
+                    com->state = 2;
+                    com->unk2C4 = 0;
+                }
+                else {
+                    com->state = 0;
+                    com->unk2C4 = 0;
+                }
+                break;
+            }
+            fn_1_12AC4(com);
+            if (result == 1) {
+                result = fn_1_1755C(com, com->angle, &angle, 0xFFF);
+                if (result != 0) {
+                    if (result >= 2) {
+                        fn_1_12AD0(com, result - 1);
+                    }
+                    com->angle = angle;
+                }
+                else {
+                    result = fn_1_1755C(com, com->angle, &angle, 0x81);
+                    if (result != 0) {
+                        com->angle = angle;
+                    }
+                }
+                fn_1_129CC(com, com->angle);
+                com->unk2C4 = 0;
+                com->unk2C8++;
+            }
+            else if (com->unk2C4 != 4 && near == 0) {
+                com->target = (HuVecF) { 0.0f, 0.0f, 0.0f };
+                com->target.x = frandmod(10) * 10 - 50.0f;
+                com->target.z = frandmod(20) * 10 - 100.0f;
+                if (game->sub.mode != 4) {
+                    if (com->unk2C4 == 0) {
+                        com->target.x += 0.8 * game->sub.unk20;
+                    }
+                    else {
+                        com->target.x -= 0.8 * game->sub.unk20;
+                    }
+                }
+                com->unk2C4++;
+                com->unk2C8 = 0;
+            }
+            else if (com->player->mgp->actor->pos.x < -293.4) {
+                if (com->angle > -135.0f && com->angle < -45.0f) {
+                    com->angle = fn_1_12CE8(180.0f + com->angle);
+                }
+            }
+            else if (com->player->mgp->actor->pos.x > 293.4) {
+                if (com->angle > 45.0f && com->angle < 135.0f) {
+                    com->angle = fn_1_12CE8(180.0f + com->angle);
+                }
+            }
+            break;
+        case 1:
+        case 3:
+            if (result == 1) {
+                com->unk2C4++;
+            }
+            else {
+                fn_1_129DC(com, com->target);
+                if (com->stkOn == 0) {
+                    com->unk2C4++;
+                }
+            }
+            break;
+    }
+    if (com->stkOn == 1) {
+        if (com->unk2D8 == 0) {
+            com->unk2DC = 0;
+            com->unk2E0 = 0;
+        }
+        else {
+            com->unk2DC++;
+        }
+    }
+    if (com->stkOn == 0) {
+        if (com->unk2E0 != 0) {
+            com->unk2E0--;
+            com->unk2DC++;
+            fn_1_129CC(com, com->angle);
+        }
+        else if (com->unk2DC < 5) {
+            com->unk2E0 = 15;
+            com->unk2DC++;
+            fn_1_129CC(com, com->angle);
+        }
+    }
+}
+
 void fn_1_18EAC(M786_GAME *game, M786_COM *com)
 {
     M786_AVOID *avoid;

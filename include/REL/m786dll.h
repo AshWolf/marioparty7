@@ -45,7 +45,9 @@ typedef struct M786_COM_s {
     s32 unk2C4; // 0x2C4
     s32 unk2C8; // 0x2C8
     HuVecF target; // 0x2CC
-    u8 unk2D8[0xC];
+    s32 unk2D8; // 0x2D8
+    s32 unk2DC; // 0x2DC
+    s32 unk2E0; // 0x2E0
     s32 unk2E4; // 0x2E4
 } M786_COM;
 
@@ -69,7 +71,9 @@ typedef struct M786_OBJ2_s {
 typedef struct M786_SUB_s {
     u8 unk0[0x14];
     s32 mode; // 0x14
-} M786_SUB; // size 0x18
+    u8 unk18[0x8];
+    float unk20; // 0x20
+} M786_SUB; // size 0x24
 
 typedef struct M786_GAME_s {
     u8 unk0[0x140];
@@ -77,7 +81,7 @@ typedef struct M786_GAME_s {
     s32 unk144; // 0x144
     u8 unk148[0x58];
     M786_SUB sub; // 0x1A0
-    u8 unk1B8[0x220];
+    u8 unk1C4[0x214];
     M786_OBJ obj[12]; // 0x3D8
     M786_OBJ2 obj2[4]; // 0x8B8
     u8 unkA08[0x24];
