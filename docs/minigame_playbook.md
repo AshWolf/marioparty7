@@ -185,6 +185,9 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   .cpp objects, which nothing here does yet. m712dll is split (main, sub1-sub5, 130 OK)
   but not started. Others: m704, m713, m717, m723, m724, m733, m747, m750, m754.
   Take the next C REL from the queue instead.
+- Also C++ (strings "vector length error", "new.cpp"), sharing about 550 library
+  functions: m701, m702, m782, m784. m776 is C but one 0x12488-byte main with huge
+  rodata blobs; skipped as too big for one run.
 
 ## Compiler quirks / matching tricks
 
@@ -617,6 +620,18 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 - A function whose only diff is volatile registers spread across the whole body (m763 event
   FB8C) is not worth more tries: leave it NonMatching.
 - Wrong float literals break the REL hash; extra trailing .rodata padding does not.
+- Small functions that the target inlines but still emits (m786 com.c): put
+  `#pragma auto_inline on` at the file top. The `inline` keyword drops the emitted copy
+  (fchk "DIFF 0"). Only functions defined earlier get inlined; a call before the definition
+  stays a `bl`. Keep one function out of inlining with `#pragma dont_inline on` before it
+  and `#pragma dont_inline reset` after (forder --check then complains; harmless). If the
+  inlined copy needs another register order, add a `static inline` _inl twin with the
+  locals declared in a different order and call that one.
+- `fn(expr)` passed straight as an argument gets an inline temp stack slot; a named local
+  shifts the later slots instead. Stack off by 12 with three named locals: pass the calls inline.
+- Locals zeroed at the top (`flag = 0; near = 0;`) are the target's `li rN, 0` runs.
+- Function order sets .rodata pool order, so keep the target's function order even for
+  functions that call later ones (add prototypes at the top).
 
 ## Optimized files (-O4,p)
 
@@ -692,6 +707,12 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   shows a missing jumptable object, move it in splits.txt (m765 j.c to k.c).
 
 ## Next run starts here
+
+- m786dll: main (0xA0-0x128F4, 130 functions, one rodata pool with no clean cut), com
+  (Matching 30/30: m729 com.c port plus object-avoid AI), runtime. main twins: fn_1_7884/
+  79A0/7CD8 = m743 main 402C/4148/4490; 10E2C-12358 = m743 main 8210-94C8 and m744 spline.c.
+  Repeated constants in main rodata (180 at 0xCC and 0x188, 0.5 at 0x144 and 0x618) hint at
+  more files whose pools interleave; not resolved.
 
 - m763dll (same developer as m765/m766, one player): Matching main, hit, camera, chara, player,
   h. Partly: j.c 4/5 (m766 j.c port; fn_1_11CC4 has the same r27/r28 swap as m766 123BC),
