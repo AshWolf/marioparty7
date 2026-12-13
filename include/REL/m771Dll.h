@@ -255,7 +255,7 @@ typedef struct M771Player_s {
     s32 unk1C4_; /* 0x1C4 */
     s32 unk1C4; /* 0x1C8 */
     s32 unk1CC; /* 0x1CC */
-    float spin; /* 0x1D0 */
+    s32 spin; /* 0x1D0 */
     s32 unk1D4; /* 0x1D4 */
     s32 flyTime; /* 0x1D8 */
     s32 motEnd; /* 0x1DC */
@@ -319,7 +319,8 @@ typedef struct M771ObjWork_s {
     u8 unk274[0x318 - 0x274];
     struct M771Item_s *items; /* 0x318 */
     s32 seNo; /* 0x31C */
-    s32 mdlId; /* 0x320 */
+    s32 mdlId;
+    u8 unk_end[0x10];
 } M771_OBJWORK;
 
 /* A collision entry with the 0x18 bytes that follow it in every owner */
@@ -330,25 +331,8 @@ typedef struct M771ColInit_s {
 
 typedef struct M771Item_s {
     s32 kind; /* 0x0 */
-    s32 slot; /* 0x4 */
-    s32 mode; /* 0x8 */
-    s32 timer; /* 0xC */
-    s32 timer2; /* 0x10 */
-    float t; /* 0x14 */
-    s32 owner; /* 0x18 */
-    s32 disp; /* 0x1C */
-    s32 hit; /* 0x20 */
-    s32 spin; /* 0x24 */
-    HuVecF pos; /* 0x28 */
-    HuVecF pos2; /* 0x34 */
-    HuVecF rot; /* 0x40 */
-    float scale; /* 0x4C */
-    HuVecF vel; /* 0x50 */
-    HuVecF startPos; /* 0x5C */
-    HuVecF endPos; /* 0x68 */
-    s32 mdlId; /* 0x74 */
-    M771_COL col; /* 0x78 */
-    u8 pad150[0x18];
+    s32 active; /* 0x4 */
+    u8 pad8[0x158 - 0x8];
 } M771_ITEM;
 
 /* b.c */
@@ -372,4 +356,32 @@ s32 fn_1_11458(M771_COL *col);
 void fn_1_114D0(s32 no);
 M771_COL *fn_1_11534(s32 no);
 M771_COL *fn_1_115A4(u32 id, s32 no);
+void fn_1_96E4(OMOBJMAN *objman);
+void fn_1_97CC(void);
+void fn_1_97D0(OMOBJ *obj);
+void fn_1_97FC(OMOBJ *obj);
+void fn_1_9810(OMOBJMAN *objman, M771_OBJDATA *data);
+void fn_1_9A68(OMOBJ *obj);
+OMOBJ *fn_1_9ABC(s32 kind, s32 no);
+void fn_1_9B44(OMOBJ *obj, s32 motNo);
+s32 fn_1_9CAC(OMOBJ *obj);
+void fn_1_9D40(OMOBJ *obj);
+void fn_1_9FB0(s32 mdlId, char *name, HuVecF *pos, HuVecF *rot);
+void fn_1_A05C(OMOBJ *obj);
+void fn_1_A060(OMOBJ *obj);
+void fn_1_A094(OMOBJ *obj);
+void fn_1_A108(OMOBJ *obj);
+void fn_1_A1F4(OMOBJ *obj);
+s32 fn_1_CCA8(M771_PLAYER *player);
+s32 fn_1_D2B4(M771_PLAYER *player, s32 param);
+s32 fn_1_D480(M771_PLAYER *player, float speed);
+s32 fn_1_D5EC(M771_PLAYER *player, float speed);
+void fn_1_DDC4(OMOBJ *obj);
+s32 fn_1_DFA0(void);
+void fn_1_E010(s32 no);
+void fn_1_E04C(s32 no, float angle, float mag);
+s32 fn_1_E088(s32 no, HuVecF *pos, HuVecF *rot);
+float fn_1_E140(s32 no);
+s32 fn_1_E198(s32 no);
+s32 fn_1_E1E0(void);
 #endif

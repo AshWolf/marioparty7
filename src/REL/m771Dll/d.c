@@ -1,1 +1,613 @@
-#include "game/object.h"
+#include "REL/nomath.h"
+#include "REL/m771Dll.h"
+#include "game/audio.h"
+#include "game/hsfex.h"
+#include "game/mg/seqman.h"
+#include "REL/camlib.h"
+#include "game/charman.h"
+
+typedef struct M771BossAct_s {
+    s32 (*func)(M771_PLAYER *player, s32 param);
+    s32 param;
+} M771_BOSSACT;
+
+void fn_1_8104(M771_PLAYER *player, s32 motNo, float speed);
+s32 fn_1_428C(s32 seNo, HuVecF *pos);
+float fn_1_52CC(float a, float b, float t);
+float fn_1_53E8(float a, float b);
+s32 fn_1_1004(s32 no);
+s32 fn_1_50B4(s32 dataNum);
+s32 fn_1_51BC(s32 mdlId, s32 dataNum);
+
+extern OMOBJ *lbl_1_bss_49C[128];
+extern OMOBJ *lbl_1_bss_69C;
+extern u8 lbl_1_bss_3A8[0xF4];
+extern M771_PLAYER *lbl_1_bss_394[5];
+extern OMOBJ *lbl_1_bss_390;
+extern M771_OBJDATA lbl_1_data_42C[];
+extern M771_BOSSACT lbl_1_data_718[4];
+
+static inline s32 fn_1_9DBC_inline(OMOBJ *obj)
+{
+    M771_PLAYER *player;
+    s32 mdlId;
+    M771_OBJWORK *work;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    if (player->motNo == -1) {
+        return 1;
+    }
+    if (Hu3DMotionEndCheck(mdlId) && Hu3DMotionShiftIDGet(mdlId) < 0) {
+        return 1;
+    }
+    return 0;
+}
+
+void fn_1_96E4(OMOBJMAN *objman)
+{
+    s32 *work;
+    s32 i;
+    OMOBJ **list;
+    OMOBJ *obj;
+    M771_OBJDATA *data;
+    for (list = lbl_1_bss_49C, i = 0; i < 128; i++, list++) {
+        *list = NULL;
+    }
+    obj = omAddObjEx(objman, 12, 0, 0, -1, fn_1_97D0);
+    lbl_1_bss_69C = obj;
+    obj->stat |= 0x100;
+    work = HuMemDirectMallocNum(HEAP_HEAP, sizeof(s32), HU_MEMNUM_OVL);
+    obj->data = work;
+    memset(work, 0, sizeof(s32));
+    for (data = lbl_1_data_42C; data->num != -1; data++) {
+        fn_1_9810(objman, data);
+    }
+}
+
+void fn_1_97CC(void) { }
+
+void fn_1_97D0(OMOBJ *obj)
+{
+    s32 *work = obj->data;
+    *work = 0;
+    obj->objFunc = fn_1_97FC;
+}
+
+void fn_1_97FC(OMOBJ *obj)
+{
+    s32 *work = obj->data;
+}
+
+void fn_1_9810(OMOBJMAN *objman, M771_OBJDATA *data)
+{
+    s32 motId;
+    s32 i;
+    M771_MOTDATA *mot;
+    M771_PLAYER *player;
+    s32 mdlId;
+    M771_OBJWORK *work;
+    OMOBJ *obj;
+    s32 j;
+    for (i = 0; i < data->num; i++) {
+        obj = omAddObjEx(objman, 12, 1, 12, 0, data->func);
+        fn_1_9A68(obj);
+        work = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M771_OBJWORK), HU_MEMNUM_OVL);
+        obj->data = work;
+        memset(work, 0, sizeof(M771_OBJWORK));
+        obj->stat |= 0x100;
+        player = &work->player;
+        work->data = data;
+        work->no = data->noBase + i;
+        player->motNo = -1;
+        for (j = 0; j < 1; j++) {
+            obj->mdlId[j] = -1;
+        }
+        for (j = 0; j < 12; j++) {
+            obj->mtnId[j] = -1;
+        }
+        if (data->dataNum >= 0) {
+            if (data->local) {
+                mdlId = fn_1_50B4(data->dataNum);
+            }
+            else {
+                mdlId = Hu3DModelCreateData(data->dataNum);
+            }
+        }
+        else {
+            mdlId = -1;
+        }
+        obj->mdlId[0] = mdlId;
+        mot = data->mot;
+        if (mot != NULL) {
+            for (j = 0; j < 12; j++, mot++) {
+                motId = mot->dataNum;
+                if (motId == -2) {
+                    break;
+                }
+                if (motId != -1) {
+                    obj->mtnId[j] = fn_1_51BC(mdlId, motId);
+                }
+            }
+        }
+        if (data->pos != NULL) {
+            player->pos = *data->pos;
+        }
+        work->basePos = player->pos;
+        player->rot.y = data->rotY;
+        if (mdlId >= 0) {
+            Hu3DModelLayerSet(mdlId, data->layer);
+            Hu3DModelAttrSet(mdlId, data->attr);
+            switch (data->shadow) {
+                case 1:
+                    Hu3DModelShadowSet(mdlId);
+                    break;
+                case 2:
+                    Hu3DModelShadowMapSet(mdlId);
+                    break;
+            }
+        }
+    }
+}
+
+void fn_1_9A68(OMOBJ *obj)
+{
+    s32 i;
+    OMOBJ **list;
+    for (list = lbl_1_bss_49C, i = 0; i < 128; i++, list++) {
+        if (*list == NULL) {
+            *list = obj;
+            break;
+        }
+    }
+}
+
+OMOBJ *fn_1_9ABC(s32 kind, s32 no)
+{
+    s32 i;
+    OMOBJ *obj;
+    OMOBJ **list;
+    M771_OBJWORK *work;
+    for (list = lbl_1_bss_49C, i = 0; i < 128; i++, list++) {
+        obj = *list;
+        if (obj != NULL) {
+            work = obj->data;
+            if (work->data->kind == kind && work->no == no) {
+                return obj;
+            }
+        }
+    }
+    return NULL;
+}
+
+void fn_1_9B44(OMOBJ *obj, s32 motNo)
+{
+    M771_PLAYER *player;
+    M771_MOTDATA *mot;
+    u32 attr;
+    M771_OBJWORK *work;
+    s32 mdlId;
+    s32 motId;
+    work = obj->data;
+    player = &work->player;
+    if (motNo == -1) {
+        player->motNo = -1;
+    }
+    else if (player->motNo != motNo && motNo < 12) {
+        motId = obj->mtnId[motNo];
+        work->time = 0;
+        player->motTime = 0;
+        if (motId == -1) {
+            player->motNo = -1;
+        }
+        else {
+            mdlId = obj->mdlId[0];
+            mot = &work->data->mot[motNo];
+            attr = mot->attr;
+            player->motAttr = attr;
+            if (player->motNo < 0 || 0.0 == mot->shift || fn_1_1004(11)) {
+                Hu3DMotionSet(mdlId, motId);
+                Hu3DModelAttrSet(mdlId, attr);
+            }
+            else {
+                attr &= ~0x40000001;
+                Hu3DMotionShiftSet(mdlId, motId, 0.0f, 60.0f * mot->shift, attr);
+            }
+            if (attr & 0x40000004) {
+                Hu3DMotionTimeSet(mdlId, Hu3DMotionMotionMaxTimeGet(motId));
+            }
+            player->motNo = motNo;
+        }
+    }
+}
+
+s32 fn_1_9CAC(OMOBJ *obj)
+{
+    M771_PLAYER *player;
+    s32 mdlId;
+    M771_OBJWORK *work;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    if (player->motNo == -1) {
+        return 1;
+    }
+    if (Hu3DMotionEndCheck(mdlId) && Hu3DMotionShiftIDGet(mdlId) < 0) {
+        return 1;
+    }
+    return 0;
+}
+
+void fn_1_9D40(OMOBJ *obj)
+{
+    M771_PLAYER *player;
+    s32 mdlId;
+    M771_OBJWORK *work;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    if ((player->motAttr & 0x40000001) && Hu3DMotionShiftIDGet(mdlId) < 0) {
+        Hu3DModelAttrSet(mdlId, 0x40000001);
+        player->motAttr &= ~0x40000001;
+    }
+    if (player->motWait) {
+        if (fn_1_9DBC_inline(obj)) {
+            player->motWait = 0;
+        }
+    }
+}
+
+void fn_1_9FB0(s32 mdlId, char *name, HuVecF *pos, HuVecF *rot)
+{
+    HSF_OBJECT *hsfObj = Hu3DModelObjPtrGet(mdlId, name);
+    if (hsfObj != NULL) {
+        if (pos != NULL) {
+            pos->x = hsfObj->mesh.base.pos.x;
+            pos->y = hsfObj->mesh.base.pos.y;
+            pos->z = hsfObj->mesh.base.pos.z;
+        }
+        if (rot != NULL) {
+            rot->x = hsfObj->mesh.base.rot.x;
+            rot->y = hsfObj->mesh.base.rot.y;
+            rot->z = hsfObj->mesh.base.rot.z;
+        }
+    }
+}
+
+void fn_1_A05C(OMOBJ *obj) { }
+
+void fn_1_A060(OMOBJ *obj)
+{
+    M771_OBJWORK *work;
+    M771_PLAYER *player;
+    s32 mdlId;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    obj->objFunc = fn_1_A094;
+}
+
+void fn_1_A094(OMOBJ *obj)
+{
+    M771_OBJWORK *work;
+    M771_PLAYER *player;
+    s32 mdlId;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    switch (work->mode) {
+        case 0:
+            work->mode++;
+        case 1:
+            work->mode++;
+        case 2:
+            work->mode++;
+            break;
+    }
+}
+
+typedef struct M771ColMapInit_s {
+    u32 flags;
+    u32 mask;
+    u32 id;
+    s32 no;
+    s32 type;
+    void *user;
+    void *owner;
+    void (*func)(void *user);
+    s32 hit;
+    s32 mdlNo;
+    u32 mdlMask;
+    s32 mdlId;
+} M771_COLMAPINIT;
+
+void fn_1_A108(OMOBJ *obj)
+{
+    static const M771_COLMAPINIT colInit = { 1, 0x40, 3, 0, 12, NULL, NULL, NULL, 0, 0, 0xFFFFFFFF, 0 };
+    M771_COLINIT *col;
+    col = (M771_COLINIT *)lbl_1_bss_3A8;
+    memset(col, 0, sizeof(M771_COLINIT));
+    *(M771_COLMAPINIT *)col = colInit;
+    col->col.user = obj;
+    col->col.u.map.mdlId = fn_1_50B4(0x950014);
+    Hu3DModelAttrSet(col->col.u.map.mdlId, 1);
+    fn_1_11458(&(col++)->col);
+    obj->objFunc = fn_1_A1F4;
+}
+
+void fn_1_A1F4(OMOBJ *obj) { }
+
+s32 fn_1_CCA8(M771_PLAYER *player)
+{
+    M771_OBJWORK *work;
+    s32 next;
+    s32 ret;
+    s32 num;
+    work = (M771_OBJWORK *)player;
+    ret = 0;
+    num = 4;
+    switch (player->mode) {
+        case 0:
+            player->mode++;
+            player->time = 0;
+            player->orbitAngle = 0.0f;
+            work->unk270 = num - 1;
+        case 1:
+            player->mode++;
+            player->subMode = 0;
+            next = work->unk270 + 1;
+            if (next >= num) {
+                next = 0;
+            }
+            work->unk270 = next;
+        case 2:
+            next = work->unk270;
+            if (lbl_1_data_718[next].func(player, lbl_1_data_718[next].param)) {
+                player->mode--;
+            }
+        case 3:
+            if (MgSeqModeGet() == 5 || player->motNo == 8) {
+                break;
+            }
+            player->vel.x = 0.0f;
+            player->vel.y = 0.0f;
+            player->vel.z = 0.0f;
+            fn_1_8104(player, 0, 1.0f);
+        default:
+            ret = 1;
+            break;
+    }
+    return ret;
+}
+
+s32 fn_1_D2B4(M771_PLAYER *player, s32 param)
+{
+    s32 ret;
+    s32 motNo;
+    ret = 0;
+    switch (player->subMode) {
+        case 0:
+            player->subMode++;
+            player->turnMode = 0;
+            player->rotTarget = 0.0f;
+        case 1:
+            if (!fn_1_D480(player, 0.2f)) {
+                break;
+            }
+            player->subMode++;
+            player->subTime = 0;
+        case 2:
+            if (++player->subTime < 30) {
+                break;
+            }
+            player->subMode++;
+            player->subTime = 0;
+            player->motWait = 0;
+        case 3:
+            if (player->motWait) {
+                break;
+            }
+            if (++player->subTime <= 2) {
+                player->motWait = 1;
+                player->motNo = 8;
+                motNo = (param == 0) ? 1 : 2;
+                fn_1_8104(player, motNo, 1.0f);
+                fn_1_428C(0x32D, &player->pos);
+                break;
+            }
+            player->subMode++;
+            player->subTime = 0;
+            fn_1_8104(player, 0, 1.0f);
+        case 4:
+            if (++player->subTime < 30) {
+                break;
+            }
+            player->subMode++;
+            player->subTime = 0;
+        default:
+            ret = 1;
+            break;
+    }
+    return ret;
+}
+
+s32 fn_1_D480(M771_PLAYER *player, float speed)
+{
+    s32 ret;
+    ret = 0;
+    switch (player->turnMode) {
+        case 0:
+            player->turnMode++;
+            if (fabs(fn_1_53E8(player->rot.y, player->rotTarget)) > 30.0) {
+                fn_1_8104(player, 3, 1.0f);
+            }
+        case 1:
+            player->rot.y = fn_1_52CC(player->rot.y, player->rotTarget, speed);
+            if (fabs(fn_1_53E8(player->rot.y, player->rotTarget)) > 3.0) {
+                break;
+            }
+            player->rot.y = player->rotTarget;
+            fn_1_8104(player, 0, 1.0f);
+        default:
+            ret = 1;
+            break;
+    }
+    return ret;
+}
+
+s32 fn_1_D5EC(M771_PLAYER *player, float speed)
+{
+    s32 idleMot;
+    s32 walkMot;
+    float dx;
+    float dz;
+    float dist;
+    float angle;
+    float vx;
+    float vz;
+    idleMot = 0;
+    walkMot = 3;
+    dx = player->targetPos.x - player->pos.x;
+    dz = player->targetPos.z - player->pos.z;
+    dist = sqrtf(dx * dx + dz * dz);
+    if (dist < 30.0) {
+        player->vel.x *= 0.8;
+        player->vel.z *= 0.8;
+        player->rot.y = fn_1_52CC(player->rot.y, player->rotTarget, 0.2f);
+        if (fabs(fn_1_53E8(player->rot.y, player->rotTarget)) > 3.0) {
+            return 0;
+        }
+        fn_1_8104(player, idleMot, 1.0f);
+        player->rot.y = player->rotTarget;
+        player->vel.x = 0.0f;
+        player->vel.y = 0.0f;
+        player->vel.z = 0.0f;
+        return 1;
+    }
+    angle = 180.0 * (atan2(dx, dz) / M_PI);
+    player->rot.y = fn_1_52CC(player->rot.y, angle, 0.3f);
+    if (dist < 50.0) {
+        speed *= 0.5;
+    }
+    vx = speed * sin(M_PI * angle / 180.0);
+    player->vel.x += 0.3 * (vx - player->vel.x);
+    vz = speed * cos(M_PI * angle / 180.0);
+    player->vel.z += 0.3 * (vz - player->vel.z);
+    player->stepDist += speed;
+    if (player->stepDist > 100.0) {
+        player->stepDist -= 100.0;
+        fn_1_428C(0x32B, &player->pos);
+    }
+    fn_1_8104(player, walkMot, 1.0f);
+    return 0;
+}
+
+void fn_1_DDC4(OMOBJ *obj)
+{
+    M771_OBJWORK *work;
+    M771_PLAYER *player;
+    work = obj->data;
+    player = &work->player;
+    if (player->motReq != -1) {
+        fn_1_9B44(obj, player->motReq);
+        Hu3DMotionSpeedSet(obj->mdlId[0], player->motSpeed);
+    }
+}
+
+s32 fn_1_DFA0(void)
+{
+    s32 i;
+    M771_PLAYER *player;
+    s32 count;
+    count = 0;
+    for (i = 0; i < 4; i++) {
+        player = lbl_1_bss_394[i];
+        if (player != NULL && player->unk1C4) {
+            count++;
+        }
+    }
+    return count;
+}
+
+void fn_1_E010(s32 no)
+{
+    M771_PLAYER *player;
+    player = lbl_1_bss_394[no];
+    if (player != NULL) {
+        player->unk1C4 = 0;
+    }
+}
+
+void fn_1_E04C(s32 no, float angle, float mag)
+{
+    M771_PLAYER *player;
+    player = lbl_1_bss_394[no];
+    if (player != NULL) {
+        player->stickAngle = angle;
+        player->stickMag = mag;
+    }
+}
+
+s32 fn_1_E088(s32 no, HuVecF *pos, HuVecF *rot)
+{
+    M771_PLAYER *player;
+    s32 ret;
+    player = lbl_1_bss_394[no];
+    ret = 0;
+    if (player != NULL) {
+        if (pos != NULL) {
+            *pos = player->pos;
+            pos->y += 120.0 + -player->col.u.actor.radius;
+        }
+        if (rot != NULL) {
+            *rot = player->rot;
+        }
+        ret = player->unk1C4;
+    }
+    return ret;
+}
+
+float fn_1_E140(s32 no)
+{
+    M771_PLAYER *player;
+    float ret;
+    player = lbl_1_bss_394[no];
+    ret = 0.0f;
+    if (player != NULL) {
+        ret = player->unk1EC;
+    }
+    return ret;
+}
+
+s32 fn_1_E198(s32 no)
+{
+    M771_PLAYER *player;
+    s32 ret;
+    player = lbl_1_bss_394[no];
+    ret = 0;
+    if (player != NULL) {
+        ret = player->spin;
+    }
+    return ret;
+}
+
+s32 fn_1_E1E0(void)
+{
+    M771_ITEM *item;
+    s32 count;
+    OMOBJ *obj;
+    s32 i;
+    M771_OBJWORK *work;
+    count = 0;
+    obj = lbl_1_bss_390;
+    if (obj != NULL) {
+        work = obj->data;
+        item = work->items;
+        for (i = 0; i < 52; i++, item++) {
+            if (item->active) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
