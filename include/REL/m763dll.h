@@ -66,7 +66,8 @@ typedef struct M763_PAD_s {
     s32 stkY; // 0x40
     s32 btn; // 0x44
     s32 btnDown; // 0x48
-} M763_PAD; // size 0x4C
+    u8 unk4C[0x4];
+} M763_PAD; // size 0x50
 
 struct M763_PLAYER_s {
     M763_WORK *work; // 0x0
@@ -99,7 +100,6 @@ struct M763_PLAYER_s {
     s16 mdlId7C; // 0x7C
     u8 unk7E[0x2];
     M763_PAD pad; // 0x80
-    u8 unkCC[0x4];
 }; // M763_PLAYER size 0xD0
 
 typedef struct M763_EFFOBJA_s {
@@ -114,7 +114,9 @@ typedef struct M763_EFFOBJB_s {
     u8 unk0[0xC];
     s16 mdlIdC; // 0xC
     s16 mdlIdE; // 0xE
-    u8 unk10[0x18];
+    u8 unk10[0xC];
+    s32 unk1C; // 0x1C
+    u8 unk20[0x8];
 } M763_EFFOBJB; // size 0x28
 
 typedef struct M763_EFFSUB_s {
@@ -222,7 +224,6 @@ struct M763_WORK_s {
     u8 unkAD2[0x2];
 }; // M763_WORK size 0xAD4
 
-void fn_1_48E0(M763_PLAYER *player, s32 spawn, s16 motNo);
 void fn_1_F6A4(M763_WORK *work);
 s32 fn_1_FB8C(M763_WORK *work);
 void fn_1_10734(M763_WORK *work);
@@ -253,8 +254,6 @@ s32 fn_1_7EC(s16 streamId, s16 chanNo);
 void fn_1_81C(int seNo, HuVecF *pos, s32 vol, s32 pan);void fn_1_1BF8(M763_EFFECT *effect, M763_WORK *work);
 void fn_1_2250(M763_EFFECT *effect);
 void fn_1_2314(M763_EFFECT *effect);
-void fn_1_2B74(M763_PLAYER *player, s32 no, M763_WORK *work);
-void fn_1_2F14(M763_PLAYER *player);
 void fn_1_2F5C(M763_PLAYER *player);
 void fn_1_AC40(M763_STAGE *stage, M763_WORK *work);
 void fn_1_B458(M763_STAGE *stage);
@@ -284,4 +283,15 @@ s16 fn_1_11CC4(s16 cameraBit, float x, float y, float z, float scale, M763_EFFWO
 void fn_1_11F6C(void);
 void fn_1_121D8(void);
 void fn_1_12400(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+void fn_1_2B74(M763_PLAYER *player, s32 no, M763_WORK *work);
+void fn_1_2F14(M763_PLAYER *player);
+s32 fn_1_3AB0(M763_PLAYER *player);
+s32 fn_1_3D24(M763_PLAYER *player);
+s32 fn_1_4510(M763_PLAYER *player);
+s32 fn_1_4644(M763_PLAYER *player);
+void fn_1_48E0(M763_PLAYER *player, s32 spawn, s16 motNo);
+void fn_1_49FC(M763_PLAYER *player, float angle, s32 knockback);
+void fn_1_4A6C(MGACTOR *actor, int param);
+void fn_1_4B34(M763_PAD *pad, M763_PLAYER *player);
+void fn_1_4C24(M763_PAD *pad);
 #endif
