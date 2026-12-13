@@ -52,20 +52,21 @@ typedef struct M766_PAD_s {
     s32 type; // 0x4
     s16 dif; // 0x8
     s16 mode; // 0xA
-    u8 unkC[0x4];
+    s16 unkC; // 0xC
+    u8 unkE[0x2];
     s32 time; // 0x10
-    u8 unk14[0x4];
+    s32 unk14; // 0x14
     s16 wait; // 0x18
     u8 unk1A[0x2];
     float target; // 0x1C
     u8 unk20[0x10];
     s32 near; // 0x30
-    u8 unk34[0x8];
-    s32 stkX; // 0x3C
-    s32 stkY; // 0x40
-    s32 btn; // 0x44
-    s32 btnDown; // 0x48
-} M766_PAD; // size 0x4C
+    u8 unk34[0x4];
+    s32 stkX; // 0x38
+    s32 stkY; // 0x3C
+    s32 btn; // 0x40
+    s32 btnDown; // 0x44
+} M766_PAD; // size 0x48
 
 struct M766_PLAYER_s {
     M766_WORK *work; // 0x0
@@ -96,10 +97,9 @@ struct M766_PLAYER_s {
     s32 unk74; // 0x74
     u8 unk78[0x8];
     s32 unk80; // 0x80
-    u8 unk84[0x4];
-    u8 unk88[0x4]; // 0x88
-    s32 unk8C; // 0x8C
-    u8 unk90[0x4C];
+    s32 unk84; // 0x84
+    M766_PAD pad; // 0x88
+    u8 unkD0[0xC];
     s16 mdlIdDC; // 0xDC
     u8 unkDE[0x2];
 }; // M766_PLAYER size 0xE0
@@ -152,7 +152,9 @@ typedef struct M766_EFFOBJ_s {
     u8 unk2E[0x2];
     s32 unk30; // 0x30
     HuVecF pos; // 0x34
-    u8 unk40[0x1C];
+    u8 unk40[0xC];
+    HuVecF rot; // 0x4C
+    u8 unk58[0x4];
     float unk5C; // 0x5C
     s16 unk60; // 0x60
     s16 unk62; // 0x62
@@ -368,7 +370,7 @@ void fn_1_F21C(u16 axis, M766_SORT *sort, M766_HITSET *set);
 void fn_1_F3D8(M766_SORT *sort);
 void fn_1_F41C(M766_SORTENT *ent, s16 lo, s16 hi);
 u16 fn_1_F8E4(M766_SORTENT *ent, s16 lo, s16 hi);
-void fn_1_7A2C(M766_PLAYER *player);
+s32 fn_1_7A2C(M766_PLAYER *player);
 
 void fn_1_6078(M766_CAMERA *camera, M766_WORK *work);
 void fn_1_61CC(M766_CAMERA *camera, s32 cameraBit);
@@ -394,6 +396,8 @@ void fn_1_10FF8(M766_WORK *work);
 s32 fn_1_11050(M766_WORK *work);
 void fn_1_D1A8(M766_PAD *pad, M766_PLAYER *player);
 void fn_1_D29C(void *pad);
+void fn_1_D2CC(M766_PAD *pad);
+Quaternion fn_1_EC0(Vec *a, Vec *b);
 void fn_1_7644(M766_PLAYER *player, s32 no, M766_WORK *work);
 void fn_1_79E4(M766_PLAYER *player);
 s32 fn_1_8FE4(M766_PLAYER *player);

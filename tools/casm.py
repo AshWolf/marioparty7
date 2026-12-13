@@ -4,6 +4,7 @@
 Folds `lis rA, sym@ha` + `addi rB, rA, sym@l` into `la rB, sym`, and a following
 `lwz/lfs/lfd/lha/lbz rC, 0x0(rB)` into `lwz rC, sym` (likewise stores), and puts
 float constants from .rodata next to their names. Only for reading; diff with fdiff.py.
+Jump-table targets get labels `.J_<addr>:`, so switch cases can be found.
 """
 import re
 import struct
@@ -42,7 +43,23 @@ def rodata_values(rel, f):
 def main():
     rel, f, fn = sys.argv[1:4]
     consts = rodata_values(rel, f)
-    lines = [l.strip() for l in fasm([rel, f, fn])]
+    raw = [l.strip() for l in fasm([rel, f, fn, "--addr"])]
+    targets = set()
+    for p in (ROOT / f"build/GP7E01/{rel}/asm/REL/{rel}").glob("*.s"):
+        for m in re.finditer(r"\.4byte " + re.escape(fn) + r"\+0x([0-9A-F]+)", p.read_text(), re.I):
+            targets.add(int(m.group(1), 16))
+    lines = []
+    base = None
+    for l in raw:
+        m = re.match(r"([0-9A-F]{5}) (.*)", l)
+        if m:
+            a = int(m.group(1), 16)
+            if base is None:
+                base = a
+            if a - base in targets:
+                lines.append(".J_%05X:" % a)
+            l = m.group(2)
+        lines.append(l)
     out = []
     i = 0
     while i < len(lines):
