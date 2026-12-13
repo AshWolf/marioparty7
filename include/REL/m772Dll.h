@@ -193,14 +193,31 @@ typedef struct M772ParamTail_s {
     float unkC;
 } M772_PARAMTAIL;
 
+typedef union M772Scale_u {
+    s32 raw;
+    float f;
+} M772_SCALE;
+
+typedef struct M772ComParam_s {
+    float unk0;
+    float unk4;
+} M772_COMPARAM;
+
+typedef struct M772MotSpeed_s {
+    s32 mot;
+    float speed;
+} M772_MOTSPEED;
+
 typedef struct M772PlayerParam_s {
     float radius; /* 0x0 */
     float height; /* 0x4 */
     float unk8;
     float unkC;
     float grav; /* 0x10 */
-    s32 mot[8]; /* 0x14 */
-    s32 tail; /* 0x34 */
+    s32 motIdle; /* 0x14 */
+    M772_MOTSPEED move[2]; /* 0x18 */
+    s32 mot[7]; /* 0x28 */
+    M772_SCALE tail; /* 0x44 */
 } M772_PLAYERPARAM;
 
 typedef struct M772PlayerSub_s {
@@ -213,73 +230,76 @@ typedef struct M772PlayerSub_s {
 } M772_PLAYERSUB;
 
 typedef struct M772Player_s {
-    M772_COL col;
-    u8 padD8[0x18];
-    u32 no; /* 0xF0 */
-    u32 unkF4;
-    u32 idx; /* 0xF8 */
-    s32 fc; /* 0xFC */
-    u32 camBit; /* 0x100 */
-    HuVecF pos; /* 0x104 */
-    HuVecF vel; /* 0x110 */
-    HuVecF rot; /* 0x11C */
-    u32 btnDown; /* 0x128 */
-    u32 btn; /* 0x12C */
-    float stickAngle; /* 0x130 */
-    float stickMag; /* 0x134 */
-    s32 motNo; /* 0x138 */
-    s32 motTime; /* 0x13C */
-    s32 motReq; /* 0x140 */
-    float motSpeed; /* 0x144 */
-    s32 mode; /* 0x148 */
-    s32 time; /* 0x14C */
-    u8 unk150[0x160 - 0x150];
-    float rotTarget; /* 0x160 */
-    float orbitAngle; /* 0x164 */
-    HuVecF targetPos; /* 0x168 */
-    s32 subMode; /* 0x174 */
-    s32 subTime; /* 0x178 */
-    float turnSpeed; /* 0x17C */
-    s32 turnMode; /* 0x180 */
-    s32 jumpTime; /* 0x184 */
-    float unk188; /* 0x188 */
-    s32 com; /* 0x18C */
-    s32 comDif; /* 0x190 */
-    s32 comMode; /* 0x194 */
-    s32 unk198;
-    float unk19C;
-    s32 unk1A0;
-    s32 unk1A4;
-    s32 unk1A8;
-    s32 motEnd; /* 0x1AC */
-    s32 unk1B0;
-    s32 unk1B4;
-    u32 motAttr; /* 0x1B8 */
-    s32 unk1BC;
-    s32 unk1C0;
-    float unk1C4; /* 0x1C4 */
-    float unk1C8; /* 0x1C8 */
-    s32 timer; /* 0x1CC */
-    s32 unk1D0;
-    s32 unk1D4;
-    HuVecF savePos; /* 0x1D8 */
-    M772_PLAYERSUB sub; /* 0x1E4 */
-    M772_PLAYERPARAM param; /* 0x1FC */
+    M772_COL col; /* 0x0 */
+    u8 padDC[0x18];
+    u32 no; /* 0xF4 */
+    u32 unkF8;
+    u32 idx; /* 0xFC */
+    s32 fc; /* 0x100 */
+    u32 camBit; /* 0x104 */
+    HuVecF pos; /* 0x108 */
+    HuVecF vel; /* 0x114 */
+    HuVecF rot; /* 0x120 */
+    HuVecF headPos; /* 0x12C */
+    u32 btnDown; /* 0x138 */
+    u32 btn; /* 0x13C */
+    float stickAngle; /* 0x140 */
+    float stickMag; /* 0x144 */
+    s32 motNo; /* 0x148 */
+    s32 motTime; /* 0x14C */
+    s32 motReq; /* 0x150 */
+    float motSpeed; /* 0x154 */
+    s32 mode; /* 0x158 */
+    s32 time; /* 0x15C */
+    u8 unk160[0x16C - 0x160];
+    s32 com; /* 0x16C */
+    s32 comDif; /* 0x170 */
+    s32 comMode; /* 0x174 */
+    s32 unk178;
+    float comAngle; /* 0x17C */
+    float comMag; /* 0x180 */
+    float comCurAngle; /* 0x184 */
+    float comCurMag; /* 0x188 */
+    float comJumpDist; /* 0x18C */
+    float comNearX; /* 0x190 */
+    float comClimbY; /* 0x194 */
+    float comEdgeDist; /* 0x198 */
+    HuVecF comTarget; /* 0x19C */
+    s32 motWait; /* 0x1A8 */
+    s32 unk1AC; /* 0x1AC */
+    s32 unk1B0; /* 0x1B0 */
+    u8 unk1B4[0x1B8 - 0x1B4];
+    s32 motEnd; /* 0x1B8 */
+    s32 unk1BC; /* 0x1BC */
+    s32 unk1C0; /* 0x1C0 */
+    s32 unk1C4; /* 0x1C4 */
+    s32 unk1C8; /* 0x1C8 */
+    u32 motAttr; /* 0x1CC */
+    s32 timer; /* 0x1D0 */
+    s32 unk1D4; /* 0x1D4 */
+    s32 unk1D8; /* 0x1D8 */
+    float unk1DC; /* 0x1DC */
+    s32 unk1E0;
+    s32 unk1E4; /* 0x1E4 */
+    s32 unk1E8; /* 0x1E8 */
+    HuVecF unk1EC; /* 0x1EC */
+    HuVecF unk1F8; /* 0x1F8 */
+    M772_PLAYERPARAM param; /* 0x204 */
 } M772_PLAYER;
 
 typedef struct M772PlayerWork_s {
     M772_PLAYER player;
     s32 playerNo; /* 0x234 */
     s32 charNo; /* 0x238 */
-    s32 mode; /* 0x23C */
-    s32 unk240;
-    s32 unk244;
-    s32 unk248; /* 0x248 */
+    s32 mode; /* 0x254 */
+    s32 unk258;
+    s32 unk25C;
+    s32 unk260; /* 0x260 */
 } M772_PLAYERWORK;
 
 typedef struct M772CharParam_s {
     s32 charNo;
-    s32 tail;
+    M772_SCALE tail;
 } M772_CHARPARAM;
 
 typedef struct M772MotData_s {
@@ -305,18 +325,11 @@ typedef struct M772ObjData_s {
 
 typedef struct M772ObjWork_s {
     M772_PLAYER player;
-    M772_OBJDATA *data; /* 0x234 */
-    s32 no; /* 0x238 */
-    s32 time; /* 0x23C */
-    HuVecF basePos; /* 0x240 */
-    float unk24C;
-    s32 mode; /* 0x250 */
-    s32 timer; /* 0x254 */
-    u8 unk258[0x260 - 0x258];
-    s32 unk260; /* 0x260 */
-    u8 unk264[0x308 - 0x264];
-    struct M772Item_s *items; /* 0x308 */
-    s32 mdlId; /* 0x30C */
+    M772_OBJDATA *data; /* 0x24C */
+    s32 no; /* 0x250 */
+    s32 time; /* 0x254 */
+    HuVecF basePos; /* 0x258 */
+    u8 unk264[0x45C - 0x264];
 } M772_OBJWORK;
 
 /* A collision entry with the 0x18 bytes that follow it in every owner */
