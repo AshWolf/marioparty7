@@ -9,18 +9,25 @@ the main chat coordinator a message asking for the current credit figure, and do
 the next minigame until it answers with a figure under the weekly limit. No answer means
 wait, not continue. (Dec 11: the run kept starting minigames after the $500 was spent.)
 
-## Priority: whole minigames, cheapest first (Andrew, Dec 13 2026)
+## Priority: all-C first, then byte-matching (Andrew, Dec 13 2026)
 
-- Aim for whole minigames (every file Matching, the REL checksum OK), not coverage.
-  Run `python3 tools/whole_queue.py` and work from the top: it ranks started C RELs by the
-  size of unmatched functions left (a file with 0 left still needs its data/bss/rodata).
-- Don't start a REL unless finishing it whole looks affordable. Skip ones held up by a very
-  large function (0x1500+ bytes) or by a register swap earlier runs already failed on.
-- Near-finished RELs: give each leftover function a short try (about 30 minutes or a few
-  dollars). If it doesn't move, note it in the log and go to the next REL.
-- New RELs with small functions are the most predictable cost: m774, m706, m742 are
-  camera-library siblings of m769-m772 (port with libmatch/portfns first).
-- Ask the coordinator for the credit figure after each whole minigame.
+Andrew's goal is a native PC port, so what matters first is every function existing as C
+that behaves like the original, with its data in C. Byte-matching comes after.
+
+1. All-C first. For each minigame, write every function in C that compiles and does what
+   the original does, and define its .data in C. Match where it comes cheap; for a large or
+   stubborn function write careful non-matching C, keep the file NonMatching (the matching
+   build check still passes) and move on. Don't spend long on register swaps now.
+2. Order: cheapest to all-C first. `python3 tools/mg_status.py` writes
+   docs/minigame_status.md (per REL: functions in C, data in C, all-C, fully matched) and
+   docs/nonmatching_functions.md (every non-matching function with its fuzzy %). Add a note
+   in the Notes column for anything uncertain about behaviour, to be tested in game.
+   `python3 tools/whole_queue.py` still ranks what is left for full matching.
+3. Byte-matching the leftovers comes after the C minigames are all-C.
+4. C++ minigames stay in the queue after the C ones, with the same goal (working C/C++ for
+   the port, not byte-matching). Before the first one, try a single small C++ REL to learn
+   the build setup and cost, log it, and write what it takes here.
+5. Ask the coordinator for the credit figure after each minigame.
 
 ## Start here (checklist)
 
@@ -741,6 +748,11 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 
 ### Tricks found on m772 (Dec 2026)
 
+- fchk reports DIFF where only the target's anonymous `@lit` names differ from our table
+  names (m705 5C48 etc.); the REL checksum is the real test.
+- An unpooled duplicate literal (m705 10.0f): `__declspec(section ".rodata") const float
+  x[1] = { 10.0f };` defined after the function that uses it, `extern` before. A plain
+  non-static const goes to .data. An unreferenced zero word: a plain `const float = 0.0f`.
 - fchk checks functions one by one, not their order. Before setting a file Matching, run
   `ninja`: a "m7xx.rel: FAILED" checksum with sections the same size means a function sits
   in the wrong place (m772 d.c had empty fn_1_B298 and fn_1_D95C before fn_1_AF54).
