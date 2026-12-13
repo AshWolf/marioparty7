@@ -1285,8 +1285,8 @@ void fn_1_3F18(M790_PL *pl)
     }
     pl->pos.x += 10.0f * pl->unk54;
     pl->pos.z += 10.0f * pl->unk58;
-    lenX = sqrtf(pl->unk54 * pl->unk54);
-    lenY = sqrtf(pl->unk58 * pl->unk58);
+    lenX = sqrt(pl->unk54 * pl->unk54);
+    lenY = sqrt(pl->unk58 * pl->unk58);
     if (lenX > 0.0f || lenY > 0.0f) {
         dir.x = pl->unk54;
         dir.y = 0.0f;
@@ -1533,7 +1533,7 @@ void fn_1_5448(M790_PL *pl)
                     d.x = (thr->goal.x - thr->pos.x) * (thr->goal.x - thr->pos.x);
                     d.y = (thr->goal.y - thr->pos.y) * (thr->goal.y - thr->pos.y);
                     d.z = (thr->goal.z - thr->pos.z) * (thr->goal.z - thr->pos.z);
-                    dist = sqrtf(d.z + (d.x + d.y));
+                    dist = sqrt(d.z + (d.x + d.y));
                     if (dist < 10.0f) {
                         thr->unk4 = 1;
                         Hu3DModelHookSet(pl->mdlId, "c000m1-itemhook-r", thr->hookMdl);
@@ -1731,7 +1731,7 @@ void fn_1_5A98(M790_PL *pl)
                     d2.y = (lbl_1_bss_28->throwB[pl->camNo]->goal.y - lbl_1_bss_28->throwB[pl->camNo]->pos.y) * (lbl_1_bss_28->throwB[pl->camNo]->goal.y - lbl_1_bss_28->throwB[pl->camNo]->pos.y);
                     d2.z = (lbl_1_bss_28->throwB[pl->camNo]->goal.z - lbl_1_bss_28->throwB[pl->camNo]->pos.z) * (lbl_1_bss_28->throwB[pl->camNo]->goal.z - lbl_1_bss_28->throwB[pl->camNo]->pos.z);
                 }
-                dist = sqrtf(d2.z + (d2.x + d2.y));
+                dist = sqrt(d2.z + (d2.x + d2.y));
                 if (dist < 20.0f) {
                     if (pl->side == 0) {
                         lbl_1_bss_28->throwA[pl->camNo]->unk4 = 1;
@@ -2046,7 +2046,7 @@ void fn_1_7C14(M790_PL *pl)
             d2.x = (lbl_1_bss_28->throwB[pl->camNo]->goal.x - lbl_1_bss_28->throwB[pl->camNo]->pos.x) * (lbl_1_bss_28->throwB[pl->camNo]->goal.x - lbl_1_bss_28->throwB[pl->camNo]->pos.x);
             d2.y = (lbl_1_bss_28->throwB[pl->camNo]->goal.y - lbl_1_bss_28->throwB[pl->camNo]->pos.y) * (lbl_1_bss_28->throwB[pl->camNo]->goal.y - lbl_1_bss_28->throwB[pl->camNo]->pos.y);
             d2.z = (lbl_1_bss_28->throwB[pl->camNo]->goal.z - lbl_1_bss_28->throwB[pl->camNo]->pos.z) * (lbl_1_bss_28->throwB[pl->camNo]->goal.z - lbl_1_bss_28->throwB[pl->camNo]->pos.z);
-            dist = sqrtf(d2.z + (d2.x + d2.y));
+            dist = sqrt(d2.z + (d2.x + d2.y));
             if (dist < 30.0f) {
                 lbl_1_bss_28->throwB[pl->camNo]->pos.x = lbl_1_bss_28->throwB[pl->camNo]->pos.y = lbl_1_bss_28->throwB[pl->camNo]->pos.z = 0.0f;
                 lbl_1_bss_28->throwB[pl->camNo]->rot.x = lbl_1_bss_28->throwB[pl->camNo]->rot.y = lbl_1_bss_28->throwB[pl->camNo]->rot.z = 0.0f;
@@ -2402,11 +2402,11 @@ void fn_1_9C38(M790_PL *pl)
         d.x = lbl_1_data_3A4[pl->goalNo].pos.x - pl->oldPos.x;
         d.y = lbl_1_data_3A4[pl->goalNo].pos.y - pl->oldPos.y;
         d.z = lbl_1_data_3A4[pl->goalNo].pos.z - pl->oldPos.z;
-        distCur = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+        distCur = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
         d.x = lbl_1_data_3A4[i].pos.x - pl->oldPos.x;
         d.y = lbl_1_data_3A4[i].pos.y - pl->oldPos.y;
         d.z = lbl_1_data_3A4[i].pos.z - pl->oldPos.z;
-        distNew = sqrtf(d.x * d.x + d.y * d.y + d.z * d.z);
+        distNew = sqrt(d.x * d.x + d.y * d.y + d.z * d.z);
         if (distCur > distNew && (pl->type == 0 || distNew <= 150.0f)) {
             pl->goalNo = i;
         }
@@ -3285,7 +3285,27 @@ void fn_1_D1CC(void)
         thr = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M790_THROW), HU_MEMNUM_OVL);
         lbl_1_bss_28->throwA[i] = thr;
         memset(thr, 0, sizeof(M790_THROW));
-        lbl_1_bss_28->throwA[i]->lite = fn_1_C8CC(i);
+        {
+            M790_EFF *eff = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M790_EFF), HU_MEMNUM_OVL);
+
+            memset(eff, 0, sizeof(M790_EFF));
+            eff->camBit = 1 << i;
+            eff->anim = HuSprAnimRead(HuDataReadNum(0xA80022, HU_MEMNUM_OVL));
+            eff->mdlId = Hu3DParticleCreate(eff->anim, 60);
+            Hu3DModelPosSet(eff->mdlId, 0.0f, 0.0f, 0.0f);
+            Hu3DModelScaleSet(eff->mdlId, 1.0f, 1.0f, 1.0f);
+            Hu3DModelLayerSet(eff->mdlId, 2);
+            Hu3DModelAttrSet(eff->mdlId, 1);
+            Hu3DModelAttrSet(eff->mdlId, 0x4000);
+            Hu3DParticleColSet(eff->mdlId, 255, 255, 255);
+            Hu3DParticleTPLvlSet(eff->mdlId, 1.0f);
+            Hu3DParticleScaleSet(eff->mdlId, 30.0f);
+            Hu3DParticleAttrSet(eff->mdlId, 1);
+            Hu3DModelCameraSet(eff->mdlId, (u16)eff->camBit);
+            Hu3DParticleBlendModeSet(eff->mdlId, 1);
+            Hu3DParticleHookSet(eff->mdlId, fn_1_CA44);
+            lbl_1_bss_28->throwA[i]->lite = eff;
+        }
         if (i == 0) {
             mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(0xA80012, HU_MEMNUM_OVL, HEAP_MODEL));
             thr->hookMdl = mdlId;
@@ -3483,9 +3503,44 @@ void fn_1_DCD0(void)
             thr->hookMdl = Hu3DModelLink(hookMdl);
             thr->mdlId = Hu3DModelLink(mdlId);
         }
-        lbl_1_bss_28->throwB[i]->lite = fn_1_C510(i);
+        {
+            M790_EFF *eff = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M790_EFF), HU_MEMNUM_OVL);
+
+            memset(eff, 0, sizeof(M790_EFF));
+            eff->camBit = 1 << i;
+            eff->mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(0xA80021, HU_MEMNUM_OVL, HEAP_MODEL));
+            Hu3DModelScaleSet(eff->mdlId, 1.0f, 1.0f, 1.0f);
+            Hu3DModelLayerSet(eff->mdlId, 3);
+            Hu3DModelTPLvlSet(eff->mdlId, 1.0f);
+            Hu3DModelCameraSet(eff->mdlId, (u16)eff->camBit);
+            Hu3DModelAttrSet(eff->mdlId, 1);
+            Hu3DModelAttrSet(eff->mdlId, 0x40000001);
+            eff->pos.x = eff->pos.y = eff->pos.z = 0.0f;
+            eff->rot.x = eff->rot.y = eff->pos.z = 0.0f;
+            Hu3DModelPosSet(eff->mdlId, eff->pos.x, eff->pos.y, eff->pos.z);
+            Hu3DModelRotSet(eff->mdlId, eff->rot.x, eff->rot.y, eff->rot.z);
+            lbl_1_bss_28->throwB[i]->lite = eff;
+        }
         Hu3DModelHookSet(thr->hookMdl, "hook_lite", lbl_1_bss_28->throwB[i]->lite->mdlId);
-        lbl_1_bss_28->throwB[i]->eff60 = fn_1_C6E0(i);
+        {
+            M790_EFF *eff = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M790_EFF), HU_MEMNUM_OVL);
+
+            memset(eff, 0, sizeof(M790_EFF));
+            eff->camBit = 1 << i;
+            eff->mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(0xA80020, HU_MEMNUM_OVL, HEAP_MODEL));
+            Hu3DModelScaleSet(eff->mdlId, 1.0f, 1.0f, 1.0f);
+            Hu3DModelLayerSet(eff->mdlId, 3);
+            Hu3DModelTPLvlSet(eff->mdlId, 1.0f);
+            Hu3DModelCameraSet(eff->mdlId, (u16)eff->camBit);
+            Hu3DModelAttrSet(eff->mdlId, 1);
+            Hu3DModelAttrSet(eff->mdlId, 0x40000001);
+            eff->pos.x = -170.0f;
+            eff->pos.y = eff->pos.z = 0.0f;
+            eff->rot.x = eff->rot.y = eff->pos.z = 0.0f;
+            Hu3DModelPosSet(eff->mdlId, eff->pos.x, eff->pos.y, eff->pos.z);
+            Hu3DModelRotSet(eff->mdlId, eff->rot.x, eff->rot.y, eff->rot.z);
+            lbl_1_bss_28->throwB[i]->eff60 = eff;
+        }
         thr->camBit = 1 << i;
         thr->func = NULL;
         thr->pos.x = 0.0f;
