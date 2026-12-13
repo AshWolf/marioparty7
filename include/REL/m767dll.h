@@ -60,12 +60,18 @@ typedef struct M767_STAGESUB_s {
 } M767_STAGESUB; // size 0x30
 
 typedef struct M767_STAGEOBJ_s {
-    u8 unk0[0x4];
-    s16 mode; // 0x4
+    struct M767_STAGE_s *stage; // 0x0
+    u16 mode; // 0x4
     s16 time; // 0x6
-    u8 unk8[0xC];
+    s16 idx; // 0x8
+    s16 mdlIdA; // 0xA
+    u8 unkC[0x2];
+    s16 mdlIdB; // 0xE
+    s16 mdlIdC; // 0x10
+    u8 unk12[0x2];
     HuVecF pos; // 0x14
-    u8 unk20[0x10];
+    HuVecF rot; // 0x20
+    float vel; // 0x2C
     s16 no; // 0x30
     u8 unk32[0x2];
 } M767_STAGEOBJ; // size 0x34
@@ -83,33 +89,60 @@ typedef struct M767_STAGE_s {
     M767_STAGEOBJ obj[5]; // 0x4C
 } M767_STAGE; // size 0x150
 
+typedef struct M767_COM_s {
+    struct M767_PLAYER_s *player; // 0x0
+    s32 type; // 0x4
+    s16 dif; // 0x8
+    u8 unkA[0x2];
+    s32 padNo; // 0xC
+    s16 unk10; // 0x10
+    u8 unk12[0x2];
+    s32 unk14; // 0x14
+    u8 unk18[0x6];
+    s16 unk1E; // 0x1E
+    s32 unk20[5]; // 0x20
+    float unk34; // 0x34
+    float unk38; // 0x38
+    s32 stkX; // 0x3C
+    s32 stkY; // 0x40
+    s32 unk44; // 0x44
+    s32 btn; // 0x48
+} M767_COM; // size 0x4C
+
 typedef struct M767_PLAYER_s {
-    u8 unk0[0x4];
-    s16 unk4; // 0x4
-    s16 unk6; // 0x6
+    M767_WORK *work; // 0x0
+    u16 unk4; // 0x4
+    u16 unk6; // 0x6
     s16 unk8; // 0x8
     s16 unkA; // 0xA
-    u8 unkC[0x4];
+    s32 unkC; // 0xC
     s16 unk10; // 0x10
-    u8 unk12[0xE];
+    u8 unk12[0x2];
+    s32 charNo; // 0x14
+    s32 grpNo; // 0x18
+    OMOBJ *obj; // 0x1C
     s16 mdlId; // 0x20
-    u8 unk22[0x72];
+    s16 motId[17]; // 0x22
+    float height; // 0x44
+    M767_COM com; // 0x48
     float unk94; // 0x94
     float unk98; // 0x98
-    u8 unk9C[0x2];
+    s16 unk9C; // 0x9C
     s16 motNo; // 0x9E
     s32 unkA0; // 0xA0
     HuVecF pos; // 0xA4
-    u8 unkB0[0x10];
-    float rotY; // 0xC0
-    u8 unkC4[0xC];
+    HuVecF unkB0; // 0xB0
+    HuVecF rot; // 0xBC
+    float unkC8; // 0xC8
+    float unkCC; // 0xCC
     s32 unkD0; // 0xD0
     s32 unkD4; // 0xD4
     s32 unkD8; // 0xD8
     s32 unkDC; // 0xDC
-    u8 unkE0[0x4];
-    M767_STAGEOBJ *obj; // 0xE4
-    u8 unkE8[0x4];
+    s16 mdlId2; // 0xE0
+    s16 unkE2; // 0xE2
+    M767_STAGEOBJ *stageObj; // 0xE4
+    s32 unkE8; // 0xE8
 } M767_PLAYER; // size 0xEC
 
 typedef struct M767_MODEL_s {
@@ -188,7 +221,7 @@ struct M767_WORK_s {
 
 void fn_1_5520(M767_PLAYER *player, s16 no, M767_WORK *work);
 void fn_1_58F0(M767_PLAYER *player);
-void fn_1_5968(M767_PLAYER *player);
+s32 fn_1_5968(M767_PLAYER *player);
 void fn_1_9E68(M767_STAGEOBJ *obj, M767_STAGE *stage, s16 no);
 void fn_1_A1FC(M767_STAGEOBJ *obj);
 void fn_1_A24C(M767_STAGEOBJ *obj);

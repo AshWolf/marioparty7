@@ -213,12 +213,12 @@ void fn_1_22F0(M767_STAGESUB *sub)
             scale = 0.3f * (1.0f - t);
             Hu3DModelScaleSet(sub->mdlIdB, scale, scale, scale);
             if (sub->time > 30) {
-                sub->pos = player->obj->pos;
+                sub->pos = player->stageObj->pos;
                 sub->pos.y += 40.0f;
                 sub->rot = (HuVecF) { 0.0f, 0.0f, 0.0f };
                 sub->unk8++;
                 seNo1 = fn_1_590(0x701);
-                Hu3D3Dto2D(&player->obj->pos, camera->cameraBit, &pos2D1);
+                Hu3D3Dto2D(&player->stageObj->pos, camera->cameraBit, &pos2D1);
                 fn_1_22F0_Pan(seNo1, pos2D1);
                 if (sub->unk8 == 5) {
                     seNo2 = fn_1_590(0x6FF);

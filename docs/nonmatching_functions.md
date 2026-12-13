@@ -58,7 +58,8 @@ runs). Note anything about behaviour that should be tested in game.
 | m766dll | g | fn_1_A584 | 0x20C0 | 97.85 | Effect object update. Calls and constants match; register and stack temps differ. |
 | m766dll | h | fn_1_D2CC | 0x1A88 | 99.16 | COM pad AI. Calls and constants match; target uses more saved GPRs (r17-r18 for compound literals). |
 | m766dll | j | fn_1_123BC | 0x2A8 | 99.18 |  |
-| m767dll | effect | fn_1_B888 | 0x2A8 | 99.18 |  |
+| m767dll | d | fn_1_5968 | 0x1F10 | 99.20 | Player update. Same calls, frame and instruction count; only volatile registers differ. |
+| m767dll | effect | fn_1_B888 | 0x2A8 | 99.18 | Shared particle-spawn function (same as m763, m766, m768); param and loop counter swap r27/r28. |
 | m768dll | effect | fn_1_D0D8 | 0x2A8 | 99.18 |  |
 | m768dll | player | fn_1_4EA8 | 0x152C | 98.59 | Player control; logicchk clean. |
 | m768dll | player | fn_1_63D4 | 0xEF4 | 99.38 | Fishing-rod aim; logicchk clean. |

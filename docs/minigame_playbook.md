@@ -700,6 +700,18 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   an existing local assigned inside the expression: `gx = (vz = (vz = x - (vx = C1)) / (vx = C2))`.
   Saved FPRs are not colored: a new named local gets a new register and grows the frame.
 - A jumptable one entry longer than your cases: add the empty `case N: break;`.
+- A target `cmplwi N; bgt` jump table where yours compiles to a compare tree: add an empty
+  `case K: break;` for a missing middle value (m767 f A24C needed `case 20:`). A compare tree
+  that ends `cmpwi 4; b end` where the target has no case 4 beq: write `case 3: break;`.
+- No extsh where yours has one before a call to an s16-param function: the target file saw
+  an int prototype. Per file: `#define CharFXPlay CharFXPlay_s16Proto` before the includes,
+  `#undef` after, then `s32 CharFXPlay(s32, s32);` (m767 d.c).
+- Float operand order: `x / 4.0f` gives `fmuls x, c`; `0.25f * x` swaps. `if (f)` gives
+  `fcmpu f, 0`, while `f != 0.0f` gives `fcmpu 0, f`. `ABS(a) < ABS(b)` evaluates b first.
+- A template vector copied through a register pointer: `{ HuVecF back = {...}; dirP = &back;
+  dir = *dirP; }` with `HuVecF *dirP` at function scope.
+- .data order wrong only because a jump table sits before your tables: define the tables
+  just before the first function that uses them, after the switch function.
 - A function whose only diff is volatile registers spread across the whole body (m763 event
   FB8C) is not worth more tries: leave it NonMatching.
 - Wrong float literals break the REL hash; extra trailing .rodata padding does not.
