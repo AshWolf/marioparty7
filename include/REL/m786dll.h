@@ -44,7 +44,8 @@ typedef struct M786_COM_s {
     s32 state; // 0x2C0
     s32 unk2C4; // 0x2C4
     s32 unk2C8; // 0x2C8
-    u8 unk2CC[0x18];
+    HuVecF target; // 0x2CC
+    u8 unk2D8[0xC];
     s32 unk2E4; // 0x2E4
 } M786_COM;
 

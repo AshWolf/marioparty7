@@ -484,6 +484,54 @@ void fn_1_17104(M786_GAME *game, M786_COM *com)
     }
 }
 
+void fn_1_18314(M786_GAME *game, M786_COM *com)
+{
+    s32 flag;
+    s32 hasX;
+    float dist;
+    float angle;
+
+    flag = fn_1_179D8(game);
+    hasX = fn_1_1748C(com, 0x7E);
+    if ((hasX == 1 || flag == 1) && com->unk2E4 == 0) {
+        com->state = 1;
+        com->unk2C4 = 0;
+    }
+    else {
+        switch (com->unk2C4) {
+            case 0:
+                dist = frandmod(10) * 30 + 100;
+                angle = frandmod(360);
+                com->target.x = dist * sin(M_PI * angle / 180.0);
+                com->target.z = dist * cos(M_PI * angle / 180.0);
+                com->target.y = 0.0f;
+                com->unk2C4 = 1;
+            case 1:
+                fn_1_129DC(com, com->target);
+                if (com->stkOn == 0) {
+                    if (com->unk2E4 == 0) {
+                        com->unk2C8 = frandmod(60) + 30;
+                    }
+                    else {
+                        com->unk2C8 = 1;
+                    }
+                }
+                break;
+            case 2:
+                if (com->unk2C8 != 0) {
+                    com->unk2C8--;
+                    if (com->unk2C8 == 0) {
+                        if (com->unk2E4 == 0) {
+                            com->state = 2;
+                        }
+                        com->unk2C4 = 0;
+                    }
+                }
+                break;
+        }
+    }
+}
+
 void fn_1_18EAC(M786_GAME *game, M786_COM *com)
 {
     M786_AVOID *avoid;
