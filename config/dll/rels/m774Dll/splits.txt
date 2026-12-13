@@ -21,9 +21,24 @@ REL/m774Dll/b.c:
 	.data       start:0x00000120 end:0x00000130
 
 REL/m774Dll/c.c:
-	.text       start:0x000079E4 end:0x000111F0
-	.rodata     start:0x00000208 end:0x00000F50
-	.data       start:0x00000130 end:0x000010F8
+	.text       start:0x000079E4 end:0x00009A1C
+	.rodata     start:0x00000208 end:0x000002E0
+	.data       start:0x00000130 end:0x00000260
+
+REL/m774Dll/d.c:
+	.text       start:0x00009A1C end:0x0000D100
+	.rodata     start:0x000002E0 end:0x00000BA0
+	.data       start:0x00000260 end:0x000010D8
+
+REL/m774Dll/e.c:
+	.text       start:0x0000D100 end:0x0000F268
+	.rodata     start:0x00000BA0 end:0x00000F00
+	.data       start:0x000010D8 end:0x000010E0
+
+REL/m774Dll/f.c:
+	.text       start:0x0000F268 end:0x000111F0
+	.rodata     start:0x00000F00 end:0x00000F50
+	.data       start:0x000010E0 end:0x000010F8
 
 REL/m774Dll/runtime.c:
 	.text       start:0x000111F0 end:0x00011C34
