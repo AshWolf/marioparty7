@@ -418,6 +418,25 @@ static inline void M742ObjUpdate(OMOBJ *obj)
     work->time++;
 }
 
+static inline void M742ObjMotUpdate(OMOBJ *obj)
+{
+    M742_PLAYER *player;
+    s32 mdlId;
+    M742_OBJWORK *work;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    if ((player->unk350 & 0x40000001) && Hu3DMotionShiftIDGet(mdlId) < 0) {
+        Hu3DModelAttrSet(mdlId, 0x40000001);
+        player->unk350 &= ~0x40000001;
+    }
+    if (player->unk334) {
+        if (M742ObjMotEndCheck(obj)) {
+            player->unk334 = 0;
+        }
+    }
+}
+
 void fn_1_B704(OMOBJ *obj)
 {
     M742ObjUpdate(obj);
@@ -739,7 +758,7 @@ HuVecF lbl_1_data_11B4[3] = { { -700.0f, 0.0f, -1000.0f }, { -100.0f, 0.0f, -120
 float lbl_1_data_11D8[3] = { 0.0f, 30.0f, 180.0f };
 HuVecF lbl_1_data_11E4[3] = { { -600.0f, 0.0f, -6000.0f }, { 0.0f, 0.0f, -6100.0f }, { 600.0f, 0.0f, -6000.0f } };
 HuVecF lbl_1_data_1208[3] = { { -400.0f, 0.0f, -6000.0f }, { 0.0f, 0.0f, -6100.0f }, { 400.0f, 0.0f, -6000.0f } };
-HuVecF lbl_1_data_122C = { 15.0f, 0.0f, 345.0f };
+float lbl_1_data_122C[3] = { 15.0f, 0.0f, 345.0f };
 void fn_1_D5C4(OMOBJ *obj)
 {
     M742_OBJWORK *work;
@@ -800,6 +819,110 @@ void fn_1_D728(OMOBJ *obj)
     fn_1_DFE8(obj);
     fn_1_12044(col);
     obj->objFunc = fn_1_D8A0;
+}
+
+void fn_1_D8A0(OMOBJ *obj)
+{
+    float angle;
+    float speed;
+    float dist;
+    M742_OBJWORK *work;
+    M742_PLAYER *player;
+    s32 mdlId;
+    s32 idx;
+    s32 frames;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    speed = 2.5f;
+    dist = 500.0f;
+    frames = dist / speed;
+    if (!work->unk410 && MgSeqModeGet() == 6) {
+        work->unk410 = 1;
+        work->mode = 6;
+        player->vel.x = 0.0f;
+        player->vel.y = 0.0f;
+        player->vel.z = 0.0f;
+        fn_1_B3F8(obj, 4);
+    }
+    switch (work->mode) {
+        case 0:
+            work->mode++;
+            work->unk424 = 0;
+            work->unk42C = work->unk430;
+            work->unk434 = work->basePos;
+            break;
+        case 1:
+            player->pos.x = player->pos.x + 0.01 * (work->unk434.x - player->pos.x);
+            player->pos.z = player->pos.z + 0.01 * (work->unk434.z - player->pos.z);
+            player->rot.y = fn_1_6468(player->rot.y, work->unk42C, 0.02f);
+            if (M742Absd(fn_1_6584(player->rot.y, work->unk42C)) > 3.0) {
+                break;
+            }
+            player->rot.y = work->unk42C;
+            work->mode++;
+            work->unk420 = (s32)(30.0 * M742_RANDF()) + 30;
+            fn_1_B3F8(obj, 0);
+        case 2:
+            if (--work->unk420 > 0) {
+                break;
+            }
+            work->mode++;
+            work->unk41C = 0;
+            fn_1_B3F8(obj, 4);
+            angle = player->rot.y;
+            player->vel.x = speed * sin(M_PI * angle / 180.0);
+            player->vel.z = speed * cos(M_PI * angle / 180.0);
+            break;
+        case 3:
+            if (++work->unk41C < frames) {
+                break;
+            }
+            work->mode++;
+            work->unk420 = (s32)(30.0 * M742_RANDF()) + 60;
+            fn_1_B3F8(obj, 0);
+            player->vel.x = player->vel.z = 0.0f;
+        case 4:
+            if (--work->unk420 > 0) {
+                break;
+            }
+            work->mode++;
+            work->unk420 = 12;
+            fn_1_B3F8(obj, 4);
+        case 5:
+            if (--work->unk420 > 0) {
+                break;
+            }
+            work->mode = 1;
+            work->unk420 = (s32)(30.0 * M742_RANDF()) + 30;
+            work->unk424++;
+            work->unk42C = work->unk430;
+            work->unk434 = work->basePos;
+            if (work->unk424 & 1) {
+                work->unk42C = angle = fmodf(180.0 + work->unk42C, 360);
+                work->unk434.x -= dist * sin(M_PI * angle / 180.0);
+                work->unk434.z -= dist * cos(M_PI * angle / 180.0);
+            }
+            break;
+        case 6:
+            if (fn_1_2184()) {
+                work->mode++;
+                player->col[0].col.flags = 0;
+                idx = work->no >> 1;
+                player->rot.y = lbl_1_data_122C[idx];
+                if (fn_1_2614(0)) {
+                    player->pos = lbl_1_data_11E4[idx];
+                }
+                else {
+                    player->pos = lbl_1_data_1208[idx];
+                }
+            }
+            break;
+    }
+    PSVECAdd(&player->pos, &player->vel, &player->pos);
+    M742ObjMotUpdate(obj);
+    fn_1_DFE8(obj);
+    fn_1_E130(obj);
 }
 
 HuVecF lbl_1_data_1254 = { 0.0f, 150.0f, 0.0f };
@@ -890,25 +1013,6 @@ void fn_1_E2E4(OMOBJ *obj)
     sub->no = 1;
     fn_1_FA88(sub);
     obj->objFunc = fn_1_E450;
-}
-
-static inline void M742ObjMotUpdate(OMOBJ *obj)
-{
-    M742_PLAYER *player;
-    s32 mdlId;
-    M742_OBJWORK *work;
-    work = obj->data;
-    player = &work->player;
-    mdlId = obj->mdlId[0];
-    if ((player->unk350 & 0x40000001) && Hu3DMotionShiftIDGet(mdlId) < 0) {
-        Hu3DModelAttrSet(mdlId, 0x40000001);
-        player->unk350 &= ~0x40000001;
-    }
-    if (player->unk334) {
-        if (M742ObjMotEndCheck(obj)) {
-            player->unk334 = 0;
-        }
-    }
 }
 
 void fn_1_E450(OMOBJ *obj)
