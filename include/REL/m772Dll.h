@@ -102,6 +102,7 @@ typedef struct M772ColParam_s {
 
 typedef struct M772ColSeg_s {
     HuVecF pos;
+    s32 unkC;
     s32 valid;
     HuVecF mid;
     float len;
@@ -134,9 +135,10 @@ struct M772Col_s {
             float radius;
             float unk4C;
             float height;
+            float unk54;
             float weight;
-            s32 unk58;
             s32 unk5C;
+            s32 unk60;
             s32 colOn;
             s32 colNo;
             M772_COLPARAM param;
@@ -159,10 +161,18 @@ struct M772Col_s {
             float unk30;
             M772_COLSEG *seg;
             s32 segNum;
+            s32 groundOn;
             HuVecF unk3C;
             HuVecF unk48;
             HuVecF unk54;
         } poly;
+        struct {
+            float radius;
+            s32 num;
+            HuVecF *pt;
+            HuVecF near0;
+            HuVecF near1;
+        } line;
         struct {
             s32 mdlNo;
             u32 mask;
@@ -172,8 +182,8 @@ struct M772Col_s {
 };
 
 typedef struct M772ColWork_s {
-    M772_COL *actor[300];
-    M772_COL *obj[10];
+    M772_COL *actor[90];
+    M772_COL *obj[80];
 } M772_COLWORK;
 
 typedef struct M772ParamTail_s {
@@ -344,8 +354,27 @@ typedef struct M772Shadow_s {
 } M772_SHADOW;
 
 /* b.c */
+void fn_1_5BC0(HuVecF *a, HuVecF *b, float t, HuVecF *out);
+s32 fn_1_5F84(HuVecF *p0, HuVecF *p1, HuVecF *q0, HuVecF *q1, HuVecF *out0, HuVecF *out1);
 
 /* f.c (colman) */
+void fn_1_F124(OMOBJMAN *objman);
+void fn_1_F1AC(void);
+void fn_1_F1B0(OMOBJ *obj);
+void fn_1_F1EC(OMOBJ *obj);
+void fn_1_F3A4(OMOBJ *obj);
+s32 fn_1_FC14(M772_COL *a, M772_COL *b);
+s32 fn_1_FFE8(M772_COL *a, M772_COL *b);
+s32 fn_1_102C8(M772_COL *a, M772_COL *b);
+s32 fn_1_104AC(M772_COL *a, M772_COL *b);
+void fn_1_10B68(M772_COL *col);
+void fn_1_11028(M772_COLBODY *body, void *user);
+s32 fn_1_11134(M772_COL *col);
+s32 fn_1_111AC(M772_COL *col);
+void fn_1_11224(s32 no);
+M772_COL *fn_1_11288(s32 no);
+M772_COL *fn_1_112F8(u32 id, s32 no);
+s32 fn_1_10D40(M772_COL *a, M772_COL *b);
 
 
 
