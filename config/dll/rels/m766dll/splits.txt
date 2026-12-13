@@ -52,11 +52,12 @@ REL/m766dll/h.c:
 REL/m766dll/event.c:
 	.text       start:0x0000FB0C end:0x000110A4
 	.rodata     start:0x00000540 end:0x000006A8
-	.data       start:0x00000490 end:0x00000588
+	.data       start:0x00000490 end:0x00000540
 
 REL/m766dll/chara.c:
 	.text       start:0x000110A4 end:0x00012054
 	.rodata     start:0x000006A8 end:0x00000740
+	.data       start:0x00000540 end:0x00000588
 
 REL/m766dll/j.c:
 	.text       start:0x00012054 end:0x00012FB8

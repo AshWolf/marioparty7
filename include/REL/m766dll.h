@@ -82,15 +82,16 @@ struct M766_PLAYER_s {
     u8 unk3A[0x2];
     HuVecF *pos; // 0x3C
     HuVecF *rot; // 0x40
-    float unk44; // 0x44
-    s16 motNoNext; // 0x48
-    s16 motNo; // 0x4A
+    s16 motNoNext; // 0x44
+    s16 motNo; // 0x46
+    u8 unk48[0x4];
     s32 motLoop; // 0x4C
     float velY; // 0x50
     HuVecF vel; // 0x54
     s32 unk60; // 0x60
     HuVecF *unk64; // 0x64
-    float *unk68; // 0x68
+    s16 unk68; // 0x68
+    u8 unk6A[0x2];
     s32 unk6C; // 0x6C
     s32 unk70; // 0x70
     s32 unk74; // 0x74
@@ -134,18 +135,30 @@ struct M766_CAMERA_s {
 }; // M766_CAMERA size 0xA4
 
 typedef struct M766_EFFOBJ_s {
-    u8 unk0[0x30];
+    u8 unk0[0x4];
+    s16 mode; // 0x4
+    u8 unk6[0x2];
+    s32 time; // 0x8
+    u8 unkC[0x8];
+    s32 unk14; // 0x14
+    u8 unk18[0x18];
     s32 unk30; // 0x30
-    u8 unk34[0x44];
+    float unk34; // 0x34
+    u8 unk38[0x40];
 } M766_EFFOBJ; // size 0x78
 
 struct M766_EFFECT_s {
     M766_WORK *work; // 0x0
-    u8 unk4[0x2C];
+    s16 unk4; // 0x4
+    u8 unk6[0x2];
+    s32 unk8; // 0x8
+    u8 unkC[0x24];
     s16 mdlId30; // 0x30
     u8 unk32[0x2];
     s16 mdlId34; // 0x34
-    u8 unk36[0x1E];
+    u8 unk36[0x18];
+    s16 mdlId4E; // 0x4E
+    u8 unk50[0x4];
     M766_EFFOBJ obj[16]; // 0x54
     u8 unk7D4[0x534];
 }; // M766_EFFECT size 0xD08
@@ -194,7 +207,8 @@ struct M766_WORK_s {
     s32 unkF50; // 0xF50
     s16 colList[8]; // 0xF54
     s16 colNum; // 0xF64
-    u8 unkF66[0x6];
+    u8 unkF66[0x2];
+    s32 unkF68; // 0xF68
 }; // M766_WORK size 0xF6C
 
 extern M766_WORK *lbl_1_bss_0;
@@ -242,8 +256,6 @@ void fn_1_213C(M766_EFFECT *effect);
 void fn_1_7644(M766_PLAYER *player, s32 no, M766_WORK *work);
 void fn_1_79E4(M766_PLAYER *player);
 void fn_1_7A2C(M766_PLAYER *player);
-void fn_1_11F70(void);
-void fn_1_11FC0(void);
 
 void fn_1_6078(M766_CAMERA *camera, M766_WORK *work);
 void fn_1_61CC(M766_CAMERA *camera, s32 cameraBit);
@@ -260,4 +272,8 @@ s16 fn_1_123BC(s16 cameraBit, float x, float y, float z, float scale, M766_EFFWO
 void fn_1_12664(void);
 void fn_1_128D0(void);
 void fn_1_12AF8(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+s32 fn_1_110A4(M766_WORK *work);
+void fn_1_11E30(M766_WORK *work);
+void fn_1_11F70(void);
+void fn_1_11FC0(void);
 #endif

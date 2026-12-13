@@ -1151,7 +1151,7 @@ config.libs = [
             Object(NonMatching, "REL/m766dll/g.c"),
             Object(NonMatching, "REL/m766dll/h.c"),
             Object(NonMatching, "REL/m766dll/event.c"),
-            Object(NonMatching, "REL/m766dll/chara.c"),
+            Object(Matching, "REL/m766dll/chara.c"),
             Object(NonMatching, "REL/m766dll/j.c"),
             Object(
                 Matching,
