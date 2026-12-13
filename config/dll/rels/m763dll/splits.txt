@@ -5,3 +5,74 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m763dll/main.c:
+	.text       start:0x000000A0 end:0x000009C4
+	.rodata     start:0x00000000 end:0x00000038
+	.data       start:0x00000000 end:0x00000030
+	.bss        start:0x00000000 end:0x00000064
+
+REL/m763dll/hit.c:
+	.text       start:0x000009C4 end:0x00001BF8
+	.rodata     start:0x00000038 end:0x000000B8
+	.data       start:0x00000030 end:0x00000070
+
+REL/m763dll/c.c:
+	.text       start:0x00001BF8 end:0x00002B74
+	.rodata     start:0x000000B8 end:0x00000160
+	.data       start:0x00000070 end:0x000000E0
+
+REL/m763dll/player.c:
+	.text       start:0x00002B74 end:0x00004C54
+	.rodata     start:0x00000160 end:0x00000268
+	.data       start:0x000000E0 end:0x00000150
+
+REL/m763dll/d.c:
+	.text       start:0x00004C54 end:0x000097A8
+	.rodata     start:0x00000268 end:0x00000368
+	.data       start:0x00000150 end:0x000004B8
+
+REL/m763dll/camera.c:
+	.text       start:0x000097A8 end:0x0000AC40
+	.rodata     start:0x00000368 end:0x000003E0
+	.data       start:0x000004B8 end:0x00000500
+
+REL/m763dll/e.c:
+	.text       start:0x0000AC40 end:0x0000B630
+	.rodata     start:0x000003E0 end:0x00000410
+	.data       start:0x00000500 end:0x00000520
+
+REL/m763dll/g.c:
+	.text       start:0x0000B630 end:0x0000E3AC
+	.rodata     start:0x00000410 end:0x00000530
+	.data       start:0x00000520 end:0x00000560
+
+REL/m763dll/h.c:
+	.text       start:0x0000E3AC end:0x0000EAB8
+	.rodata     start:0x00000530 end:0x00000578
+
+REL/m763dll/stage.c:
+	.text       start:0x0000EAB8 end:0x0000F6A4
+	.rodata     start:0x00000578 end:0x000005C8
+	.data       start:0x00000560 end:0x00000638
+
+REL/m763dll/event.c:
+	.text       start:0x0000F6A4 end:0x00010880
+	.rodata     start:0x000005C8 end:0x00000710
+	.data       start:0x00000638 end:0x00000648
+
+REL/m763dll/chara.c:
+	.text       start:0x00010880 end:0x0001162C
+	.rodata     start:0x00000710 end:0x000007D8
+
+REL/m763dll/j.c:
+	.text       start:0x0001162C end:0x000128C0
+	.rodata     start:0x000007D8 end:0x00000850
+	.data       start:0x00000648 end:0x00000680
+
+REL/m763dll/runtime.c:
+	.text       start:0x000128C0 end:0x00013304
+	.rodata     start:0x00000850 end:0x00000868
