@@ -194,12 +194,33 @@ typedef struct M766_EFFSUB_s {
 
 typedef struct M766_HITENT_s {
     u16 type; // 0x0
-    u8 unk2[0x6];
+    s32 unk4; // 0x4
     void *ptr; // 0x8
-} M766_HITENT;
+    HuVecF pos; // 0xC
+    float radius; // 0x18
+} M766_HITENT; // size 0x1C
+
+typedef struct M766_HITSET_s {
+    u16 num; // 0x0
+    M766_HITENT *ent; // 0x4
+} M766_HITSET; // size 0x8
+
+typedef struct M766_SORTENT_s {
+    u16 type; // 0x0
+    float val; // 0x4
+    M766_HITENT *ent; // 0x8
+} M766_SORTENT; // size 0xC
+
+typedef struct M766_SORT_s {
+    u16 num; // 0x0
+    M766_SORTENT *ent; // 0x4
+} M766_SORT; // size 0x8
 
 typedef struct M766_HITLIST_s {
-    u8 unk0[0x10];
+    u16 num; // 0x0
+    M766_HITENT *ent; // 0x4
+    void (*func)(M766_HITENT *a, M766_HITENT *b); // 0x8
+    s16 max; // 0xC
 } M766_HITLIST; // size 0x10
 
 struct M766_EFFECT_s {
@@ -336,11 +357,16 @@ void fn_1_C9F8(M766_EFFB *b);
 void fn_1_CA28(M766_EFFB *b);
 void fn_1_C644(M766_EFFOBJ *obj);
 void fn_1_CFE0(M766_EFFB *b);
-void fn_1_ED54(M766_HITLIST *list, s32 num);
+void fn_1_ED54(M766_HITLIST *list, s16 max);
 void fn_1_EDD0(M766_HITLIST *list);
 void fn_1_EE24(M766_HITLIST *list, void (*func)(M766_HITENT *a, M766_HITENT *b));
 void fn_1_EE2C(M766_HITLIST *list);
-void fn_1_EE74(M766_HITLIST *list, s32 type, s32 arg2, HuVecF *pos, float radius, void *ptr);
+void fn_1_EE74(M766_HITLIST *list, u16 type, s32 unk4, HuVecF *pos, float radius, void *ptr);
+void fn_1_EEDC(M766_HITLIST *list, M766_HITSET *set, u16 axis, u16 next1, u16 next2);
+void fn_1_F21C(u16 axis, M766_SORT *sort, M766_HITSET *set);
+void fn_1_F3D8(M766_SORT *sort);
+void fn_1_F41C(M766_SORTENT *ent, s16 lo, s16 hi);
+u16 fn_1_F8E4(M766_SORTENT *ent, s16 lo, s16 hi);
 void fn_1_7A2C(M766_PLAYER *player);
 
 void fn_1_6078(M766_CAMERA *camera, M766_WORK *work);
