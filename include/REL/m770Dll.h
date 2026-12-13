@@ -236,17 +236,21 @@ typedef struct M770Player_s {
     s32 motWait; /* 0x1A4 */
     s32 unk1A8;
     s32 jumping; /* 0x1AC */
-    u8 unk1B0[0x1B8 - 0x1B0];
+    s32 toBoss; /* 0x1B0 */
+    s32 onBoss; /* 0x1B4 */
     s32 hit; /* 0x1B8 */
     s32 motEnd; /* 0x1BC */
     u32 motAttr; /* 0x1C0 */
     float unk1C4; /* 0x1C4 */
-    u8 unk1C8[0x1D8 - 0x1C8];
+    float ofsR; /* 0x1C8 */
+    float spin; /* 0x1CC */
+    float ofsY; /* 0x1D0 */
+    s32 flyTime; /* 0x1D4 */
     s32 hookMdlId; /* 0x1D8 */
     s32 hitNo; /* 0x1DC */
     s32 timer; /* 0x1E0 */
     s32 timer2; /* 0x1E4 */
-    u8 unk1E8[0x1F4 - 0x1E8];
+    HuVecF savePos; /* 0x1E8 */
     M770_PLAYERPARAM param; /* 0x1F4 */
 } M770_PLAYER;
 

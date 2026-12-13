@@ -25,6 +25,13 @@ s32 fn_1_3D20(HuVecF *pos);
 s32 fn_1_3F40(HuVecF *pos);
 void fn_1_4E58(s32 seNo, s32 seId, HuVecF *pos, s32 panOn, s32 volOn);
 s32 fn_1_573C(HuVecF *start, HuVecF *end, float grav, float vy, HuVecF *vel);
+s32 fn_1_4918(s32 seNo, HuVecF *pos, s32 panOn, s32 volOn);
+float fn_1_5210(float a, float b, float t);
+float fn_1_532C(float a, float b);
+
+/* d.c */
+float fn_1_D2A0(HuVecF *pos, HuVecF *rot);
+float fn_1_D450(void);
 
 /* main.c */
 s32 fn_1_F54(s32 no);
@@ -55,7 +62,7 @@ void fn_1_7FE0(OMOBJ *obj);
 void fn_1_8048(OMOBJ *obj, s32 motNo);
 s32 fn_1_81D4(OMOBJ *obj);
 void fn_1_8260(M770_PLAYER *player);
-void fn_1_8F5C(M770_PLAYER *player, HuVecF *target, HuVecF *vel);
+s32 fn_1_8F5C(M770_PLAYER *player, HuVecF *target, HuVecF *vel);
 s32 fn_1_90B4(M770_COL *col, M770_COL *other);
 void fn_1_9110(M770_PLAYER *player);
 void fn_1_912C(M770_PLAYER *player);
@@ -636,11 +643,250 @@ s32 fn_1_81D4(OMOBJ *obj)
     return 0;
 }
 
-void fn_1_8260(M770_PLAYER *player)
+static inline float M770Absf0(float x)
 {
+    return (float)fabs(x);
 }
 
-void fn_1_8F5C(M770_PLAYER *player, HuVecF *target, HuVecF *vel)
+static inline float M770Absf(float x)
+{
+    return fabs(x);
+}
+
+static inline void M770PlayerMotSet(M770_PLAYER *player, s32 motNo, float speed)
+{
+    player->motReq = motNo;
+    player->motSpeed = speed;
+}
+
+void fn_1_8260(M770_PLAYER *player)
+{
+    M770_PLAYERPARAM *param;
+    s32 seg;
+    s32 motWait;
+    s32 motRun;
+    M770_PLAYERWORK *work;
+    s32 motIdle;
+    s32 motWalk;
+    float angle;
+    float ofsR;
+    float limit;
+    float ofsY;
+    float speed;
+    float stickMag;
+    float stickAngle;
+    float rate;
+    float x;
+    float z;
+    double thr;
+    float walkSpeed;
+    float runSpeed;
+    param = &player->param;
+    stickMag = player->stickMag;
+    stickAngle = player->stickAngle;
+    if (!player->onBoss) {
+        if (!player->jumping) {
+            if (player->btnDown & PAD_BUTTON_A) {
+                player->flyTime = fn_1_8F5C(player, &player->targetPos, &player->vel);
+                player->jumping = 1;
+                player->toBoss = 1;
+                player->hit = 0;
+                player->hitNo = -1;
+                player->ofsR = 0.0f;
+                player->ofsY = 0.0f;
+                player->savePos = player->pos;
+                player->col.u.actor.weight = 1.0f;
+                player->col.mask |= 0x10;
+                M770PlayerMotSet(player, param->mot[0], 1.0f);
+            }
+            else {
+                walkSpeed = param->walkSpeed;
+                runSpeed = param->runSpeed;
+                motIdle = param->motIdle;
+                motWalk = param->motWalk;
+                motRun = param->motRun;
+                motWait = player->motWait;
+                if (player->motNo == param->mot[1]) {
+                    motWait = 0;
+                }
+                if (stickMag >= 0.05f && player->timer == 0) {
+                    player->motWait = 0;
+                    speed = stickMag * param->unk8;
+                    player->vel.x = speed * sin(M_PI * stickAngle / 180.0);
+                    player->vel.z = speed * cos(M_PI * stickAngle / 180.0);
+                    player->rot.y = fn_1_5210(player->rot.y, player->stickAngle, 0.5f);
+                    if (!motWait) {
+                        if (player->motNo == motRun) {
+                            thr = 0.45;
+                        }
+                        else {
+                            thr = 0.5;
+                        }
+                        if (stickMag < thr) {
+                            player->motReq = motWalk;
+                            player->motSpeed = stickMag * walkSpeed;
+                        }
+                        else {
+                            player->motReq = motRun;
+                            player->motSpeed = stickMag * runSpeed;
+                        }
+                    }
+                }
+                else {
+                    if (!motWait) {
+                        player->motReq = motIdle;
+                        player->motSpeed = 1.0f;
+                    }
+                    player->vel.x = player->vel.z = 0.0f;
+                }
+                angle = 180.0 * (atan2(player->pos.x, player->pos.z) / M_PI);
+                angle = fmodf(angle, 360);
+                if (angle < 0.0) {
+                    angle += 360.0;
+                }
+                limit = player->unk1C4 - 30.0;
+                if (angle < limit) {
+                    angle = limit;
+                }
+                limit = 30.0 + player->unk1C4;
+                if (angle > limit) {
+                    angle = limit;
+                }
+                player->pos.x = 610.0 * sin(M_PI * angle / 180.0);
+                player->pos.z = 610.0 * cos(M_PI * angle / 180.0);
+                player->pos.y = 175.0 + player->col.u.actor.radius;
+            }
+        }
+        else {
+            if (player->hit) {
+                player->hit = 0;
+                player->toBoss = 0;
+                player->col.mask &= ~0x10;
+                player->flyTime = fn_1_573C(&player->pos, &player->savePos, -param->grav, 1200.0f, &player->vel);
+            }
+            if (player->toBoss) {
+                angle = 180.0 * (atan2(-player->pos.x, -player->pos.z) / M_PI);
+            }
+            else {
+                angle = 180.0 * (atan2(player->pos.x, player->pos.z) / M_PI);
+            }
+            player->rot.y = fn_1_5210(player->rot.y, angle, 0.3f);
+            player->vel.y += param->grav;
+            if (--player->flyTime <= 0) {
+                player->vel.x = 0.0f;
+                player->vel.y = 0.0f;
+                player->vel.z = 0.0f;
+                player->jumping = 0;
+                player->motWait = 1;
+                M770PlayerMotSet(player, param->mot[1], 1.0f);
+                if (player->toBoss) {
+                    player->onBoss = 1;
+                    player->spin = 0.0f;
+                    player->col.u.actor.weight = 0.0f;
+                    player->col.mask |= 0x80;
+                }
+                else {
+                    player->col.mask &= ~0x80;
+                }
+            }
+            if (player->flyTime < 3 && player->toBoss) {
+                speed = 22.5f;
+                limit = fn_1_D2A0(NULL, NULL);
+                rate = fn_1_D450();
+                angle = 180.0 * (atan2(player->pos.x, player->pos.z) / M_PI);
+                angle -= limit + rate * (player->flyTime + 1);
+                angle = fmodf(angle, 360);
+                if (angle < 0.0) {
+                    angle += 360.0;
+                }
+                seg = angle / speed;
+                if (seg < 0) {
+                    seg = 0;
+                }
+                if (seg >= 16) {
+                    seg = 15;
+                }
+                angle = (0.5 * speed + speed * seg) + (limit + rate);
+                x = 405.0 * sin(M_PI * angle / 180.0);
+                z = 405.0 * cos(M_PI * angle / 180.0);
+                if (player->flyTime <= 0) {
+                    player->pos.x = x;
+                    player->pos.z = z;
+                }
+                else {
+                    player->pos.x += 0.4 * (x - player->pos.x);
+                    player->pos.z += 0.4 * (z - player->pos.z);
+                }
+            }
+        }
+    }
+    else {
+        player->spin += M770Absf(fn_1_D450());
+        angle = fn_1_D2A0(&player->pos, &player->rot);
+        if (player->hitNo == 3) {
+            player->hitNo = -1;
+            player->motWait = 1;
+            player->timer2 = 150;
+            M770PlayerMotSet(player, param->mot[2], 1.0f);
+            if (player->fc) {
+                work = (M770_PLAYERWORK *)player;
+                omVibrate(work->playerNo, 20, 4, 4);
+            }
+            fn_1_4918(0x737, &player->pos, 1, 1);
+        }
+        if (player->timer2 == 120) {
+            player->motWait = 0;
+            M770PlayerMotSet(player, param->mot[3], 1.0f);
+        }
+        if (!player->motWait && !player->timer2) {
+            M770PlayerMotSet(player, param->motIdle, 1.0f);
+            if (player->spin > 180.0) {
+                angle = 180.0 * (atan2(player->pos.x, player->pos.z) / M_PI);
+                if (fabs(fn_1_532C(angle, player->unk1C4)) < 5.0) {
+                    angle = player->unk1C4;
+                    player->targetPos.x = 610.0 * sin(M_PI * angle / 180.0);
+                    player->targetPos.z = 610.0 * cos(M_PI * angle / 180.0);
+                    player->targetPos.y = 175.0 + player->col.u.actor.radius;
+                    player->flyTime = fn_1_573C(&player->pos, &player->targetPos, -param->grav, 1200.0f, &player->vel);
+                    player->jumping = 1;
+                    player->toBoss = 0;
+                    player->onBoss = 0;
+                    M770PlayerMotSet(player, param->mot[0], 1.0f);
+                }
+            }
+        }
+        ofsR = 0.0f;
+        ofsY = 0.0f;
+        if (player->motNo == param->mot[2]) {
+            ofsR = param->tail.unk0;
+            ofsY = param->tail.unk4;
+        }
+        if (player->motNo == param->mot[3]) {
+            ofsR = param->tail.unk8;
+            ofsY = param->tail.unkC;
+        }
+        if (0.0 != ofsR) {
+            player->ofsR += 0.5 * (ofsR - player->ofsR);
+        }
+        else {
+            player->ofsR += 0.2 * (ofsR - player->ofsR);
+        }
+        if (0.0 != ofsY) {
+            player->ofsY += 0.5 * (ofsY - player->ofsY);
+        }
+        else {
+            player->ofsY += 0.1 * (ofsY - player->ofsY);
+        }
+        angle = 180.0 * (atan2(player->pos.x, player->pos.z) / M_PI);
+        ofsR = 405.0 + player->ofsR;
+        ofsY = 40.0 + player->ofsY;
+        player->pos.x = ofsR * sin(M_PI * angle / 180.0);
+        player->pos.y = ofsY + player->col.u.actor.radius;
+        player->pos.z = ofsR * cos(M_PI * angle / 180.0);
+    }
+}
+
+s32 fn_1_8F5C(M770_PLAYER *player, HuVecF *target, HuVecF *vel)
 {
     HuVecF targetBuf;
     HuVecF velBuf;
@@ -655,7 +901,7 @@ void fn_1_8F5C(M770_PLAYER *player, HuVecF *target, HuVecF *vel)
     target->x = 405.0 * sin(M_PI * angle / 180.0);
     target->z = 405.0 * cos(M_PI * angle / 180.0);
     target->y = 40.0 + player->col.u.actor.radius;
-    fn_1_573C(&player->pos, target, -player->param.grav, 1200.0f, vel);
+    return fn_1_573C(&player->pos, target, -player->param.grav, 1200.0f, vel);
 }
 
 s32 fn_1_90B4(M770_COL *col, M770_COL *other)
