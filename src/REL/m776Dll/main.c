@@ -58,7 +58,12 @@ typedef struct M776_WORK7FE4_s {
     s32 unk34; // 0x34
     u8 unk38[4];
     s32 unk3C; // 0x3C
-    u8 unk40[0x62C];
+    s32 unk40; // 0x40
+    s32 unk44; // 0x44
+    u8 unk48[0x180];
+    s32 unk1C8; // 0x1C8
+    s32 unk1CC; // 0x1CC
+    u8 unk1D0[0x49C];
 } M776_WORK7FE4; // size 0x66C
 
 typedef struct M776_LOTENT_s {
@@ -108,6 +113,29 @@ typedef struct M776_QUEUE_s {
     s32 unkC; // 0xC
 } M776_QUEUE; // size 0x10
 
+typedef struct M776_LEVELEV_s {
+    s32 type; // 0x0
+    float f4; // 0x4
+    s32 i8; // 0x8
+    s32 iC; // 0xC
+    float f10; // 0x10
+} M776_LEVELEV; // size 0x14
+
+typedef struct M776_LEVEL_s {
+    s32 unk0; // 0x0
+    float scale; // 0x4
+    float unk8; // 0x8
+    float unkC; // 0xC
+    float unk10; // 0x10
+    float unk14; // 0x14
+    float unk18; // 0x18
+    float unk1C; // 0x1C
+    s32 unk20; // 0x20
+    s32 unk24; // 0x24
+    M776_LOTENT lot[12]; // 0x28
+    M776_LEVELEV ev[8]; // 0xB8
+} M776_LEVEL; // size 0x158
+
 typedef struct M776_WORK99BC_s {
     M776_ENT ent[256]; // 0x0
     M776_ENT *cur; // 0xB000
@@ -115,24 +143,30 @@ typedef struct M776_WORK99BC_s {
     s16 head; // 0xB204
     s16 tail; // 0xB206
     float unkB208; // 0xB208
-    u8 unkB20C[4];
+    float unkB20C; // 0xB20C
     s32 unkB210; // 0xB210
     s32 unkB214; // 0xB214
     u8 unkB218[4];
     float baseA; // 0xB21C
     float baseB; // 0xB220
     float unkB224; // 0xB224
-    u8 unkB228[0x10];
+    float unkB228; // 0xB228
+    float unkB22C; // 0xB22C
+    u8 unkB230[8];
     float rotCos; // 0xB238
     float rotSin; // 0xB23C
-    u8 unkB240[8];
+    s32 unkB240; // 0xB240
+    s32 unkB244; // 0xB244
     s32 unkB248; // 0xB248
     float unkB24C; // 0xB24C
     float unkB250; // 0xB250
     float unkB254; // 0xB254
     u8 unkB258[4];
     M776_LOTENT lot[12]; // 0xB25C
-    u8 unkB2EC[0x14];
+    s32 unkB2EC; // 0xB2EC
+    s32 unkB2F0; // 0xB2F0
+    s32 unkB2F4; // 0xB2F4
+    u8 unkB2F8[8];
 } M776_WORK99BC; // size 0xB300
 
 typedef struct M776_WORK9994_s {
@@ -154,9 +188,11 @@ M776_WORK9994 *fn_1_AC08(void);
 M776_WORK7FE4 *fn_1_AC30(s32 no);
 void fn_1_9CE4(OMOBJ *obj);
 void fn_1_AE2C(s32 no);
+void fn_1_AC44(s32 no, s32 *outMode, float *outF, s32 *outVal);
 void fn_1_B8A8(s32 no, M776_ENT *ent);
 void fn_1_BE94(s32 no);
 void fn_1_11B34(s32 no);
+void fn_1_11424(s32 no, s32 a, s32 b, float r, float pos, float c);
 void fn_1_FC6C(s32 a, float b, float c, s32 d);
 void fn_1_10D0C(void);
 void fn_1_10DEC(void);
@@ -165,9 +201,13 @@ void fn_1_1228C(void);
 void fn_1_122F0(s32 mode);
 
 #define M776_EPS (-0.0078125f)
+#define M776_RANDVAL(w) ((!(w)->unkB2EC || !(w)->unkB2F0) ? 0.0f : (w)->unkB2EC + ((w)->unkB2F0 - (w)->unkB2EC + 1) * (rand8() / 256.0f))
 #define M776_CHK(w) ((w)->unkB210 >= 10 && (w)->unkB214 >= 60)
 
 extern s32 lbl_1_data_A0;
+extern const M776_LEVEL lbl_1_rodata_A1C8[100];
+extern const M776_LEVEL lbl_1_rodata_12828[4];
+extern const M776_LEVEL lbl_1_rodata_12D88[10];
 extern s16 lbl_1_data_9C;
 extern s32 lbl_1_data_B0[2];
 extern MGTIMER *lbl_1_bss_4;
@@ -628,6 +668,24 @@ void fn_1_1137C(s32 no, float r)
     }
 }
 
+// fn_1_11B34 has this body inlined.
+static inline void fn_1_1137C_inline(s32 no, float r)
+{
+    M776_ENT *ent;
+    s32 i;
+    M776_WORK99BC *work;
+
+    work = &lbl_1_bss_99BC[no];
+    for (i = 0; i < 256; i++) {
+        ent = &work->ent[i];
+        if (ent->active) {
+            if (ent->x * ent->x + ent->z * ent->z >= (r - ent->unk18) * (r - ent->unk18)) {
+                ent->active = 0;
+            }
+        }
+    }
+}
+
 void fn_1_12228(void)
 {
     s32 i;
@@ -753,6 +811,53 @@ void fn_1_BB84(s32 no)
     ent->x = work->rotSin * ent->a + work->rotCos * ent->b;
     ent->z = -work->rotCos * ent->a + work->rotSin * ent->b;
     ent->unk14 = work->unkB224;
+}
+
+// Copies of fn_1_12364 and fn_1_12390 that fn_1_11424 has inlined.
+static inline float fn_1_12364_inline(float x)
+{
+    return cos(x);
+}
+
+static inline float fn_1_12390_inline(float x)
+{
+    return sin(x);
+}
+
+void fn_1_AE2C(s32 no)
+{
+    M776_WORK99BC *work;
+    M776_WORK7FE4 *player;
+    M776_QUEUE *q;
+
+    work = &lbl_1_bss_99BC[no];
+    player = &lbl_1_bss_7FE4[no];
+    if ((work->tail + 1) % 32 != work->head) {
+        q = &work->queue[work->tail];
+        fn_1_AC44(no, &q->active, &q->r, &q->unk8);
+        q->unkC = (q->active != 3 && !(lbl_1_bss_9994.num == 1 && q->active == 2 && player->unk3C >= 40 && player->unk3C < 45)) ? 0.0f : M776_RANDVAL(work);
+        if (lbl_1_bss_9994.num == 1) {
+            if (player->unk3C >= 45 && player->unk3C < 50 && work->unkB2F4 % 6 == 3) {
+                q->r = 2.1f;
+                q->unkC = M776_RANDVAL(work);
+            }
+            if ((player->unk3C >= 65 && player->unk3C < 70) || (player->unk3C >= 90 && player->unk3C < 95)) {
+                q->r = 2.0f;
+                q->unkC = M776_RANDVAL(work);
+            }
+            if (player->unk3C >= 55 && player->unk3C < 60 && q->active == 2) {
+                q->unkC = M776_RANDVAL(work);
+            }
+            if (player->unk3C >= 70 && player->unk3C < 75) {
+                s32 tbl[6] = { 1, 2, 3, 4, 6, 5 };
+
+                q->unk8 = tbl[work->unkB2F4 % 6];
+            }
+        }
+        work->tail++;
+        work->tail %= 32;
+        work->unkB2F4++;
+    }
 }
 
 void fn_1_B53C(s32 no)
@@ -882,5 +987,213 @@ void fn_1_10DEC(void)
         case 5:
             sys->time += (sys->time < 0x7FFFFFFF);
             break;
+    }
+}
+
+void fn_1_11424(s32 no, s32 count, s32 type, float r, float pos, float ang)
+{
+    s32 lastVal = -1;
+    s32 lastVal2 = -1;
+    M776_ENT *ent;
+    M776_WORK99BC *work = &lbl_1_bss_99BC[no];
+    M776_ENT *other;
+    M776_WORK7FE4 *player = &lbl_1_bss_7FE4[no];
+    s32 i;
+    s32 j;
+    s32 n;
+    s32 k0;
+    s32 k1;
+    s32 k2;
+    s32 used[256] = { 0 };
+    float dist;
+
+    dist = pos;
+    dist = (dist < work->unkB208 + r) ? work->unkB208 + r : dist;
+    for (i = 0, n = 0; i < 256; i++) {
+        ent = &work->ent[i];
+        if (ent->active == 0) {
+            memset(ent, 0, sizeof(M776_ENT));
+            ent->no = i;
+            ent->x = dist * fn_1_12390_inline((ang / M_PI / 2.0 + 2.0 * M_PI * n / count));
+            ent->z = dist * fn_1_12364_inline((ang / M_PI / 2.0 + 2.0 * M_PI * n / count));
+            ent->a = work->rotSin * ent->x - work->rotCos * ent->z;
+            ent->b = work->rotCos * ent->x + work->rotSin * ent->z;
+            ent->unk18 = r;
+            for (j = 0; j < 256; j++) {
+                other = &work->ent[j];
+                if (i != j && other && other->active && used[j] == 0
+                    && (ent->x - other->x) * (ent->x - other->x) + (ent->z - other->z) * (ent->z - other->z)
+                        < (ent->unk18 + other->unk18) * (ent->unk18 + other->unk18)) {
+                    break;
+                }
+            }
+            if (j == 256) {
+                used[i] = 1;
+                ent->unk14 = work->unkB224;
+                switch (type) {
+                    case 0:
+                        k0 = 0;
+                        do {
+                            fn_1_AC44(no, &ent->active, NULL, &ent->unk20);
+                            k0++;
+                        } while (lastVal == ent->unk20 && k0 < 256);
+                        lastVal = ent->unk20;
+                        break;
+                    case 1:
+                        ent->active = 1;
+                        k1 = 0;
+                        do {
+                            ent->unk20 = (work->unkB248 * rand8()) / 256 + 1;
+                            k1++;
+                        } while (lastVal == ent->unk20 && k1 < 256);
+                        lastVal = ent->unk20;
+                        break;
+                    case 8:
+                        ent->active = 1;
+                        k2 = 0;
+                        do {
+                            ent->unk20 = rand8() % 2 + 7;
+                            k2++;
+                        } while (lastVal == ent->unk20 && lastVal == lastVal2 && k2 < 256);
+                        lastVal2 = lastVal;
+                        lastVal = ent->unk20;
+                        break;
+                    case 11:
+                        ent->active = 2;
+                        ent->unk20 = 0;
+                        break;
+                    case 12:
+                        ent->active = 3;
+                        ent->unk20 = 0;
+                        ent->unkA0 = ent->unkA4 = (ent->active != 3) ? 0.0f : M776_RANDVAL(work);
+                        break;
+                }
+                ent->unk24 = 0;
+                ent->unk28 = 0;
+                ent->unk2C = 0;
+                ent->unk30 = 0;
+                ent->unk5C = 0;
+                ent->unk88 = 0;
+                ent->unk94 = 0;
+                ent->unk98 = 0x20;
+                ent->unk33 = 0;
+                ent->unk32 = 0xFF;
+                ent->unkAC = 0.0f;
+                ent->unk9E = 0;
+                if (ent->active == 3 && ent->unkA0 == 0) {
+                    ent->unkA0 = ent->unkA4 = 1;
+                }
+                if (player->unk3C >= 40 && player->unk3C < 45 && ent->active == 2) {
+                    ent->unkA0 = ent->unkA4 = 1;
+                }
+                if (player->unk3C >= 55 && player->unk3C < 60 && ent->active == 2) {
+                    ent->unkA0 = ent->unkA4 = 1;
+                }
+            }
+            n++;
+            if (n >= count) {
+                break;
+            }
+        }
+    }
+}
+
+void fn_1_11B34(s32 no)
+{
+    M776_WORK99BC *work;
+    const M776_LEVEL *level;
+    s32 i;
+    M776_WORK7FE4 *player;
+    const M776_LEVELEV *ev;
+    s32 idx;
+    M776_WORK9994 *sys;
+    float r;
+    float pos;
+
+    sys = &lbl_1_bss_9994;
+    work = &lbl_1_bss_99BC[no];
+    player = &lbl_1_bss_7FE4[no];
+    level = (sys->num == 1) ? &lbl_1_rodata_A1C8[player->unk3C] : lbl_1_rodata_12D88;
+    if (sys->unk24 && player->unk3C < 4) {
+        level = &lbl_1_rodata_12828[player->unk3C];
+    }
+    player->unk28 = 0;
+    player->unk24 = 50;
+    if (player->unk3C % 5 == 0) {
+        player->unk40 = player->unk44 = 0;
+        player->unk1C8 = player->unk1CC = 0;
+    }
+    work->lot[0].type = 1;
+    work->lot[0].unk4 = 1.0f;
+    work->lot[0].weight = 1;
+    work->unkB208 = 7.0f;
+    work->unkB20C = 10.0f;
+    work->baseA = 0.0f;
+    work->baseB = 32.0f;
+    work->unkB228 = 0.015625f;
+    work->unkB224 = 0.25f;
+    work->unkB22C = 0.015625f;
+    work->unkB244 = 75;
+    work->unkB248 = 5;
+    work->unkB240 = work->unkB244;
+    work->unkB2EC = 1;
+    work->unkB2F0 = 1;
+    if (player->unk3C % 5 == 0) {
+        work->unkB2F4 = 0;
+    }
+    if (level->unk0 != 0) {
+        player->unk24 = level->unk0;
+        work->unkB208 = level->unkC * level->scale;
+        work->unkB20C = level->unk10 * level->scale;
+        work->baseB = level->unk14 * level->scale;
+        work->unkB224 = level->unk18 * level->scale;
+        work->unkB228 = level->unk1C;
+        work->unkB244 = level->unk20;
+        work->unkB248 = level->unk24;
+        memcpy(work->lot, level->lot, sizeof(work->lot));
+        for (i = 0; i < 12; i++) {
+            work->lot[i].unk4 = level->scale * ((work->lot[i].unk4 == 0.0f) ? level->unk8 : work->lot[i].unk4);
+        }
+        for (i = 0; i < 8; i++) {
+            ev = &level->ev[i];
+            if (ev->type == 0) {
+                break;
+            }
+            switch (ev->type) {
+                case 1:
+                    fn_1_1137C_inline(no, ev->f4);
+                    break;
+                case 2:
+                    r = (ev->f10 == 0.0f) ? level->unk8 * level->scale : ev->f10 * level->scale;
+                    pos = ev->f4 + ((ev->f4 >= 0.0f) ? work->unkB208 + r : work->unkB20C - r);
+                    fn_1_11424(no, ev->i8 + 2.0 * (M_PI * pos) / (2.0f * r), ev->iC, r, pos, i * 3);
+                    break;
+                case 3:
+                    work->unkB2EC = ev->f4;
+                    work->unkB2F0 = ev->i8;
+                    break;
+            }
+        }
+    }
+    for (i = 0; i < 256; i++) {
+        work->ent[i].no = i;
+    }
+    if (player->unk3C % 5 == 0) {
+        work->head = work->tail = 0;
+    } else {
+        idx = work->head;
+        for (i = 0; i < 4; i++) {
+            if (idx == work->tail) {
+                break;
+            }
+            idx++;
+            idx %= 32;
+        }
+        work->unkB2F4 -= (work->tail - idx + 64) % 32;
+        work->unkB2F4 = (work->unkB2F4 < 0) ? 0 : work->unkB2F4;
+        work->tail = idx;
+    }
+    for (i = 0; i < 31; i++) {
+        fn_1_AE2C(no);
     }
 }
