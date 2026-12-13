@@ -92,9 +92,9 @@ struct M766_PLAYER_s {
     s32 unk5C; // 0x5C
     HuVecF *unk60; // 0x60
     float *unk64; // 0x64
-    M766_PLAYER *nearest; // 0x68
-    float nearDist; // 0x6C
-    u8 unk70[0x4];
+    u8 unk68[0x4];
+    s32 unk6C; // 0x6C
+    s32 unk70; // 0x70
     s32 unk74; // 0x74
     u8 unk78[0x14];
     s32 unk8C; // 0x8C
@@ -143,7 +143,9 @@ typedef struct M766_EFFOBJ_s {
 
 struct M766_EFFECT_s {
     M766_WORK *work; // 0x0
-    u8 unk4[0x50];
+    u8 unk4[0x30];
+    s16 mdlId34; // 0x34
+    u8 unk36[0x1E];
     M766_EFFOBJ obj[16]; // 0x54
     u8 unk7D4[0x534];
 }; // M766_EFFECT size 0xD08
@@ -174,7 +176,10 @@ struct M766_WORK_s {
     HuVecF unkF3C; // 0xF3C
     s32 unkF48; // 0xF48
     s32 unkF4C; // 0xF4C
-    u8 unkF50[0x1C];
+    s32 unkF50; // 0xF50
+    s16 colList[8]; // 0xF54
+    s16 colNum; // 0xF64
+    u8 unkF66[0x6];
 }; // M766_WORK size 0xF6C
 
 extern M766_WORK *lbl_1_bss_0;
@@ -215,5 +220,21 @@ void fn_1_FB0C(M766_WORK *work);
 s32 fn_1_FDF8(M766_WORK *work);
 void fn_1_10FF8(M766_WORK *work);
 s32 fn_1_11050(M766_WORK *work);
+
+void fn_1_6078(M766_CAMERA *camera, M766_WORK *work);
+void fn_1_629C(M766_CAMERA *camera);
+void fn_1_62CC(M766_CAMERA *camera);
+void fn_1_5160(M766_STAGE *stage, M766_WORK *work);
+void fn_1_5940(M766_STAGE *stage);
+void fn_1_5A4C(M766_STAGE *stage);
+void fn_1_186C(M766_EFFECT *effect, M766_WORK *work);
+void fn_1_2034(M766_EFFECT *effect);
+void fn_1_213C(M766_EFFECT *effect);
+void fn_1_7644(M766_PLAYER *player, s32 no, M766_WORK *work);
+void fn_1_79E4(M766_PLAYER *player);
+void fn_1_7A2C(M766_PLAYER *player);
+void fn_1_11F70(void);
+void fn_1_11FC0(void);
+void fn_1_128D0(void);
 
 #endif
