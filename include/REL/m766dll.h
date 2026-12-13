@@ -79,20 +79,19 @@ struct M766_PLAYER_s {
     u8 unk16[0x2];
     s32 charNo; // 0x18
     s16 mdlId; // 0x1C
-    s16 motId[12]; // 0x1E
-    u8 unk36[0x2];
-    HuVecF *pos; // 0x38
-    HuVecF *rot; // 0x3C
-    float unk40; // 0x40
-    s16 motNoNext; // 0x44
-    s16 motNo; // 0x46
-    s32 motLoop; // 0x48
-    float velY; // 0x4C
-    HuVecF vel; // 0x50
-    s32 unk5C; // 0x5C
-    HuVecF *unk60; // 0x60
-    float *unk64; // 0x64
-    u8 unk68[0x4];
+    s16 motId[14]; // 0x1E
+    u8 unk3A[0x2];
+    HuVecF *pos; // 0x3C
+    HuVecF *rot; // 0x40
+    float unk44; // 0x44
+    s16 motNoNext; // 0x48
+    s16 motNo; // 0x4A
+    s32 motLoop; // 0x4C
+    float velY; // 0x50
+    HuVecF vel; // 0x54
+    s32 unk60; // 0x60
+    HuVecF *unk64; // 0x64
+    float *unk68; // 0x68
     s32 unk6C; // 0x6C
     s32 unk70; // 0x70
     s32 unk74; // 0x74
@@ -221,9 +220,6 @@ s32 fn_1_FDF8(M766_WORK *work);
 void fn_1_10FF8(M766_WORK *work);
 s32 fn_1_11050(M766_WORK *work);
 
-void fn_1_6078(M766_CAMERA *camera, M766_WORK *work);
-void fn_1_629C(M766_CAMERA *camera);
-void fn_1_62CC(M766_CAMERA *camera);
 void fn_1_5160(M766_STAGE *stage, M766_WORK *work);
 void fn_1_5940(M766_STAGE *stage);
 void fn_1_5A4C(M766_STAGE *stage);
@@ -237,4 +233,11 @@ void fn_1_11F70(void);
 void fn_1_11FC0(void);
 void fn_1_128D0(void);
 
+void fn_1_6078(M766_CAMERA *camera, M766_WORK *work);
+void fn_1_61CC(M766_CAMERA *camera, s32 cameraBit);
+void fn_1_629C(M766_CAMERA *camera);
+void fn_1_62CC(M766_CAMERA *camera);
+void fn_1_6628(M766_CAMERA *camera);
+void fn_1_67D4(M766_CAMERA *camera, s32 time, float a, float b, float c);
+void fn_1_6800(M766_CAMERA *camera);
 #endif
