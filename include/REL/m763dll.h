@@ -167,7 +167,7 @@ struct M763_EFFECT_s {
 
 struct M763_STAGE_s {
     M763_WORK *work; // 0x0
-    u8 unk4[0x2];
+    s16 mdlId4; // 0x4
     s16 mdlId6[16]; // 0x6
     s16 mdlId26[8]; // 0x26
     s16 mdlId36; // 0x36
@@ -175,7 +175,7 @@ struct M763_STAGE_s {
     s16 mdlId46[3]; // 0x46
     s16 mdlId4C; // 0x4C
     s16 mdlId4E; // 0x4E
-    u8 unk50[0x4];
+    float unk50; // 0x50
     float unk54; // 0x54
 }; // M763_STAGE size 0x58
 
