@@ -57,7 +57,9 @@ typedef struct M786_OBJ_s {
     s32 state; // 0x10
     u8 unk14[0x4];
     HuVecF pos; // 0x18
-    u8 unk24[0x44];
+    u8 unk24[0x4];
+    float rot; // 0x28
+    u8 unk2C[0x3C];
 } M786_OBJ; // size 0x68
 
 typedef struct M786_OBJ2_s {

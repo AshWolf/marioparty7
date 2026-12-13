@@ -238,6 +238,51 @@ void fn_1_13698(M786_GAME *game, M786_COM *com)
     }
 }
 
+void fn_1_14518(M786_GAME *game, M786_COM *com)
+{
+    s32 i;
+    M786_OBJ *obj;
+    float angle;
+    float dist;
+    float rot;
+    float diff;
+    float x;
+    float z;
+    float angleL;
+    float angleR;
+    HuVecF dir;
+
+    for (i = 0; i < 12; i++) {
+        obj = &game->obj[i];
+        if (obj->type == 1 && obj->state == 1) {
+            VECSubtract(&obj->pos, &com->player->mgp->actor->pos, &dir);
+            dir.y = 0.0f;
+            dist = VECMag(&dir);
+            angle = fn_1_12CE8(HuAtan(dir.x, dir.z));
+            rot = fn_1_12CE8(obj->rot);
+            diff = fabs(fn_1_12CE8(180.0f + angle - rot));
+            x = dist * HuSin(diff);
+            z = dist * HuCos(diff);
+            if (x < 170.0f && fabs(diff) < 90.0 && z < 230.0f) {
+                angleL = fn_1_12CE8(rot - 67.5f);
+                angleR = fn_1_12CE8(67.5f + rot);
+                if (fabs(fn_1_12CE8(angle - angleL)) < fabs(fn_1_12CE8(angle - angleR))) {
+                    fn_1_130F8(com, 1, angleL, 142.5f);
+                }
+                else {
+                    fn_1_130F8(com, 1, angleR, 142.5f);
+                }
+                fn_1_132B8(com, 8, fn_1_12CE8(rot - 90.0f), 30.0f);
+                fn_1_132B8(com, 8, fn_1_12CE8(90.0f + rot), 30.0f);
+            }
+            if (dist < 170.0f) {
+                fn_1_130F8(com, 2, angle, 90.0f);
+                fn_1_132B8(com, 8, fn_1_12CE8(180.0f + angle), 30.0f);
+            }
+        }
+    }
+}
+
 s32 fn_1_1748C(M786_COM *com, u16 mask)
 {
     M786_AVOID *avoid;
