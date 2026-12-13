@@ -21,9 +21,29 @@ REL/m706Dll/b.c:
 	.data       start:0x00000190 end:0x000001A0
 
 REL/m706Dll/c.c:
-	.text       start:0x00007F40 end:0x00011ED0
-	.rodata     start:0x000001F0 end:0x000007D8
-	.data       start:0x000001A0 end:0x000014F0
+	.text       start:0x00007F40 end:0x0000AF7C
+	.rodata     start:0x000001F0 end:0x00000420
+	.data       start:0x000001A0 end:0x000003D0
+
+REL/m706Dll/d.c:
+	.text       start:0x0000AF7C end:0x0000D6AC
+	.rodata     start:0x00000420 end:0x00000650
+	.data       start:0x000003D0 end:0x00001460
+
+REL/m706Dll/e.c:
+	.text       start:0x0000D6AC end:0x0000FAE4
+	.rodata     start:0x00000650 end:0x00000780
+	.data       start:0x00001460 end:0x000014A8
+
+REL/m706Dll/f.c:
+	.text       start:0x0000FAE4 end:0x0000FF70
+	.rodata     start:0x00000780 end:0x00000788
+	.data       start:0x000014A8 end:0x000014D8
+
+REL/m706Dll/g.c:
+	.text       start:0x0000FF70 end:0x00011ED0
+	.rodata     start:0x00000788 end:0x000007D8
+	.data       start:0x000014D8 end:0x000014F0
 
 REL/m706Dll/runtime.c:
 	.text       start:0x00011ED0 end:0x00012914

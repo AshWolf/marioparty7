@@ -39,7 +39,10 @@ for m in re.finditer(r"# \.rodata:0x[0-9A-F]+ [^\n]*\n\.obj (\S+), \w+\n(.*?)\.e
         for v in vals.split(","):
             v = v.strip()
             if kind == "4byte":
-                data += struct.pack(">I", int(v, 16) & 0xFFFFFFFF)
+                try:
+                    data += struct.pack(">I", int(v, 16) & 0xFFFFFFFF)
+                except ValueError:  # a pointer (relocation) inside .rodata
+                    data += b"\0\0\0\0"
             elif kind == "2byte":
                 data += struct.pack(">H", int(v, 16) & 0xFFFF)
             elif kind == "float":
