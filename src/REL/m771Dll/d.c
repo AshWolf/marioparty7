@@ -24,6 +24,19 @@ void fn_1_9158(M771_PLAYER *player, s32 mdlId);
 CAMLIB_CAM *fn_1_2570(u32 camBit);
 void fn_1_F674(s32 no, float *x, float *y);
 void fn_1_B294(void);
+s32 fn_1_10FC(void);
+s32 fn_1_4760(s32 seNo, HuVecF *pos);
+extern HuVecF lbl_1_data_738;
+extern HuVecF lbl_1_data_744;
+extern HuVecF lbl_1_data_6D4;
+extern char lbl_1_data_6E0[];
+extern M771_PLAYERPARAM lbl_1_data_33C;
+void fn_1_9124(M771_PLAYER *player);
+void fn_1_80E8(M771_PLAYER *player);
+void fn_1_92B0(M771_PLAYER *player);
+void fn_1_9288(M771_PLAYER *player);
+void fn_1_8AE4(M771_COL *col, M771_COL *other);
+s32 fn_1_C994(M771_PLAYER *player);
 void fn_1_BBF0(OMOBJ *obj);
 
 extern OMOBJ *lbl_1_bss_49C[128];
@@ -395,6 +408,88 @@ void fn_1_A108(OMOBJ *obj)
 
 void fn_1_A1F4(OMOBJ *obj) { }
 
+void fn_1_C4AC(OMOBJ *obj)
+{
+    M771_OBJWORK *work;
+    M771_PLAYER *player;
+    M771_PLAYERPARAM *param;
+    s32 mdlId;
+    M771_COL *col;
+    work = obj->data;
+    player = &work->player;
+    param = &player->param;
+    mdlId = obj->mdlId[0];
+    work->mdlId = mdlId;
+    work->basePos = lbl_1_data_6D4;
+    player->rot.y = 135.0f;
+    player->no = 4;
+    player->hookMdlId = fn_1_50B4(0x95000C);
+    Hu3DModelHookSet(mdlId, lbl_1_data_6E0, player->hookMdlId);
+    Hu3DModelLayerSet(player->hookMdlId, 3);
+    Hu3DModelAttrSet(player->hookMdlId, 0x40000002);
+    Hu3DModelAttrSet(player->hookMdlId, 1);
+    player->param = lbl_1_data_33C;
+    col = &player->col;
+    col->flags = 0;
+    col->mask = 0x24F;
+    col->id = 5;
+    col->no = 0;
+    col->type = 0;
+    col->user = obj;
+    col->func = (void (*)(void *))fn_1_C878;
+    col->u.actor.hook = fn_1_8AE4;
+    col->u.actor.pos = &player->pos;
+    col->u.actor.vel = &player->vel;
+    col->u.actor.radius = param->radius;
+    col->u.actor.unk4C = 0.0f;
+    col->u.actor.height = player->param.height;
+    col->u.actor.weight = 0.0f;
+    col->u.actor.unk5C = player->no;
+    fn_1_113E0(col);
+    player->unk1C4 = 1;
+    work->basePos.y += player->col.u.actor.radius;
+    fn_1_9288(player);
+    fn_1_9B44(obj, 5);
+    obj->objFunc = fn_1_C68C;
+}
+
+void fn_1_C68C(OMOBJ *obj)
+{
+    M771_OBJWORK *work;
+    M771_PLAYER *player;
+    work = obj->data;
+    player = &work->player;
+    fn_1_9124(player);
+    fn_1_80E8(player);
+    switch (work->mode) {
+        case 0:
+            work->mode++;
+            player->mode = 0;
+        case 1:
+            if (fn_1_C994(player)) {
+                work->mode++;
+                player->mode = 0;
+            }
+            break;
+        case 2:
+            if (fn_1_CCA8(player)) {
+                work->mode++;
+                player->mode = 0;
+            }
+            break;
+        case 3:
+            if (fn_1_CE1C(player)) {
+                work->mode++;
+                player->mode = 0;
+            }
+            break;
+    }
+    fn_1_DDC4(obj);
+    PSVECAdd(&player->pos, &player->vel, &player->pos);
+    fn_1_92B0(player);
+    fn_1_9E50_inline(obj);
+}
+
 s32 fn_1_C444(M771_COL *col, M771_COL *other)
 {
     OMOBJ *obj;
@@ -422,6 +517,47 @@ void fn_1_C878(OMOBJ *obj)
     mdlId = obj->mdlId[0];
     fn_1_9E50_inline(obj);
     fn_1_9158(player, mdlId);
+}
+
+s32 fn_1_CE1C(M771_PLAYER *player)
+{
+    M771_OBJWORK *work;
+    s32 ret;
+    work = (M771_OBJWORK *)player;
+    ret = 0;
+    switch (player->mode) {
+        case 0:
+            player->mode++;
+        case 1:
+            if (!fn_1_1004(10)) {
+                break;
+            }
+            player->pos = lbl_1_data_738;
+            player->pos.y += player->col.u.actor.radius;
+            player->rot.y = 0.0f;
+            fn_1_E010(player->no);
+            Hu3DModelAttrReset(work->mdlId, 1);
+            fn_1_8104(player, 0, 1.0f);
+            player->mode++;
+        case 2:
+            if (MgSeqModeGet() != 8 || !fn_1_10FC()) {
+                break;
+            }
+            fn_1_8104(player, 11, 1.0f);
+            player->mode++;
+            player->time = 0;
+        case 3:
+            if (++player->time < 78) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+            fn_1_4760(0x32D, &player->pos);
+        default:
+            ret = 1;
+            break;
+    }
+    return ret;
 }
 
 s32 fn_1_CCA8(M771_PLAYER *player)
@@ -460,6 +596,49 @@ s32 fn_1_CCA8(M771_PLAYER *player)
             player->vel.y = 0.0f;
             player->vel.z = 0.0f;
             fn_1_8104(player, 0, 1.0f);
+        default:
+            ret = 1;
+            break;
+    }
+    return ret;
+}
+
+s32 fn_1_CFA0(M771_PLAYER *player, s32 param)
+{
+    s32 ret;
+    ret = 0;
+    switch (player->subMode) {
+        case 0:
+            player->subMode++;
+            player->subTime = 0;
+            player->turnMode = 0;
+            player->rotTarget = 0.0f;
+            player->targetPos = lbl_1_data_744;
+            player->turnSpeed = (((s32)frand() & 1) == 0) ? -1.5 : 1.5;
+            player->orbitAngle += 20.0 * player->turnSpeed;
+        case 1:
+            player->orbitAngle = fmodf(player->orbitAngle + player->turnSpeed, 360);
+            player->targetPos.x = lbl_1_data_744.x + 100.0 * (0.75 * sin(M_PI * player->orbitAngle / 180.0));
+            player->targetPos.y = lbl_1_data_744.y;
+            player->targetPos.z = lbl_1_data_744.z + 100.0 * (0.75 * cos(M_PI * player->orbitAngle / 180.0));
+            fn_1_D5EC(player, 2.0f);
+            if (++player->subTime < 180) {
+                break;
+            }
+            player->subMode++;
+            player->subTime = 0;
+            player->turnMode = 0;
+            player->rotTarget = 0.0f;
+            player->vel.x = 0.0f;
+            player->vel.y = 0.0f;
+            player->vel.z = 0.0f;
+            fn_1_8104(player, 0, 1.0f);
+        case 2:
+            fn_1_D480(player, 0.2f);
+            if (++player->subTime < 30) {
+                break;
+            }
+            player->subMode++;
         default:
             ret = 1;
             break;
@@ -708,7 +887,7 @@ s32 fn_1_AEBC(M771_COL *col, M771_COL *other)
     work = obj->data;
     player = &work->player;
     if (other->id == 1) {
-        player->spin = work->mdlId = 1;
+        player->spin = work->hit = 1;
     }
     return 1;
 }

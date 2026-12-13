@@ -319,8 +319,11 @@ typedef struct M771ObjWork_s {
     u8 unk274[0x318 - 0x274];
     struct M771Item_s *items; /* 0x318 */
     s32 seNo; /* 0x31C */
-    s32 mdlId;
-    u8 unk_end[0x10];
+    s32 hit; /* 0x32C */
+    s32 unk330;
+    s32 unk334;
+    s32 unk338;
+    s32 mdlId; /* 0x33C */
 } M771_OBJWORK;
 
 /* A collision entry with the 0x18 bytes that follow it in every owner */
@@ -383,9 +386,13 @@ void fn_1_A060(OMOBJ *obj);
 void fn_1_A094(OMOBJ *obj);
 void fn_1_A108(OMOBJ *obj);
 void fn_1_A1F4(OMOBJ *obj);
+void fn_1_C4AC(OMOBJ *obj);
+void fn_1_C68C(OMOBJ *obj);
 s32 fn_1_C444(M771_COL *col, M771_COL *other);
 void fn_1_C878(OMOBJ *obj);
+s32 fn_1_CE1C(M771_PLAYER *player);
 s32 fn_1_CCA8(M771_PLAYER *player);
+s32 fn_1_CFA0(M771_PLAYER *player, s32 param);
 s32 fn_1_D2B4(M771_PLAYER *player, s32 param);
 s32 fn_1_D480(M771_PLAYER *player, float speed);
 s32 fn_1_D5EC(M771_PLAYER *player, float speed);
