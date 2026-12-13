@@ -1314,3 +1314,81 @@ float fn_1_E25C(s32 kind, HuVecF *pos, float dir, float range, float maxDist, Hu
     }
     return minDist;
 }
+
+static inline void fn_1_B188_inline(s32 type, s32 owner, HuVecF *pos)
+{
+    OMOBJ *obj;
+    M771_OBJWORK *work;
+    M771_ITEM *item;
+    s32 i;
+    s32 kind;
+    M771_COL *col;
+    obj = lbl_1_bss_390;
+    work = obj->data;
+    item = work->items;
+    kind = type;
+    if (kind == 2) {
+        kind = 0;
+    }
+    for (i = 0; i < 52; i++, item++) {
+        if (item->kind == kind && item->mode == 0) {
+            item->mode++;
+            item->kind = type;
+            item->owner = owner;
+            item->pos = *pos;
+            Hu3DModelCameraSet(item->mdlId, fn_1_1054(owner));
+            Hu3DModelLayerSet(item->mdlId, 2);
+            if (type != 2) {
+                col = &item->col;
+                col->flags |= 1;
+                col->mask = fn_1_1060(owner) | 0x80;
+            }
+            break;
+        }
+    }
+}
+
+void fn_1_B294(void)
+{
+    HuVecF pos;
+    float angle;
+    float radius;
+    s32 i;
+    s32 num;
+    s32 type;
+    s32 owner;
+    owner = 0;
+    type = 0;
+    num = 15;
+    pos.y = 1000.0f;
+    radius = 260.0f;
+    for (i = 0; i < num; i++) {
+        angle = (360.0 / (float)num) * (0.5 + (float)i);
+        pos.x = radius * sin(M_PI * angle / 180.0);
+        pos.z = radius * cos(M_PI * angle / 180.0);
+        fn_1_B188_inline(type, owner, &pos);
+    }
+    owner = 0;
+    type = 0;
+    num = 20;
+    radius = 480.0f;
+    for (i = 0; i < num; i++) {
+        if (num / 8 == i % (num / 4)) {
+            continue;
+        }
+        angle = (360.0 / (float)num) * (0.5 + (float)i);
+        pos.x = radius * sin(M_PI * angle / 180.0);
+        pos.z = radius * cos(M_PI * angle / 180.0);
+        fn_1_B188_inline(type, owner, &pos);
+    }
+    type = 1;
+    pos.x = 0.0f;
+    pos.z = 0.0f;
+    fn_1_B188_inline(type, owner, &pos);
+    owner = 4;
+    type = 0;
+    pos.x = 0.0f;
+    pos.y = 100.0f;
+    pos.z = 0.0f;
+    fn_1_B188_inline(type, owner, &pos);
+}
