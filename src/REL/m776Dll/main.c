@@ -64,7 +64,9 @@ typedef struct M776_WORK7FE4_s {
     s32 padNo; // 0xC
     s32 comDif; // 0x10
     s32 unk14; // 0x14
-    u8 unk18[0xC];
+    s32 unk18; // 0x18
+    s32 unk1C; // 0x1C
+    s32 unk20; // 0x20
     s32 unk24; // 0x24
     s32 unk28; // 0x28
     s32 unk2C; // 0x2C
@@ -81,7 +83,10 @@ typedef struct M776_WORK7FE4_s {
     M776_HIST hist[32]; // 0x1D4
     s32 histHead; // 0x654
     s32 histTail; // 0x658
-    u8 unk65C[0x10];
+    s32 unk65C; // 0x65C
+    float unk660; // 0x660
+    s32 unk664; // 0x664
+    s32 unk668; // 0x668
 } M776_WORK7FE4; // size 0x66C
 
 typedef struct M776_LOTENT_s {
@@ -170,7 +175,8 @@ typedef struct M776_WORK99BC_s {
     float unkB224; // 0xB224
     float unkB228; // 0xB228
     float unkB22C; // 0xB22C
-    u8 unkB230[8];
+    float unkB230; // 0xB230
+    float unkB234; // 0xB234
     float rotCos; // 0xB238
     float rotSin; // 0xB23C
     s32 unkB240; // 0xB240
@@ -217,6 +223,8 @@ void fn_1_11B34(s32 no);
 void fn_1_11424(s32 no, s32 a, s32 b, float r, float pos, float c);
 void fn_1_AB28(s32 mode);
 void fn_1_FC6C(s32 a, float b, float c, s32 d);
+void fn_1_B53C(s32 no);
+void fn_1_BB84(s32 no);
 void fn_1_10D0C(void);
 void fn_1_10DEC(void);
 void fn_1_112CC(void);
@@ -1031,6 +1039,170 @@ void fn_1_AC44(s32 no, s32 *outMode, float *outF, s32 *outVal)
             }
             return;
         }
+    }
+}
+
+void fn_1_FC6C(s32 no, float stick, float c, s32 btn)
+{
+    M776_WORK7FE4 *works[4];
+    s32 i;
+    M776_WORK7FE4 *player;
+    M776_WORK99BC *work;
+    s32 mode2;
+    for (i = 0; i < lbl_1_bss_9994.num; i++) {
+        works[i] = &lbl_1_bss_7FE4[i];
+    }
+    if (lbl_1_bss_9994.mode == 2 || lbl_1_bss_9994.mode == 3
+        || (lbl_1_bss_9994.mode == 1 && lbl_1_bss_9994.num == 1 && lbl_1_bss_7FE4[0].unk3C > 0)) {
+        player = works[no];
+        work = &lbl_1_bss_99BC[no];
+        mode2 = lbl_1_bss_9994.mode == 2;
+        if (player->padNo == -1) {
+            float dist[180] = { 0.0f };
+            s32 entNo[180] = { 0 };
+            float score[180] = { 0.0f };
+            if (player->padNo == -1) {
+                btn = 0;
+                c = stick = btn;
+            }
+            if (work->cur) {
+                float best = -1000000.0f;
+                s32 bestNo = -1;
+                s32 holdMax[4] = { 300, 300, 70, 45 };
+                s32 delay[4] = { 40, 30, 15, 2 };
+                float thresh[4] = { 0.35f, 0.4f, 0.5f, 0.6f };
+                float gain[4] = { 0.5f, 0.75f, 1.0f, 1.0f };
+                s32 dif;
+                s32 j;
+                M776_ENT *ent;
+                dif = (player->padNo == -1) ? player->comDif : 3;
+                for (i = 0; i < 256; i++) {
+                    ent = &work->ent[i];
+                    if (ent && ent->active && ent->unk2C < 80 && ent->unk98 > 0) {
+                        float len = sqrtf(ent->a * ent->a + ent->b * ent->b);
+                        float span = 180.0 * (180.0 * (ent->unk18 / (M_PI * len))) / 360.0;
+                        float angle = 180.0 * (180.0 * (atan2(ent->a, -ent->b) / M_PI)) / 360.0;
+                        for (j = 0; j < 2.0f * span; j++) {
+                            s32 k = (j + ((s32)(0.5f + angle) - (s32)(0.5f + span) + 900)) % 180;
+                            if (0.0f == dist[k] || len > dist[k]) {
+                                dist[k] = len;
+                                entNo[k] = i;
+                            }
+                        }
+                    }
+                }
+                for (i = 0; i < 180; i++) {
+                    float weight = 1.0 - fabs(i - 90) / 90.0;
+                    float edge;
+                    float side;
+                    s32 same;
+                    s32 near;
+                    s32 bonus;
+                    s32 group;
+                    if (0.0f == dist[i]) {
+                        edge = 200.0f;
+                    } else {
+                        if (2.0f * work->cur->unk18 + (dist[i] + work->ent[entNo[i]].unk18) < work->unkB20C) {
+                            edge = 5.0f * (dist[i] - work->unkB208);
+                        } else {
+                            edge = -5.0f * (dist[i] - work->unkB208) - 500.0f;
+                        }
+                    }
+                    same = 0;
+                    near = 0;
+                    if (dist[i] > 0.0f && work->cur->unk20) {
+                        near = 1;
+                    }
+                    if (near && work->cur->unk20 == work->ent[entNo[i]].unk20) {
+                        same = 1;
+                    }
+                    bonus = same ? 1800 : 0;
+                    side = (weight > thresh[dif]) ? 128.0f * weight : 0.0f;
+                    score[i] = 600.0f + (side + bonus) + 5.0f * edge;
+                    if (score[i] > best) {
+                        best = score[i];
+                        bestNo = i;
+                    }
+                    ((float(*)[180])lbl_1_bss_7A44)[no][i] = score[i];
+                    group = (0.0f == dist[i]) ? -1 : work->ent[entNo[i]].unk20;
+                    ((s32(*)[180])lbl_1_bss_74A4)[no][i] = group;
+                }
+                if (player->unk65C == 0) {
+                    player->unk65C = 1;
+                    player->unk660 = 360.0f * (bestNo / 180.0f) - 180.0f - work->unkB234;
+                    player->unk660 += (player->unk660 < -180.0f) ? 360 : ((player->unk660 >= 180.0f) ? -360 : 0);
+                    player->unk668 = 0;
+                    player->unk664 = 0;
+                } else {
+                    float target = 360.0f * (bestNo / 180.0f) - 180.0f - work->unkB234;
+                    float diff;
+                    target += (target < -180.0f) ? 360 : ((target >= 180.0f) ? -360 : 0);
+                    diff = target - player->unk660;
+                    diff += (diff < -180.0f) ? 360 : ((diff >= 180.0f) ? -360 : 0);
+                    if (fabs(diff) < 2.0) {
+                        player->unk668++;
+                        player->unk664 = 0;
+                    } else {
+                        player->unk668++;
+                        player->unk664++;
+                        if (player->unk664 >= 5 && player->unk668 > 20) {
+                            player->unk65C = 1;
+                            player->unk660 = target;
+                            player->unk668 = 0;
+                            player->unk664 = 0;
+                        }
+                    }
+                }
+                if (player->unk65C != 0 && 0.0f == stick) {
+                    float rot = player->unk660 + work->unkB234;
+                    float t;
+                    s32 wait;
+                    rot += (rot < -180.0f) ? 360 : ((rot >= 180.0f) ? -360 : 0);
+                    wait = delay[dif];
+                    if (player->unk668 < wait) {
+                        t = 0.0f;
+                    } else {
+                        t = (player->unk668 < wait + 5) ? (player->unk668 + 1 - wait) / 6.0f : 1.0f;
+                    }
+                    stick = 0.25f * (rot / 2.75f) * t;
+                    stick = (stick < -1.0f) ? -1.0f : ((stick > 1.0f) ? 1.0f : stick);
+                    stick *= gain[dif];
+                    if (player->unk668 > holdMax[dif]) {
+                        btn = 1;
+                        player->unk668 = 0;
+                    }
+                }
+            }
+        }
+        stick = (stick < -1.0f) ? -1.0f : ((stick > 1.0f) ? 1.0f : stick);
+        if (mode2) {
+            work->unkB240 -= (work->unkB240 > 0);
+        }
+        if (player->unk18 == 0 && btn) {
+            if (!work->cur) {
+                fn_1_B53C(no);
+                work->unkB240 = work->unkB244;
+            }
+            if (mode2) {
+                player->unk20 = 3;
+            }
+            fn_1_BB84(no);
+        }
+        if (player->unk20 == 1 && !work->cur) {
+            work->unkB240 = 0;
+            player->unk20 = 0;
+        }
+        if (work->unkB240 == 0) {
+            fn_1_B53C(no);
+            work->unkB240 = work->unkB244;
+        }
+        player->unk18 = btn;
+        if (lbl_1_bss_9994.num == 1 && player->unk3C >= 35 && player->unk3C < 40) {
+            work->unkB230 += 2.75f * (0.5f + 0.75f * -stick);
+        } else {
+            work->unkB230 += 2.75f * -stick;
+        }
+        player->unk20 -= (player->unk20 > 0);
     }
 }
 
