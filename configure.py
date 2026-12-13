@@ -1198,6 +1198,18 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m776Dll",  # Minigame m776
+        objects=[
+            Object(NonMatching, "REL/m776Dll/main.c"),
+            Object(
+                Matching,
+                "REL/m776Dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 

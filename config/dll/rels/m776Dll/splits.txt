@@ -5,3 +5,13 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m776Dll/main.c:
+	.text       start:0x00000000 end:0x00012488
+	.rodata     start:0x00000000 end:0x00015928
+	.data       start:0x00000000 end:0x000001EC
+	.bss        start:0x00000000 end:0x000365BC
+
+REL/m776Dll/runtime.c:
+	.text       start:0x00012488 end:0x00012ECC
+	.rodata     start:0x00015928 end:0x00015940
