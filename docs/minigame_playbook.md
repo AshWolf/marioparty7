@@ -566,7 +566,7 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   pattern; `a = b = (HuVecF){...}` stores the rightmost first (m764).
 - A pointer kept in a saved register only to pass a copied struct (`addi r23,r1,X; mr r3,r23`):
   `HuVecF pos = p->pos; HuVecF *posP = &pos; f(posP);`.
-- `if (ptr)` gives `cmplwi`; `ptr != NULL` gives `li r0,0; cmplw`. Float `if (x)` gives
+- `if (ptr)`/`if (!ptr)` give `cmplwi`; `ptr != NULL`/`== NULL` give `li r0,0; cmplw`. Float `if (x)` gives
   `fcmpu f31,f0`; `x != 0.0f` gives `fcmpu f0,f31`.
 - Stack slot order of HuVecF/Mtx locals is not simply reverse declaration order: try a few
   orders by hand (m764 camera 4A28/4F40); permute.py over 6 lines takes minutes.
@@ -634,7 +634,6 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   named local: `sin(x) * (300.0f * t + 5.0f * RAND01())` (m763 g CDBC).
 - Two `clrlwi` around a byte store: an s32 local with `(u8)` casts on assign and on store.
 - Unused `sub->effect->work` chains spill to the stack: write them, they match.
-- Pointer tests: `if (p != NULL)` gives `li r0,0; cmplw`; target `cmplwi rN, 0` wants `if (p)`.
 - `(x == 0) ? 0 : frand() % x` written as an if/else misplaces the temp register; use the
   ternary in one assignment (m763 d 5540/63AC).
 - Two separate ternary arms that both store one field (`a = (c) ? X : Y` with nested
@@ -753,10 +752,12 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   (m767 chara + m768 effect C948/C998 at the tail), c (15/15). Partly: j.c 4/5 (m768 effect.c;
   123BC has an r27/r28 param-vs-i swap that 6-line permute didn't fix), event.c 3/4 (only the
   0x1200-byte cutscene fn_1_FDF8 left; cases 0-2 are m768 fn_1_ADDC), f.c 5/9 (player:
-  7A2C, 8FE4 ~ m765 fn_1_9504, 9374 left). g and h are unwritten. Easy wins in g: C86C,
-  C8AC (0.98 twin of m763 g CC0C), D1A8 (0.99 twin of m763 player 4B34). h holds the hit
-  list (fn_1_ED54 init, EDD0 kill, EE24 set callback, EE2C run, EE74 add entry); c.c's
-  fn_1_38B8 is its callback. M766_EFFECT is fully laid out (obj[16], b[16], sub at 0xCD8).
+  7A2C, 8FE4 ~ m765 fn_1_9504, 9374 left), g.c 10/11 (only A584, 2193 lines, left; the
+  rest matched in 4 builds: s32 matNum, `!b` not `== NULL`, i declared first in C8AC, D1A8
+  takes M766_PAD* and f.c casts &player->unk88). h is unwritten and holds the hit list
+  (fn_1_ED54 init, EDD0 kill, EE24 set callback, EE2C run, EE74 add entry); c.c's
+  fn_1_38B8 is its callback. M766_EFFECT is fully laid out (obj[16], b[16], sub at 0xCD8);
+  M766_EFFOBJ (0x78) and M766_EFFB (0x4C) too.
   Player: motId[15], motLoop 0x48, unk5C spawn flag, pad at 0x88, a second model at 0xDC.
 
 - m765dll: split into 11 files at its rodata pools; all .bss in main.c. Matching: main, hit,
