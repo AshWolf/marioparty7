@@ -924,3 +924,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_EA80 (1318 lines, the jumptable in k's .data) is left there. Still unwritten:
   c.c fn_1_1978, 28E0, 2AA4, 4A34, 4E3C, 5A08; d.c fn_1_5FA0 (7060 and 71D8 match);
   g.c A308 (A2B0, 9E78, B8B4 match). M765_STAGE now has its full array layout. The header has all fields used so far.
+- Big missing functions often inline helpers that already exist as standalone C in the same
+  file (m728 fn_1_8A9C inlined six of them). Spot them by their constants and loops, copy
+  them with tools/inline_dup.py, and the function is mostly glue (m728: 97-99% first try).
+- When a script splices code by `index('void fn_X(OMOBJ')`, it can hit the prototype and
+  duplicate the file ("data object redefined"). Anchor on `...)\n{` and assert the order.

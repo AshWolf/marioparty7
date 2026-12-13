@@ -201,6 +201,7 @@ void MgActorPosUpdate(MGACTOR *actorP, HuVecF *pos);
 void MgActorPosSet(MGACTOR *actorP, HuVecF *pos);
 void MgActorPosSetRaw(MGACTOR *actorP, HuVecF *pos);
 void MgActorRotYSet(MGACTOR *actorP, float rotY);
+void MgActorRotYGet(MGACTOR *actorP, float *rotY);
 void MgActorVelYSet(MGACTOR *actorP, float velY);
 void MgActorPosGet(MGACTOR *actorP, HuVecF *pos);
 void MgActorGravitySet(MGACTOR *actorP, float gravity);

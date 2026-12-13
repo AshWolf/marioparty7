@@ -22,6 +22,9 @@ runs). Note anything about behaviour that should be tested in game.
 | m719Dll | vehicle | fn_1_9FD0 | 0x4F8 | 97.55 |  |
 | m728dll | main | fn_1_22AC | 0x7D0 | 99.98 |  |
 | m728dll | main | fn_1_37F4 | 0x6B4 | 99.74 |  |
+| m728dll | main | fn_1_4C44 | 0x1778 | 94.59 | Ride-in and landing sequence. logicchk: same calls and constants, only pooled strings differ. Needs an in-game test. |
+| m728dll | main | fn_1_689C | 0xFA4 | 98.98 | Hammer hit on rocks; logicchk clean. |
+| m728dll | main | fn_1_8A9C | 0x1154 | 97.00 | COM AI; logicchk clean. The nearest-rock inline uses 3.4e37, not FLT_MAX. |
 | m734dll | game | fn_1_2114 | 0x10D4 | 98.62 |  |
 | m734dll | game | fn_1_31E8 | 0x21F4 | 85.22 | Scenery scroller written from asm. tools/logicchk.py: same 87 calls in the same order, same float constants and data symbols; only folded index offsets differ. Still needs an in-game test (scenery placement as the teams move). |
 | m736dll | main | fn_1_40E0 | 0xE68 | 99.97 |  |
