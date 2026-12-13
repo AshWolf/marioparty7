@@ -17,7 +17,7 @@ if not fns:
 r = subprocess.run(["ninja", f"build/GP7E01/src/REL/{rel}/{name}.o"],
                    capture_output=True, text=True)
 if r.returncode:
-    print("\n".join(l for l in r.stdout.splitlines() if "rror" in l or "^" in l)[:3000])
+    print("\n".join(l for l in r.stdout.splitlines() if l.startswith("#") and "mwcceppc" not in l)[:3000])
     sys.exit("build failed")
 ok = 0
 for fn in fns:

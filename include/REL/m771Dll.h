@@ -89,14 +89,19 @@ typedef struct M771ColBody_s {
 } M771_COLBODY;
 
 typedef struct M771ColParam_s {
-    u8 pad0[0xC];
+    float unk0;
+    float unk4;
+    float unk8;
     s32 unkC;
-    u8 pad10[0xC];
+    s32 unk10;
+    s32 unk14;
+    s32 unk18;
     void *unk1C;
     void *unk20;
     void (*hook)(M771_COLBODY *body, void *user);
     void *user;
-    u8 pad2C[0x1C];
+    s32 unk2C;
+    u8 pad30[0x18];
 } M771_COLPARAM;
 
 typedef struct M771ColSeg_s {
@@ -194,8 +199,13 @@ typedef struct M771PlayerParam_s {
     float walkSpeed; /* 0x1C */
     s32 motRun; /* 0x20 */
     float runSpeed; /* 0x24 */
-    s32 mot[6]; /* 0x28 */
-    M771_PARAMTAIL tail; /* 0x40 */
+    s32 motIdle2; /* 0x28 */
+    s32 motWalk2; /* 0x2C */
+    float walkSpeed2; /* 0x30 */
+    s32 motRun2; /* 0x34 */
+    float runSpeed2; /* 0x38 */
+    s32 mot[5]; /* 0x3C */
+    s32 unk50; /* 0x50 */
 } M771_PLAYERPARAM;
 
 typedef struct M771Player_s {
@@ -234,25 +244,28 @@ typedef struct M771Player_s {
     s32 comDif; /* 0x194 */
     s32 comMode; /* 0x198 */
     s32 comTime; /* 0x19C */
-    float comDir; /* 0x1A0 */
-    s32 motWait; /* 0x1A4 */
-    s32 unk1A8;
-    s32 jumping; /* 0x1AC */
-    s32 toBoss; /* 0x1B0 */
-    s32 onBoss; /* 0x1B4 */
-    s32 hit; /* 0x1B8 */
-    s32 motEnd; /* 0x1BC */
-    u32 motAttr; /* 0x1C0 */
-    float unk1C4; /* 0x1C4 */
-    float ofsR; /* 0x1C8 */
-    float spin; /* 0x1CC */
-    float ofsY; /* 0x1D0 */
-    s32 flyTime; /* 0x1D4 */
-    s32 hookMdlId; /* 0x1D8 */
-    s32 hitNo; /* 0x1DC */
-    s32 timer; /* 0x1E0 */
-    s32 timer2; /* 0x1E4 */
-    HuVecF savePos; /* 0x1E8 */
+    float comDir; /* 0x1A4 */
+    float comMag; /* 0x1A8 */
+    float comAngle; /* 0x1AC */
+    float comCurMag; /* 0x1B0 */
+    float comDist; /* 0x1B4 */
+    float comOfs; /* 0x1B8 */
+    float comRate; /* 0x1BC */
+    s32 motWait; /* 0x1C0 */
+    s32 unk1C4_; /* 0x1C4 */
+    s32 unk1C4; /* 0x1C8 */
+    s32 unk1CC; /* 0x1CC */
+    float spin; /* 0x1D0 */
+    s32 unk1D4; /* 0x1D4 */
+    s32 flyTime; /* 0x1D8 */
+    s32 motEnd; /* 0x1DC */
+    u32 motAttr; /* 0x1E0 */
+    s32 hookMdlId; /* 0x1E4 */
+    float unk1E8; /* 0x1E8 */
+    float unk1EC; /* 0x1EC */
+    float scaleY; /* 0x1F0 */
+    s32 timer; /* 0x1F4 */
+    s32 timer2; /* 0x1F8 */
     M771_PLAYERPARAM param; /* 0x1F4 */
 } M771_PLAYER;
 
@@ -260,15 +273,15 @@ typedef struct M771PlayerWork_s {
     M771_PLAYER player;
     s32 playerNo; /* 0x244 */
     s32 charNo; /* 0x248 */
-    s32 mode; /* 0x24C */
-    s32 unk250;
-    s32 unk254;
-    s32 unk258; /* 0x258 */
+    s32 mode; /* 0x258 */
+    s32 unk25C;
+    s32 unk260;
+    s32 unk264;
 } M771_PLAYERWORK;
 
 typedef struct M771CharParam_s {
     s32 charNo;
-    M771_PARAMTAIL tail;
+    s32 unk4;
 } M771_CHARPARAM;
 
 typedef struct M771MotData_s {
