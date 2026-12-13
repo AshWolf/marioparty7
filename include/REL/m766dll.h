@@ -142,7 +142,9 @@ typedef struct M766_EFFOBJ_s {
 
 struct M766_EFFECT_s {
     M766_WORK *work; // 0x0
-    u8 unk4[0x30];
+    u8 unk4[0x2C];
+    s16 mdlId30; // 0x30
+    u8 unk32[0x2];
     s16 mdlId34; // 0x34
     u8 unk36[0x1E];
     M766_EFFOBJ obj[16]; // 0x54
@@ -151,7 +153,22 @@ struct M766_EFFECT_s {
 
 struct M766_STAGE_s {
     M766_WORK *work; // 0x0
-    u8 unk4[0x84];
+    s32 time; // 0x4
+    float speed; // 0x8
+    s16 mdlIdA[12]; // 0xC
+    s16 mdlIdB[18]; // 0x24
+    s16 mdlId0; // 0x48
+    s16 mdlId1; // 0x4A
+    s16 mdlId2[2]; // 0x4C
+    float unk50; // 0x50
+    s16 mdlId5; // 0x54
+    s16 motId[10]; // 0x56
+    u8 unk6A[0x2];
+    HuVecF unk6C; // 0x6C
+    float unk78; // 0x78
+    s16 mdlId3[2]; // 0x7C
+    float unk80; // 0x80
+    s32 unk84; // 0x84
 }; // M766_STAGE size 0x88
 
 struct M766_WORK_s {
@@ -220,9 +237,6 @@ s32 fn_1_FDF8(M766_WORK *work);
 void fn_1_10FF8(M766_WORK *work);
 s32 fn_1_11050(M766_WORK *work);
 
-void fn_1_5160(M766_STAGE *stage, M766_WORK *work);
-void fn_1_5940(M766_STAGE *stage);
-void fn_1_5A4C(M766_STAGE *stage);
 void fn_1_186C(M766_EFFECT *effect, M766_WORK *work);
 void fn_1_2034(M766_EFFECT *effect);
 void fn_1_213C(M766_EFFECT *effect);
@@ -240,4 +254,7 @@ void fn_1_62CC(M766_CAMERA *camera);
 void fn_1_6628(M766_CAMERA *camera);
 void fn_1_67D4(M766_CAMERA *camera, s32 time, float a, float b, float c);
 void fn_1_6800(M766_CAMERA *camera);
+void fn_1_5160(M766_STAGE *model, M766_WORK *work);
+void fn_1_5940(M766_STAGE *model);
+void fn_1_5A4C(M766_STAGE *model);
 #endif
