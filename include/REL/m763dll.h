@@ -127,8 +127,44 @@ typedef struct M763_EFFOBJB_s {
     s32 seNo; // 0x24
 } M763_EFFOBJB; // size 0x28
 
-typedef struct M763_EFFSUB_s {
-    u8 unk0[0xC];
+typedef struct M763_EFFSUB_s M763_EFFSUB;
+
+typedef struct M763_EFFSUBA_s {
+    M763_EFFSUB *sub; // 0x0
+    s32 time; // 0x4
+    s32 wait; // 0x8
+    s32 dur; // 0xC
+    s32 unk10; // 0x10
+    s32 unk14; // 0x14
+    s32 unk18; // 0x18
+    s32 unk1C; // 0x1C
+    s16 mdlId; // 0x20
+    u8 unk22[0x2];
+    HuVecF pos; // 0x24
+    float unk30; // 0x30
+    s16 cnt[20]; // 0x34
+    float ang[20]; // 0x5C
+    s32 seNo; // 0xAC
+} M763_EFFSUBA; // size 0xB0
+
+typedef struct M763_EFFSUBB_s {
+    M763_EFFSUB *sub; // 0x0
+    s16 mode; // 0x4
+    u8 unk6[0x2];
+    s32 time; // 0x8
+    s32 active; // 0xC
+    s16 mdlId10; // 0x10
+    s16 mdlId12; // 0x12
+    s16 idx; // 0x14
+    u8 unk16[0x2];
+    HuVecF pos; // 0x18
+    HuVecF rot; // 0x24
+} M763_EFFSUBB; // size 0x30
+
+struct M763_EFFSUB_s {
+    M763_EFFECT *effect; // 0x0
+    u8 unk4[0x4];
+    s32 time; // 0x8
     s16 mdlIdC; // 0xC
     u8 unkE[0x2];
     s16 mdlId10; // 0x10
@@ -138,19 +174,23 @@ typedef struct M763_EFFSUB_s {
     float unk18; // 0x18
     float unk1C; // 0x1C
     float unk20; // 0x20
-    float unk24; // 0x24
-    u8 unk28[0x14];
+    HuVecF pos; // 0x24
+    float vel; // 0x30
+    float ofs; // 0x34
+    s32 unk38; // 0x38
     s32 unk3C; // 0x3C
-    u8 unk40[0x10];
-    s32 unk50; // 0x50
-    u8 unk54[0xAC];
-    s32 unk100; // 0x100
-    u8 unk104[0xAC];
-    s32 unk1B0; // 0x1B0
-    u8 unk1B4[0x25C];
+    ANIMDATA *anim; // 0x40
+    M763_EFFSUBA a[3]; // 0x44
+    M763_EFFSUBB b[9]; // 0x254
+    s32 timer; // 0x404
+    s16 count; // 0x408
+    s16 count2; // 0x40A
+    s16 lightId; // 0x40C
+    u8 unk40E[0x2];
     float unk410; // 0x410
-    u8 unk414[0x8];
-} M763_EFFSUB; // size 0x41C
+    s32 unk414; // 0x414
+    s32 seNo; // 0x418
+}; // M763_EFFSUB size 0x41C
 
 struct M763_EFFECT_s {
     M763_WORK *work; // 0x0

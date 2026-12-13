@@ -218,9 +218,9 @@ s32 fn_1_2F5C(M763_PLAYER *player)
         else if (player->pos->x > 660.0f + effect->unk10) {
             player->pos->x = 660.0f + effect->unk10;
         }
-        rate = (sub->unk24 < 15840.0f) ? 0.0f : (sub->unk24 - 15840.0f) / 300.0f;
+        rate = (sub->pos.x < 15840.0f) ? 0.0f : (sub->pos.x - 15840.0f) / 300.0f;
         rate = (rate > 1.0f) ? 1.0f : ((rate < 0.0f) ? 0.0f : rate);
-        lim = sub->unk24 + 200.0f * rate;
+        lim = sub->pos.x + 200.0f * rate;
         if (player->unk54->x < 340.0f + lim) {
             player->unk54->x = 340.0f + lim;
         }

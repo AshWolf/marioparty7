@@ -193,7 +193,7 @@ s32 fn_1_FB8C(M763_WORK *work)
                 }
             }
             if (work->unk14 == 120) {
-                sub->unk50 = sub->unk100 = sub->unk1B0 = 60;
+                sub->a[0].dur = sub->a[1].dur = sub->a[2].dur = 60;
             }
             else if (work->unk14 >= 215) {
                 for (i = 0; i < 6; i++) {
