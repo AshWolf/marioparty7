@@ -21,17 +21,17 @@ REL/m770Dll/b.c:
 	.data       start:0x00000100 end:0x00000110
 
 REL/m770Dll/c.c:
-	.text       start:0x00006DDC end:0x00009C54
+	.text       start:0x00006DDC end:0x000097F4
 	.rodata     start:0x00000130 end:0x00000238
-	.data       start:0x00000110 end:0x00000508
+	.data       start:0x00000110 end:0x000003D4
 
 REL/m770Dll/d.c:
-	.text       start:0x00009C54 end:0x0000D878
+	.text       start:0x000097F4 end:0x0000D6E0
 	.rodata     start:0x00000238 end:0x000004E0
-	.data       start:0x00000508 end:0x00000660
+	.data       start:0x000003D4 end:0x00000660
 
 REL/m770Dll/e.c:
-	.text       start:0x0000D878 end:0x0000DF1C
+	.text       start:0x0000D6E0 end:0x0000DF1C
 	.rodata     start:0x000004E0 end:0x00000520
 	.data       start:0x00000660 end:0x00000690
 
