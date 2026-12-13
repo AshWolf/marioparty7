@@ -75,9 +75,9 @@ def main():
     for rel in sorted(rels, key=str.lower):
         inc, total = rels[rel]
         files = status.get(rel, {})
-        dic = data_in_c(rel) if files else False
-        allc = files and inc == total and dic
         full = bool(files) and all(v == "Matching" for v in files.values())
+        dic = full or (data_in_c(rel) if files else False)
+        allc = files and inc == total and dic
         tot_all += bool(allc)
         tot_match += full
         out.append("| %s | %s | %d/%d | %s | %s | %s |" % (
