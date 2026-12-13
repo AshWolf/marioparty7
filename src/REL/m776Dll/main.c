@@ -67,6 +67,15 @@ typedef struct M776_HIST_s {
     s32 count; // 0x20
 } M776_HIST; // size 0x24
 
+typedef struct M776_SCORE_s {
+    s32 type; // 0x0
+    s32 val; // 0x4
+    s32 time; // 0x8
+    float x; // 0xC
+    float y; // 0x10
+    float scale; // 0x14
+} M776_SCORE; // size 0x18
+
 typedef struct M776_WORK7FE4_s {
     s32 no; // 0x0
     s32 playerNo; // 0x4
@@ -86,7 +95,7 @@ typedef struct M776_WORK7FE4_s {
     s32 unk3C; // 0x3C
     s32 unk40; // 0x40
     s32 unk44; // 0x44
-    u8 unk48[0x180];
+    M776_SCORE score[16]; // 0x48
     s32 unk1C8; // 0x1C8
     s32 unk1CC; // 0x1CC
     u8 unk1D0[4];
@@ -122,20 +131,21 @@ typedef struct M776_ENT_s {
     u8 unk31; // 0x31
     u8 unk32; // 0x32
     u8 unk33; // 0x33
-    u8 unk34[0x28];
+    struct M776_ENT_s *link[10]; // 0x34
     s32 unk5C; // 0x5C
-    u8 unk60[0x28];
+    struct M776_ENT_s *link2[10]; // 0x60
     s32 unk88; // 0x88
-    u8 unk8C[4];
+    s32 unk8C; // 0x8C
     float unk90; // 0x90
     s32 unk94; // 0x94
     s32 unk98; // 0x98
-    u8 unk9C[2];
+    u8 unk9C; // 0x9C
+    u8 unk9D; // 0x9D
     u8 unk9E; // 0x9E
     u8 unk9F; // 0x9F
     s32 unkA0; // 0xA0
     s32 unkA4; // 0xA4
-    u8 unkA8[4];
+    s32 unkA8; // 0xA8
     float unkAC; // 0xAC
 } M776_ENT; // size 0xB0
 
@@ -179,7 +189,7 @@ typedef struct M776_WORK99BC_s {
     float unkB20C; // 0xB20C
     s32 unkB210; // 0xB210
     s32 unkB214; // 0xB214
-    u8 unkB218[4];
+    s32 unkB218; // 0xB218
     float baseA; // 0xB21C
     float baseB; // 0xB220
     float unkB224; // 0xB224
@@ -200,7 +210,8 @@ typedef struct M776_WORK99BC_s {
     s32 unkB2EC; // 0xB2EC
     s32 unkB2F0; // 0xB2F0
     s32 unkB2F4; // 0xB2F4
-    u8 unkB2F8[8];
+    float unkB2F8; // 0xB2F8
+    u8 unkB2FC[4];
 } M776_WORK99BC; // size 0xB300
 M776_WORK99BC *fn_1_AC14(s32 no);
 
@@ -211,7 +222,8 @@ typedef struct M776_WORK9994_s {
     s32 time; // 0xC
     u8 unk10[4];
     s32 unk14; // 0x14
-    u8 unk18[8];
+    float unk18; // 0x18
+    float unk1C; // 0x1C
     s32 unk20; // 0x20
     s32 unk24; // 0x24
 } M776_WORK9994; // size 0x28
@@ -1952,6 +1964,710 @@ void fn_1_BB84(s32 no)
     ent->x = work->rotSin * ent->a + work->rotCos * ent->b;
     ent->z = -work->rotCos * ent->a + work->rotSin * ent->b;
     ent->unk14 = work->unkB224;
+}
+
+void fn_1_BE94(s32 no)
+{
+    M776_ENT *fall[256];
+    M776_ENT *stk[256];
+    s32 stkIdx[256];
+    M776_ENT *group[256];
+    s32 visited[256] = { 0 };
+    M776_ENT *stk2[256];
+    s32 stkIdx2[256];
+    float dist[256] = { 0 };
+    s32 lnk[2][256] = { 0 };
+    M776_ENT *bestList[256];
+    M776_LEVELEV ev[3] = { { 2, 0.0f, 0, 0, 1.7f }, { 2, 3.4f, -6, 0, 1.7f }, { 2, 6.8f, -12, 0, 1.7f } };
+    M776_WORK9994 *sys;
+    M776_WORK99BC *work;
+    M776_WORK7FE4 *player;
+    M776_ENT *ent;
+    M776_ENT *ent2;
+    M776_ENT *e;
+    M776_ENT *c;
+    M776_HIST *hist;
+    M776_WORK99BC *other;
+    M776_WORK7FE4 *otherPlayer;
+    M776_SCORE *sc;
+    M776_QUEUE *qe;
+    M776_ENT *prevCur;
+    s32 nFall;
+    s32 nBest;
+    s32 bestVal;
+    s32 i;
+    s32 j;
+    s32 k;
+    s32 q;
+    s32 m;
+    s32 head;
+    s32 tail;
+    s32 p;
+    s32 depth;
+    s32 cnt;
+    s32 nGroup;
+    s32 maxT;
+    s32 minT;
+    s32 bonus;
+    s32 hi;
+    s32 found;
+    s32 prevB210;
+    s32 sum;
+    s32 lv;
+    s32 prevLv;
+    s32 big;
+    u8 prev31;
+    float sx;
+    float sz;
+    float f20;
+    float rad;
+    float rad2;
+    float lenSq;
+    float inv;
+    float dx;
+    float dz;
+    float rsum;
+    float rmin;
+    float rmax;
+    float dAng;
+    float cosD;
+    float sinD;
+    float px;
+    float pz;
+    float limSq;
+    float r;
+    float pos;
+    float ang;
+
+    sys = &lbl_1_bss_9994;
+    work = &lbl_1_bss_99BC[no];
+    player = &lbl_1_bss_7FE4[no];
+    nFall = 0;
+    nBest = 0;
+    bestVal = 0;
+    prevCur = work->cur;
+    for (i = 0; i < 256; i++) {
+        ent = &work->ent[i];
+        if (!ent || !ent->active) {
+            continue;
+        }
+        ent->unkA8 -= (ent->unkA8 > 0);
+        big = lbl_1_bss_9994.mode == 3 && player->unk3C < 99 && player->unk3C % 5 == 4 && sys->time >= 45;
+        ent->unkAC += big ? -0.022222223f : 0.03125f;
+        ent->unkAC = (ent->unkAC < 0.0f) ? 0.0f : ((ent->unkAC > 1.0f) ? 1.0f : ent->unkAC);
+        if (ent->unk2C != 0 && ++ent->unk2C >= 90) {
+            if (ent->unkA0 == 0) {
+                if (ent->active == 2) {
+                    fn_1_2130(0x1B, no, ent->x * 0.03125f);
+                }
+                if (sys->num == 2 && ent->active == 3 && ent->unkA0 == 0 && player->histHead != (player->histTail + 1) % 32) {
+                    hist = &player->hist[player->histTail];
+                    other = &lbl_1_bss_99BC[1 - no];
+                    otherPlayer = &lbl_1_bss_7FE4[1 - no];
+                    f20 = 0.0f;
+                    if (other->head != other->tail) {
+                        for (k = 0, q = other->head; k < 5 && q != other->tail; k++, q = (q + 1) % 32) {
+                            f20 += 2.0f * other->queue[q].r;
+                        }
+                    }
+                    hist->x = ent->a;
+                    hist->y = ent->b;
+                    hist->ofsX = f20 + ent->unk18;
+                    hist->ofsY = 0;
+                    hist->time = 0;
+                    hist->type = ent->active;
+                    hist->val = ent->unk20;
+                    hist->scale = ent->unk18;
+                    hist->count = (ent->unkA4 + 1 > 9) ? 9 : ent->unkA4 + 1;
+                    player->histTail = (player->histTail + 1) % 32;
+                    fn_1_2130(0x1A, no, hist->x * 0.03125f);
+                }
+                ent->active = 0;
+            } else {
+                ent->unk2C = 0;
+            }
+        }
+        if (ent && ent->active) {
+            ent->unk94 += (ent->unk94 > 0 && ent->unk94 < 0x7FFFFFFF);
+            ent->unk98 += (ent->unk98 > 0 && ent->unk98 < 0x7FFF) ? 1 : 0;
+            ent->unk9D = 0;
+            if (ent->unk94 != 0 && (nBest == 0 || bestVal <= ent->unk94)) {
+                nBest = (bestVal != ent->unk94) ? 0 : nBest;
+                bestVal = ent->unk94;
+                bestList[nBest] = ent;
+                nBest++;
+            }
+        }
+    }
+    work->cur = NULL;
+    for (i = 0; i < nBest; i++) {
+        e = bestList[i];
+        e->unk9D = 1;
+        work->cur = e;
+    }
+    if (!work->cur || prevCur != work->cur) {
+        player->unk65C = 0;
+    }
+    for (i = 0; i < 256; i++) {
+        ent = &work->ent[i];
+        if (!ent || !ent->active) {
+            continue;
+        }
+        rmax = work->unkB208 + ent->unk18;
+        rmin = M776_EPS + (work->unkB208 + ent->unk18);
+        if (ent->unk30 == 0) {
+            ent->unk14 += work->unkB228;
+        }
+        ent->unk5C = 0;
+        ent->unk88 = 0;
+        ent->unk14 = (ent->unk14 > work->unkB224) ? work->unkB224 : ((ent->unk14 < -work->unkB224) ? -work->unkB224 : ent->unk14);
+        inv = 1.0f / fn_1_123BC(ent->x * ent->x + ent->z * ent->z);
+        ent->x = ent->x + -ent->unk14 * (ent->x * inv);
+        ent->z = ent->z + -ent->unk14 * (ent->z * inv);
+        inv = ent->x * ent->x + ent->z * ent->z;
+        if (inv <= rmax * rmax) {
+            if (inv <= 0.0f) {
+                ent->x = 0.125f;
+                ent->z = 0.0f;
+                inv = ent->x * ent->x + ent->z * ent->z;
+            }
+            if (inv < rmin * rmin) {
+                inv = 1.0f / fn_1_123BC(inv);
+                ent->x = inv * (ent->x * rmin);
+                ent->z = inv * (ent->z * rmin);
+            }
+            ent->unk14 = 0.0f;
+            ent->unk94 = 0;
+            if (ent->unk98 == 0) {
+                fn_1_2130(2, no, ent->x * 0.03125f);
+            }
+            ent->unk98 = (ent->unk98 == 0) ? 1 : ent->unk98;
+            ent->link[ent->unk5C] = NULL;
+            ent->unk5C++;
+            fall[nFall] = ent;
+            nFall++;
+        }
+    }
+    head = -1;
+    tail = -1;
+    for (i = 0; i < 256; i++) {
+        e = &work->ent[i];
+        lnk[1][i] = -1;
+        lnk[0][i] = -1;
+        if (e && e->active) {
+            dist[i] = e->x * e->x + e->z * e->z;
+        }
+    }
+    for (i = 0; i < 256; i++) {
+        e = &work->ent[i];
+        if (!e || !e->active) {
+            continue;
+        }
+        if (head == -1) {
+            head = tail = i;
+            continue;
+        }
+        for (k = head, p = -1; k != -1 && dist[i] > dist[k]; p = k, k = lnk[1][k]) { }
+        if (k != -1) {
+            lnk[1][i] = k;
+            lnk[0][i] = lnk[0][k];
+            if (lnk[0][k] != -1) {
+                lnk[1][lnk[0][k]] = i;
+            }
+            lnk[0][k] = i;
+            if (lnk[0][i] == -1) {
+                head = i;
+            }
+        } else {
+            lnk[1][i] = -1;
+            lnk[0][i] = p;
+            if (p != -1) {
+                lnk[1][p] = i;
+            }
+        }
+        if (lnk[1][i] == -1) {
+            tail = i;
+        }
+    }
+    for (i = tail; i != -1; i = lnk[0][i]) {
+        ent = &work->ent[i];
+        if (!ent || !ent->active) {
+            continue;
+        }
+        for (k = i; k != -1; k = lnk[0][k]) {
+            ent2 = &work->ent[k];
+            if (i == k || !ent2 || !ent2->active) {
+                continue;
+            }
+            if (ent->x == ent2->x && ent->z == ent2->z) {
+                ent2->z += 0.001f;
+            }
+            dx = ent2->x - ent->x;
+            dz = ent2->z - ent->z;
+            rsum = ent->unk18 + ent2->unk18;
+            rmin = M776_EPS + rsum;
+            rmax = 0.0625f + rsum;
+            lenSq = dx * dx + dz * dz;
+            if (!(lenSq <= rmax * rmax)) {
+                continue;
+            }
+            if (lenSq <= rsum * rsum) {
+                inv = 1.0f / fn_1_123BC(lenSq);
+                if (lenSq < rmin * rmin) {
+                    if (ent->x * ent->x + ent->z * ent->z < ent2->x * ent2->x + ent2->z * ent2->z) {
+                        ent2->x = ent->x + rmin * (dx * inv);
+                        ent2->z = ent->z + rmin * (dz * inv);
+                    } else {
+                        ent->x = ent2->x - rmin * (dx * inv);
+                        ent->z = ent2->z - rmin * (dz * inv);
+                    }
+                }
+                if (ent->unk94 == 0 || ent2->unk94 == 0) {
+                    if (ent2 && ent->unk5C < 10) {
+                        ent->link[ent->unk5C] = ent2;
+                        ent->unk5C++;
+                    }
+                    if (ent && ent2->unk5C < 10) {
+                        ent2->link[ent2->unk5C] = ent;
+                        ent2->unk5C++;
+                    }
+                    if ((ent->unk94 || ent->unk9F) && ent->active == 1 && ent2->active == 1 && (ent2->unk20 == 8 || ent2->unk20 == 7)) {
+                        ent2->unk33 = 1;
+                    }
+                    if ((ent2->unk94 || ent2->unk9F) && ent2->active == 1 && ent->active == 1 && (ent->unk20 == 8 || ent->unk20 == 7)) {
+                        ent->unk33 = 1;
+                    }
+                    if (ent2->active == 2 && ent->active != 2 && ent2->unk2C == 0 && ent->unk98 <= 6 && ent->active != 0 && ent->unk9E == 1) {
+                        ent2->unk33 = 1;
+                        ent->unk9E = 0;
+                    }
+                    if (ent->active == 2 && ent2->active != 2 && ent->unk2C == 0 && ent2->unk98 <= 4 && ent2->active != 0 && ent2->unk9E == 1) {
+                        ent->unk33 = 1;
+                        ent2->unk9E = 0;
+                    }
+                    ent->unk94 = 0;
+                    if (ent->unk98 == 0) {
+                        fn_1_2130(2, no, ent->x * 0.03125f);
+                        ent->unk98 = 1;
+                    }
+                    ent2->unk94 = 0;
+                    if (ent2->unk98 == 0) {
+                        fn_1_2130(2, no, ent->x * 0.03125f);
+                        ent2->unk98 = 1;
+                    }
+                    ent->unk9F = 0;
+                    ent2->unk9F = 0;
+                }
+            }
+            if (ent && ent2->active == 1 && ent2->unk20 == ent->unk20 && ent2->unk88 < 10 && ent->unk94 == 0 && ent2->unk94 == 0
+                && (sys->mode == 3 || (ent->unkAC > 0.2f && ent2->unkAC > 0.2f))) {
+                ent2->link2[ent2->unk88] = ent;
+                ent2->unk88++;
+            }
+            if (ent2 && ent->active == 1 && ent->unk20 == ent2->unk20 && ent->unk88 < 10 && ent->unk94 == 0 && ent2->unk94 == 0
+                && (sys->mode == 3 || (ent->unkAC > 0.2f && ent2->unkAC > 0.2f))) {
+                ent->link2[ent->unk88] = ent2;
+                ent->unk88++;
+            }
+        }
+    }
+    for (i = 0; i < 256; i++) {
+        e = &work->ent[i];
+        if (!e || !e->active) {
+            continue;
+        }
+        e->unk30 = 0;
+        e->unk8C = 0;
+        if (!e->unk33) {
+            continue;
+        }
+        if (e->active == 1 && e->unk20 == 8) {
+            e->unk20 = 7;
+            fn_1_2130(0x1D, no, e->x * 0.03125f);
+        } else if (e->active == 1 && e->unk20 == 7) {
+            e->unk20 = 8;
+            fn_1_2130(0x1D, no, e->x * 0.03125f);
+        } else if (e->active == 2) {
+            e->unk2C = 0x58;
+            if (e->unkA0 > 1) {
+                fn_1_2130(0x1C, no, e->x * 0.03125f);
+            }
+            e->unkA0 -= (e->unkA0 > 0);
+            e->unkA8 = 10;
+        }
+        e->unk33 = 0;
+    }
+    depth = 0;
+    for (j = 0; j < nFall; j++) {
+        depth = 0;
+        stk2[depth] = fall[j];
+        stkIdx2[depth] = 0;
+        stk2[depth]->unk30 = 1;
+        while (depth >= 0) {
+            c = stk2[depth];
+            if (c->unk5C <= stkIdx2[depth]) {
+                depth--;
+                if (depth >= 0) {
+                    stkIdx2[depth]++;
+                }
+            } else if (!c->link[stkIdx2[depth]] || !c->link[stkIdx2[depth]]->active || c->link[stkIdx2[depth]]->unk30) {
+                stkIdx2[depth]++;
+            } else {
+                stk2[depth + 1] = c->link[stkIdx2[depth]];
+                stkIdx2[depth + 1] = 0;
+                depth++;
+                c = stk2[depth];
+                c->unk30 = 1;
+            }
+        }
+    }
+    for (i = 0; i < 256; i++) {
+        e = &work->ent[i];
+        cnt = 0;
+        sx = 0.0f;
+        sz = 0.0f;
+        nGroup = 0;
+        depth = 0;
+        maxT = -1;
+        minT = -1;
+        bonus = 0;
+        if (!e || !e->active || e->active != 1 || visited[i]) {
+            continue;
+        }
+        depth = 0;
+        stk[depth] = e;
+        stkIdx[depth] = 0;
+        group[nGroup] = e;
+        nGroup++;
+        cnt = 1;
+        sx = e->a;
+        sz = e->b;
+        while (depth >= 0) {
+            c = stk[depth];
+            if (c->unk88 <= stkIdx[depth]) {
+                depth--;
+                if (depth >= 0) {
+                    stkIdx[depth]++;
+                }
+            } else if (!c->link2[stkIdx[depth]] || !c->link2[stkIdx[depth]]->active || visited[c->link2[stkIdx[depth]]->no]) {
+                stkIdx[depth]++;
+            } else {
+                stk[depth + 1] = c->link2[stkIdx[depth]];
+                stkIdx[depth + 1] = 0;
+                depth++;
+                c = stk[depth];
+                visited[c->no] = 1;
+                group[nGroup] = c;
+                nGroup++;
+                cnt++;
+                sx += c->a;
+                sz += c->b;
+                minT = (minT == -1 || minT >= c->unk2C) ? c->unk2C : minT;
+                maxT = (maxT == -1 || maxT <= c->unk2C) ? c->unk2C : maxT;
+                if (!visited[e->no]) {
+                    minT = (minT == -1 || minT >= e->unk2C) ? e->unk2C : minT;
+                    maxT = (maxT == -1 || maxT <= e->unk2C) ? e->unk2C : maxT;
+                    visited[e->no] = 1;
+                }
+            }
+        }
+        visited[e->no] = 1;
+        for (j = 0; j < nGroup; j++) {
+            c = group[j];
+            c->unk2C = (cnt >= 5 && maxT == 0) ? 1 : ((maxT == -1) ? c->unk2C : ((maxT == 0) ? c->unk2C : maxT));
+            c->unk8C = cnt;
+            c->unk94 = c->unk2C ? 0 : c->unk94;
+            bonus += (c->unk2C == 1 && (!c->unk9C || (c->unkA8 < 10 && c->unkA0 > 0))) ? 1 : 0;
+            if (c->unk2C == 1 && c->unkA8 < 10) {
+                if (c->unkA0 > 1) {
+                    fn_1_2130(0x1C, no, c->x * 0.03125f);
+                }
+                c->unkA0 -= (c->unkA0 > 0);
+                c->unkA8 = 10;
+            }
+        }
+        if (cnt >= 5) {
+            bonus -= (minT == 0) ? 4 : 0;
+        }
+        if (cnt >= 5 && maxT == 0) {
+            hi = -1;
+            omVibrate(player->playerNo, 5, 5, 0);
+            while (bonus > 0) {
+                player->unk40 += bonus;
+                bonus = 0;
+                if (player->unk40 > 10) {
+                    bonus = player->unk40 + bonus - 10;
+                    player->unk40 = 10;
+                }
+                player->unk44 = ((sys->num == 1) ? player->unk3C / 2 : 0) + 210;
+                hi = (hi == -1 || hi <= player->unk40 - 1) ? player->unk40 - 1 : hi;
+                if (sys->num == 1) {
+                    player->unk2C += player->unk40 * 10;
+                    player->unk2C = ((u32)player->unk2C > 999999) ? 999999 : player->unk2C;
+                    player->unk30 = ((u32)player->unk2C > (u32)player->unk30) ? player->unk2C : player->unk30;
+                    k = (player->unk1CC + 15) % 16;
+                    if (player->unk1C8 != player->unk1CC && player->score[k].type == 1) {
+                        player->score[k].type = 3;
+                        player->score[k].time = 0;
+                    }
+                    k = player->unk1CC;
+                    player->score[k].type = (player->unk40 != 10) ? 1 : 2;
+                    player->score[k].val = player->unk40 * 10;
+                    player->score[k].time = 0;
+                    player->score[k].x = sx / cnt;
+                    player->score[k].y = sz / cnt + ((player->score[k].type == 2) ? 4 : 0);
+                    player->score[k].scale = 1.0f;
+                    player->unk1CC++;
+                    player->unk1CC %= 16;
+                    player->unk1C8 += (player->unk1C8 == player->unk1CC) ? 1 : 0;
+                    player->unk1C8 %= 16;
+                }
+                if (player->unk40 == 10) {
+                    player->unk40 = 0;
+                    player->unk44 = 0;
+                }
+            }
+            fn_1_2130(hi + 3, no, (sx / cnt) * 0.03125f);
+        }
+        bonus = 0;
+    }
+    for (i = 0; i < 256; i++) {
+        e = &work->ent[i];
+        found = 0;
+        if (!e || !e->active || e->active != 3) {
+            continue;
+        }
+        for (j = 0; j < e->unk5C; j++) {
+            c = e->link[j];
+            if (c && c->active == 1 && c->unk2C == 1) {
+                found = 1;
+            }
+        }
+        if (found) {
+            e->unk2C = 0x5A;
+            if (e->unkA0 > 1) {
+                fn_1_2130(0x1C, no, e->x * 0.03125f);
+            }
+            e->unkA0 -= (e->unkA0 > 0);
+            e->unkA8 = 10;
+        }
+    }
+    dAng = work->unkB230;
+    work->unkB234 += work->unkB230;
+    work->unkB234 += (work->unkB234 < -180.0f) ? 360 : ((work->unkB234 >= 180.0f) ? -360 : 0);
+    work->unkB230 = 0.0f;
+    work->rotCos = fn_1_12390(3.141592653589793 * work->unkB234 / 180.0);
+    work->rotSin = fn_1_12364(3.141592653589793 * work->unkB234 / 180.0);
+    sinD = fn_1_12390(3.141592653589793 * -dAng / 180.0);
+    cosD = fn_1_12364(3.141592653589793 * -dAng / 180.0);
+    for (i = 0; i < 256; i++) {
+        e = &work->ent[i];
+        if (!e || !e->active) {
+            continue;
+        }
+        if (e->unk2C && !e->unk9C && !e->unkA0) {
+            e->unk9C = 1;
+            if (e->active == 1 || e->active == 3) {
+                player->unk28++;
+            }
+        }
+        if (!e->unk30) {
+            px = e->x;
+            pz = e->z;
+            e->x = cosD * px - sinD * pz;
+            e->z = sinD * px + cosD * pz;
+        } else {
+            e->unk90 += dAng;
+        }
+        e->a = work->rotSin * e->x - work->rotCos * e->z;
+        e->b = work->rotCos * e->x + work->rotSin * e->z;
+    }
+    limSq = work->unkB20C * work->unkB20C;
+    prevB210 = work->unkB210;
+    work->unkB210 = 0;
+    for (i = 0; i < 256; i++) {
+        e = &work->ent[i];
+        prev31 = e->unk31;
+        if (!e || !e->active) {
+            continue;
+        }
+        if (!e->unk94 && !e->unk9F && !e->unk2C && e->x * e->x + e->z * e->z > (limSq - e->unk18 * e->unk18) - 2.0f * (work->unkB20C * e->unk18)) {
+            if (e->unk31 || e->unk32 > 5) {
+                work->unkB210++;
+                e->unk31 += (e->unk31 < 255) ? 1 : 0;
+            }
+            e->unk32 = 0;
+        } else {
+            e->unk31 = 0;
+            e->unk32 += (e->unk32 < (u8)255);
+        }
+    }
+    work->unkB210 = (work->unkB210 > 10) ? 10 : work->unkB210;
+    work->unkB214 = (prevB210 != work->unkB210) ? 0 : work->unkB214 + 1;
+    work->unkB218 = (prevB210 < work->unkB210) ? 0 : work->unkB218 + 1;
+    if (work->unkB210 > 0 && work->unkB218 == 1) {
+        fn_1_2130(work->unkB210 + 12, no, 0.0f);
+        if (work->unkB210 > 5) {
+            omVibrate(player->playerNo, 6, 2, 1);
+        }
+    }
+    player->unk44 -= (player->unk44 > 0) ? 1 : 0;
+    if (sys->num == 1 && player->unk40 && !player->unk44 && player->score[(player->unk1CC + 15) % 16].type == 1) {
+        player->score[(player->unk1CC + 15) % 16].type = 0;
+    }
+    player->unk40 = (player->unk44 == 0) ? 0 : player->unk40;
+    if (sys->num == 1) {
+        for (k = player->unk1C8; k != player->unk1CC; k = (k + 1) % 16) {
+            sc = &player->score[k];
+            if (sc->type) {
+                sc->time++;
+                sc->y += (sc->type == 2) ? 0.1f : 0.05f;
+                sc->scale = (sc->type == 1) ? (float)((sc->time < player->unk3C / 2 + 150) ? 1 : sc->time % 2)
+                                            : ((sc->type == 2) ? 2.0f * (1.0f - sc->time / 120.0f) : ((sc->type == 3) ? 0.6f * (1.0f - sc->time / 6.0f) : 0.0f));
+                sc->scale = (sc->scale < 0.0f) ? 0.0f : ((sc->scale > 1.0f) ? 1.0f : sc->scale);
+                if ((sc->type == 1 && sc->time >= player->unk3C / 2 + 218) || (sc->type == 2 && sc->time >= 120) || (sc->type == 3 && sc->time >= 6)) {
+                    sc->type = 0;
+                }
+            }
+            if (sc->type == 0 && k == player->unk1C8 && player->unk1C8 != player->unk1CC) {
+                player->unk1C8++;
+                player->unk1C8 %= 16;
+            }
+        }
+    }
+    if (sys->num == 2) {
+        for (k = player->histHead; k != player->histTail; k = (k + 1) % 32) {
+            hist = &player->hist[k];
+            if (hist->type) {
+                if (hist->time >= 30) {
+                    other = &lbl_1_bss_99BC[1 - no];
+                    otherPlayer = &lbl_1_bss_7FE4[1 - no];
+                    if (other->head != other->tail) {
+                        for (j = 0, q = other->head; j < 4; j++) {
+                            if ((q + 1) % 32 == other->tail) {
+                                break;
+                            }
+                            q++;
+                            q %= 32;
+                        }
+                        m = (other->tail + 30) % 32;
+                        while (1) {
+                            memcpy(&other->queue[(m + 1) % 32], &other->queue[m], sizeof(M776_QUEUE));
+                            if (m == q) {
+                                break;
+                            }
+                            m--;
+                            m += (m < 0) ? 32 : 0;
+                        }
+                        qe = &other->queue[q];
+                        qe->r = hist->scale;
+                        qe->active = hist->type;
+                        qe->unk8 = hist->val;
+                        qe->unkC = hist->count;
+                    }
+                    hist->type = 0;
+                } else {
+                    hist->time++;
+                }
+            }
+            if (hist->type == 0 && k == player->histHead && player->histHead != player->histTail) {
+                player->histHead++;
+                player->histHead %= 32;
+            }
+        }
+    }
+    work->unkB258 = work->unkB24C * (1.0f - work->unkB254) + work->unkB250 * work->unkB254;
+    work->unkB254 += 0.5f / (work->unkB250 - work->unkB24C);
+    work->unkB254 = (work->unkB254 > 1.0f) ? 1.0f : work->unkB254;
+    work->unkB258 = (work->unkB24C * (1.0f - work->unkB254) + work->unkB250 * work->unkB254) - work->unkB258;
+    player->unk38 -= ((u32)player->unk38 >= 10) ? 10 : 0;
+    if (sys->num == 1 && player->unk3C >= 85 && player->unk3C < 90) {
+        for (i = 0; i < 3; i++) {
+            r = ev[i].f10;
+            pos = ev[i].f4 + ((ev[i].f4 >= 0.0f) ? work->unkB208 + r : work->unkB20C - r);
+            fn_1_11424(no, 2.0 * (3.141592653589793 * pos) / (2.0f * r) + ev[i].i8, ev[i].iC, r, pos, 11.25f * i);
+        }
+    }
+    if (sys->num == 1 && ((player->unk3C >= 80 && player->unk3C < 85) || (player->unk3C >= 95 && player->unk3C < 100)) && sys->mode == 2
+        && sys->time % (((player->unk3C < 95) ? 2 : 5) * 60) == 45) {
+        for (i = 0; i < 256; i++) {
+            e = &work->ent[i];
+            if (e->active) {
+                continue;
+            }
+            ang = (player->unk3C < 95) ? 30.0f + rand8() * 300 / 255.0f : 30.0f + rand8() * 300 / 255.0f;
+            memset(e, 0, sizeof(M776_ENT));
+            e->no = i;
+            e->a = (work->baseB - 2.0f) * -fn_1_12390(3.141592653589793 * ang / 180.0);
+            e->b = (work->baseB - 2.0f) * fn_1_12364(3.141592653589793 * ang / 180.0);
+            e->x = work->rotSin * e->a + work->rotCos * e->b;
+            e->z = -work->rotCos * e->a + work->rotSin * e->b;
+            e->unk14 = -work->unkB224 * 0.5f;
+            e->active = 1;
+            if (player->unk3C < 95) {
+                fn_1_AC44(no, &e->active, &e->unk18, &e->unk20);
+                e->unk18 = 1.6f;
+                e->unk20 = rand8() * work->unkB248 / 256 + 1;
+                e->unkA4 = e->unkA0 = 0;
+            } else {
+                e->unk18 = 2.1f;
+                e->unk20 = (rand8() % 2) ? 8 : 7;
+                e->unkA4 = e->unkA0 = 2;
+            }
+            e->unk24 = 0;
+            e->unk28 = 0;
+            e->unk2C = 0;
+            e->unk30 = 0;
+            e->unk5C = 0;
+            e->unk88 = 0;
+            e->unk90 = 0.0f;
+            e->unk94 = 0;
+            e->unk98 = 32;
+            e->unkAC = 0.0f;
+            e->unk32 = 255;
+            e->unk9E = 1;
+            e->unk33 = 0;
+            e->unk9F = 1;
+            fn_1_2130(1, no, 0.0f);
+            break;
+        }
+    }
+    if (sys->num == 2 && no == 1) {
+        sum = lbl_1_bss_99BC[0].unkB210 + lbl_1_bss_99BC[1].unkB210;
+        sys->unk1C = sys->unk18;
+        sys->unk18 = sys->unk18 + ((lbl_1_bss_7FE4[0].unk28 + lbl_1_bss_7FE4[1].unk28) * ((sum >= 20) ? 40 : 60 - sum)) / 60.0f;
+        lbl_1_bss_7FE4[0].unk28 = lbl_1_bss_7FE4[1].unk28 = 0;
+        if (no == 1) {
+            prevLv = sys->unk1C / 15.0f;
+            lv = sys->unk18 / 15.0f;
+            if (prevLv != lv) {
+                for (j = 0; j < 2; j++) {
+                    other = &lbl_1_bss_99BC[j];
+                    otherPlayer = &lbl_1_bss_7FE4[j];
+                    switch (lv) {
+                        case 4:
+                            other->unkB248 = 4;
+                            break;
+                    }
+                    other->unkB244 = (lv < 10) ? 80.0f - lv * 25 / 10.0f
+                                               : ((lv < 20) ? 55.0f - (lv - 10) * 15 / 10.0f
+                                                            : ((lv < 30) ? 40.0f - (lv - 20) * 15 / 10.0f : ((lv < 40) ? 35.0f - (lv - 30) * 10 / 10.0f : 25.0f)));
+                    if (other->tail == other->head) {
+                        continue;
+                    }
+                    if ((lv <= 6 && lv % 1 == 0) || (lv <= 12 && lv % 2 == 0) || (lv > 12 && lv % 3 == 0)) {
+                        qe = &other->queue[(other->tail + 31) % 32];
+                        qe->r = 2.1f + ((lv == 4) ? 1.0f : lv / 24.0f);
+                        qe->active = 3;
+                        qe->unk8 = 0;
+                        qe->unkC = 1;
+                    }
+                }
+            }
+        }
+    }
+    work->unkB2F8 += 3.0f * ((work->unkB210 >= 10) ? 1.0f + ((work->unkB214 < 60) ? 1.0f : ((work->unkB214 > 120) ? 0.5f : 0.5f + 0.5f * (1.0f - (work->unkB214 / 60.0f - 1.0f)))) : 1.0f);
+    work->unkB2F8 -= (work->unkB2F8 >= 360.0f) ? 360 : 0;
 }
 
 // Copies of fn_1_12364 and fn_1_12390 that fn_1_11424 has inlined.
