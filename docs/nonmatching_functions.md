@@ -88,6 +88,30 @@ runs). Note anything about behaviour that should be tested in game.
 | m776Dll | main | fn_1_FC6C | 0x10A0 | 95.69 | Three 0x2D0-byte rodata tables kept as extern const, not transcribed |
 | m780Dll | sub | fn_1_7274 | 0x69C | 99.01 |  |
 | m785Dll | main | fn_1_156C | 0x268C | 96.77 | Main game loop. Only register numbering differs from the target, so behaviour should be identical |
+| m786dll | main | fn_1_1038C | 0x550 | 99.65 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_317C | 0x2B4 | 98.72 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_3430 | 0x278 | 99.89 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_36A8 | 0x4B0 | 99.12 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_4A80 | 0x428 | 98.06 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_57E4 | 0x470 | 99.88 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_594 | 0x378 | 97.67 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_5D2C | 0x1F4 | 99.92 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_6690 | 0x11F4 | 90.87 |  Needs an in-game test. Same calls; one switch case placed in a different order |
+| m786dll | main | fn_1_886C | 0x35C | 95.17 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_8BC8 | 0x394 | 99.93 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_9840 | 0x200 | 99.69 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_A33C | 0x5B4 | 99.87 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_A8F0 | 0x584 | 99.89 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_B20 | 0x328 | 99.87 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_B5B0 | 0x214 | 91.20 |  Needs an in-game test. Same calls, register use differs |
+| m786dll | main | fn_1_B9A0 | 0x360 | 95.38 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_BD00 | 0x530 | 99.61 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_C230 | 0x364 | 98.16 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_CA08 | 0x314 | 96.30 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_D13C | 0x11A8 | 90.51 |  Needs an in-game test. Same calls and constants; meter helper written as a static inline |
+| m786dll | main | fn_1_E33C | 0x414 | 97.32 |  logicchk clean (registers or order only) |
+| m786dll | main | fn_1_E48 | 0x1E4 | 75.01 |  Needs an in-game test. Same calls and constants; camera vectors copied differently |
+| m786dll | main | fn_1_E7C8 | 0x151C | 95.28 |  logicchk clean (registers or order only) |
 | m790dll | main | fn_1_2248 | 0x74 | 85.72 | Needs an in-game test. Stack frame and one float register only; logicchk clean |
 | m790dll | main | fn_1_2380 | 0x41C | 96.01 | Index form for map->mdl[i + 3]; logicchk clean |
 | m790dll | main | fn_1_264 | 0x148 | 96.10 | Load order only |

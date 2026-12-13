@@ -931,6 +931,21 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   A signed int-to-float constant (4503601774854144.0) in logicchk means `(s32)frandmod(...)`.
 - In MP7 RELs the collision frame clear is `fn_800821B0()`, not ColDirtyClear.
 
+### Tricks found on m786 (Dec 2026)
+
+- `tools/asmline.py <Rel> <unit> [fn...]` prints the target one basic block per line with
+  int-to-float and rodata floats folded to `#value`. Dump the whole unit once to /tmp and
+  read it by line numbers; that is the m790 "from scratch" dump as a tool.
+- A target that inlines many small helpers (m786: about 20): put `extra_cflags=["-inline
+  auto"]` on the file in configure.py and write plain calls. One helper the target inlines
+  but never emits gets a `static inline` (forder.py stops on it: move a function by hand).
+- MGSEQ hooks are `void fn(s16 mode, s16 time)`; even the init hook takes both.
+- `GwSystem` byte 0x16 has no field: `((u8 *)GwSystem.boardWork)[2]` (a header macro).
+- Compile errors show one at a time; loop on `ninja <obj> | grep "^#"` and fix fast. A
+  130-function file went from first build to 106/130 in about 25 fixes.
+- A matching sibling file (com.c) built on an old partial struct: rename its fields to the
+  full struct by sed and re-run fchk on it; it must stay at its count.
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
@@ -1036,17 +1051,13 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 - m769Dll, m770Dll, m771Dll, m706Dll: done (whole). Their headers name the shared player structs.
 
-- m790dll: all-C (84 functions, main NonMatching, 67 match). Next: m786, then m759.
+- m790dll: all-C (84 functions, main NonMatching, 67 match).
+
+- m786dll: all-C (main 106/130 match, com 30/30). Next: m759 (needs a configure.py entry).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
   ACC/2240/41EC/BE94 83-88% with calls, constants and symbols matching (need an in-game test);
   FC6C keeps its three 0x2D0-byte rodata tables as extern const.
-
-- m786dll: main (0xA0-0x128F4, 130 functions, one rodata pool with no clean cut), com
-  (Matching 30/30: m729 com.c port plus object-avoid AI), runtime. main twins: fn_1_7884/
-  79A0/7CD8 = m743 main 402C/4148/4490; 10E2C-12358 = m743 main 8210-94C8 and m744 spline.c.
-  Repeated constants in main rodata (180 at 0xCC and 0x188, 0.5 at 0x144 and 0x618) hint at
-  more files whose pools interleave; not resolved.
 
 - m763dll: done apart from d 6E00, event FB8C and j 11CC4 (register or volatile swaps only);
   not worth a session.
