@@ -108,6 +108,24 @@ M742_CAMPARAM lbl_1_data_6C = { -1, 0, 1, 0, 20.0f, 10000.0f, { 0xC0, 0xC0, 0xC0
 M742_STAGEPARAM lbl_1_data_A0 = { 0, -1, { 0x30, 0x50, 0x68, 0x73, 0x7F }, { 3800.0f, 2300.0f, 1600.0f } };
 MGSEQ_PARAM lbl_1_data_E8 = { 0, 1, fn_1_370, fn_1_3AC, fn_1_570, fn_1_630, fn_1_85C, fn_1_928, fn_1_BF0, fn_1_CC8, (MGSEQ_FUNC)fn_1_D00 };
 
+OMOBJ *lbl_1_bss_FC0;
+OMOBJ *lbl_1_bss_FB8[2];
+OMOBJMAN *lbl_1_bss_FB4;
+OMOBJ *lbl_1_bss_FB0;
+OMOBJ *lbl_1_bss_FA8[2];
+OMOBJ *lbl_1_bss_DA8[128];
+M742_SUBCOL lbl_1_bss_668[8];
+OMOBJ *lbl_1_bss_664;
+OMOBJ *lbl_1_bss_654[4];
+M742_PLAYER *lbl_1_bss_644[4];
+s32 lbl_1_bss_640;
+OMOBJ *lbl_1_bss_638[2];
+OMOBJ *lbl_1_bss_634;
+OMOBJ *lbl_1_bss_630;
+OMOBJ *lbl_1_bss_62C;
+OMOBJ *lbl_1_bss_628;
+s32 lbl_1_bss_4E8[80];
+s32 lbl_1_bss_3A8[80];
 OMOBJMAN *lbl_1_bss_3A4;
 MGTIMER *lbl_1_bss_3A0;
 MGTIMER *lbl_1_bss_39C;
