@@ -84,7 +84,8 @@ struct M766_PLAYER_s {
     s16 motNoNext; // 0x44
     s16 motNo; // 0x46
     s32 motLoop; // 0x48
-    u8 unk4C[0x10];
+    float velY; // 0x4C
+    u8 unk50[0xC];
     s32 unk5C; // 0x5C
     HuVecF *unk60; // 0x60
     float *unk64; // 0x64
@@ -395,6 +396,10 @@ void fn_1_D1A8(M766_PAD *pad, M766_PLAYER *player);
 void fn_1_D29C(void *pad);
 void fn_1_7644(M766_PLAYER *player, s32 no, M766_WORK *work);
 void fn_1_79E4(M766_PLAYER *player);
+s32 fn_1_8FE4(M766_PLAYER *player);
+s32 fn_1_9374(M766_PLAYER *player);
+s32 fn_1_9E78(M766_PLAYER *player, HuVecF *dir, float rate);
+float fn_1_1750(float a, float b, float t);
 void fn_1_9AE0(M766_PLAYER *player, s32 spawn, s16 motNo);
 void fn_1_9C1C(HuVecF *pos, s16 cameraBit, HuVecF *out);
 void fn_1_A164(s16 mdlId, float alpha);
