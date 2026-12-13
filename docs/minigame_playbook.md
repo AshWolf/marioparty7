@@ -391,6 +391,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   helpers from `HuVecF *` to by-value (plus an unused trailing int) kept them at 100% and
   took the caller from 48% to 99%. A helper the target inlines but yours calls: call a
   `static inline` copy of it. A lone `li rX,0; stw rX,slot` is `unused = ret = 0;`.
+- Non-matching all-C pass on a big function: write the asm's repeated blocks out (no small
+  `for (j<3)` loops over +0/+1/+2 model indices); unrolling alone took m734 fn_1_31E8 66→75%.
 - `stfs/lfs` through a stack slot with no named local is `sqrtf` from math.h; if the static
   `_half/_three` doubles would add .rodata, copy m746's local `static inline` sqrtf under a
   new name (math.h's `extern inline` clashes) (m734 fn_1_824C).

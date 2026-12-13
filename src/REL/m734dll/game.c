@@ -72,10 +72,6 @@ extern s32 lbl_1_bss_14;
 extern s32 lbl_1_bss_10;
 extern MGTIMER *lbl_1_bss_C;
 extern MGTIMER *lbl_1_bss_8;
-extern s16 lbl_1_data_928[4];
-extern char lbl_1_data_944[];
-extern char lbl_1_data_956[];
-extern unsigned int lbl_1_data_930[];
 
 void *fn_1_A0(s32 prio, u32 size, OMOBJ_FUNC func);
 void fn_1_140(OMOBJ *obj, OMOBJ_FUNC func);
@@ -109,29 +105,150 @@ void fn_1_910C(OMOBJ *obj);
 void fn_1_93A0(OMOBJ *obj);
 void fn_1_9C5C(OMOBJ *obj);
 
-extern s32 lbl_1_data_C4;
-extern HuVecF lbl_1_data_700;
-extern HuVecF lbl_1_data_70C;
-extern float lbl_1_data_718[2];
 typedef struct M734_BLOCK_s {
     s16 col; // 0x00
     s16 lane; // 0x02
     float unk4; // 0x04
     float unk8; // 0x08
-    u8 unkC[4];
+    s16 unkC; // 0x0C
+    s16 unkE; // 0x0E
 } M734_BLOCK; // size 0x10
 
 extern s32 lbl_1_bss_328[2];
 extern float lbl_1_bss_40[31][6];
-extern s16 lbl_1_data_30[4];
-extern float lbl_1_data_38[4][3];
-extern float lbl_1_data_68[23];
-extern s32 lbl_1_data_C8[2];
-extern M734_BLOCK lbl_1_data_D0[];
-extern s16 lbl_1_data_6D0;
-extern float lbl_1_data_720;
-extern float lbl_1_data_724[];
-extern char lbl_1_data_968[];
+
+s16 lbl_1_data_30[4] = { 20, 15, 10, 5 };
+float lbl_1_data_38[4][3] = {
+    { 0.65f, 0.85f, 0.95f },
+    { 0.75f, 0.9f, 1.0f },
+    { 0.8f, 0.95f, 1.0f },
+    { 0.88f, 0.96f, 1.0f }
+};
+float lbl_1_data_68[23] = { 1.0f, 0.8f, 0.6f, 0.4f, 0.2f, 0.1f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.2f, 0.15f, 0.1f, 0.05f, 0.8f, 0.85f, 0.9f, 0.95f };
+s32 lbl_1_data_C4 = 0x4650;
+s32 lbl_1_data_C8[2] = { 0, 0 };
+M734_BLOCK lbl_1_data_D0[] = {
+    { -3, -5, 0.0f, 0.0f, 0, 0 },
+    { 3, -5, 0.0f, 0.0f, 1, 0 },
+    { -5, -4, 0.0f, 0.0f, 0, 0 },
+    { 5, -4, 0.0f, 0.0f, 1, 0 },
+    { -6, -3, 0.0f, 0.0f, 0, 0 },
+    { 0, -3, 0.0f, 0.0f, 1, 0 },
+    { 6, -3, 0.0f, 0.0f, 2, 0 },
+    { -5, -2, 0.0f, 0.0f, 0, 0 },
+    { 5, -2, 0.0f, 0.0f, 1, 0 },
+    { -5, -1, 0.0f, 0.0f, 0, 0 },
+    { -3, -1, 0.0f, 0.0f, 1, 0 },
+    { 3, -1, 0.0f, 0.0f, 2, 0 },
+    { 5, -1, 0.0f, 0.0f, 3, 0 },
+    { -6, 0, 0.0f, 0.0f, 0, 0 },
+    { 6, 0, 0.0f, 0.0f, 1, 0 },
+    { -3, 1, 0.0f, 0.0f, 0, 0 },
+    { 3, 1, 0.0f, 0.0f, 1, 0 },
+    { -5, 2, 0.0f, 0.0f, 0, 0 },
+    { 5, 2, 0.0f, 0.0f, 1, 0 },
+    { 0, 3, 0.0f, 0.0f, 0, 0 },
+    { -4, 4, 0.0f, 0.0f, 0, 0 },
+    { 4, 4, 0.0f, 0.0f, 1, 0 },
+    { -5, 5, 0.0f, 0.0f, 0, 0 },
+    { 0, 5, 0.0f, 0.0f, 1, 0 },
+    { 5, 5, 0.0f, 0.0f, 2, 0 },
+    { -5, 6, 0.0f, 0.0f, 0, 0 },
+    { -3, 6, 0.0f, 0.0f, 1, 0 },
+    { 3, 6, 0.0f, 0.0f, 2, 0 },
+    { 5, 6, 0.0f, 0.0f, 3, 0 },
+    { -2, 7, 0.0f, 0.0f, 0, 0 },
+    { 0, 7, 0.0f, 0.0f, 1, 0 },
+    { 2, 7, 0.0f, 0.0f, 2, 0 },
+    { -6, 8, 0.0f, 0.0f, 0, 0 },
+    { 6, 8, 0.0f, 0.0f, 1, 0 },
+    { -5, 9, 0.0f, 0.0f, 0, 0 },
+    { 0, 9, 0.0f, 0.0f, 1, 0 },
+    { 5, 9, 0.0f, 0.0f, 2, 0 },
+    { -6, 10, 0.0f, 0.0f, 0, 0 },
+    { -4, 10, 0.0f, 0.0f, 1, 0 },
+    { -2, 10, 0.0f, 0.0f, 2, 0 },
+    { 0, 10, 0.0f, 0.0f, 3, 0 },
+    { 0, 11, 0.0f, 0.0f, 0, 0 },
+    { 2, 11, 0.0f, 0.0f, 1, 0 },
+    { 4, 11, 0.0f, 0.0f, 2, 0 },
+    { 6, 11, 0.0f, 0.0f, 3, 0 },
+    { -6, 12, 0.0f, 0.0f, 0, 0 },
+    { -4, 12, 0.0f, 0.0f, 1, 0 },
+    { -2, 12, 0.0f, 0.0f, 2, 0 },
+    { 0, 12, 0.0f, 0.0f, 3, 0 },
+    { 0, 13, 0.0f, 0.0f, 0, 0 },
+    { 2, 13, 0.0f, 0.0f, 1, 0 },
+    { 4, 13, 0.0f, 0.0f, 2, 0 },
+    { 6, 13, 0.0f, 0.0f, 3, 0 },
+    { -5, 14, 0.0f, 0.0f, 0, 0 },
+    { -2, 14, 0.0f, 0.0f, 1, 0 },
+    { 2, 14, 0.0f, 0.0f, 2, 0 },
+    { 5, 14, 0.0f, 0.0f, 3, 0 },
+    { -3, 15, 0.0f, 0.0f, 0, 0 },
+    { 0, 15, 0.0f, 0.0f, 1, 0 },
+    { 3, 15, 0.0f, 0.0f, 2, 0 },
+    { -6, 16, 0.0f, 0.0f, 0, 0 },
+    { -3, 16, 0.0f, 0.0f, 1, 0 },
+    { 3, 16, 0.0f, 0.0f, 2, 0 },
+    { 6, 16, 0.0f, 0.0f, 3, 0 },
+    { -6, 17, 0.0f, 0.0f, 0, 0 },
+    { -4, 17, 0.0f, 0.0f, 1, 0 },
+    { -1, 17, 0.0f, 0.0f, 2, 0 },
+    { 2, 17, 0.0f, 0.0f, 3, 0 },
+    { -6, 18, 0.0f, 0.0f, 0, 0 },
+    { -3, 18, 0.0f, 0.0f, 1, 0 },
+    { 3, 18, 0.0f, 0.0f, 2, 0 },
+    { 6, 18, 0.0f, 0.0f, 3, 0 },
+    { -6, 19, 0.0f, 0.0f, 0, 0 },
+    { -4, 19, 0.0f, 0.0f, 1, 0 },
+    { -1, 19, 0.0f, 0.0f, 2, 0 },
+    { 2, 19, 0.0f, 0.0f, 3, 0 },
+    { -5, 20, 0.0f, 0.0f, 0, 0 },
+    { -1, 20, 0.0f, 0.0f, 1, 0 },
+    { 6, 20, 0.0f, 0.0f, 2, 0 },
+    { -3, 21, 0.0f, 0.0f, 0, 0 },
+    { 1, 21, 0.0f, 0.0f, 1, 0 },
+    { 4, 21, 0.0f, 0.0f, 2, 0 },
+    { -4, 22, 0.0f, 0.0f, 0, 0 },
+    { -2, 22, 0.0f, 0.0f, 1, 0 },
+    { 2, 22, 0.0f, 0.0f, 2, 0 },
+    { 4, 22, 0.0f, 0.0f, 3, 0 },
+    { -6, 23, 0.0f, 0.0f, 0, 0 },
+    { 0, 23, 0.0f, 0.0f, 1, 0 },
+    { 5, 23, 0.0f, 0.0f, 2, 0 },
+    { -6, 24, 0.0f, 0.0f, 0, 0 },
+    { -3, 24, 0.0f, 0.0f, 1, 0 },
+    { 1, 24, 0.0f, 0.0f, 2, 0 },
+    { 4, 24, 0.0f, 0.0f, 3, 0 },
+    { -5, 25, 0.0f, 0.0f, 0, 0 },
+    { 0, 25, 0.0f, 0.0f, 1, 0 },
+    { 5, 25, 0.0f, 0.0f, 2, 0 }
+};
+s16 lbl_1_data_6D0 = 96;
+s32 lbl_1_data_6D4[11] = { 0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5 };
+HuVecF lbl_1_data_700 = { 0.0f, 100.0f, 1500.0f };
+HuVecF lbl_1_data_70C = { 0.0f, 1.0f, 0.0f };
+float lbl_1_data_718[2] = { 100.0f, 100.0f };
+float lbl_1_data_720 = 1.0f;
+float lbl_1_data_724[129] = {
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 5.0f, 10.0f, 15.0f, 15.0f, 15.0f, 15.0f, 15.0f, 15.0f,
+    10.0f, 5.0f, 0.0f, 0.0f, -5.0f, -10.0f, -15.0f, -15.0f, -15.0f, -15.0f, -15.0f, -15.0f,
+    -10.0f, -5.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 10.0f, 1500.0f,
+    -170.0f, 10.0f, 1500.0f, 0.0f, 10.0f, 1500.0f, 170.0f, 10.0f, 1500.0f
+};
+s16 lbl_1_data_928[4] = { 1, 0, 3, 2 };
+unsigned int lbl_1_data_930[5] = { 0xAA001F, 0xAA005A, 0xAA005B, 0xAA001F, 0 };
+char lbl_1_data_944[] = "mg734-null-ride01";
+char lbl_1_data_956[] = "mg734-null-ride02";
+char lbl_1_data_968[] = "null-ride01";
 
 void fn_1_4A4(OMOBJ *obj)
 {
@@ -780,6 +897,300 @@ void fn_1_2114(OMOBJ *obj)
     }
     work->time = 0;
     fn_1_140(obj, fn_1_53DC);
+}
+
+void fn_1_31E8(M734_STAGE *work, s32 no)
+{
+    HuVecF pos;
+    float x;
+    float z;
+    float xOfs;
+    float t;
+    float f24;
+    float f25;
+    float f26;
+    float y;
+    s32 zIdx;
+    s32 a, b, c, d, e, f, g;
+    s32 n0, n1, n2;
+    s32 i, j, kk, row;
+    s32 k;
+    s32 base;
+    s32 baseRow;
+    s32 r22, r24, r26, r30;
+    s32 col;
+    s32 c21;
+    s32 nk, rng, rowOfs;
+    s16 mdl;
+
+    Hu3DModelPosGet(lbl_1_bss_34[no]->mdlId, &pos);
+    Hu3DModelPosSet(work->obj->mdlId[no == 0 ? 14 : 463], pos.x, 0.0f, 300.0f + pos.z);
+    if (no == 0) {
+        a = 15;
+        b = 27;
+        c = 39;
+        d = 51;
+        e = 363;
+        f = 367;
+        g = 403;
+    } else {
+        a = 21;
+        b = 33;
+        c = 45;
+        d = 57;
+        e = 365;
+        f = 415;
+        g = 451;
+    }
+    if (-208000.0f > pos.z) {
+        zIdx = (s32)((208000.0f + pos.z) / 40000.0f) - 1;
+    } else {
+        zIdx = (s32)((208000.0f + pos.z) / 40000.0f);
+    }
+    if (pos.x >= 0.0f) {
+        xOfs = 16000.0f * (s32)((8000.0f + pos.x) / 16000.0f);
+    } else {
+        xOfs = 16000.0f * (s32)((pos.x - 8000.0f) / 16000.0f);
+    }
+    n1 = n0 = n2 = 0;
+    if (lbl_1_bss_18 != -1 && (MgSeqModeGet() > 7 || (MgSeqModeGet() == 7 && MgSeqFrameNoGet() >= 60))) {
+        for (i = 0; i < 6; i++) {
+            Hu3DModelAttrSet(work->obj->mdlId[a + i], HU3D_ATTR_DISPOFF);
+        }
+    } else {
+        for (i = -1; i <= 1; i++) {
+            z = -208000.0f + 40000.0f * zIdx;
+            if (zIdx >= 1) {
+                Hu3DModelPosSet(work->obj->mdlId[a + n0++], xOfs + 16000.0f * i, 0.0f, z);
+            }
+            z = -208000.0f + 40000.0f * (zIdx + 1);
+            if (zIdx >= 0) {
+                Hu3DModelPosSet(work->obj->mdlId[a + n0++], xOfs + 16000.0f * i, 0.0f, z);
+            }
+            if (zIdx < 1) {
+                Hu3DModelAttrReset(work->obj->mdlId[b + n1], HU3D_ATTR_DISPOFF);
+                Hu3DModelPosSet(work->obj->mdlId[b + n1++], xOfs + 16000.0f * i, 0.0f, -208000.0f);
+            }
+            if (-196000.0f > pos.z) {
+                z = -208000.0f;
+                Hu3DModelAttrReset(work->obj->mdlId[c + n2], HU3D_ATTR_DISPOFF);
+                Hu3DModelPosSet(work->obj->mdlId[c + n2], xOfs + 16000.0f * i, 0.0f, z);
+                Hu3DModelAttrReset(work->obj->mdlId[d + n2], HU3D_ATTR_DISPOFF);
+                Hu3DModelPosSet(work->obj->mdlId[d + n2++], xOfs + 16000.0f * i, 0.0f, z);
+                z = -248000.0f;
+                Hu3DModelAttrReset(work->obj->mdlId[c + n2], HU3D_ATTR_DISPOFF);
+                Hu3DModelPosSet(work->obj->mdlId[c + n2], xOfs + 16000.0f * i, 0.0f, z);
+                Hu3DModelAttrReset(work->obj->mdlId[d + n2], HU3D_ATTR_DISPOFF);
+                Hu3DModelPosSet(work->obj->mdlId[d + n2++], xOfs + 16000.0f * i, 0.0f, z);
+            }
+        }
+    }
+    Hu3DModelAttrSet(work->obj->mdlId[no + 464], HU3D_ATTR_DISPOFF);
+    if (lbl_1_bss_18 != -1 && (MgSeqModeGet() > 7 || (MgSeqModeGet() == 7 && MgSeqFrameNoGet() >= 60))) {
+        Hu3DModelPosSet(work->obj->mdlId[e], pos.x, 0.0f, pos.z);
+        Hu3DModelPosSet(work->obj->mdlId[e + 1], pos.x - 60000.0f, 0.0f, pos.z);
+    } else {
+        t = pos.x / 60000.0f;
+        if (t >= 0.0f) {
+            t = 60000.0f * (s32)t;
+        } else {
+            t = 60000.0f * ((s32)t - 1);
+        }
+        Hu3DModelPosSet(work->obj->mdlId[e], t, 0.0f, pos.z);
+        Hu3DModelPosSet(work->obj->mdlId[e + 1], 60000.0f + t, 0.0f, pos.z);
+    }
+    k = (s32)(pos.x / 250.0f);
+    if (k >= 0) {
+        xOfs = ((k + 7) / 14) * 14;
+    } else {
+        xOfs = ((k - 7) / 14) * 14;
+    }
+    base = no == 0 ? 63 : 213;
+    baseRow = (s32)((80000.0f + (-400.0f - pos.z)) / 8000.0f) - 9;
+    r26 = r24 = 0;
+    for (i = 0; i < 36; i++) {
+        Hu3DModelAttrSet(work->obj->mdlId[f + i], HU3D_ATTR_DISPOFF);
+    }
+    for (row = baseRow + 5; row < baseRow + 7; row++) {
+        if (row >= 31) {
+            break;
+        }
+        if (row == baseRow + 5) {
+            nk = 3;
+            rng = 12;
+            rowOfs = 0;
+        } else if (row == baseRow + 6) {
+            nk = 5;
+            rng = 24;
+            rowOfs = 1;
+        } else {
+            continue;
+        }
+        if (row >= 21) {
+            r22 = f + 24;
+        } else if (row >= 11) {
+            r22 = f + 12;
+        } else {
+            r22 = f;
+        }
+        for (j = 0; j < 1; j++) {
+            if (r24 >= 12) {
+                break;
+            }
+            f25 = xOfs + lbl_1_bss_40[row][j];
+            for (kk = 0; kk < nk; kk++) {
+                f26 = f25 + (float)(lbl_1_data_6D4[kk] * 14);
+                if (f26 > (float)(k - rng) && f26 < (float)(k + rng)) {
+                    x = 250.0f * f26;
+                    z = 8000.0f * -(float)(baseRow + rowOfs) + lbl_1_bss_40[row][j + 1];
+                    Hu3DModelPosSet(work->obj->mdlId[r22 + r24], x, 0.0f, z);
+                    Hu3DModelRotSet(work->obj->mdlId[r22 + r24], 0.0f, lbl_1_bss_40[row][j + 2], 0.0f);
+                    Hu3DModelAttrReset(work->obj->mdlId[r22 + r24], HU3D_ATTR_DISPOFF);
+                    r24++;
+                }
+                if (r24 >= 12) {
+                    break;
+                }
+            }
+        }
+        for (j = 0; j < 1; j++) {
+            if (r26 >= 12) {
+                break;
+            }
+            f25 = xOfs + lbl_1_bss_40[row][j + 3];
+            for (kk = 0; kk < nk; kk++) {
+                f26 = f25 + (float)(lbl_1_data_6D4[kk] * 14);
+                if (f26 > (float)(k - rng) && f26 < (float)(k + rng)) {
+                    x = 250.0f * f26;
+                    z = 8000.0f * -(float)(baseRow + rowOfs) + lbl_1_bss_40[row][j + 4];
+                    Hu3DModelPosSet(work->obj->mdlId[g + r26], x, 0.0f, z);
+                    Hu3DModelRotSet(work->obj->mdlId[g + r26], 0.0f, lbl_1_bss_40[row][j + 5], 0.0f);
+                    Hu3DModelAttrReset(work->obj->mdlId[g + r26], HU3D_ATTR_DISPOFF);
+                    r26++;
+                }
+                if (r26 >= 12) {
+                    break;
+                }
+            }
+        }
+    }
+    while (r26 < 12) {
+        Hu3DModelAttrSet(work->obj->mdlId[g + r26], HU3D_ATTR_DISPOFF);
+        r26++;
+    }
+    if (lbl_1_data_C8[no] > 0) {
+        lbl_1_data_C8[no]--;
+    } else {
+        Hu3DModelAttrSet(work->obj->mdlId[no + 464], HU3D_ATTR_DISPOFF);
+    }
+    r30 = 0;
+    r26 = 20;
+    f24 = (float)((s32)(799600.0f - pos.z) % 8000) / 8000.0f;
+    for (i = 0; i < lbl_1_data_6D0; i++) {
+        if (lbl_1_data_D0[i].lane < baseRow) {
+            continue;
+        }
+        if (lbl_1_data_D0[i].lane < baseRow + 1) {
+            col = (s32)(xOfs + (float)lbl_1_data_D0[i].col);
+            for (kk = 0; kk < 3; kk++) {
+                c21 = col + lbl_1_data_6D4[kk] * 14;
+                if (c21 > k - 12 && c21 < k + 12) {
+                    x = 250.0f * (float)c21;
+                    z = 8000.0f * -(float)lbl_1_data_D0[i].lane;
+                    y = lbl_1_data_D0[i].unk4;
+                    if (lbl_1_data_C8[no] > 0 && kk == 0 && i == lbl_1_bss_328[no]) {
+                        mdl = no + 464;
+                        Hu3DModelAttrSet(work->obj->mdlId[base + r30 * 3], HU3D_ATTR_DISPOFF);
+                    } else {
+                        mdl = base + r30 * 3;
+                    }
+                    Hu3DModelPosSet(work->obj->mdlId[mdl], x, y, z);
+                    Hu3DModelRotSet(work->obj->mdlId[mdl], 0.0f, lbl_1_data_D0[i].unk8, 0.0f);
+                    Hu3DModelAttrReset(work->obj->mdlId[mdl], HU3D_ATTR_DISPOFF);
+                    Hu3DModelTPLvlSet(work->obj->mdlId[mdl], 1.0f);
+                    Hu3DModelPosSet(work->obj->mdlId[base + r30 * 3 + 1], x, 0.0f, z);
+                    Hu3DModelRotSet(work->obj->mdlId[base + r30 * 3 + 1], 0.0f, lbl_1_data_D0[i].unk8, 0.0f);
+                    Hu3DModelAttrReset(work->obj->mdlId[base + r30 * 3 + 1], HU3D_ATTR_DISPOFF);
+                    Hu3DModelTPLvlSet(work->obj->mdlId[base + r30 * 3 + 1], 1.0f);
+                    Hu3DModelPosSet(work->obj->mdlId[base + r30 * 3 + 2], x, 0.0f, z);
+                    Hu3DModelRotSet(work->obj->mdlId[base + r30 * 3 + 2], 0.0f, lbl_1_data_D0[i].unk8, 0.0f);
+                    Hu3DModelAttrReset(work->obj->mdlId[base + r30 * 3 + 2], HU3D_ATTR_DISPOFF);
+                    Hu3DModelTPLvlSet(work->obj->mdlId[base + r30 * 3 + 2], 1.0f);
+                    r30++;
+                    if (r30 >= 50) {
+                        return;
+                    }
+                }
+            }
+        } else if (lbl_1_data_D0[i].lane < baseRow + 2) {
+            col = (s32)(xOfs + (float)lbl_1_data_D0[i].col);
+            for (kk = 0; kk < 5; kk++) {
+                c21 = col + lbl_1_data_6D4[kk] * 14;
+                if (c21 > k - 24 && c21 < k + 24) {
+                    x = 250.0f * (float)c21;
+                    z = 8000.0f * -(float)lbl_1_data_D0[i].lane;
+                    y = lbl_1_data_D0[i].unk4;
+                    Hu3DModelPosSet(work->obj->mdlId[base + r30 * 3], x, y, z);
+                    Hu3DModelRotSet(work->obj->mdlId[base + r30 * 3], 0.0f, lbl_1_data_D0[i].unk8, 0.0f);
+                    Hu3DModelAttrReset(work->obj->mdlId[base + r30 * 3], HU3D_ATTR_DISPOFF);
+                    Hu3DModelTPLvlSet(work->obj->mdlId[base + r30 * 3], 1.0f);
+                    Hu3DModelPosSet(work->obj->mdlId[base + r30 * 3 + 1], x, 0.0f, z);
+                    Hu3DModelRotSet(work->obj->mdlId[base + r30 * 3 + 1], 0.0f, lbl_1_data_D0[i].unk8, 0.0f);
+                    Hu3DModelAttrReset(work->obj->mdlId[base + r30 * 3 + 1], HU3D_ATTR_DISPOFF);
+                    Hu3DModelTPLvlSet(work->obj->mdlId[base + r30 * 3 + 1], 1.0f);
+                    Hu3DModelPosSet(work->obj->mdlId[base + r30 * 3 + 2], x, 0.0f, z);
+                    Hu3DModelRotSet(work->obj->mdlId[base + r30 * 3 + 2], 0.0f, lbl_1_data_D0[i].unk8, 0.0f);
+                    Hu3DModelAttrReset(work->obj->mdlId[base + r30 * 3 + 2], HU3D_ATTR_DISPOFF);
+                    Hu3DModelTPLvlSet(work->obj->mdlId[base + r30 * 3 + 2], 1.0f);
+                    r30++;
+                    if (r30 >= 50) {
+                        return;
+                    }
+                }
+            }
+        } else if (lbl_1_data_D0[i].lane == baseRow + 2) {
+            if (r30 >= r26) {
+                r26 = r30 + 1;
+            }
+            col = (s32)(xOfs + (float)lbl_1_data_D0[i].col);
+            for (kk = 0; kk < 7; kk++) {
+                c21 = col + lbl_1_data_6D4[kk] * 14;
+                if (c21 > k - 36 && c21 < k + 36) {
+                    x = 250.0f * (float)c21;
+                    z = 8000.0f * -(float)lbl_1_data_D0[i].lane;
+                    y = lbl_1_data_D0[i].unk4;
+                    Hu3DModelPosSet(work->obj->mdlId[base + r26 * 3], x, y, z);
+                    Hu3DModelRotSet(work->obj->mdlId[base + r26 * 3], 0.0f, lbl_1_data_D0[i].unk8, 0.0f);
+                    Hu3DModelAttrReset(work->obj->mdlId[base + r26 * 3], HU3D_ATTR_DISPOFF);
+                    Hu3DModelTPLvlSet(work->obj->mdlId[base + r26 * 3], f24);
+                    Hu3DModelPosSet(work->obj->mdlId[base + r26 * 3 + 1], x, 0.0f, z);
+                    Hu3DModelRotSet(work->obj->mdlId[base + r26 * 3 + 1], 0.0f, lbl_1_data_D0[i].unk8, 0.0f);
+                    Hu3DModelAttrReset(work->obj->mdlId[base + r26 * 3 + 1], HU3D_ATTR_DISPOFF);
+                    Hu3DModelTPLvlSet(work->obj->mdlId[base + r26 * 3 + 1], f24);
+                    Hu3DModelPosSet(work->obj->mdlId[base + r26 * 3 + 2], x, 0.0f, z);
+                    Hu3DModelRotSet(work->obj->mdlId[base + r26 * 3 + 2], 0.0f, lbl_1_data_D0[i].unk8, 0.0f);
+                    Hu3DModelAttrReset(work->obj->mdlId[base + r26 * 3 + 2], HU3D_ATTR_DISPOFF);
+                    Hu3DModelTPLvlSet(work->obj->mdlId[base + r26 * 3 + 2], f24);
+                    r26++;
+                    if (r26 >= 50) {
+                        return;
+                    }
+                }
+            }
+        }
+    }
+    while (r30 < 20) {
+        Hu3DModelAttrSet(work->obj->mdlId[base + r30 * 3], HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrSet(work->obj->mdlId[base + r30 * 3 + 1], HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrSet(work->obj->mdlId[base + r30 * 3 + 2], HU3D_ATTR_DISPOFF);
+        r30++;
+    }
+    while (r26 < 50) {
+        Hu3DModelAttrSet(work->obj->mdlId[base + r26 * 3], HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrSet(work->obj->mdlId[base + r26 * 3 + 1], HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrSet(work->obj->mdlId[base + r26 * 3 + 2], HU3D_ATTR_DISPOFF);
+        r26++;
+    }
 }
 
 void fn_1_53DC(OMOBJ *obj)
