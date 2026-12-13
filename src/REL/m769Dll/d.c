@@ -11,6 +11,13 @@ s32 fn_1_11F4(s32 no);
 s32 fn_1_1244(s32 no);
 s32 fn_1_1260(s32 no);
 s32 fn_1_1338(s32 camNo, HuVecF *pos, float sx, float sy, float sz);
+void fn_1_120C(s32 no);
+s32 fn_1_1770(void);
+/* c.c */
+void fn_1_8A3C(M769_PLAYER *player);
+void fn_1_9508(M769_PLAYER *player);
+void fn_1_953C(M769_PLAYER *player, s32 mdlId);
+void fn_1_8A58(M769_PLAYER *player, s32 motNo, float speed);
 /* f.c */
 void fn_1_DC48(s32 no, s32 value);
 void fn_1_DD1C(s32 no, float *x, float *y);
@@ -22,17 +29,44 @@ u32 fn_1_2B30(void);
 CAMLIB_CAM *fn_1_2B58(u32 camBit);
 s32 fn_1_569C(s32 dataNum);
 void fn_1_5D88(HuVecF *a, HuVecF *b, float t, HuVecF *out);
+s32 fn_1_4D48(s32 seNo, HuVecF *pos);
+s32 fn_1_5DE0(HuVecF *start, HuVecF *end, float grav, float vy, HuVecF *vel);
 /* d.c */
 void fn_1_A308(OMOBJ *obj);
 void fn_1_A6C0(OMOBJ *obj);
 void fn_1_A744(OMOBJ *obj);
 void fn_1_AB20(OMOBJ *obj);
+void fn_1_B3E0(OMOBJ *obj);
+void fn_1_BCA4(OMOBJ *obj);
+void fn_1_C0A0(OMOBJ *obj);
+void fn_1_C1C4(OMOBJ *obj);
+s32 fn_1_C298(M769_PLAYER *player);
+s32 fn_1_C52C(M769_PLAYER *player);
+s32 fn_1_C574(M769_PLAYER *player);
+void fn_1_C6D0(OMOBJ *obj);
+s32 fn_1_C994(s32 a, s32 b);
+void fn_1_CA80(OMOBJ *obj);
+/* e.c */
+void fn_1_CA84(OMOBJ *obj);
+void fn_1_CD78(OMOBJ *obj);
+s32 fn_1_C820(s32 a, HuVecF *pos);
+void fn_1_C928(s32 no, HuVecF *a, HuVecF *b);
 s32 fn_1_B1C0(M769_COL *col, M769_COL *other);
 
 extern OMOBJ *lbl_1_bss_924;
 extern HuVecF lbl_1_bss_3C8[13][4];
 extern s32 lbl_1_bss_638[13][4];
 extern HSF_OBJECT *lbl_1_bss_8DC[13];
+extern HuVecF lbl_1_bss_840[13];
+extern HuVecF lbl_1_bss_7A4[13];
+extern HuVecF lbl_1_bss_708[13];
+extern s32 lbl_1_bss_910;
+extern s32 lbl_1_bss_914;
+extern float lbl_1_bss_918;
+extern s32 lbl_1_bss_91C;
+extern s32 lbl_1_bss_920;
+extern OMOBJMAN *lbl_1_bss_B34;
+extern OMOBJ *lbl_1_bss_B30;
 
 typedef struct M769VisArea_s {
     s32 kind;
@@ -46,20 +80,20 @@ typedef struct M769VisArea_s {
 M769_VISAREA lbl_1_data_808[17] = {
     { 0, 0, 3750.0f, 2650.0f, -360.0f, -1550.0f },
     { 0, 1, 2830.0f, 1260.0f, 0.0f, -1520.0f },
-    { 0, 3, 1900.0f, 210.0f, -260.0f, -1600.0f },
-    { 0, 4, 520.0f, -700.0f, -200.0f, -1600.0f },
-    { 0, 7, 4100.0f, 1500.0f, 300.0f, -1800.0f },
-    { 0, 8, 2900.0f, 1500.0f, -100.0f, -1800.0f },
-    { 0, 10, 2070.0f, 300.0f, -500.0f, -1300.0f },
-    { 0, 11, 350.0f, -680.0f, -50.0f, -1260.0f },
+    { 0, 2, 1900.0f, 210.0f, -260.0f, -1600.0f },
+    { 0, 3, 520.0f, -700.0f, -200.0f, -1600.0f },
+    { 0, 5, 4100.0f, 1500.0f, 300.0f, -1800.0f },
+    { 0, 6, 2900.0f, 1500.0f, -100.0f, -1800.0f },
+    { 0, 7, 2070.0f, 300.0f, -500.0f, -1300.0f },
+    { 0, 8, 350.0f, -680.0f, -50.0f, -1260.0f },
+    { 3, 0, 2800.0f, 1800.0f, 840.0f, -300.0f },
+    { 3, 1, 1920.0f, 840.0f, 1780.0f, 720.0f },
+    { 3, 2, 930.0f, -80.0f, 2700.0f, 1680.0f },
+    { 3, 3, 40.0f, -680.0f, 3500.0f, 2590.0f },
     { 4, 0, 2800.0f, 1800.0f, 840.0f, -300.0f },
     { 4, 1, 1920.0f, 840.0f, 1780.0f, 720.0f },
-    { 4, 3, 930.0f, -80.0f, 2700.0f, 1680.0f },
-    { 4, 4, 40.0f, -680.0f, 3500.0f, 2590.0f },
-    { 6, 0, 2800.0f, 1800.0f, 840.0f, -300.0f },
-    { 6, 1, 1920.0f, 840.0f, 1780.0f, 720.0f },
-    { 6, 3, 930.0f, -80.0f, 2700.0f, 1680.0f },
-    { 6, 4, 40.0f, -680.0f, 3500.0f, 2590.0f },
+    { 4, 2, 930.0f, -80.0f, 2700.0f, 1680.0f },
+    { 4, 3, 40.0f, -680.0f, 3500.0f, 2590.0f },
     { -1, 0, 0.0f, 0.0f, 0.0f, 0.0f },
 };
 M769_VISAREA lbl_1_data_9A0[4] = {
@@ -71,7 +105,6 @@ M769_VISAREA lbl_1_data_9A0[4] = {
 s32 lbl_1_data_A00[4] = { 0x722, 0x723, 0x724, 0x725 };
 s32 lbl_1_data_A10[4] = { 0x726, 0x727, 0x728, 0x729 };
 
-static const HuVecF lbl_1_rodata_29C[5] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.4f, 0.0f }, { 0.0f, -0.4f, 0.0f }, { 0.0f, 1.0f, -1.0f }, { 0.0f, -1.0f, -1.0f } };
 
 void fn_1_9B1C(OMOBJ *obj, s32 motNo)
 {
@@ -167,6 +200,21 @@ void fn_1_9D18(OMOBJ *obj)
     }
 }
 
+static inline void M769ObjUpdate(OMOBJ *obj)
+{
+    s32 mdlId;
+    M769_OBJWORK *work;
+    M769_PLAYER *player;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    player->rot.y = fmodf(player->rot.y, 360);
+    player->rot.x = player->rot.z = 0.0f;
+    Hu3DModelPosSetV(mdlId, &player->pos);
+    Hu3DModelRotSetV(mdlId, &player->rot);
+    work->time++;
+}
+
 void fn_1_9E18(OMOBJ *obj)
 {
     s32 mdlId;
@@ -243,6 +291,8 @@ s32 fn_1_A048(s32 bit, HuVecF *pos)
     }
     return 1;
 }
+
+static const HuVecF lbl_1_rodata_29C[5] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.4f, 0.0f }, { 0.0f, -0.4f, 0.0f }, { 0.0f, 1.0f, -1.0f }, { 0.0f, -1.0f, -1.0f } };
 
 static inline s32 M769OnScreenAny(s32 bit, HuVecF *pos, float a, float b)
 {
@@ -657,6 +707,8 @@ void fn_1_AB20(OMOBJ *obj)
     }
 }
 
+float lbl_1_data_A40[5] = { 2.0f, 1.0f, 1.0f, 1.0f, 0.0f };
+
 s32 fn_1_B1C0(M769_COL *col, M769_COL *other)
 {
     OMOBJ *obj;
@@ -669,6 +721,40 @@ s32 fn_1_B1C0(M769_COL *col, M769_COL *other)
     item->hit = 1;
     col->flags &= ~1;
     return 1;
+}
+
+static inline void M769TreePosSet(OMOBJ *obj)
+{
+    HSF_OBJECT *hsfObj;
+    s32 mdlId;
+    HuVecF *pos;
+    s32 i;
+    s32 j;
+    M769_OBJWORK *work;
+    float maxTime;
+    float t;
+    work = obj->data;
+    mdlId = obj->mdlId[0];
+    Hu3DModelAttrReset(mdlId, 0x40000002);
+    Hu3DMotionSpeedSet(mdlId, 0.0f);
+    maxTime = Hu3DMotionMaxTimeGet(mdlId);
+    for (i = 0; i < 4; i++) {
+        t = 0.4 + (0.7 - 0.4) * (i / 3.0f);
+        Hu3DMotionTimeSet(mdlId, maxTime * t);
+        Hu3DMotionCalc(mdlId);
+        for (j = 0; j < 13; j++) {
+            lbl_1_bss_638[j][i] = -1;
+            hsfObj = lbl_1_bss_8DC[j];
+            if (hsfObj != NULL) {
+                pos = &lbl_1_bss_3C8[j][i];
+                pos->x = hsfObj->mesh.curr.pos.x;
+                pos->y = 25.0 + hsfObj->mesh.curr.pos.y;
+                pos->z = hsfObj->mesh.curr.pos.z;
+            }
+        }
+    }
+    Hu3DModelAttrSet(mdlId, 0x40000002);
+    Hu3DMotionTimeSet(mdlId, 0.0f);
 }
 
 void fn_1_B214(OMOBJ *obj)
@@ -704,3 +790,473 @@ void fn_1_B214(OMOBJ *obj)
     Hu3DModelAttrSet(mdlId, 0x40000002);
     Hu3DMotionTimeSet(mdlId, 0.0f);
 }
+
+void fn_1_B3E0(OMOBJ *obj)
+{
+    M769_OBJWORK *work;
+    s32 col;
+    s32 row;
+    s32 owner;
+    s32 kind;
+    s32 count;
+    s32 max;
+    s32 n;
+    s32 limit;
+    work = obj->data;
+    for (col = 0; col < 4; col++) {
+        lbl_1_bss_638[0][col] = -2;
+    }
+    for (row = 7; row < 13; row++) {
+        lbl_1_bss_638[row][3] = -2;
+    }
+    row = 0;
+    count = 0;
+    max = 10;
+    for (n = 1; n < 4; n++) {
+        row = fn_1_C994(row, (s32)(2.0 * M769_RANDF()));
+        for (col = 0; col < 4; col++) {
+            if (lbl_1_bss_638[row][col] == -1) {
+                kind = (count == max) ? 1 : 0;
+                for (owner = 0; owner < 4; owner++) {
+                    M769ItemSpawn(kind, owner, &lbl_1_bss_3C8[row][col]);
+                    lbl_1_bss_638[row][col] = kind;
+                    if (row == 4) {
+                        lbl_1_bss_638[5][col] = -2;
+                    }
+                    if (row == 5) {
+                        lbl_1_bss_638[4][col] = -2;
+                    }
+                }
+                count++;
+            }
+        }
+    }
+    kind = 0;
+    limit = 32;
+    limit -= 5;
+    count--;
+    while (count < limit) {
+        row = (s32)(12.0 * M769_RANDF()) + 1;
+        col = (s32)(4.0 * M769_RANDF());
+        if (lbl_1_bss_638[row][col] == -1) {
+            for (owner = 0; owner < 4; owner++) {
+                M769ItemSpawn(kind, owner, &lbl_1_bss_3C8[row][col]);
+                lbl_1_bss_638[row][col] = kind;
+                if (row == 4) {
+                    lbl_1_bss_638[5][col] = -2;
+                }
+                if (row == 5) {
+                    lbl_1_bss_638[4][col] = -2;
+                }
+            }
+            count++;
+        }
+    }
+}
+
+void fn_1_B90C(OMOBJ *obj)
+{
+    M769_OBJWORK *work;
+    s32 mdlId;
+    s32 i;
+    HSF_OBJECT *hsfObj;
+    HuVecF *pos;
+    char name[8];
+    work = obj->data;
+    mdlId = obj->mdlId[0];
+    lbl_1_bss_920 = 0;
+    lbl_1_bss_91C = 0;
+    lbl_1_bss_918 = 3600.0f;
+    lbl_1_bss_914 = 0;
+    lbl_1_bss_910 = 0;
+    for (i = 0; i < 13; i++) {
+        sprintf(name, "null%c", 'A' + i);
+        hsfObj = Hu3DModelObjPtrGet(mdlId, name);
+        lbl_1_bss_8DC[i] = hsfObj;
+        if (hsfObj != NULL) {
+            pos = &lbl_1_bss_840[i];
+            pos->x = hsfObj->mesh.curr.pos.x;
+            pos->y = hsfObj->mesh.curr.pos.y;
+            pos->z = hsfObj->mesh.curr.pos.z;
+            lbl_1_bss_7A4[i] = *pos;
+        }
+    }
+    Hu3DModelAttrReset(mdlId, 0x40000002);
+    Hu3DMotionTimeSet(mdlId, Hu3DMotionMaxTimeGet(mdlId));
+    Hu3DMotionCalc(mdlId);
+    for (i = 0; i < 13; i++) {
+        hsfObj = lbl_1_bss_8DC[i];
+        if (hsfObj != NULL) {
+            pos = &lbl_1_bss_708[i];
+            pos->x = hsfObj->mesh.curr.pos.x;
+            pos->y = hsfObj->mesh.curr.pos.y;
+            pos->z = hsfObj->mesh.curr.pos.z;
+        }
+    }
+    Hu3DModelAttrSet(mdlId, 0x40000002);
+    Hu3DMotionTimeSet(mdlId, 0.0f);
+    M769TreePosSet(obj);
+    fn_1_B3E0(obj);
+    obj->objFunc = fn_1_BCA4;
+}
+
+HuVecF lbl_1_data_A5C = { 0.0f, 2680.0f, -500.0f };
+HuVecF lbl_1_data_A68 = { 0.0f, 2680.0f, -400.0f };
+s32 lbl_1_data_A74[13] = { 1, 3, 5, 7, 9, 9, 11 };
+s32 lbl_1_data_AA8[14] = { 2, 4, 6, 8, 10, 10, 12 };
+
+void fn_1_BCA4(OMOBJ *obj)
+{
+    HSF_OBJECT *hsfObj;
+    HuVecF *pos;
+    s32 mdlId;
+    M769_OBJWORK *work;
+    s32 i;
+    float speed;
+    float time;
+    work = obj->data;
+    mdlId = obj->mdlId[0];
+    lbl_1_bss_914 = lbl_1_bss_910;
+    switch (work->mode) {
+        case 0:
+            work->mode++;
+            Hu3DModelAttrSet(mdlId, 0x40000002);
+            Hu3DMotionTimeSet(mdlId, 0.0f);
+        case 1:
+            if (!fn_1_11F4(1)) {
+                break;
+            }
+            Hu3DModelAttrReset(mdlId, 0x40000002);
+            work->mode++;
+        case 2:
+            speed = 4.0f;
+            Hu3DMotionSpeedSet(mdlId, speed);
+            hsfObj = lbl_1_bss_8DC[0];
+            if (hsfObj != NULL) {
+                pos = &lbl_1_bss_840[0];
+                pos->x = hsfObj->mesh.curr.pos.x;
+                pos->y = hsfObj->mesh.curr.pos.y;
+                pos->z = hsfObj->mesh.curr.pos.z;
+            }
+            if (Hu3DMotionEndCheck(mdlId)) {
+                lbl_1_bss_91C = 1;
+            }
+            if (!fn_1_11F4(2)) {
+                break;
+            }
+            Hu3DModelAttrSet(mdlId, 0x40000002);
+            Hu3DMotionTimeSet(mdlId, 0.0f);
+            lbl_1_bss_91C = 0;
+            work->mode++;
+        case 3:
+            if (MgSeqModeGet() != 5) {
+                break;
+            }
+            work->mode++;
+            Hu3DModelAttrReset(mdlId, 0x40000002);
+        case 4:
+            speed = lbl_1_data_A40[lbl_1_bss_920];
+            Hu3DMotionSpeedSet(mdlId, speed);
+            for (i = 0; i < 13; i++) {
+                hsfObj = lbl_1_bss_8DC[i];
+                if (hsfObj != NULL) {
+                    pos = &lbl_1_bss_840[i];
+                    pos->x = hsfObj->mesh.curr.pos.x;
+                    pos->y = hsfObj->mesh.curr.pos.y;
+                    pos->z = hsfObj->mesh.curr.pos.z;
+                }
+            }
+            speed = lbl_1_data_A40[lbl_1_bss_920];
+            if (speed <= 0.0) {
+                lbl_1_bss_918 = 0.0f;
+            }
+            else {
+                time = Hu3DMotionTimeGet(mdlId);
+                lbl_1_bss_918 = (Hu3DMotionMaxTimeGet(mdlId) - time) / speed;
+            }
+            if (Hu3DMotionEndCheck(mdlId)) {
+                lbl_1_bss_91C = 1;
+                if (lbl_1_bss_914) {
+                    work->mode++;
+                }
+                else {
+                    Hu3DMotionTimeSet(mdlId, 0.0f);
+                }
+            }
+            else {
+                lbl_1_bss_91C = 0;
+            }
+            break;
+    }
+}
+
+void fn_1_BFFC(OMOBJ *obj)
+{
+    M769_OBJWORK *work;
+    M769_PLAYER *player;
+    s32 mdlId;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    work->mdlId = mdlId;
+    player->pos = lbl_1_data_A5C;
+    player->camBit = 1;
+    Hu3DModelCameraSet(mdlId, player->camBit);
+    fn_1_9B1C(obj, 0);
+    obj->objFunc = fn_1_C0A0;
+}
+
+void fn_1_C0A0(OMOBJ *obj)
+{
+    M769_OBJWORK *work;
+    M769_PLAYER *player;
+    work = obj->data;
+    player = &work->player;
+    fn_1_9508(player);
+    fn_1_8A3C(player);
+    switch (work->mode) {
+        case 0:
+            work->mode++;
+            player->mode = 0;
+        case 1:
+            if (fn_1_C298(player)) {
+                work->mode++;
+                player->mode = 0;
+            }
+            break;
+        case 2:
+            if (fn_1_C52C(player)) {
+                work->mode++;
+                player->mode = 0;
+            }
+            break;
+        case 3:
+            if (fn_1_C574(player)) {
+                work->mode++;
+                player->mode = 0;
+            }
+            break;
+    }
+    fn_1_C6D0(obj);
+    PSVECAdd(&player->pos, &player->vel, &player->pos);
+    fn_1_C1C4(obj);
+}
+
+void fn_1_C1C4(OMOBJ *obj)
+{
+    M769_OBJWORK *work;
+    s32 i;
+    work = obj->data;
+    i = (s32)work;
+    M769ObjUpdate(obj);
+}
+
+s32 fn_1_C298(M769_PLAYER *player)
+{
+    M769_OBJWORK *work;
+    s32 ret;
+    float size;
+    HuVecF target;
+    work = (M769_OBJWORK *)player;
+    ret = 0;
+    size = 250.0f;
+    switch (player->mode) {
+        case 0:
+            player->mode++;
+            player->time = 0;
+        case 1:
+            if (++player->time < 48) {
+                break;
+            }
+            player->mode++;
+            fn_1_C928(0, &target, 0);
+            player->time = fn_1_5DE0(&player->pos, &target, 0.5448139f, 500.0f, &player->vel);
+            player->unk1A4 = 1;
+            fn_1_8A58(player, 2, 1.0f);
+            fn_1_4D48(0x36C, &player->pos);
+        case 2:
+            player->vel.y -= 0.5448138888888889;
+            if (player->time == 5) {
+                fn_1_8A58(player, 3, 1.0f);
+            }
+            if (--player->time > 0) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+            fn_1_C928(0, &player->pos, 0);
+            player->vel.x = 0.0f;
+            player->vel.y = 0.0f;
+            player->vel.z = 0.0f;
+            player->unk1A4 = 0;
+            HuAudFXPlay(0x72B);
+        case 3:
+            player->mode++;
+            player->time = 0;
+            fn_1_120C(1);
+        case 4:
+            if (!fn_1_C820(0, &player->pos) && fn_1_1338(player->camBit, &player->pos, size, size, size)) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+            Hu3DModelAttrSet(work->mdlId, 1);
+            fn_1_120C(2);
+            fn_1_120C(4);
+        case 5:
+            if (MgSeqModeGet() != 5) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+        default:
+            ret = 1;
+    }
+    return ret;
+}
+
+s32 fn_1_C52C(M769_PLAYER *player)
+{
+    M769_OBJWORK *work;
+    s32 ret;
+    work = (M769_OBJWORK *)player;
+    ret = 0;
+    if (MgSeqModeGet() != 5) {
+        ret = 1;
+    }
+    return ret;
+}
+
+s32 fn_1_C574(M769_PLAYER *player)
+{
+    M769_OBJWORK *work;
+    s32 ret;
+    work = (M769_OBJWORK *)player;
+    ret = 0;
+    switch (player->mode) {
+        case 0:
+            player->mode++;
+        case 1:
+            if (!fn_1_11F4(10)) {
+                break;
+            }
+            player->pos = lbl_1_data_A68;
+            Hu3DModelAttrReset(work->mdlId, 1);
+            fn_1_8A58(player, 0, 1.0f);
+            player->mode++;
+        case 2:
+            if (MgSeqModeGet() != 8) {
+                break;
+            }
+            if (!fn_1_1770()) {
+                break;
+            }
+            fn_1_8A58(player, 4, 1.0f);
+            player->mode++;
+            player->time = 0;
+        case 3:
+            if (++player->time < 78) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+            fn_1_4D48(0x32D, &player->pos);
+        default:
+            ret = 1;
+    }
+    return ret;
+}
+
+void fn_1_C6D0(OMOBJ *obj)
+{
+    M769_OBJWORK *work;
+    M769_PLAYER *player;
+    work = obj->data;
+    player = &work->player;
+    if (player->motReq != -1) {
+        fn_1_9B1C(obj, player->motReq);
+        Hu3DMotionSpeedSet(obj->mdlId[0], player->motSpeed);
+    }
+}
+
+void fn_1_C738(OMOBJ *obj)
+{
+    M769_OBJWORK *work;
+    M769_PLAYER *player;
+    s32 mdlId;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    fn_1_953C(player, mdlId);
+    M769ObjUpdate(obj);
+}
+
+s32 fn_1_C820(s32 no, HuVecF *pos)
+{
+    if (no < 13) {
+        if (pos != NULL) {
+            *pos = lbl_1_bss_840[no];
+        }
+        if (no >= 7) {
+            lbl_1_bss_910 = 1;
+        }
+        if (lbl_1_bss_920 < 1 && no >= 1) {
+            lbl_1_bss_920 = 1;
+        }
+        if (lbl_1_bss_920 < 2 && no >= 3) {
+            lbl_1_bss_920 = 2;
+        }
+        if (lbl_1_bss_920 < 3 && no >= 7) {
+            lbl_1_bss_920 = 3;
+        }
+    }
+    return lbl_1_bss_91C;
+}
+
+s32 fn_1_C908(void)
+{
+    return lbl_1_bss_914;
+}
+
+float fn_1_C918(void)
+{
+    return lbl_1_bss_918;
+}
+
+void fn_1_C928(s32 no, HuVecF *a, HuVecF *b)
+{
+    if (a != NULL) {
+        *a = lbl_1_bss_7A4[no];
+    }
+    if (b != NULL) {
+        *b = lbl_1_bss_708[no];
+    }
+}
+
+s32 fn_1_C994(s32 row, s32 side)
+{
+    if (side == 0) {
+        return lbl_1_data_A74[row];
+    }
+    else {
+        return lbl_1_data_AA8[row];
+    }
+}
+
+void fn_1_C9CC(OMOBJMAN *objman)
+{
+    OMOBJ *obj;
+    s32 *work;
+    lbl_1_bss_B34 = objman;
+    obj = omAddObjEx(lbl_1_bss_B34, 16, 8, 0, -1, fn_1_CA80);
+    lbl_1_bss_B30 = obj;
+    work = HuMemDirectMallocNum(HEAP_HEAP, 4, HU_MEMNUM_OVL);
+    obj->data = work;
+    memset(work, 0, 4);
+    fn_1_CA84(obj);
+    fn_1_CD78(obj);
+}
+
+void fn_1_CA7C(OMOBJ *obj) { }
+
+void fn_1_CA80(OMOBJ *obj) { }

@@ -306,7 +306,7 @@ typedef struct M769ObjWork_s {
     s32 unk260; /* 0x260 */
     u8 unk264[0x308 - 0x264];
     struct M769Item_s *items; /* 0x308 */
-    s32 seNo; /* 0x30C */
+    s32 mdlId; /* 0x30C */
 } M769_OBJWORK;
 
 /* A collision entry with the 0x18 bytes that follow it in every owner */
