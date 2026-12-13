@@ -450,6 +450,27 @@ void fn_1_17D18(M786_GAME *game, M786_COM *com)
     MgPlayerPadSet(com->player->mgp, com->stkX, com->stkY, com->btnDown, com->btn);
 }
 
+void fn_1_169F8(M786_GAME *game, M786_COM *com)
+{
+    HuVecF pos;
+    s32 i;
+    M786_OBJ *obj;
+    M786_AVOID *avoid;
+
+    pos = com->player->mgp->actor->pos;
+    for (i = 0; i < 12; i++) {
+        obj = &game->obj[i];
+        if (obj->type == 2 && obj->state < 2 && fabs(pos.x - obj->pos.x) < 190.0) {
+            fn_1_130F8(com, 6, (pos.x < obj->pos.x) ? 90.0f : -90.0f, 90.0f);
+            fn_1_132B8(com, 11, (pos.x < obj->pos.x) ? -90.0f : 90.0f, 0.0f);
+            avoid = fn_1_132B8(com, 11, (pos.x < obj->pos.x) ? 90.0f : -90.0f, 0.0f);
+            if (avoid != NULL) {
+                avoid->unk2 = 2;
+            }
+        }
+    }
+}
+
 void fn_1_17104(M786_GAME *game, M786_COM *com)
 {
     M786_OBJ2 *obj;
