@@ -387,7 +387,10 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   load an extra argument register (m719 fn_1_55F0).
 - By-value struct params (HuVecF) are passed as pointers to caller-made copies (copied
   right to left into stack temps). Write the callee with `HuVecF pos` params; no inline
-  wrapper needed (m734 fn_1_1134, 97E0).
+  wrapper needed (m734 fn_1_1134, 97E0). m736 fn_1_7AEC: switching four already-matched
+  helpers from `HuVecF *` to by-value (plus an unused trailing int) kept them at 100% and
+  took the caller from 48% to 99%. A helper the target inlines but yours calls: call a
+  `static inline` copy of it. A lone `li rX,0; stw rX,slot` is `unused = ret = 0;`.
 - `stfs/lfs` through a stack slot with no named local is `sqrtf` from math.h; if the static
   `_half/_three` doubles would add .rodata, copy m746's local `static inline` sqrtf under a
   new name (math.h's `extern inline` clashes) (m734 fn_1_824C).
@@ -768,7 +771,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - Tools: `insfn.py <file.c> <snippet.c>` inserts or replaces functions in address order;
   `fnsub.py <file.c> <fn> <old> <new>` replaces text inside one definition;
   `cinit.py <Rel> <unit> <sym> --fmt "{fff}ii{fff}fffff"` prints a struct-array initializer
-  (f float, i int, x hex, p pointer, {} nested).
+  (4 bytes: f float, i int, x hex, p pointer; 2 bytes: h s16, H u16; 1 byte: b hex, c s8;
+  {} nested; leftover bytes print as a comment, often an unreferenced count like m736's 145).
+  MGSEQ_PARAM's first word is `s16 maxTime; u8 timerPos`, so use h then a 'b'-sized field.
 
 ## Optimized files (-O4,p)
 
