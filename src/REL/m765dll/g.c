@@ -69,3 +69,13 @@ void fn_1_A2B0(M765_CPU *cpu)
     Hu3DModelKill(cpu->mdlId0);
     memset(cpu, 0, sizeof(M765_CPU));
 }
+
+void fn_1_B8B4(M765_CPU *cpu, s16 no, char *name)
+{
+    cpu->unk16 = no;
+    strcpy(cpu->name, name);
+    Hu3DModelAttrReset(cpu->mdlId0, HU3D_ATTR_DISPOFF);
+    Hu3DModelAttrReset(cpu->mdlId1, HU3D_ATTR_DISPOFF);
+    cpu->unk30 = 0.5f;
+    cpu->mode = 20;
+}

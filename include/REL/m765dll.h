@@ -109,14 +109,16 @@ struct M765_PLAYER_s {
 
 typedef struct M765_CPU_s {
     M765_EFFECT *effect; // 0x0
-    u8 unk4[0x10];
+    s16 mode; // 0x4
+    u8 unk6[0xE];
     s16 no; // 0x14
     s16 unk16; // 0x16
-    u8 unk18[0x10];
+    char name[0x10]; // 0x18
     s16 mdlId0; // 0x28
     s16 mdlId1; // 0x2A
     s16 mdlId2; // 0x2C
-    u8 unk2E[0x6];
+    u8 unk2E[0x2];
+    float unk30; // 0x30
     HuVecF pos; // 0x34
     u8 unk40[0x24];
     s16 mdlId3; // 0x64
