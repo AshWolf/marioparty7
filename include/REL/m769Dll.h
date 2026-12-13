@@ -16,6 +16,7 @@
 #define M769_RANDS() ((1.0 / 32768) * (float)((u16)frand() - 32768))
 
 #include "game/mg/colman.h"
+#include "REL/camlib.h"
 
 /* math.h pieces for files that include REL/nomath.h */
 #ifdef _REL_NOMATH_H
@@ -352,6 +353,7 @@ s32 fn_1_FBE4(M769_COL *col);
 void fn_1_FC5C(s32 no);
 M769_COL *fn_1_FCC0(s32 no);
 M769_COL *fn_1_FD30(u32 id, s32 no);
+
 void fn_1_5D88(HuVecF *a, HuVecF *b, float t, HuVecF *out);
 
 #endif
