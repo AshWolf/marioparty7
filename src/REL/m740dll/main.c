@@ -329,7 +329,7 @@ void fn_1_440(void);
 void fn_1_444(void);
 MGSEQ_PARAM lbl_1_data_0 = { 0, 1, (MGSEQ_FUNC)fn_1_2F0, (MGSEQ_FUNC)fn_1_368, (MGSEQ_FUNC)fn_1_36C, (MGSEQ_FUNC)fn_1_3E0, (MGSEQ_FUNC)fn_1_3E4,
     (MGSEQ_FUNC)fn_1_438, (MGSEQ_FUNC)fn_1_43C, (MGSEQ_FUNC)fn_1_440, (MGSEQ_FUNC)fn_1_444 };
-s32 lbl_1_data_28 = -1;
+s32 lbl_1_data_28[2] = { -1, 0 };
 
 
 void fn_1_2CC(void)
@@ -357,9 +357,9 @@ void fn_1_368(void)
 
 void fn_1_36C(void)
 {
-    if (lbl_1_data_28 == -1) {
+    if (lbl_1_data_28[0] == -1) {
         if (lbl_1_bss_0 == 5) {
-            lbl_1_data_28 = HuAudSStreamPlay(0x3D);
+            lbl_1_data_28[0] = HuAudSStreamPlay(0x3D);
         }
         lbl_1_bss_0++;
     }
@@ -371,9 +371,9 @@ void fn_1_3E0(void)
 
 void fn_1_3E4(void)
 {
-    if (lbl_1_data_28 != -1) {
-        HuAudSStreamFadeOut(lbl_1_data_28, 1000);
-        lbl_1_data_28 = -1;
+    if (lbl_1_data_28[0] != -1) {
+        HuAudSStreamFadeOut(lbl_1_data_28[0], 1000);
+        lbl_1_data_28[0] = -1;
     }
 }
 
