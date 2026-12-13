@@ -9,6 +9,19 @@ the main chat coordinator a message asking for the current credit figure, and do
 the next minigame until it answers with a figure under the weekly limit. No answer means
 wait, not continue. (Dec 11: the run kept starting minigames after the $500 was spent.)
 
+## Priority: whole minigames, cheapest first (Andrew, Dec 13 2026)
+
+- Aim for whole minigames (every file Matching, the REL checksum OK), not coverage.
+  Run `python3 tools/whole_queue.py` and work from the top: it ranks started C RELs by the
+  size of unmatched functions left (a file with 0 left still needs its data/bss/rodata).
+- Don't start a REL unless finishing it whole looks affordable. Skip ones held up by a very
+  large function (0x1500+ bytes) or by a register swap earlier runs already failed on.
+- Near-finished RELs: give each leftover function a short try (about 30 minutes or a few
+  dollars). If it doesn't move, note it in the log and go to the next REL.
+- New RELs with small functions are the most predictable cost: m774, m706, m742 are
+  camera-library siblings of m769-m772 (port with libmatch/portfns first).
+- Ask the coordinator for the credit figure after each whole minigame.
+
 ## Start here (checklist)
 
 1. Clone the fork, `git checkout minigames` (fetch it with `git fetch --depth=20 origin minigames`).
