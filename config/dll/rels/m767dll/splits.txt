@@ -10,10 +10,20 @@ REL/executor.c:
 	.text       start:0x00000000 end:0x000000A0
 
 REL/m767dll/main.c:
-	.text       start:0x000000A0 end:0x000030C8
-	.rodata     start:0x00000000 end:0x00000148
-	.data       start:0x00000000 end:0x00000168
+	.text       start:0x000000A0 end:0x00000968
+	.rodata     start:0x00000000 end:0x00000038
+	.data       start:0x00000000 end:0x00000030
 	.bss        start:0x00000000 end:0x00000020
+
+REL/m767dll/hit.c:
+	.text       start:0x00000968 end:0x00001B18
+	.rodata     start:0x00000038 end:0x000000A0
+	.data       start:0x00000030 end:0x00000070
+
+REL/m767dll/stage.c:
+	.text       start:0x00001B18 end:0x000030C8
+	.rodata     start:0x000000A0 end:0x00000148
+	.data       start:0x00000070 end:0x00000168
 
 REL/m767dll/model.c:
 	.text       start:0x000030C8 end:0x00003F58

@@ -46,12 +46,17 @@ typedef struct M767_EFFWORK_s {
 } M767_EFFWORK; // size 0x38
 
 typedef struct M767_STAGESUB_s {
-    u8 unk0[0x4];
+    struct M767_STAGE_s *stage; // 0x0
     u16 mode; // 0x4
     s16 time; // 0x6
-    u8 unk8[0xC];
+    s16 unk8; // 0x8
+    s16 mdlIdA; // 0xA
+    s16 mdlIdB; // 0xC
+    u8 unkE[0x2];
+    s32 unk10; // 0x10
     HuVecF pos; // 0x14
-    u8 unk20[0x10];
+    HuVecF rot; // 0x20
+    float vel; // 0x2C
 } M767_STAGESUB; // size 0x30
 
 typedef struct M767_STAGEOBJ_s {
@@ -60,16 +65,19 @@ typedef struct M767_STAGEOBJ_s {
     s16 time; // 0x6
     u8 unk8[0xC];
     HuVecF pos; // 0x14
-    u8 unk20[0x14];
+    u8 unk20[0x10];
+    s16 no; // 0x30
+    u8 unk32[0x2];
 } M767_STAGEOBJ; // size 0x34
 
 typedef struct M767_STAGE_s {
-    u8 unk0[0x4];
+    M767_WORK *work; // 0x0
     s16 unk4; // 0x4
     u8 unk6[0x2];
     s32 unk8; // 0x8
     s16 mdlId0; // 0xC
-    u8 unkE[0xA];
+    s16 mdlId1; // 0xE
+    u8 unk10[0x8];
     s16 mdlId2[2]; // 0x18
     M767_STAGESUB sub; // 0x1C
     M767_STAGEOBJ obj[5]; // 0x4C
@@ -97,7 +105,11 @@ typedef struct M767_PLAYER_s {
     u8 unkC4[0xC];
     s32 unkD0; // 0xD0
     s32 unkD4; // 0xD4
-    u8 unkD8[0x14];
+    s32 unkD8; // 0xD8
+    s32 unkDC; // 0xDC
+    u8 unkE0[0x4];
+    M767_STAGEOBJ *obj; // 0xE4
+    u8 unkE8[0x4];
 } M767_PLAYER; // size 0xEC
 
 typedef struct M767_MODEL_s {
@@ -174,9 +186,12 @@ struct M767_WORK_s {
     s32 unk3BC; // 0x3BC
 }; // size 0x3C0
 
-s32 fn_1_590(int seNo);
-void fn_1_5B8(int seNo);
-s32 fn_1_768(s16 streamId);
+void fn_1_5520(M767_PLAYER *player, s16 no, M767_WORK *work);
+void fn_1_58F0(M767_PLAYER *player);
+void fn_1_5968(M767_PLAYER *player);
+void fn_1_9E68(M767_STAGEOBJ *obj, M767_STAGE *stage, s16 no);
+void fn_1_A1FC(M767_STAGEOBJ *obj);
+void fn_1_A24C(M767_STAGEOBJ *obj);
 void fn_1_30C8(M767_MODEL *model, M767_WORK *work);
 void fn_1_38A8(M767_MODEL *model);
 void fn_1_39B4(M767_MODEL *model);
@@ -202,4 +217,43 @@ s32 fn_1_CFD8(M767_WORK *work);
 s32 fn_1_D5E4(M767_WORK *work);
 void fn_1_DD30(M767_WORK *work);
 
+void fn_1_E8(s16 mode, s16 frameNo);
+void fn_1_184(s16 mode, s16 frameNo);
+void fn_1_1E4(s16 mode, s16 frameNo);
+void fn_1_258(s16 mode, s16 frameNo);
+void fn_1_2DC(s16 mode, s16 frameNo);
+void fn_1_36C(s16 mode, s16 frameNo);
+void fn_1_3C8(s16 mode, s16 frameNo);
+void fn_1_450(s16 mode, s16 frameNo);
+void fn_1_4A4(s16 mode, s16 frameNo);
+void fn_1_548(s16 mode, s16 frameNo);
+s32 fn_1_590(int seNo);
+void fn_1_5B8(int seNo);
+void fn_1_5E0(int seNo, s32 speed);
+void fn_1_610(int seNo, s16 pan);
+void fn_1_640(int seNo, s16 vol);
+void fn_1_670(Vec *pos, Vec *heading, float sndDist, float sndSpeed, float startDis, float frontSurDis, float backSurDis);
+s32 fn_1_6C8(s16 streamId);
+void fn_1_6F0(s32 streamNo, s32 speed);
+void fn_1_720(void);
+s32 fn_1_740(s16 streamId);
+s32 fn_1_768(s16 streamId);
+s32 fn_1_790(s16 streamId, s16 chanNo);
+void fn_1_7C0(int seNo, HuVecF *pos, s32 vol, s32 pan);
+void fn_1_968(M767_WORK *work, OMOBJMAN *objman);
+void fn_1_BF0(M767_WORK *work);
+s32 fn_1_C98(M767_WORK *work, s32 arg1);
+Quaternion fn_1_DD8(HuVecF *a, HuVecF *b);
+HuVecF fn_1_1148(HuVecF *a, HuVecF *b);
+void fn_1_11C4(HuVecF *a, HuVecF *b);
+void fn_1_12BC(HuVecF *a, HuVecF *b, HuVecF *c, HuVecF *out);
+s32 fn_1_14A4(HuVecF *n, float d, HuVecF *a, HuVecF *b, u16 *flag);
+float fn_1_1668(float a, float b, float t);
+void fn_1_1784(s16 mdlId, s16 axis, HuVecF *dir, float t);
+void fn_1_1B18(M767_STAGE *stage, M767_WORK *work);
+void fn_1_1F4C(M767_STAGE *stage);
+s32 fn_1_1FEC(M767_STAGE *stage);
+void fn_1_2088(M767_STAGESUB *sub, M767_STAGE *stage);
+void fn_1_22A8(M767_STAGESUB *sub);
+void fn_1_22F0(M767_STAGESUB *sub);
 #endif
