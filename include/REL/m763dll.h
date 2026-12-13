@@ -119,14 +119,26 @@ typedef struct M763_EFFOBJB_s {
 } M763_EFFOBJB; // size 0x28
 
 typedef struct M763_EFFSUB_s {
-    u8 unk0[0x410];
+    u8 unk0[0xC];
+    s16 mdlIdC; // 0xC
+    u8 unkE[0x2];
+    s16 mdlId10; // 0x10
+    s16 mdlId12; // 0x12
+    s16 mdlId14; // 0x14
+    u8 unk16[0x2];
+    float unk18; // 0x18
+    float unk1C; // 0x1C
+    u8 unk20[0x3F0];
     float unk410; // 0x410
     u8 unk414[0x14];
 } M763_EFFSUB; // size 0x428
 
 struct M763_EFFECT_s {
     M763_WORK *work; // 0x0
-    u8 unk4[0xC];
+    s16 unk4; // 0x4
+    u8 unk6[0x2];
+    s32 unk8; // 0x8
+    u8 unkC[0x4];
     float unk10; // 0x10
     u8 unk14[0x8];
     s16 mdlId1C[16]; // 0x1C
@@ -141,11 +153,13 @@ struct M763_STAGE_s {
     u8 unk4[0x2];
     s16 mdlId6[16]; // 0x6
     s16 mdlId26[8]; // 0x26
-    s16 mdlId36[8]; // 0x36
+    s16 mdlId36; // 0x36
+    s16 motId[7]; // 0x38
     s16 mdlId46[3]; // 0x46
     s16 mdlId4C; // 0x4C
     s16 mdlId4E; // 0x4E
-    u8 unk50[0x8];
+    u8 unk50[0x4];
+    float unk54; // 0x54
 }; // M763_STAGE size 0x58
 
 struct M763_CAMERA_s {
@@ -240,8 +254,7 @@ void fn_1_2F5C(M763_PLAYER *player);
 void fn_1_AC40(M763_STAGE *stage, M763_WORK *work);
 void fn_1_B458(M763_STAGE *stage);
 void fn_1_B53C(M763_STAGE *stage);
-void fn_1_11548(void);
-void fn_1_11598(void);
+void fn_1_10CA8(M763_WORK *work);
 void fn_1_121D8(void);
 
 void fn_1_9C4(M763_WORK *work, OMOBJMAN *objman);
@@ -258,4 +271,8 @@ void fn_1_99FC(M763_CAMERA *camera);
 void fn_1_9D3C(M763_CAMERA *camera);
 void fn_1_9EC8(M763_CAMERA *camera, s32 time, float a, float b, float c);
 void fn_1_9EF4(M763_CAMERA *camera);
+s32 fn_1_10880(M763_WORK *work);
+s32 fn_1_10A94(M763_WORK *work);
+void fn_1_11548(void);
+void fn_1_11598(void);
 #endif

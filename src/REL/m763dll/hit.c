@@ -171,7 +171,7 @@ void fn_1_15D4(M763_WORK *work, s32 flag)
         Hu3DModelAttrSet(stage->mdlId46[0], HU3D_ATTR_DISPOFF);
         Hu3DModelAttrSet(stage->mdlId46[1], HU3D_ATTR_DISPOFF);
         Hu3DModelAttrSet(stage->mdlId46[2], HU3D_ATTR_DISPOFF);
-        Hu3DModelAttrSet(stage->mdlId36[0], HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrSet(stage->mdlId36, HU3D_ATTR_DISPOFF);
         for (i = 0; i < 16; i++) {
             Hu3DModelAttrReset(effect->mdlId1C[i], HU3D_ATTR_DISPOFF);
         }
@@ -208,7 +208,7 @@ void fn_1_15D4(M763_WORK *work, s32 flag)
         Hu3DModelAttrReset(stage->mdlId46[0], HU3D_ATTR_DISPOFF);
         Hu3DModelAttrReset(stage->mdlId46[1], HU3D_ATTR_DISPOFF);
         Hu3DModelAttrReset(stage->mdlId46[2], HU3D_ATTR_DISPOFF);
-        Hu3DModelAttrReset(stage->mdlId36[0], HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrReset(stage->mdlId36, HU3D_ATTR_DISPOFF);
         Hu3DModelAttrReset(effect->mdlId1C[0], HU3D_ATTR_DISPOFF);
         Hu3DModelAttrReset(effect->mdlId1C[1], HU3D_ATTR_DISPOFF);
         Hu3DModelAttrReset(effect->mdlId1C[2], HU3D_ATTR_DISPOFF);

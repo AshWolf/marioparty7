@@ -16,7 +16,8 @@ MGSEQ_PARAM lbl_1_data_4 = { 0, 0, fn_1_E8, fn_1_1E0, fn_1_24C, fn_1_390, fn_1_3
 
 M763_EFFWORK *lbl_1_bss_60;
 s16 lbl_1_bss_40[16];
-s32 lbl_1_bss_38[2];
+s16 lbl_1_bss_3A[3]; // unreferenced padding
+s16 lbl_1_bss_38;
 s32 lbl_1_bss_24[5];
 s32 lbl_1_bss_20;
 MGPLAYER *lbl_1_bss_10[4];
