@@ -21,9 +21,27 @@ REL/m742Dll/b.c:
 	.data       start:0x00000158 end:0x00000168
 
 REL/m742Dll/c.c:
-	.text       start:0x00006D00 end:0x00012238
-	.rodata     start:0x00000238 end:0x000008A8
-	.data       start:0x00000168 end:0x000012F0
+	.text       start:0x00006D00 end:0x0000AF98
+	.rodata     start:0x00000238 end:0x00000480
+	.data       start:0x00000168 end:0x000006AC
+
+REL/m742Dll/d.c:
+	.text       start:0x0000AF98 end:0x0000EEB8
+	.rodata     start:0x00000480 end:0x00000790
+	.data       start:0x000006AC end:0x000012D8
+
+REL/m742Dll/e.c:
+	.text       start:0x0000EEB8 end:0x0000FB30
+	.rodata     start:0x00000790 end:0x00000810
+
+REL/m742Dll/f.c:
+	.text       start:0x0000FB30 end:0x00010010
+	.rodata     start:0x00000810 end:0x00000858
+
+REL/m742Dll/g.c:
+	.text       start:0x00010010 end:0x00012238
+	.rodata     start:0x00000858 end:0x000008A8
+	.data       start:0x000012D8 end:0x000012F0
 
 REL/m742Dll/runtime.c:
 	.text       start:0x00012238 end:0x00012C7C
