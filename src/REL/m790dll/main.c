@@ -804,11 +804,11 @@ void fn_1_2380(void)
         Hu3DModelLayerSet(map->mdl[3], 1);
     }
     for (i = 1; i < 4; i++) {
-        map->mdl[3 + i] = Hu3DModelLink(linkMdl);
-        Hu3DModelAttrSet(map->mdl[3 + i], 0x4000);
-        Hu3DModelAttrSet(map->mdl[3 + i], 0x40000002);
-        Hu3DModelLayerSet(map->mdl[3 + i], 1);
-        Hu3DModelCameraSet(map->mdl[3 + i], 1 << i);
+        map->mdl[i + 3] = Hu3DModelLink(linkMdl);
+        Hu3DModelAttrSet(map->mdl[i + 3], 0x4000);
+        Hu3DModelAttrSet(map->mdl[i + 3], 0x40000002);
+        Hu3DModelLayerSet(map->mdl[i + 3], 1);
+        Hu3DModelCameraSet(map->mdl[i + 3], 1 << i);
     }
     Hu3DModelAttrSet(map->mdl[8], 1);
     Hu3DModelAttrSet(map->mdl[0], 0x40000001);
@@ -921,7 +921,7 @@ void fn_1_2C70(OMOBJ *obj)
     M790_COLWORK *col = obj->data;
     M790_PL *pl;
 
-    ColDirtyClear();
+    fn_800821B0();
     for (i = 0; i < 8; i++) {
         pl = lbl_1_bss_28->pl[i];
         ColMapActorPosSet(col->ent[i].pos, col->ent[i].actorNo);
@@ -1226,7 +1226,7 @@ void fn_1_39A0(void)
         for (j = 0; j < 8; j++) {
             pl = lbl_1_bss_28->pl[j];
             if (i == pl->camNo) {
-                if ((frand() & 1) == 1) {
+                if ((s32)(frand() & 1) == 1) {
                     pl->active = 1;
                     pl->unk20 = 1;
                 }
@@ -1482,12 +1482,14 @@ void fn_1_5380(OMOBJ *obj)
 {
     s32 i = 0;
     M790_PL *pl;
+    M790_PLFUNC func;
 
     for (i = 0; i < 8; i++) {
         pl = lbl_1_bss_28->pl[i];
         if (pl) {
             if (pl->func) {
-                pl->func(pl);
+                func = pl->func;
+                func(pl);
             }
             fn_1_4F90(pl);
             fn_1_7860(pl);
@@ -2012,7 +2014,7 @@ void fn_1_7C14(M790_PL *pl)
                 }
             }
             if (lbl_1_bss_28->throwA[pl->camNo]->unk4) {
-                Hu3DModelAttrReset(lbl_1_bss_28->hook[pl->camNo]->mdlId, 0x40000002);
+                Hu3DModelAttrReset(lbl_1_bss_28->hook[pl->camNo]->hookMdl, 0x40000002);
                 lbl_1_bss_28->throwA[pl->camNo]->lite->unk0 = 1;
                 fn_1_C65C(pl->camNo);
                 CharMotionShiftSet(pl->charNo, pl->mot[9], 30.0f, 4.0f, 0x40000002);
@@ -2036,8 +2038,8 @@ void fn_1_7C14(M790_PL *pl)
             }
             if (pl->timer > 45.0f) {
                 Hu3DModelObjPosGet(pl->mdlId, "c000m1-itemhook-r", &lbl_1_bss_28->throwB[pl->camNo]->goal);
-                Hu3DModelObjPosGet(lbl_1_bss_28->hook[pl->camNo]->mdlId, "hook_j", &lbl_1_bss_28->throwB[pl->camNo]->pos);
-                Hu3DModelHookReset(lbl_1_bss_28->hook[pl->camNo]->mdlId);
+                Hu3DModelObjPosGet(lbl_1_bss_28->hook[pl->camNo]->hookMdl, "hook_j", &lbl_1_bss_28->throwB[pl->camNo]->pos);
+                Hu3DModelHookReset(lbl_1_bss_28->hook[pl->camNo]->hookMdl);
                 lbl_1_bss_28->throwB[pl->camNo]->func = fn_1_E1C0;
                 pl->mode++;
             }
@@ -2490,12 +2492,12 @@ void fn_1_A178(M790_PL *pl)
 
 s32 fn_1_A480(M790_PL *pl)
 {
-    if ((s32)pl->comTime % 30 == 0 && (frand() & 0x30) >= 0x20) {
+    if ((s32)pl->comTime % 30 == 0 && (s32)(frand() & 0x30) >= 0x20) {
         pl->unk54 /= 3.0f;
         pl->unk58 /= 3.0f;
     }
     if ((s32)pl->comTime % 10 == 0) {
-        if ((frand() & 100) > 85) {
+        if ((s32)(frand() & 100) > 85) {
             pl->comStop = 1;
         }
         else {
@@ -2519,7 +2521,7 @@ s32 fn_1_A480(M790_PL *pl)
 
 s32 fn_1_A658(M790_PL *pl)
 {
-    if ((s32)pl->comTime % 30 == 0 && (frand() & 0x30) >= 0x20) {
+    if ((s32)pl->comTime % 30 == 0 && (s32)(frand() & 0x30) >= 0x20) {
         pl->unk54 /= 3.0f;
         pl->unk58 /= 3.0f;
     }
@@ -2543,7 +2545,7 @@ s32 fn_1_A658(M790_PL *pl)
 
 s32 fn_1_A818(M790_PL *pl)
 {
-    if ((s32)pl->comTime % 30 == 0 && (frand() & 0x30) >= 0x20) {
+    if ((s32)pl->comTime % 30 == 0 && (s32)(frand() & 0x30) >= 0x20) {
         pl->unk54 /= 3.0f;
         pl->unk58 /= 3.0f;
     }
@@ -2567,7 +2569,7 @@ s32 fn_1_A818(M790_PL *pl)
 
 s32 fn_1_A9D8(M790_PL *pl)
 {
-    if ((s32)pl->comTime % 30 == 0 && (frand() & 0x30) >= 0x30) {
+    if ((s32)pl->comTime % 30 == 0 && (s32)(frand() & 0x30) >= 0x30) {
         pl->unk54 /= 1.5f;
         pl->unk58 /= 1.5f;
     }
@@ -3172,7 +3174,7 @@ void fn_1_CA44(HU3D_MODEL *modelP, HU3D_PARTICLE *particleP, Mtx mtx)
             for (j = 0; j < particleP->maxCnt; j++, data++) {
                 data->time = 0;
                 data->parManId = 0;
-                data->zRot = 30.0f + (frand() & 100);
+                data->zRot = 30.0f + (s32)(frand() & 100);
             }
         }
         data = particleP->data;
@@ -3187,7 +3189,7 @@ void fn_1_CA44(HU3D_MODEL *modelP, HU3D_PARTICLE *particleP, Mtx mtx)
                     data->time++;
                     break;
                 case 1:
-                    if (frandmod(400) > 370) {
+                    if ((s32)frandmod(400) > 370) {
                         data->time++;
                     }
                     break;
@@ -3200,8 +3202,8 @@ void fn_1_CA44(HU3D_MODEL *modelP, HU3D_PARTICLE *particleP, Mtx mtx)
                     data->pos.y = pos->y;
                     data->pos.z = pos->z;
                     if (lbl_1_bss_28->throwA[i]->time >= 10.0f) {
-                        data->pos.x += frandmod(100) * cos(M_PI * (4.5f * (lbl_1_bss_28->throwA[i]->time - 10.0f)) / 180.0) - 50.0;
-                        data->pos.y += frandmod(100) * sin(M_PI * (4.5f * (lbl_1_bss_28->throwA[i]->time - 10.0f)) / 180.0) - 50.0;
+                        data->pos.x += (s32)frandmod(100) * cos(M_PI * (4.5f * (lbl_1_bss_28->throwA[i]->time - 10.0f)) / 180.0) - 50.0;
+                        data->pos.y += (s32)frandmod(100) * sin(M_PI * (4.5f * (lbl_1_bss_28->throwA[i]->time - 10.0f)) / 180.0) - 50.0;
                     }
                     data->time++;
                     break;

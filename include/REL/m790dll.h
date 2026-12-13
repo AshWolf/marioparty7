@@ -242,6 +242,8 @@ struct M790_WORK_s {
     OMOBJMAN *objman; // 0x9C
 }; // M790_WORK size 0xA0
 
+void fn_800821B0(void);
+
 #define M790_PARTNER(p) (lbl_1_bss_28->pl[(p)->partner])
 
 extern HuVecF lbl_1_data_0;
