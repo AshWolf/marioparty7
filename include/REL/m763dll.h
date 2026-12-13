@@ -45,8 +45,7 @@ typedef struct M763_EFFWORK_s {
     float scaleSpeed; // 0x2C
     float alphaSpeed; // 0x30
     float colorSpeed; // 0x34
-    s16 no; // 0x38
-} M763_EFFWORK; // size 0x3C
+} M763_EFFWORK; // size 0x38
 
 typedef struct M763_PAD_s {
     M763_PLAYER *player; // 0x0
@@ -255,7 +254,6 @@ void fn_1_AC40(M763_STAGE *stage, M763_WORK *work);
 void fn_1_B458(M763_STAGE *stage);
 void fn_1_B53C(M763_STAGE *stage);
 void fn_1_10CA8(M763_WORK *work);
-void fn_1_121D8(void);
 
 void fn_1_9C4(M763_WORK *work, OMOBJMAN *objman);
 void fn_1_DA8(M763_WORK *work);
@@ -275,4 +273,9 @@ s32 fn_1_10880(M763_WORK *work);
 s32 fn_1_10A94(M763_WORK *work);
 void fn_1_11548(void);
 void fn_1_11598(void);
+void fn_1_1162C(s16 cameraBit, HuVecF *pos, s32 type);
+s16 fn_1_11CC4(s16 cameraBit, float x, float y, float z, float scale, M763_EFFWORK *param);
+void fn_1_11F6C(void);
+void fn_1_121D8(void);
+void fn_1_12400(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
 #endif
