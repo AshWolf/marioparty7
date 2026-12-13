@@ -617,6 +617,16 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   with an int parameter in the .c file.
 - Stack one float slot short of the target in a big function: add a separate float local for
   a value the target spills (m763 player 2F5C `rate`). FPRs follow declaration order.
+- Stack slots: a struct copy in the highest slot is a function-scope local declared first;
+  inline by-value params take the lowest slots (m763 c.c 2314). `a = b = c = v` stores c first.
+- A copy of a pointer param in a saved register (`mr r26, r22`) is an alias local
+  (`M763_EFFSUB *s = sub;`); if `i` needs a higher register, declare it first (m763 g CC0C).
+- A float argument loaded before an int one means the prototype lists the float first
+  (Hu3DGLightSpotSet is (id, cutoff, spotFunc)).
+- `fmul f1, f1, f30` (call result first) needs the other factor written inline, not as a
+  named local: `sin(x) * (300.0f * t + 5.0f * RAND01())` (m763 g CDBC).
+- Two `clrlwi` around a byte store: an s32 local with `(u8)` casts on assign and on store.
+- Unused `sub->effect->work` chains spill to the stack: write them, they match.
 - A function whose only diff is volatile registers spread across the whole body (m763 event
   FB8C) is not worth more tries: leave it NonMatching.
 - Wrong float literals break the REL hash; extra trailing .rodata padding does not.
@@ -715,10 +725,10 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   more files whose pools interleave; not resolved.
 
 - m763dll (same developer as m765/m766, one player): Matching main, hit, camera, chara, player,
-  h. Partly: j.c 4/5 (m766 j.c port; fn_1_11CC4 has the same r27/r28 swap as m766 123BC),
-  event.c 3/4 (FB8C volatile registers only). Unwritten: c (1BF8, 2250, 2314), d (4C54-97A8,
-  CPU pad, large), e (AC40, B458, B53C), g (B630-E3AC), stage (EAB8, ED68 = m768 stage 1BC0
-  twin, EDDC, F284, F3FC). EFFWORK is 0x38 here; M763_PAD btn fields are at 0x48/0x4C.
+  h, c, e, stage, g. Partly: j.c 4/5 (m766 j.c port; fn_1_11CC4 has the same r27/r28 swap as
+  m766 123BC), event.c 3/4 (FB8C volatile registers only). Unwritten: d (4C54-97A8, CPU pad,
+  large; calls g's fn_1_E250). EFFWORK is 0x38; M763_PAD btn fields are at 0x48/0x4C;
+  M763_EFFSUB has a[3] emitters (0xB0) and b[9] rollers (0x30).
 
 - m766dll (same developer as m765/m767/m768, one player): 11 files. Matching: main (m765 main),
   hit, camera (m767 camera + m765's fn_1_6800 debug camera), model (m767 model), chara
