@@ -1166,7 +1166,7 @@ config.libs = [
         objects=[
             Object(Matching, "REL/m763dll/main.c"),
             Object(Matching, "REL/m763dll/hit.c"),
-            Object(NonMatching, "REL/m763dll/c.c"),
+            Object(Matching, "REL/m763dll/c.c"),
             Object(Matching, "REL/m763dll/player.c"),
             Object(NonMatching, "REL/m763dll/d.c"),
             Object(Matching, "REL/m763dll/camera.c"),

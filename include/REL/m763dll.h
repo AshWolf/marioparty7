@@ -137,9 +137,11 @@ typedef struct M763_EFFSUB_s {
     u8 unk16[0x2];
     float unk18; // 0x18
     float unk1C; // 0x1C
-    u8 unk20[0x4];
+    float unk20; // 0x20
     float unk24; // 0x24
-    u8 unk28[0x28];
+    u8 unk28[0x14];
+    s32 unk3C; // 0x3C
+    u8 unk40[0x10];
     s32 unk50; // 0x50
     u8 unk54[0xAC];
     s32 unk100; // 0x100
@@ -147,22 +149,26 @@ typedef struct M763_EFFSUB_s {
     s32 unk1B0; // 0x1B0
     u8 unk1B4[0x25C];
     float unk410; // 0x410
-    u8 unk414[0x14];
-} M763_EFFSUB; // size 0x428
+    u8 unk414[0x8];
+} M763_EFFSUB; // size 0x41C
 
 struct M763_EFFECT_s {
     M763_WORK *work; // 0x0
     s16 unk4; // 0x4
     u8 unk6[0x2];
     s32 unk8; // 0x8
-    u8 unkC[0x4];
+    s16 unkC; // 0xC
+    u8 unkE[0x2];
     float unk10; // 0x10
-    u8 unk14[0x8];
+    s16 unk14; // 0x14
+    u8 unk16[0x2];
+    float unk18; // 0x18
     s16 mdlId1C[16]; // 0x1C
     s16 mdlIdA[16]; // 0x3C
     M763_EFFOBJA objA[6]; // 0x5C
     M763_EFFOBJB objB[5]; // 0x134
     M763_EFFSUB sub; // 0x1FC
+    s32 seNo[3]; // 0x618
 }; // M763_EFFECT size 0x624
 
 struct M763_STAGE_s {
@@ -264,7 +270,10 @@ s32 fn_1_7EC(s16 streamId, s16 chanNo);
 void fn_1_81C(int seNo, HuVecF *pos, s32 vol, s32 pan);
 void fn_1_1BF8(M763_EFFECT *effect, M763_WORK *work);
 void fn_1_2250(M763_EFFECT *effect);
-void fn_1_2314(M763_EFFECT *effect);
+s32 fn_1_2314(M763_EFFECT *effect);
+void fn_1_B630(M763_EFFSUB *sub, M763_EFFECT *effect);
+void fn_1_BA5C(M763_EFFSUB *sub);
+void fn_1_BB0C(M763_EFFSUB *sub);
 void fn_1_AC40(M763_STAGE *stage, M763_WORK *work);
 void fn_1_B458(M763_STAGE *stage);
 void fn_1_B53C(M763_STAGE *stage);
