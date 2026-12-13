@@ -902,6 +902,21 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - A rodata object with a trailing zero (size 0x34 for 4 HuVecF): declare it as a flat
   `float[13]` and cast, so the section size matches.
 
+### Tricks found on m742 (Dec 2026)
+
+- fchk does not check data. A const struct with a wrong tail (`320, 480, 16, 40` left as
+  zeros) still gives 37/37; only the REL sha1 caught it. Compare whole-REL sha before docs.
+- If splits give main.c the whole .bss, define every bss symbol there (reverse order),
+  sizes from the `.skip` lines in build/.../asm/main.s; a size-8 slot is a `[2]` array.
+- `if ((p->pos.y += p->vel.y) >= lim)` keeps the sum in a register (no reload after stfs);
+  same for `(p->pos.y -= 5.0) > -40.0`.
+- `cmplwi` on a bitmask test means the field is unsigned (u32 unk350).
+- fabs kept as fmr: `static inline double Absd(float x){ return fabs(x); }` and pass the call
+  result directly: `Absd(fn(a,b)) > 15.0`.
+- One-case switch (`beq +8; b`): `switch (mode) { case 0: mode++; break; }`.
+- A second inlined copy of the same helper in one function can swap its two stack slots;
+  a changed declaration order broke the other users, so left as is (6 diffs, NonMatching).
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
