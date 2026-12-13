@@ -37,7 +37,9 @@ typedef struct CamLibCam_s {
     s32 mode; /* 0x98 */
     s32 time; /* 0x9C */
     float speed; /* 0xA0 */
-    u8 padA4[0x14];
+    s32 unkA4; /* 0xA4 */
+    float unkA8; /* 0xA8 */
+    u8 padAC[0xC];
 } CAMLIB_CAM;
 
 typedef struct CamLibCamWork_s {
