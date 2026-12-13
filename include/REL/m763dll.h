@@ -103,11 +103,15 @@ struct M763_PLAYER_s {
 }; // M763_PLAYER size 0xD0
 
 typedef struct M763_EFFOBJA_s {
-    u8 unk0[0xE];
+    M763_EFFECT *effect; // 0x0
+    s16 type; // 0x4
+    s16 mode; // 0x6
+    s32 time; // 0x8
+    s16 wait; // 0xC
     s16 mdlIdE; // 0xE
-    u8 unk10[0x6];
+    s16 motId[3]; // 0x10
     s16 mdlId16; // 0x16
-    u8 unk18[0xC];
+    HuVecF pos; // 0x18
 } M763_EFFOBJA; // size 0x24
 
 typedef struct M763_EFFOBJB_s {
@@ -306,4 +310,9 @@ void fn_1_E3AC(M763_EFFOBJB *obj, M763_EFFECT *effect);
 void fn_1_E5C0(M763_EFFOBJB *obj);
 void fn_1_E608(M763_EFFOBJB *obj);
 M763_EFFOBJB *fn_1_E9CC(HuVecF *pos);
+void fn_1_EAB8(M763_EFFOBJA *obj, s16 type, M763_EFFECT *effect);
+void fn_1_ED68(M763_EFFOBJA *obj);
+void fn_1_EDDC(M763_EFFOBJA *obj);
+void fn_1_F284(M763_EFFOBJA *obj, M763_PLAYER *player);
+M763_EFFOBJA *fn_1_F3FC(HuVecF *pos, HuVecF *out);
 #endif
