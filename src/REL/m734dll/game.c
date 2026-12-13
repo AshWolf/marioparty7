@@ -920,11 +920,14 @@ void fn_1_31E8(M734_STAGE *work, s32 no)
     s32 r22, r24, r26, r30;
     s32 col;
     s32 c21;
-    s32 nk, rng, rowOfs;
     s16 mdl;
 
     Hu3DModelPosGet(lbl_1_bss_34[no]->mdlId, &pos);
-    Hu3DModelPosSet(work->obj->mdlId[no == 0 ? 14 : 463], pos.x, 0.0f, 300.0f + pos.z);
+    if (no == 0) {
+        Hu3DModelPosSet(work->obj->mdlId[14], pos.x, 0.0f, 300.0f + pos.z);
+    } else {
+        Hu3DModelPosSet(work->obj->mdlId[463], pos.x, 0.0f, 300.0f + pos.z);
+    }
     if (no == 0) {
         a = 15;
         b = 27;
@@ -1016,60 +1019,99 @@ void fn_1_31E8(M734_STAGE *work, s32 no)
             break;
         }
         if (row == baseRow + 5) {
-            nk = 3;
-            rng = 12;
-            rowOfs = 0;
-        } else if (row == baseRow + 6) {
-            nk = 5;
-            rng = 24;
-            rowOfs = 1;
-        } else {
-            continue;
-        }
-        if (row >= 21) {
-            r22 = f + 24;
-        } else if (row >= 11) {
-            r22 = f + 12;
-        } else {
-            r22 = f;
-        }
-        for (j = 0; j < 1; j++) {
-            if (r24 >= 12) {
-                break;
+            if (row >= 21) {
+                r22 = f + 24;
+            } else if (row >= 11) {
+                r22 = f + 12;
+            } else {
+                r22 = f;
             }
-            f25 = xOfs + lbl_1_bss_40[row][j];
-            for (kk = 0; kk < nk; kk++) {
-                f26 = f25 + (float)(lbl_1_data_6D4[kk] * 14);
-                if (f26 > (float)(k - rng) && f26 < (float)(k + rng)) {
-                    x = 250.0f * f26;
-                    z = 8000.0f * -(float)(baseRow + rowOfs) + lbl_1_bss_40[row][j + 1];
-                    Hu3DModelPosSet(work->obj->mdlId[r22 + r24], x, 0.0f, z);
-                    Hu3DModelRotSet(work->obj->mdlId[r22 + r24], 0.0f, lbl_1_bss_40[row][j + 2], 0.0f);
-                    Hu3DModelAttrReset(work->obj->mdlId[r22 + r24], HU3D_ATTR_DISPOFF);
-                    r24++;
-                }
+            for (j = 0; j < 1; j++) {
                 if (r24 >= 12) {
                     break;
                 }
-            }
-        }
-        for (j = 0; j < 1; j++) {
-            if (r26 >= 12) {
-                break;
-            }
-            f25 = xOfs + lbl_1_bss_40[row][j + 3];
-            for (kk = 0; kk < nk; kk++) {
-                f26 = f25 + (float)(lbl_1_data_6D4[kk] * 14);
-                if (f26 > (float)(k - rng) && f26 < (float)(k + rng)) {
-                    x = 250.0f * f26;
-                    z = 8000.0f * -(float)(baseRow + rowOfs) + lbl_1_bss_40[row][j + 4];
-                    Hu3DModelPosSet(work->obj->mdlId[g + r26], x, 0.0f, z);
-                    Hu3DModelRotSet(work->obj->mdlId[g + r26], 0.0f, lbl_1_bss_40[row][j + 5], 0.0f);
-                    Hu3DModelAttrReset(work->obj->mdlId[g + r26], HU3D_ATTR_DISPOFF);
-                    r26++;
+                f25 = xOfs + lbl_1_bss_40[row][j];
+                for (kk = 0; kk < 3; kk++) {
+                    f26 = f25 + (float)(lbl_1_data_6D4[kk] * 14);
+                    if (f26 > (float)(k - 12) && f26 < (float)(k + 12)) {
+                        x = 250.0f * f26;
+                        z = 8000.0f * -(float)baseRow + lbl_1_bss_40[row][j + 1];
+                        Hu3DModelPosSet(work->obj->mdlId[r22 + r24], x, 0.0f, z);
+                        Hu3DModelRotSet(work->obj->mdlId[r22 + r24], 0.0f, lbl_1_bss_40[row][j + 2], 0.0f);
+                        Hu3DModelAttrReset(work->obj->mdlId[r22 + r24], HU3D_ATTR_DISPOFF);
+                        r24++;
+                    }
+                    if (r24 >= 12) {
+                        break;
+                    }
                 }
+            }
+            for (j = 0; j < 1; j++) {
                 if (r26 >= 12) {
                     break;
+                }
+                f25 = xOfs + lbl_1_bss_40[row][j + 3];
+                for (kk = 0; kk < 3; kk++) {
+                    f26 = f25 + (float)(lbl_1_data_6D4[kk] * 14);
+                    if (f26 > (float)(k - 12) && f26 < (float)(k + 12)) {
+                        x = 250.0f * f26;
+                        z = 8000.0f * -(float)baseRow + lbl_1_bss_40[row][j + 4];
+                        Hu3DModelPosSet(work->obj->mdlId[g + r26], x, 0.0f, z);
+                        Hu3DModelRotSet(work->obj->mdlId[g + r26], 0.0f, lbl_1_bss_40[row][j + 5], 0.0f);
+                        Hu3DModelAttrReset(work->obj->mdlId[g + r26], HU3D_ATTR_DISPOFF);
+                        r26++;
+                    }
+                    if (r26 >= 12) {
+                        break;
+                    }
+                }
+            }
+        } else if (row == baseRow + 6) {
+            if (row >= 21) {
+                r22 = f + 24;
+            } else if (row >= 11) {
+                r22 = f + 12;
+            } else {
+                r22 = f;
+            }
+            for (j = 0; j < 1; j++) {
+                if (r24 >= 12) {
+                    break;
+                }
+                f25 = xOfs + lbl_1_bss_40[row][j];
+                for (kk = 0; kk < 5; kk++) {
+                    f26 = f25 + (float)(lbl_1_data_6D4[kk] * 14);
+                    if (f26 > (float)(k - 24) && f26 < (float)(k + 24)) {
+                        x = 250.0f * f26;
+                        z = 8000.0f * -(float)(baseRow + 1) + lbl_1_bss_40[row][j + 1];
+                        Hu3DModelPosSet(work->obj->mdlId[r22 + r24], x, 0.0f, z);
+                        Hu3DModelRotSet(work->obj->mdlId[r22 + r24], 0.0f, lbl_1_bss_40[row][j + 2], 0.0f);
+                        Hu3DModelAttrReset(work->obj->mdlId[r22 + r24], HU3D_ATTR_DISPOFF);
+                        r24++;
+                    }
+                    if (r24 >= 12) {
+                        break;
+                    }
+                }
+            }
+            for (j = 0; j < 1; j++) {
+                if (r26 >= 12) {
+                    break;
+                }
+                f25 = xOfs + lbl_1_bss_40[row][j + 3];
+                for (kk = 0; kk < 5; kk++) {
+                    f26 = f25 + (float)(lbl_1_data_6D4[kk] * 14);
+                    if (f26 > (float)(k - 24) && f26 < (float)(k + 24)) {
+                        x = 250.0f * f26;
+                        z = 8000.0f * -(float)(baseRow + 1) + lbl_1_bss_40[row][j + 4];
+                        Hu3DModelPosSet(work->obj->mdlId[g + r26], x, 0.0f, z);
+                        Hu3DModelRotSet(work->obj->mdlId[g + r26], 0.0f, lbl_1_bss_40[row][j + 5], 0.0f);
+                        Hu3DModelAttrReset(work->obj->mdlId[g + r26], HU3D_ATTR_DISPOFF);
+                        r26++;
+                    }
+                    if (r26 >= 12) {
+                        break;
+                    }
                 }
             }
         }

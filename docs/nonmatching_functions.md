@@ -8,7 +8,7 @@ runs). Note anything about behaviour that should be tested in game.
 |---|---|---|---|---|---|
 | m703Dll | main | fn_1_5FC | 0xA50 | 99.95 |  |
 | m707Dll | main | fn_1_79C | 0x474 | 99.96 |  |
-| m707Dll | player | fn_1_45AC | 0x2C | 81.82 |  |
+| m707Dll | player | fn_1_45AC | 0x2C | 81.82 | logicchk.py clean. Needs an in-game test. |
 | m710Dll | group | fn_1_460C | 0x650 | 98.53 |  |
 | m710Dll | group | fn_1_4C5C | 0x1350 | 96.01 |  |
 | m710Dll | main | fn_1_16EC | 0x678 | 99.95 |  |
@@ -16,14 +16,14 @@ runs). Note anything about behaviour that should be tested in game.
 | m710Dll | main | fn_1_EBC | 0x830 | 97.76 |  |
 | m710Dll | prop | fn_1_7544 | 0x9C4 | 99.85 |  |
 | m715dll | main | fn_1_164 | 0x410 | 95.22 |  |
-| m715dll | main | fn_1_6D8 | 0x3D8 | 94.93 |  |
+| m715dll | main | fn_1_6D8 | 0x3D8 | 94.93 | logicchk.py clean (same 23 calls). Needs an in-game test. |
 | m719Dll | main | fn_1_68F8 | 0x31C | 99.92 |  |
-| m719Dll | vehicle | fn_1_9E08 | 0x1C8 | 93.03 |  |
+| m719Dll | vehicle | fn_1_9E08 | 0x1C8 | 93.03 | logicchk.py: same calls; only difference is a string pooled under another name. Needs an in-game test. |
 | m719Dll | vehicle | fn_1_9FD0 | 0x4F8 | 97.55 |  |
 | m728dll | main | fn_1_22AC | 0x7D0 | 99.98 |  |
 | m728dll | main | fn_1_37F4 | 0x6B4 | 99.74 |  |
 | m734dll | game | fn_1_2114 | 0x10D4 | 98.62 |  |
-| m734dll | game | fn_1_31E8 | 0x21F4 | 75.14 | Track/block scroller written from asm; control flow and model indices followed closely, register allocation and loop shape differ. The two row passes are written as one loop with nk/rng/rowOfs set per row. |
+| m734dll | game | fn_1_31E8 | 0x21F4 | 85.22 | Scenery scroller written from asm. tools/logicchk.py: same 87 calls in the same order, same float constants and data symbols; only folded index offsets differ. Still needs an in-game test (scenery placement as the teams move). |
 | m736dll | main | fn_1_40E0 | 0xE68 | 99.97 |  |
 | m736dll | main | fn_1_7AEC | 0x1988 | 99.50 | Register numbering only (same instructions and stack). Rocket/player collision update; no behaviour doubts. |
 | m738Dll | b | fn_1_6948 | 0x2A8 | 99.44 |  |

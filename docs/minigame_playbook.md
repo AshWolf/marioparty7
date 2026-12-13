@@ -393,6 +393,10 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   `static inline` copy of it. A lone `li rX,0; stw rX,slot` is `unused = ret = 0;`.
 - Non-matching all-C pass on a big function: write the asm's repeated blocks out (no small
   `for (j<3)` loops over +0/+1/+2 model indices); unrolling alone took m734 fn_1_31E8 66→75%.
+- Every non-matching function under ~95%: run `tools/logicchk.py <Rel> <unit> <fn>` (call
+  order, float constants, ints, data symbols vs target). Fix real slips; write the target's
+  duplicated blocks out rather than merging them (m734 fn_1_31E8 75→85%, calls identical).
+  Mark such functions "needs an in-game test" in nonmatching_functions.md.
 - `stfs/lfs` through a stack slot with no named local is `sqrtf` from math.h; if the static
   `_half/_three` doubles would add .rodata, copy m746's local `static inline` sqrtf under a
   new name (math.h's `extern inline` clashes) (m734 fn_1_824C).
