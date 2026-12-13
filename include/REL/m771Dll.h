@@ -391,6 +391,7 @@ void fn_1_C68C(OMOBJ *obj);
 s32 fn_1_C444(M771_COL *col, M771_COL *other);
 void fn_1_C878(OMOBJ *obj);
 s32 fn_1_CE1C(M771_PLAYER *player);
+s32 fn_1_C994(M771_PLAYER *player);
 s32 fn_1_CCA8(M771_PLAYER *player);
 s32 fn_1_CFA0(M771_PLAYER *player, s32 param);
 s32 fn_1_D2B4(M771_PLAYER *player, s32 param);

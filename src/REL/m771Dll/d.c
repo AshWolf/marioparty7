@@ -37,6 +37,12 @@ void fn_1_92B0(M771_PLAYER *player);
 void fn_1_9288(M771_PLAYER *player);
 void fn_1_8AE4(M771_COL *col, M771_COL *other);
 s32 fn_1_C994(M771_PLAYER *player);
+float fn_1_5634(HuVecF *a, HuVecF *b);
+float fn_1_549C(HuVecF *a, HuVecF *b);
+s32 fn_1_57F8(HuVecF *start, HuVecF *end, float grav, float vy, HuVecF *vel);
+void fn_1_83DC(M771_PLAYER *player);
+void fn_1_101C(s32 no);
+s32 fn_1_DA88(M771_PLAYER *player, float grav, float vy, s32 wait, s32 turnFirst);
 void fn_1_BBF0(OMOBJ *obj);
 
 extern OMOBJ *lbl_1_bss_49C[128];
@@ -560,6 +566,92 @@ s32 fn_1_CE1C(M771_PLAYER *player)
     return ret;
 }
 
+s32 fn_1_C994(M771_PLAYER *player)
+{
+    M771_OBJWORK *work;
+    float dist;
+    s32 ret;
+    work = (M771_OBJWORK *)player;
+    ret = 0;
+    switch (player->mode) {
+        case 0:
+            player->mode++;
+            player->time = 0;
+        case 1:
+            if (!fn_1_1004(1)) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+        case 2:
+            player->stickAngle = player->rot.y;
+            player->stickMag = 1.0f;
+            fn_1_83DC(player);
+            dist = fn_1_5634(&player->pos, &work->basePos);
+            if (dist > 750.0) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+            player->turnMode = 0;
+            player->targetPos = work->basePos;
+        case 3:
+            player->stickAngle = player->rot.y;
+            player->stickMag = 1.0f;
+            if (!fn_1_DA88(player, 2.1792555f, 1000.0f, 6, 1)) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+            player->turnMode = 0;
+            player->rotTarget = 0.0f;
+        case 4:
+            if (!fn_1_D480(player, 0.3f)) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+        case 5:
+            if (!fn_1_1004(3)) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+            fn_1_8104(player, 10, 1.0f);
+            player->motWait = 1;
+        case 6:
+            player->time++;
+            if (!fn_1_1004(4)) {
+                break;
+            }
+            Hu3DModelAttrReset(player->hookMdlId, 1);
+            Hu3DModelAttrReset(player->hookMdlId, 0x40000002);
+            Hu3DMotionTimeSet(work->mdlId, player->time);
+            player->mode++;
+            player->time = 0;
+        case 7:
+            if (player->motWait) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+            fn_1_8104(player, 0, 1.0f);
+            fn_1_101C(2);
+            fn_1_101C(0);
+            Hu3DModelAttrSet(player->hookMdlId, 1);
+        case 8:
+            if (MgSeqModeGet() != 5) {
+                break;
+            }
+            player->mode++;
+            player->time = 0;
+        default:
+            ret = 1;
+            break;
+    }
+    return ret;
+}
+
 s32 fn_1_CCA8(M771_PLAYER *player)
 {
     M771_OBJWORK *work;
@@ -766,6 +858,73 @@ s32 fn_1_D5EC(M771_PLAYER *player, float speed)
     }
     fn_1_8104(player, walkMot, 1.0f);
     return 0;
+}
+
+s32 fn_1_DA88(M771_PLAYER *player, float grav, float vy, s32 wait, s32 turnFirst)
+{
+    s32 ret;
+    HuVecF pos;
+    ret = 0;
+    switch (player->turnMode) {
+        case 0:
+            player->turnMode++;
+            player->jumpTime = 0;
+            player->rotTarget = fn_1_549C(&player->pos, &player->targetPos);
+        case 1:
+            if (turnFirst) {
+                player->rot.y = fn_1_52CC(player->rot.y, player->rotTarget, 0.2f);
+                if (fabs(fn_1_53E8(player->rot.y, player->rotTarget)) > 3.0) {
+                    break;
+                }
+                player->rot.y = player->rotTarget;
+            }
+            player->turnMode++;
+            player->jumpTime = 7;
+            fn_1_8104(player, 8, 1.0f);
+        case 2:
+            if (!turnFirst) {
+                player->rot.y = fn_1_52CC(player->rot.y, player->rotTarget, 0.2f);
+            }
+            if (--player->jumpTime > 0) {
+                break;
+            }
+            player->turnMode++;
+            player->jumpTime = fn_1_57F8(&player->pos, &player->targetPos, grav, vy, &player->vel);
+            player->unk1D4 = 1;
+            fn_1_E010(player->no);
+            fn_1_428C(0x36C, &player->pos);
+        case 3:
+            if (!turnFirst) {
+                player->rot.y = fn_1_52CC(player->rot.y, player->rotTarget, 0.2f);
+            }
+            player->vel.y -= grav;
+            if (player->jumpTime == 7) {
+                fn_1_8104(player, 9, 1.0f);
+            }
+            if (--player->jumpTime > 0) {
+                break;
+            }
+            player->turnMode++;
+            player->jumpTime = 0;
+            player->unk1D4 = 0;
+            player->pos = player->targetPos;
+            player->vel.x = 0.0f;
+            player->vel.y = 0.0f;
+            player->vel.z = 0.0f;
+            fn_1_8104(player, 9, 1.0f);
+            pos = player->pos;
+            pos.y += 10.0;
+            CharEffectDustCreate(-1, 1.0f, &pos);
+        case 4:
+            if (++player->jumpTime < wait) {
+                break;
+            }
+            player->turnMode++;
+        default:
+            ret = 1;
+            break;
+    }
+    return ret;
 }
 
 void fn_1_DDC4(OMOBJ *obj)
