@@ -1,1 +1,451 @@
-#include "game/object.h"
+#include "REL/m786dll.h"
+#pragma auto_inline on
+
+float fn_1_12CE8(float angle);
+void fn_1_13698(M786_GAME *game, M786_COM *com);
+void fn_1_14518(M786_GAME *game, M786_COM *com);
+void fn_1_15700(M786_GAME *game, M786_COM *com);
+void fn_1_169F8(M786_GAME *game, M786_COM *com);
+void fn_1_17104(M786_GAME *game, M786_COM *com);
+void fn_1_18314(M786_GAME *game, M786_COM *com);
+void fn_1_186D0(M786_GAME *game, M786_COM *com);
+void fn_1_18EAC(M786_GAME *game, M786_COM *com);
+
+void fn_1_128F4(M786_COM *com, s32 stkX, s32 stkY)
+{
+    com->stkX = stkX;
+    com->stkY = stkY;
+}
+
+void fn_1_12900(M786_COM *com, float angle)
+{
+    s32 x;
+    s32 y;
+
+    y = -56.0 * cos(M_PI * angle / 180.0);
+    x = 56.0 * sin(M_PI * angle / 180.0);
+    com->stkX = x;
+    com->stkY = y;
+}
+
+static inline void fn_1_12900_inl(M786_COM *com, float angle)
+{
+    s32 y;
+    s32 x;
+
+    y = -56.0 * cos(M_PI * angle / 180.0);
+    x = 56.0 * sin(M_PI * angle / 180.0);
+    com->stkX = x;
+    com->stkY = y;
+}
+
+void fn_1_129CC(M786_COM *com, float angle)
+{
+    com->stkOn = 1;
+    com->angle = angle;
+}
+
+void fn_1_129DC(M786_COM *com, HuVecF pos)
+{
+    HuVecF dir;
+    float angle;
+    float dist;
+
+    VECSubtract(&pos, &com->player->mgp->actor->pos, &dir);
+    dir.y = 0.0f;
+    dist = VECMag(&dir);
+    angle = fn_1_12CE8(HuAtan(dir.x, dir.z));
+    if (dist < 25.0f) {
+        com->stkOn = 0;
+    }
+    else {
+        com->stkOn = 1;
+        com->angle = angle;
+    }
+}
+
+void fn_1_12AC4(M786_COM *com)
+{
+    com->stkOn = 0;
+}
+
+void fn_1_12AD0(M786_COM *com, s32 value)
+{
+    if (com->unk28 == 0) {
+        com->unk28 = value;
+    }
+}
+
+void fn_1_12AE4(M786_COM *com)
+{
+    if (com->stkOn == 1) {
+        fn_1_12900_inl(com, com->angle);
+    }
+    else {
+        fn_1_128F4(com, 0, 0);
+    }
+    switch (com->mode) {
+        case 0:
+            if (com->unk28 != 0) {
+                if (com->player->mgp->motNo != 3) {
+                    com->btnDown = 0x100;
+                    if (com->unk28 == 2) {
+                        fn_1_128F4(com, 0, 0);
+                    }
+                }
+                else {
+                    com->btnDown = 0;
+                    com->unk28 = 0;
+                    com->unk2C = 15;
+                    com->mode = 0;
+                }
+                com->btn = 0x100;
+            }
+            break;
+        case 1:
+            com->unk2C--;
+            if (com->unk2C == 0) {
+                com->btn = 0;
+                com->mode++;
+            }
+            break;
+        case 2:
+            if (com->ground == 1) {
+                com->mode = 0;
+            }
+            break;
+    }
+}
+
+s32 fn_1_12CB8(M786_COM *com)
+{
+    s32 result;
+
+    if (com->mode == 2) {
+        result = 1;
+    }
+    else {
+        result = 0;
+    }
+    return result;
+}
+
+float fn_1_12CE8(float angle)
+{
+    while (angle >= 180.0f) {
+        angle -= 360.0f;
+    }
+    while (angle < -180.0f) {
+        angle += 360.0f;
+    }
+    return angle;
+}
+
+void fn_1_12D40(M786_COM *com)
+{
+    float angle;
+    float oldAngle;
+    float diff;
+
+    angle = fn_1_12CE8(HuAtan(com->stkX, com->stkY));
+    oldAngle = fn_1_12CE8(HuAtan(com->oldStkX, com->oldStkY));
+    diff = fn_1_12CE8(oldAngle - angle);
+    if (fabs(diff) > 90.0) {
+        if (com->count < 8) {
+            com->stkX = com->oldStkX;
+            com->stkY = com->oldStkY;
+        }
+        else {
+            com->count = 0;
+            com->oldStkX = com->stkX;
+            com->oldStkY = com->stkY;
+        }
+    }
+    else {
+        com->oldStkX = com->stkX;
+        com->oldStkY = com->stkY;
+    }
+    com->count++;
+}
+
+#pragma dont_inline on
+void fn_1_13080(M786_GAME *game, M786_COM *com)
+{
+    com->avoidNum = 0;
+    fn_1_13698(game, com);
+    fn_1_14518(game, com);
+    fn_1_15700(game, com);
+    fn_1_169F8(game, com);
+    fn_1_17104(game, com);
+}
+#pragma dont_inline reset
+
+M786_AVOID *fn_1_130F8(M786_COM *com, s16 bit, float angle, float range)
+{
+    if (com->avoidNum < 32) {
+        com->avoid[com->avoidNum].angle = angle;
+        com->avoid[com->avoidNum].range = range;
+        com->avoid[com->avoidNum].min = fn_1_12CE8(angle - range);
+        com->avoid[com->avoidNum].max = fn_1_12CE8(angle + range);
+        com->avoid[com->avoidNum].bit = 1 << bit;
+        com->avoid[com->avoidNum].unk2 = 0;
+        com->avoid[com->avoidNum].unk3 = 0;
+        com->avoidNum++;
+        return &com->avoid[com->avoidNum - 1];
+    }
+    return NULL;
+}
+
+M786_AVOID *fn_1_132B8(M786_COM *com, s16 bit, float angle, float range)
+{
+    M786_AVOID *avoid = fn_1_130F8(com, bit, angle, range);
+    if (avoid != NULL) {
+        avoid->unk3 = 1;
+    }
+    return avoid;
+}
+
+M786_AVOID *fn_1_134A4(M786_COM *com, s16 bit, float angle, float range)
+{
+    M786_AVOID *avoid = fn_1_130F8(com, bit, angle, range);
+    if (avoid != NULL) {
+        avoid->unk3 = 1;
+        avoid->unk2 = 1;
+    }
+    return avoid;
+}
+
+s32 fn_1_1748C(M786_COM *com, u16 mask)
+{
+    M786_AVOID *avoid;
+    s32 i;
+    s32 result;
+
+    result = 0;
+    for (avoid = com->avoid, i = 0; i < com->avoidNum; avoid++, i++) {
+        if (avoid->bit & mask) {
+            result = 1;
+            break;
+        }
+    }
+    return result;
+}
+
+M786_AVOID *fn_1_174F4(M786_COM *com, u16 mask)
+{
+    M786_AVOID *result;
+    s32 i;
+
+    result = NULL;
+    for (i = 0; i < com->avoidNum; i++) {
+        if (com->avoid[i].bit & mask) {
+            result = &com->avoid[i];
+            break;
+        }
+    }
+    return result;
+}
+
+s32 fn_1_1796C(float angle, float min, float max);
+
+s32 fn_1_1755C(M786_COM *com, float angle, float *out, u16 mask)
+{
+    M786_AVOID *avoid;
+    s32 i;
+    M786_AVOID *avoid2;
+    s32 num;
+    s32 j;
+    s32 okMin;
+    s32 okMax;
+    s32 okAngle;
+    s32 best;
+    s32 hit;
+    float diff;
+    float minDiff;
+    struct {
+        float angle;
+        float value;
+    } cand[32];
+
+    hit = 0;
+    for (avoid = com->avoid, i = 0; i < com->avoidNum; avoid++, i++) {
+        if ((avoid->bit & mask) && avoid->unk3 == 0 && fn_1_1796C(angle, avoid->min, avoid->max) == 1) {
+            hit = 1;
+            break;
+        }
+    }
+    if (!hit) {
+        *out = angle;
+        return 1;
+    }
+    num = 0;
+    for (avoid = com->avoid, i = 0; i < com->avoidNum; avoid++, i++) {
+        if ((avoid->bit & mask) && avoid->unk3 == 1) {
+            okMin = 1;
+            okMax = 1;
+            okAngle = 1;
+            avoid2 = com->avoid;
+            if (avoid->unk2 == 0) {
+                for (j = 0; j < com->avoidNum; avoid2++, j++) {
+                    if ((avoid2->bit & mask) && avoid2->unk3 == 0) {
+                        if (okMin == 1 && fn_1_1796C(avoid->min, avoid2->min, avoid2->max) == 1) {
+                            okMin = 0;
+                        }
+                        if (okMax == 1 && fn_1_1796C(avoid->max, avoid2->min, avoid2->max) == 1) {
+                            okMax = 0;
+                        }
+                        if (okAngle == 1 && fn_1_1796C(avoid->angle, avoid2->min, avoid2->max) == 1) {
+                            okAngle = 0;
+                        }
+                    }
+                }
+            }
+            if (okMin == 1) {
+                cand[num].angle = avoid->min;
+                cand[num].value = avoid->unk2;
+                num++;
+            }
+            if (okMax == 1) {
+                cand[num].angle = avoid->max;
+                cand[num].value = avoid->unk2;
+                num++;
+            }
+            if (okAngle == 1) {
+                cand[num].angle = avoid->angle;
+                cand[num].value = avoid->unk2;
+                num++;
+            }
+        }
+    }
+    if (num == 0) {
+        *out = angle;
+        return 0;
+    }
+    minDiff = 10000.0f;
+    for (i = 0; i < num; i++) {
+        diff = fabs(fn_1_12CE8(angle - cand[i].angle));
+        if (diff < minDiff) {
+            minDiff = diff;
+            best = i;
+        }
+    }
+    *out = cand[best].angle;
+    return 1.0f + cand[best].value;
+}
+
+s32 fn_1_1796C(float angle, float min, float max)
+{
+    s32 result;
+
+    result = 0;
+    if (min > max) {
+        max += 360.0f;
+    }
+    if (min < angle && angle < max) {
+        result = 1;
+    }
+    angle += 360.0f;
+    if (min < angle && angle < max) {
+        result = 1;
+    }
+    return result;
+}
+
+s32 fn_1_179D8(M786_GAME *game)
+{
+    s32 result;
+    M786_SUB *sub;
+
+    result = 0;
+    sub = &game->sub;
+    if (sub->mode == 3 || sub->mode == 5 || sub->mode == 4) {
+        result = 1;
+    }
+    return result;
+}
+
+s32 fn_1_17A28(M786_GAME *game, M786_COM *com, float range)
+{
+    s32 result;
+    s32 i;
+    M786_OBJ *obj;
+    HuVecF dir;
+
+    result = 0;
+    for (i = 0; i < 12; i++) {
+        obj = &game->obj[i];
+        if (obj->type == 2) {
+            result = 1;
+            break;
+        }
+        if (obj->type == 1 && obj->state == 1 && obj->pos.x < 550.0f && obj->pos.x > -550.0f && obj->pos.z < 550.0f
+            && obj->pos.z > -550.0f) {
+            VECSubtract(&obj->pos, &com->player->mgp->actor->pos, &dir);
+            dir.y = 0.0f;
+            if (VECMag(&dir) < range) {
+                result = 1;
+                break;
+            }
+        }
+        if (obj->type == 3 && obj->pos.x < 550.0f && obj->pos.x > -550.0f && obj->pos.z < 550.0f && obj->pos.z > -550.0f) {
+            VECSubtract(&obj->pos, &com->player->mgp->actor->pos, &dir);
+            dir.y = 0.0f;
+            if (VECMag(&dir) < range) {
+                result = 1;
+                break;
+            }
+        }
+    }
+    return result;
+}
+
+void fn_1_17C2C(M786_GAME *game, M786_COM *com)
+{
+    com->stkX = 0;
+    com->stkY = 0;
+    com->oldStkX = 0;
+    com->oldStkY = 0;
+    com->btnDown = 0;
+    com->btn = 0;
+    com->count = 30;
+    com->unk28 = 0;
+    com->mode = 0;
+    com->unk2C = 0;
+    com->stkOn = 0;
+    com->angle = 0.0f;
+    if (game->unk140 == 1) {
+        com->state = (frandmod(10) < 5) ? 2 : 0;
+    }
+    else {
+        com->state = 2;
+    }
+    com->unk2C8 = 0;
+    com->unk2C4 = 0;
+}
+
+void fn_1_17D18(M786_GAME *game, M786_COM *com)
+{
+    if (com->player->unk1C == 1) {
+        return;
+    }
+    com->ground = (com->player->mgp->actor->colGroundAttr & 0x407F) ? 1 : 0;
+    fn_1_13080(game, com);
+    com->unk2E4 = 0;
+    if ((game->unk140 == 1 || game->unk144 == 0) && game->unkA2C >= 60) {
+        com->unk2E4 = 1;
+    }
+    switch (com->state) {
+        case 0:
+            fn_1_18314(game, com);
+            break;
+        case 1:
+            fn_1_186D0(game, com);
+            break;
+        case 2:
+            fn_1_18EAC(game, com);
+            break;
+    }
+    fn_1_12AE4(com);
+    fn_1_12D40(com);
+    MgPlayerPadSet(com->player->mgp, com->stkX, com->stkY, com->btnDown, com->btn);
+}
