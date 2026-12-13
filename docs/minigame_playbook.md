@@ -664,6 +664,26 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 - Function order sets .rodata pool order, so keep the target's function order even for
   functions that call later ones (add prototypes at the top).
 
+- m770 lessons (one place, short):
+  - `x * 0.5f` compiled as `fmuls f0, f0, fVar` both ways round; `x / 2.0f` gave the target's
+    `fmuls f0, fVar, f0`.
+  - `lha` then `extsh` before each call means an s32 local holding an s16 result.
+  - `((s32)frand() & 1) == 0` gives cmpwi; without the cast it is cmplwi.
+  - Float args loaded before int args (r4 used for a literal) means the floats come first
+    in the prototype.
+  - A local loaded and stored to the stack but never used: `work = obj->data; i = (s32)work;`.
+  - Keep an explicit `HuVecF *vec` local when the target keeps the pointer in a register.
+  - Data and jumptables are emitted next to the function that first uses them, so place
+    each data definition between functions to get the target order.
+  - When every float register is in use (f18-f31 saved), inline returns spill to the stack:
+    `fmodf` shows as `frsp; stfs 0x14(r1); lfs`, and `x += M770Absf(fn())` with
+    `static inline float M770Absf(float x) { return fabs(x); }` (the call as the inline's
+    argument) gave the target's three stack temps where a separate local did not.
+  - An inlined helper whose return value is passed straight on: write the call as the argument
+    (`res = fn_1_D460(&pos, Inline(player, NULL, NULL))`); a separate local adds a register.
+  - Two `player->motReq = ...; motSpeed = ...` blocks that each get a fresh callee register
+    (r23, r22, ...) are a static inline setter; plain stores of locals are written out.
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
@@ -758,6 +778,10 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 
 ## Next run starts here
 
+- m770Dll (C, 6 files): main, b, c, d, f Matching; e.c 13/14 (fn_1_D878 has an r29/r30
+  swap). c.c's .data holds d.c's object table (lbl_1_data_3D4) because d.c's .data has to
+  start 8-aligned (0x508). Player struct is 0x244 (work 0x25C); fully named up to 0x244.
+
 - m776dll (C, one 0x12488-byte main.c, NonMatching): 56/62 functions match. Left: ObjectSetup
   (only mode at 0x8 vs work9994 at 0xC on the stack; tried fn-level, block, inline local and
   inline param), and five very large functions: ACC 0x15E0, 2240 0x194C, 41EC 0x43A4,
@@ -771,12 +795,8 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   Repeated constants in main rodata (180 at 0xCC and 0x188, 0.5 at 0x144 and 0x618) hint at
   more files whose pools interleave; not resolved.
 
-- m763dll (same developer as m765/m766, one player): Matching main, hit, camera, chara, player,
-  h, c, e, stage, g. Partly: j.c 4/5 (m766 j.c port; fn_1_11CC4 has the same r27/r28 swap as
-  m766 123BC), event.c 3/4 (FB8C volatile registers only), d.c 6/7 (6E00 volatile registers
-  only). Nothing left that is worth a session; move to another REL. EFFWORK is 0x38; M763_PAD
-  is fully named (0x50);
-  M763_EFFSUB has a[3] emitters (0xB0) and b[9] rollers (0x30).
+- m763dll: done apart from d 6E00, event FB8C and j 11CC4 (register or volatile swaps only);
+  not worth a session.
 
 - m766dll (same developer as m765/m767/m768, one player): 11 files. Matching: main (m765 main),
   hit, camera (m767 camera + m765's fn_1_6800 debug camera), model (m767 model), chara
