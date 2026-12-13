@@ -38,30 +38,59 @@ typedef struct M768_WORK_s M768_WORK;
 typedef struct M768_EFFWORK_s M768_EFFWORK;
 
 
-struct M768_PLAYER_s {
-    u8 unk0[0x4];
-    s16 unk4; // 0x4
-    s16 unk6; // 0x6
-    s16 unk8; // 0x8
-    s16 unkA; // 0xA
-    u8 unkC[0x4];
+typedef struct M768_COM_s {
+    M768_PLAYER *player; // 0x0
+    s32 type; // 0x4
+    s16 dif; // 0x8
+    u8 unkA[0x2];
+    s32 padNo; // 0xC
     s16 unk10; // 0x10
-    u8 unk12[0xE];
+    u8 unk12[0x2];
+    s32 unk14; // 0x14
+    u8 unk18[0x4];
+    s16 unk1C; // 0x1C
+    s16 unk1E; // 0x1E
+    s16 unk20; // 0x20
+    u8 unk22[0x2];
+    float unk24; // 0x24
+    float unk28; // 0x28
+    s32 stkX; // 0x2C
+    s32 stkY; // 0x30
+    s32 unk34; // 0x34
+    s32 btn; // 0x38
+} M768_COM; // size 0x3C
+
+struct M768_PLAYER_s {
+    M768_WORK *work; // 0x0
+    u16 unk4; // 0x4
+    s16 unk6; // 0x6
+    u16 unk8; // 0x8
+    s16 unkA; // 0xA
+    s32 unkC; // 0xC
+    s16 unk10; // 0x10
+    u8 unk12[0x2];
+    s32 charNo; // 0x14
+    s32 grpNo; // 0x18
+    OMOBJ *obj; // 0x1C
     s16 mdlId; // 0x20
-    u8 unk22[0x62];
+    s16 motId[17]; // 0x22
+    float height; // 0x44
+    M768_COM com; // 0x48
     float unk84; // 0x84
     float unk88; // 0x88
-    u8 unk8C[0x2];
+    s16 unk8C; // 0x8C
     s16 motNo; // 0x8E
     s32 unk90; // 0x90
     HuVecF pos; // 0x94
-    u8 unkA0[0x4];
-    float rotY; // 0xA4
-    u8 unkA8[0xC];
+    HuVecF rot; // 0xA0
+    float unkAC; // 0xAC
+    float unkB0; // 0xB0
     s32 unkB4; // 0xB4
     s32 unkB8; // 0xB8
     s32 unkBC; // 0xBC
-    u8 unkC0[0x8];
+    s32 unkC0; // 0xC0
+    s16 mdlId2; // 0xC4
+    s16 unkC6; // 0xC6
 }; // M768_PLAYER size 0xC8
 
 struct M768_STAGESUB_s {
@@ -136,13 +165,24 @@ struct M768_CAMERA_s {
 }; // M768_CAMERA size 0xA4
 
 struct M768_OBJECT_s {
-    u8 unk0[0x4];
+    M768_WORK *work; // 0x0
     s16 mode; // 0x4
     u8 unk6[0x2];
     s32 time; // 0x8
-    u8 unkC[0x36];
+    s16 unkC[3]; // 0xC
+    u8 unk12[0x2];
+    s32 unk14[3]; // 0x14
+    s32 unk20[3]; // 0x20
+    s16 mdlId0; // 0x2C
+    s16 mdlId1[3]; // 0x2E
+    s16 mdlId2[3]; // 0x34
+    s16 mdlId3[3]; // 0x3A
+    s16 mdlId4; // 0x40
     s16 mdlId; // 0x42
-    u8 unk44[0x20];
+    s16 mdlId5; // 0x44
+    s16 mdlId6[3]; // 0x46
+    float unk4C[3]; // 0x4C
+    s32 unk58[3]; // 0x58
 }; // M768_OBJECT size 0x64
 
 struct M768_WORK_s {
@@ -204,7 +244,7 @@ void fn_1_36AC(M768_CAMERA *camera);
 void fn_1_36DC(M768_CAMERA *camera);
 void fn_1_4A50(M768_PLAYER *player, s16 no, M768_WORK *work);
 void fn_1_4E30(M768_PLAYER *player);
-void fn_1_4EA8(M768_PLAYER *player);
+s32 fn_1_4EA8(M768_PLAYER *player);
 void fn_1_8EC8(M768_OBJECT *object, M768_WORK *work);
 void fn_1_9610(M768_OBJECT *object);
 void fn_1_96C4(M768_OBJECT *object);

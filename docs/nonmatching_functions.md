@@ -49,6 +49,10 @@ runs). Note anything about behaviour that should be tested in game.
 | m766dll | j | fn_1_123BC | 0x2A8 | 99.18 |  |
 | m767dll | effect | fn_1_B888 | 0x2A8 | 99.18 |  |
 | m768dll | effect | fn_1_D0D8 | 0x2A8 | 99.18 |  |
+| m768dll | player | fn_1_4EA8 | 0x152C | 98.59 | Player control; logicchk clean. |
+| m768dll | player | fn_1_63D4 | 0xEF4 | 99.38 | Fishing-rod aim; logicchk clean. |
+| m768dll | player | fn_1_72C8 | 0x690 | 99.95 |  |
+| m768dll | player | fn_1_7958 | 0x728 | 96.88 | Fall-in sequence; logicchk clean. Target passes charNo to CharFXPlay without extsh. |
 | m771Dll | f | fn_1_F030 | 0x274 | 99.39 |  |
 | m773Dll | player | fn_1_6EFC | 0x3F0 | 99.66 |  |
 | m773Dll | stageobj | fn_1_A67C | 0x164 | 99.66 |  |

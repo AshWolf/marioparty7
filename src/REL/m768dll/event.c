@@ -27,7 +27,7 @@ void fn_1_AB3C(M768_WORK *work)
     camera->unk78 = 40.0f;
     camera->unk8 = 1;
     player->pos = (HuVecF) { 0.0f, 0.0f, 1000.0f };
-    player->rotY = 180.0f;
+    player->rot.y = 180.0f;
     player->unk4 = 140;
     Hu3DModelAttrSet(player->mdlId, HU3D_ATTR_DISPOFF);
     Hu3DShadowPosSet(&lbl_1_data_1C0, &lbl_1_data_1D8, &lbl_1_data_1CC);
@@ -128,7 +128,7 @@ s32 fn_1_ADDC(M768_WORK *work)
             camera->unk78 = 30.0f;
             camera->unk8 = 1;
             player->pos = (HuVecF) { 0.0f, 0.0f, 1000.0f };
-            player->rotY = 180.0f;
+            player->rot.y = 180.0f;
             Hu3DModelAttrReset(player->mdlId, HU3D_ATTR_DISPOFF);
             work->unk10++;
             work->unk14 = 0;
@@ -219,7 +219,7 @@ s32 fn_1_ADDC(M768_WORK *work)
             if (work->unk14 > 20) {
                 player->motNo = 0;
                 player->unk90 = 1;
-                player->unk84 = player->unk88 = player->rotY;
+                player->unk84 = player->unk88 = player->rot.y;
                 Hu3DModelAttrReset(stage->mdlId2[0], HU3D_MOTATTR_REV);
                 Hu3DModelAttrReset(model->mdlId2[1], HU3D_MOTATTR_REV);
                 Hu3DMotionSpeedSet(stage->mdlId2[0], 0.0f);

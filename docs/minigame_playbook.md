@@ -340,6 +340,12 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   configure.py. m707 is 6 files (main, camera, stage, ball, player, group); all .bss is in
   main.c. Tables that sit in main.c's .rodata range but are used only by a later file are
   non-static `const` in main.c with `extern const` in the other file (m740 rodata_50-3B4).
+  Existing splits can still hide a boundary: run secdiff .rodata after the first build and
+  split again when it shows a repeated constant (m768 object.c held a separate com.c).
+- At -O0 a missing call to an existing helper means the target inlined it by hand: write the
+  loop inline with its own locals. Locals that land on the stack instead of in registers, or
+  a call evaluated before a factor, are fixed by declaration order and by moving the factor
+  into a local first (m768 fn_1_9FA0 923 to 0 diff lines).
   m705's "unpooled 10.0f" and m785's leftovers are probably the same thing: re-split
   them when there is time.
 - Shared types, macros, externs and prototypes for a split REL go in `include/REL/<Rel>.h`.
