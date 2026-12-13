@@ -19,7 +19,7 @@ s16 lbl_1_bss_40[16];
 s16 lbl_1_bss_3A[3]; // unreferenced padding
 s16 lbl_1_bss_38;
 s32 lbl_1_bss_24[5];
-s32 lbl_1_bss_20;
+float lbl_1_bss_20;
 MGPLAYER *lbl_1_bss_10[4];
 s16 lbl_1_bss_A[3]; // unreferenced padding
 s16 lbl_1_bss_8;

@@ -127,7 +127,13 @@ typedef struct M763_EFFSUB_s {
     u8 unk16[0x2];
     float unk18; // 0x18
     float unk1C; // 0x1C
-    u8 unk20[0x3F0];
+    u8 unk20[0x30];
+    s32 unk50; // 0x50
+    u8 unk54[0xAC];
+    s32 unk100; // 0x100
+    u8 unk104[0xAC];
+    s32 unk1B0; // 0x1B0
+    u8 unk1B4[0x25C];
     float unk410; // 0x410
     u8 unk414[0x14];
 } M763_EFFSUB; // size 0x428
