@@ -175,6 +175,11 @@ typedef struct M770ColWork_s {
     M770_COL *obj[10];
 } M770_COLWORK;
 
+typedef struct M770PlayerParam_s {
+    float radius;
+    float height;
+} M770_PLAYERPARAM;
+
 typedef struct M770Player_s {
     M770_COL col;
     u8 padD8[0x18];
@@ -200,7 +205,11 @@ typedef struct M770Player_s {
     s32 motWait; /* 0x1A4 */
     u8 unk1A8[0x1C0 - 0x1A8];
     u32 motAttr; /* 0x1C0 */
-    u8 unk1C4[0x244 - 0x1C4];
+    u8 unk1C4[0x1D8 - 0x1C4];
+    s32 hookMdlId; /* 0x1D8 */
+    u8 unk1DC[0x1F4 - 0x1DC];
+    M770_PLAYERPARAM param; /* 0x1F4 */
+    u8 unk1FC[0x244 - 0x1FC];
 } M770_PLAYER;
 
 typedef struct M770MotData_s {
@@ -230,8 +239,43 @@ typedef struct M770ObjWork_s {
     s32 no; /* 0x248 */
     s32 time; /* 0x24C */
     HuVecF basePos; /* 0x250 */
-    u8 unk25C[0x324 - 0x25C];
+    float unk25C;
+    s32 mode; /* 0x260 */
+    s32 timer; /* 0x264 */
+    u8 unk268[0x318 - 0x268];
+    struct M770Item_s *items; /* 0x318 */
+    s32 seNo; /* 0x31C */
+    s32 mdlId; /* 0x320 */
 } M770_OBJWORK;
+
+/* A collision entry with the 0x18 bytes that follow it in every owner */
+typedef struct M770ColInit_s {
+    M770_COL col;
+    u8 pad[0x18];
+} M770_COLINIT;
+
+typedef struct M770Item_s {
+    s32 kind; /* 0x0 */
+    s32 slot; /* 0x4 */
+    s32 mode; /* 0x8 */
+    s32 timer; /* 0xC */
+    s32 timer2; /* 0x10 */
+    float t; /* 0x14 */
+    s32 owner; /* 0x18 */
+    s32 disp; /* 0x1C */
+    s32 hit; /* 0x20 */
+    s32 spin; /* 0x24 */
+    HuVecF pos; /* 0x28 */
+    HuVecF pos2; /* 0x34 */
+    HuVecF rot; /* 0x40 */
+    float scale; /* 0x4C */
+    HuVecF vel; /* 0x50 */
+    HuVecF startPos; /* 0x5C */
+    HuVecF endPos; /* 0x68 */
+    s32 mdlId; /* 0x74 */
+    M770_COL col; /* 0x78 */
+    u8 pad150[0x18];
+} M770_ITEM;
 
 /* b.c */
 void fn_1_56E4(HuVecF *a, HuVecF *b, float t, HuVecF *out);
