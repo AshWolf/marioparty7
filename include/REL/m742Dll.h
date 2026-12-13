@@ -102,8 +102,8 @@ typedef struct M742ColParam_s {
 
 typedef struct M742ColSeg_s {
     HuVecF pos;
-    s32 unkC;
     s32 valid;
+    float unk10;
     HuVecF mid;
     float len;
     float sinA;
@@ -131,15 +131,14 @@ struct M742Col_s {
             HuVecF *pos;
             HuVecF *vel;
             HuVecF oldPos;
-            HuVecF oldVel;
             float radius;
             float unk4C;
             float height;
-            float unk54;
             float weight;
+            s32 unk58;
             s32 unk5C;
-            s32 unk60;
             s32 colOn;
+            s32 unk64;
             s32 colNo;
             M742_COLPARAM param;
             void *ground;
@@ -158,13 +157,10 @@ struct M742Col_s {
             s32 axis;
             s32 init;
             s32 closed;
-            float unk30;
             M742_COLSEG *seg;
+            M742_COLSEG *hitSeg;
             s32 segNum;
-            s32 groundOn;
-            HuVecF unk3C;
-            HuVecF unk48;
-            HuVecF unk54;
+            HuVecF move;
         } poly;
         struct {
             float radius;
@@ -182,8 +178,8 @@ struct M742Col_s {
 };
 
 typedef struct M742ColWork_s {
-    M742_COL *actor[90];
-    M742_COL *obj[80];
+    M742_COL *actor[30];
+    M742_COL *obj[20];
 } M742_COLWORK;
 
 typedef struct M742ParamTail_s {
@@ -386,27 +382,25 @@ typedef struct M742Item_s {
 
 
 /* b.c */
-void fn_1_5BC0(HuVecF *a, HuVecF *b, float t, HuVecF *out);
-s32 fn_1_5F84(HuVecF *p0, HuVecF *p1, HuVecF *q0, HuVecF *q1, HuVecF *out0, HuVecF *out1);
+void fn_1_693C(HuVecF *a, HuVecF *b, float t, HuVecF *out);
 
 /* f.c (colman) */
-void fn_1_F124(OMOBJMAN *objman);
-void fn_1_F1AC(void);
-void fn_1_F1B0(OMOBJ *obj);
-void fn_1_F1EC(OMOBJ *obj);
-void fn_1_F3A4(OMOBJ *obj);
-s32 fn_1_FC14(M742_COL *a, M742_COL *b);
-s32 fn_1_FFE8(M742_COL *a, M742_COL *b);
-s32 fn_1_102C8(M742_COL *a, M742_COL *b);
-s32 fn_1_104AC(M742_COL *a, M742_COL *b);
-void fn_1_10B68(M742_COL *col);
-void fn_1_11028(M742_COLBODY *body, void *user);
-s32 fn_1_11134(M742_COL *col);
-s32 fn_1_111AC(M742_COL *col);
-void fn_1_11224(s32 no);
-M742_COL *fn_1_11288(s32 no);
-M742_COL *fn_1_112F8(u32 id, s32 no);
-s32 fn_1_10D40(M742_COL *a, M742_COL *b);
+void fn_1_10010(OMOBJMAN *objman);
+void fn_1_10098(void);
+void fn_1_1009C(OMOBJ *obj);
+void fn_1_100D8(OMOBJ *obj);
+void fn_1_10290(OMOBJ *obj);
+s32 fn_1_10AC4(M742_COL *a, M742_COL *b);
+s32 fn_1_10F14(M742_COL *a, M742_COL *b);
+s32 fn_1_111F4(M742_COL *a, M742_COL *b);
+s32 fn_1_11728(M742_COL *a, M742_COL *b);
+void fn_1_11CBC(M742_COL *col);
+void fn_1_11E94(M742_COLBODY *body, void *user);
+s32 fn_1_11FCC(M742_COL *col);
+s32 fn_1_12044(M742_COL *col);
+void fn_1_120BC(s32 no);
+M742_COL *fn_1_12120(s32 no);
+M742_COL *fn_1_12190(u32 id, s32 no);
 
 
 
