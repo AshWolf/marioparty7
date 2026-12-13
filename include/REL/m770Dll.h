@@ -201,9 +201,22 @@ typedef struct M770Player_s {
     float motSpeed; /* 0x144 */
     s32 mode; /* 0x148 */
     s32 time; /* 0x14C */
-    u8 unk150[0x1A4 - 0x150];
+    u8 unk150[0x160 - 0x150];
+    float rotTarget; /* 0x160 */
+    float orbitAngle; /* 0x164 */
+    HuVecF targetPos; /* 0x168 */
+    s32 subMode; /* 0x174 */
+    s32 subTime; /* 0x178 */
+    float turnSpeed; /* 0x17C */
+    s32 turnMode; /* 0x180 */
+    s32 jumpTime; /* 0x184 */
+    u8 unk188[4];
+    float stepDist; /* 0x18C */
+    u8 unk190[0x1A4 - 0x190];
     s32 motWait; /* 0x1A4 */
-    u8 unk1A8[0x1C0 - 0x1A8];
+    s32 unk1A8;
+    s32 jumping; /* 0x1AC */
+    u8 unk1B0[0x1C0 - 0x1B0];
     u32 motAttr; /* 0x1C0 */
     u8 unk1C4[0x1D8 - 0x1C4];
     s32 hookMdlId; /* 0x1D8 */
@@ -242,7 +255,9 @@ typedef struct M770ObjWork_s {
     float unk25C;
     s32 mode; /* 0x260 */
     s32 timer; /* 0x264 */
-    u8 unk268[0x318 - 0x268];
+    u8 unk268[0x270 - 0x268];
+    s32 unk270; /* 0x270 */
+    u8 unk274[0x318 - 0x274];
     struct M770Item_s *items; /* 0x318 */
     s32 seNo; /* 0x31C */
     s32 mdlId; /* 0x320 */
