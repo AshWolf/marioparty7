@@ -18,6 +18,13 @@ float fn_1_53E8(float a, float b);
 s32 fn_1_1004(s32 no);
 s32 fn_1_50B4(s32 dataNum);
 s32 fn_1_51BC(s32 mdlId, s32 dataNum);
+s32 fn_1_1054(s32 no);
+s32 fn_1_1060(s32 no);
+void fn_1_9158(M771_PLAYER *player, s32 mdlId);
+CAMLIB_CAM *fn_1_2570(u32 camBit);
+void fn_1_F674(s32 no, float *x, float *y);
+void fn_1_B294(void);
+void fn_1_BBF0(OMOBJ *obj);
 
 extern OMOBJ *lbl_1_bss_49C[128];
 extern OMOBJ *lbl_1_bss_69C;
@@ -42,6 +49,25 @@ static inline s32 fn_1_9DBC_inline(OMOBJ *obj)
         return 1;
     }
     return 0;
+}
+
+static inline void fn_1_9E50_inline(OMOBJ *obj)
+{
+    M771_PLAYER *player;
+    s32 mdlId;
+    M771_OBJWORK *work;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    if ((player->motAttr & 0x40000001) && Hu3DMotionShiftIDGet(mdlId) < 0) {
+        Hu3DModelAttrSet(mdlId, 0x40000001);
+        player->motAttr &= ~0x40000001;
+    }
+    if (player->motWait) {
+        if (fn_1_9DBC_inline(obj)) {
+            player->motWait = 0;
+        }
+    }
 }
 
 void fn_1_96E4(OMOBJMAN *objman)
@@ -257,6 +283,38 @@ void fn_1_9D40(OMOBJ *obj)
     }
 }
 
+void fn_1_9E40(OMOBJ *obj)
+{
+    s32 mdlId;
+    M771_OBJWORK *work;
+    M771_PLAYER *player;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    player->rot.x = fmodf(player->rot.x, 360);
+    player->rot.y = fmodf(player->rot.y, 360);
+    player->rot.z = fmodf(player->rot.z, 360);
+    Hu3DModelPosSetV(mdlId, &player->pos);
+    Hu3DModelRotSetV(mdlId, &player->rot);
+    work->time++;
+}
+
+static inline void fn_1_9E40_inline(OMOBJ *obj)
+{
+    s32 mdlId;
+    M771_OBJWORK *work;
+    M771_PLAYER *player;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    player->rot.x = fmodf(player->rot.x, 360);
+    player->rot.y = fmodf(player->rot.y, 360);
+    player->rot.z = fmodf(player->rot.z, 360);
+    Hu3DModelPosSetV(mdlId, &player->pos);
+    Hu3DModelRotSetV(mdlId, &player->rot);
+    work->time++;
+}
+
 void fn_1_9FB0(s32 mdlId, char *name, HuVecF *pos, HuVecF *rot)
 {
     HSF_OBJECT *hsfObj = Hu3DModelObjPtrGet(mdlId, name);
@@ -336,6 +394,35 @@ void fn_1_A108(OMOBJ *obj)
 }
 
 void fn_1_A1F4(OMOBJ *obj) { }
+
+s32 fn_1_C444(M771_COL *col, M771_COL *other)
+{
+    OMOBJ *obj;
+    M771_OBJWORK *work;
+    M771_ITEM *item;
+    if (other->type == 0) {
+        obj = col->user;
+        work = obj->data;
+        item = work->items;
+        item += col->no;
+        item->hit = 1;
+        item->owner = other->u.actor.unk5C;
+        col->flags &= ~1;
+    }
+    return 1;
+}
+
+void fn_1_C878(OMOBJ *obj)
+{
+    M771_OBJWORK *work;
+    M771_PLAYER *player;
+    s32 mdlId;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    fn_1_9E50_inline(obj);
+    fn_1_9158(player, mdlId);
+}
 
 s32 fn_1_CCA8(M771_PLAYER *player)
 {
@@ -604,10 +691,129 @@ s32 fn_1_E1E0(void)
         work = obj->data;
         item = work->items;
         for (i = 0; i < 52; i++, item++) {
-            if (item->active) {
+            if (item->mode) {
                 count++;
             }
         }
     }
     return count;
+}
+
+s32 fn_1_AEBC(M771_COL *col, M771_COL *other)
+{
+    M771_OBJWORK *work;
+    OMOBJ *obj;
+    M771_PLAYER *player;
+    obj = col->user;
+    work = obj->data;
+    player = &work->player;
+    if (other->id == 1) {
+        player->spin = work->mdlId = 1;
+    }
+    return 1;
+}
+
+void fn_1_B188(s32 type, s32 owner, HuVecF *pos)
+{
+    OMOBJ *obj;
+    M771_OBJWORK *work;
+    M771_ITEM *item;
+    s32 i;
+    s32 kind;
+    M771_COL *col;
+    obj = lbl_1_bss_390;
+    work = obj->data;
+    item = work->items;
+    kind = type;
+    if (kind == 2) {
+        kind = 0;
+    }
+    for (i = 0; i < 52; i++, item++) {
+        if (item->kind == kind && item->mode == 0) {
+            item->mode++;
+            item->kind = type;
+            item->owner = owner;
+            item->pos = *pos;
+            Hu3DModelCameraSet(item->mdlId, fn_1_1054(owner));
+            Hu3DModelLayerSet(item->mdlId, 2);
+            if (type != 2) {
+                col = &item->col;
+                col->flags |= 1;
+                col->mask = fn_1_1060(owner) | 0x80;
+            }
+            break;
+        }
+    }
+}
+
+void fn_1_B940(OMOBJ *obj)
+{
+    static const M771_COLINIT colInit = { { 2, 0x80, 4, 0, 0, NULL, NULL, NULL, 0, { { NULL, NULL, NULL, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, 50.0f, 0.0f, 0.0f, 1.0f } } } };
+    M771_COL *col;
+    M771_OBJWORK *work;
+    M771_ITEM *item;
+    s32 size;
+    s32 i;
+    s32 mdlId;
+    work = obj->data;
+    lbl_1_bss_390 = obj;
+    size = 52 * sizeof(M771_ITEM);
+    item = HuMemDirectMallocNum(HEAP_HEAP, size, HU_MEMNUM_OVL);
+    work->items = item;
+    memset(item, 0, size);
+    for (i = 0; i < 52; i++, item++) {
+        if (i < 50) {
+            item->kind = 0;
+            mdlId = fn_1_50B4(0x95000D);
+        } else {
+            item->kind = 1;
+            mdlId = fn_1_50B4(0x95000E);
+        }
+        item->mdlId = mdlId;
+        Hu3DModelLayerSet(mdlId, 2);
+        Hu3DModelAttrSet(mdlId, 1);
+        col = &item->col;
+        *(M771_COLINIT *)col = colInit;
+        col->no += i;
+        col->user = obj;
+        col->owner = obj;
+        col->u.actor.hook = (M771_COLHOOK)fn_1_C444;
+        col->u.actor.pos = &item->pos;
+        fn_1_113E0(col);
+    }
+    fn_1_B294();
+    obj->objFunc = fn_1_BBF0;
+}
+
+void fn_1_BA94(s32 no, HuVecF *out)
+{
+    s32 camBit;
+    CAMLIB_CAM *cam;
+    float vpX;
+    float vpW;
+    float scale;
+    HuVecF pos;
+    float x;
+    camBit = fn_1_1054(no);
+    cam = fn_1_2570(camBit);
+    vpX = cam->vpX;
+    vpW = cam->vpW;
+    scale = vpW / 640.0;
+    fn_1_F674(no, &pos.x, &pos.y);
+    x = 1.1111111111111112 * pos.x - (vpX + vpW / 2.0f);
+    pos.x = 288.0 + 576.0f * scale * (x / vpW);
+    pos.y -= 10.0;
+    pos.z = 750.0f;
+    Hu3D2Dto3D(&pos, camBit, out);
+}
+
+void fn_1_DE2C(OMOBJ *obj)
+{
+    M771_OBJWORK *work;
+    M771_PLAYER *player;
+    s32 mdlId;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    fn_1_9E40_inline(obj);
 }

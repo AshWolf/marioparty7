@@ -331,8 +331,18 @@ typedef struct M771ColInit_s {
 
 typedef struct M771Item_s {
     s32 kind; /* 0x0 */
-    s32 active; /* 0x4 */
-    u8 pad8[0x158 - 0x8];
+    s32 mode; /* 0x4 */
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 owner; /* 0x14 */
+    s32 unk18;
+    s32 hit; /* 0x1C */
+    HuVecF pos; /* 0x20 */
+    u8 pad2C[0x60 - 0x2C];
+    s32 mdlId; /* 0x60 */
+    M771_COL col; /* 0x64 */
+    u8 pad140[0x18];
 } M771_ITEM;
 
 /* b.c */
@@ -366,12 +376,15 @@ OMOBJ *fn_1_9ABC(s32 kind, s32 no);
 void fn_1_9B44(OMOBJ *obj, s32 motNo);
 s32 fn_1_9CAC(OMOBJ *obj);
 void fn_1_9D40(OMOBJ *obj);
+void fn_1_9E40(OMOBJ *obj);
 void fn_1_9FB0(s32 mdlId, char *name, HuVecF *pos, HuVecF *rot);
 void fn_1_A05C(OMOBJ *obj);
 void fn_1_A060(OMOBJ *obj);
 void fn_1_A094(OMOBJ *obj);
 void fn_1_A108(OMOBJ *obj);
 void fn_1_A1F4(OMOBJ *obj);
+s32 fn_1_C444(M771_COL *col, M771_COL *other);
+void fn_1_C878(OMOBJ *obj);
 s32 fn_1_CCA8(M771_PLAYER *player);
 s32 fn_1_D2B4(M771_PLAYER *player, s32 param);
 s32 fn_1_D480(M771_PLAYER *player, float speed);
@@ -384,4 +397,9 @@ s32 fn_1_E088(s32 no, HuVecF *pos, HuVecF *rot);
 float fn_1_E140(s32 no);
 s32 fn_1_E198(s32 no);
 s32 fn_1_E1E0(void);
+s32 fn_1_AEBC(M771_COL *col, M771_COL *other);
+void fn_1_B188(s32 type, s32 owner, HuVecF *pos);
+void fn_1_B940(OMOBJ *obj);
+void fn_1_BA94(s32 no, HuVecF *out);
+void fn_1_DE2C(OMOBJ *obj);
 #endif
