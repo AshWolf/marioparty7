@@ -407,9 +407,11 @@ float fn_1_E140(s32 no);
 s32 fn_1_E198(s32 no);
 s32 fn_1_E1E0(void);
 void fn_1_A1F8(OMOBJ *obj);
+void fn_1_AF08(OMOBJ *obj);
 s32 fn_1_AEBC(M771_COL *col, M771_COL *other);
 void fn_1_B188(s32 type, s32 owner, HuVecF *pos);
 void fn_1_B940(OMOBJ *obj);
 void fn_1_BA94(s32 no, HuVecF *out);
 void fn_1_DE2C(OMOBJ *obj);
+float fn_1_E25C(s32 kind, HuVecF *pos, float dir, float range, float maxDist, HuVecF *out);
 #endif

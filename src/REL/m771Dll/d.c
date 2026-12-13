@@ -1249,3 +1249,68 @@ void fn_1_DE2C(OMOBJ *obj)
     mdlId = obj->mdlId[0];
     fn_1_9E40_inline(obj);
 }
+
+float fn_1_E25C(s32 kind, HuVecF *pos, float dir, float range, float maxDist, HuVecF *out)
+{
+    float dx;
+    float dz;
+    float dist;
+    float minDist;
+    M771_ITEM *item;
+    M771_ITEM *best;
+    OMOBJ *obj;
+    s32 i;
+    M771_OBJWORK *work;
+    best = NULL;
+    minDist = 100000.0f;
+    obj = lbl_1_bss_390;
+    if (obj != NULL) {
+        work = obj->data;
+        item = work->items;
+        for (i = 0; i < 52; i++, item++) {
+            if (item->mode == 0) {
+                continue;
+            }
+            if (!(item->col.flags & 1)) {
+                continue;
+            }
+            if (item->kind < 0 || item->kind > 1) {
+                continue;
+            }
+            if (item->kind != kind && kind != -1) {
+                continue;
+            }
+            dx = item->pos.x - pos->x;
+            dz = item->pos.z - pos->z;
+            if (range < 180.0) {
+                dist = 180.0 * (atan2(dx, dz) / M_PI);
+                dist = fmodf(dist - dir, 360);
+                if (dist < 0.0f) {
+                    dist += 360.0f;
+                }
+                if (dist > range && dist < 360.0f - range) {
+                    continue;
+                }
+            }
+            dist = sqrtf(dx * dx + dz * dz);
+            if (dist > maxDist) {
+                continue;
+            }
+            if (dist < minDist) {
+                minDist = dist;
+                best = item;
+            }
+        }
+    }
+    if (best != NULL) {
+        if (out != NULL) {
+            *out = best->pos;
+        }
+    }
+    else if (out != NULL) {
+        *out = *pos;
+        out->x += minDist * sin(M_PI * dir / 180.0);
+        out->z += minDist * cos(M_PI * dir / 180.0);
+    }
+    return minDist;
+}
