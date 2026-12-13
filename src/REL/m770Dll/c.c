@@ -32,6 +32,8 @@ float fn_1_532C(float a, float b);
 /* d.c */
 float fn_1_D2A0(HuVecF *pos, HuVecF *rot);
 float fn_1_D450(void);
+s32 fn_1_D460(HuVecF *pos, s32 n);
+s32 fn_1_D648(void);
 
 /* main.c */
 s32 fn_1_F54(s32 no);
@@ -928,8 +930,83 @@ void fn_1_9110(M770_PLAYER *player)
     }
 }
 
+static inline s32 M770PlayerJumpCalc(M770_PLAYER *player, HuVecF *target, HuVecF *vel)
+{
+    HuVecF targetBuf;
+    HuVecF velBuf;
+    float angle;
+    if (target == NULL) {
+        target = &targetBuf;
+    }
+    if (vel == NULL) {
+        vel = &velBuf;
+    }
+    angle = 180.0 * (atan2(player->pos.x, player->pos.z) / M_PI);
+    target->x = 405.0 * sin(M_PI * angle / 180.0);
+    target->z = 405.0 * cos(M_PI * angle / 180.0);
+    target->y = 40.0 + player->col.u.actor.radius;
+    return fn_1_573C(&player->pos, target, -player->param.grav, 1200.0f, vel);
+}
+
 void fn_1_912C(M770_PLAYER *player)
 {
+    float *chance;
+    float skill;
+    s32 res;
+    chance = lbl_1_data_2DC.chance[player->comDif];
+    skill = 1.0 - chance[0];
+    switch (player->comMode) {
+        case 0:
+            player->comMode++;
+        case 1:
+            player->comMode++;
+            player->comTime = 10.0 * skill + (20.0 * skill) * M770_RANDF();
+            player->comDir = ((s32)(2.0 * M770_RANDF()) == 0) ? -1.0 : 1.0;
+        case 2:
+            player->stickMag = 0.8f;
+            player->stickAngle = player->unk1C4 + 110.0 * player->comDir;
+            if (--player->comTime > 0) {
+                break;
+            }
+            player->comMode++;
+            player->comTime = 3;
+        case 3:
+            player->stickMag = 0.8f;
+            player->stickAngle = 180.0 + player->unk1C4;
+            if (--player->comTime > 0) {
+                break;
+            }
+            player->comMode++;
+            player->comTime = 60.0 * chance[1] + (60.0 * chance[1]) * M770_RANDF();
+        case 4:
+            if (M770_RANDF() > chance[1]) {
+                if (M770_RANDF() > chance[1]) {
+                    player->comTime = 0;
+                }
+            }
+            else {
+                res = fn_1_D460(&player->pos, M770PlayerJumpCalc(player, NULL, NULL));
+                if (M770_RANDF() < chance[1] && fn_1_D648()) {
+                    if (res == 1) {
+                        player->comTime = 0;
+                    }
+                }
+                else if (res == 0 || res == 1) {
+                    player->comTime = 0;
+                }
+            }
+            if (--player->comTime > 0) {
+                break;
+            }
+            player->btn |= PAD_BUTTON_A;
+            player->btnDown |= PAD_BUTTON_A;
+            player->comMode++;
+        case 5:
+            if (!player->onBoss && !player->jumping) {
+                player->comMode = 1;
+            }
+            break;
+    }
 }
 
 void fn_1_96BC(M770_PLAYER *player)

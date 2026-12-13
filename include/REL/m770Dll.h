@@ -232,7 +232,8 @@ typedef struct M770Player_s {
     s32 com; /* 0x190 */
     s32 comDif; /* 0x194 */
     s32 comMode; /* 0x198 */
-    u8 unk19C[0x1A4 - 0x19C];
+    s32 comTime; /* 0x19C */
+    float comDir; /* 0x1A0 */
     s32 motWait; /* 0x1A4 */
     s32 unk1A8;
     s32 jumping; /* 0x1AC */
