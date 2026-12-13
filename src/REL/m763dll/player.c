@@ -1,9 +1,15 @@
 /* The original passes an s32 charNo to CharFXPlay with no extsh. */
 #define CharFXPlay CharFXPlay_s16
+/* The original passes an s32 camera bit to Hu3D3Dto2D with no extsh. */
+#define Hu3D3Dto2D Hu3D3Dto2D_s16
 #include "REL/nomath.h"
 #include "REL/m763dll.h"
 #undef CharFXPlay
+#undef Hu3D3Dto2D
 s32 CharFXPlay(int charNo, s16 seId);
+void Hu3D3Dto2D(HuVecF *src, int cameraBit, HuVecF *dst);
+
+#define ABS(x) (((x) >= 0.0f) ? (x) : -(x))
 
 u32 lbl_1_data_E0[12] = { 0x00B00000, 0x00B00001, 0x00B00002, 0x00B0000A, 0x00B00015, 0x00B00016, 0x00B00018, 0x00B0001B, 0x00B00006, 0x00AA0031, 0x00AA0035, 0x00B00013 };
 s32 lbl_1_data_110[16] = { 0x008D001A, 0x008D001B, 0x008D001C, 0x008D001D, 0x008D001E, 0x008D001F, 0x008D0020, 0x008D0021, 0x008D0022, 0x008D0023, 0x008D0024, 0x008D0025, -1, -1, -1, -1 };
@@ -68,6 +74,162 @@ void fn_1_2F14(M763_PLAYER *player)
     Hu3DModelKill(player->mdlId7C);
     fn_1_4C24(&player->pad);
     memset(player, 0, sizeof(M763_PLAYER));
+}
+
+s32 fn_1_2F5C(M763_PLAYER *player)
+{
+    M763_WORK *work = player->work;
+    M763_EFFECT *effect = &work->effect;
+    M763_CAMERA *camera = &work->camera;
+    M763_EFFSUB *sub = &effect->sub;
+    M763_PAD *pad = &player->pad;
+    M763_PLAYER *other;
+    M763_PLAYER *nearest;
+    s32 i;
+    float dist;
+    float t;
+    float rate;
+    float diff;
+    float minDist;
+    float lim;
+    float pan;
+    float shiftTime;
+    HuVecF dir;
+    HuVecF scr;
+    Hu3D3Dto2D(player->pos, camera->cameraBit, &scr);
+    t = 2.0f * (scr.x / 576.0f - 0.5f);
+    t = (t > 1.0f) ? 1.0f : ((t < -1.0f) ? -1.0f : t);
+    pan = 64.0f + 16.0f * t;
+    CharModelVoicePanSet(player->charNo, pan);
+    nearest = NULL;
+    minDist = 1e9f;
+    for (i = 0; i < 4; i++) {
+        other = &work->player[i];
+        if (other != player && other->unk64 == 0 && player->unk64 == 0) {
+            VECSubtract(other->pos, player->pos, &dir);
+            dir.y = 0.0f;
+            dist = VECMag(&dir);
+            dist = (dist < 0.0f) ? 0.0f : dist;
+            if (dist < minDist) {
+                minDist = dist;
+                nearest = other;
+            }
+        }
+    }
+    player->nearest = nearest;
+    player->nearDist = (nearest) ? minDist : 0.0f;
+    if (pad->type && player->unk64 == 0) {
+        fn_1_4C54(pad);
+        MgPlayerPadSet(player->mgPlayer, pad->stkX, pad->stkY, pad->btnDown, pad->btn);
+    }
+    switch (player->mode) {
+        case 0:
+            if (player->unk54->y < -120.0f) {
+                player->modeTime = 0;
+                player->mode = 10;
+                player->time = 0;
+                player->subMode = 0;
+            }
+            else if (player->unk54->x >= 16500.0f && player->unk54->y <= 50.0f && player->unk64 == 0 && player->mgPlayer->mode == 0) {
+                fn_1_48E0(player, 0, 2);
+                Hu3DModelScaleSet(player->mdlId, 1.0f, 1.0f, 1.0f);
+                Hu3DModelAttrReset(player->mdlId, HU3D_ATTR_DISPOFF);
+                player->pos->y = player->unk54->y = 0.0f;
+                player->unk68 = 1;
+                player->modeTime = 0;
+                player->mode = 60;
+                player->time = 0;
+                player->subMode = 0;
+            }
+            break;
+        case 10:
+            if (fn_1_4510(player)) {
+                player->mode = 50;
+                player->modeTime = 0;
+            }
+            break;
+        case 20:
+            if (fn_1_4644(player)) {
+                player->mode = 50;
+                player->modeTime = 0;
+            }
+            break;
+        case 30:
+            if (fn_1_3AB0(player)) {
+                player->mode = 50;
+                player->modeTime = 0;
+            }
+            break;
+        case 40:
+            if (fn_1_3D24(player)) {
+                player->mode = 0;
+                player->modeTime = 0;
+            }
+            break;
+        case 50:
+            MgPlayerVibrateKill(player->mgPlayer);
+            player->mode++;
+            player->modeTime = 0;
+            break;
+        case 60:
+            if (player->pos->x < 17500.0f) {
+                player->pos->x += 10.0f;
+                diff = (90.0f - player->rot->y > 180.0f) ? (90.0f - player->rot->y - 360.0f) : ((90.0f - player->rot->y <= -180.0f) ? (360.0f + (90.0f - player->rot->y)) : (90.0f - player->rot->y));
+                if (ABS(diff) > 5.0f) {
+                    player->rot->y += (diff < 0.0f) ? -5.0f : 5.0f;
+                }
+                else {
+                    player->rot->y = 90.0f;
+                }
+            }
+            break;
+        case 51:
+        case 70:
+            break;
+    }
+    if (!player->unk6C || player->unk64) {
+        MgPlayerPadSet(player->mgPlayer, 0, 0, 0, 0);
+    }
+    if (!player->unk50 && player->motNoNext != player->motNo && Hu3DMotionShiftIDGet(player->mdlId) < 0) {
+        shiftTime = 4.0f;
+        player->motNoNext = player->motNo;
+        Hu3DModelAttrReset(player->mdlId, HU3D_MOTATTR_LOOP);
+        Hu3DMotionShiftSet(player->mdlId, player->motId[player->motNoNext], 0.0f, shiftTime, (player->motLoop) ? HU3D_MOTATTR_LOOP : HU3D_MOTATTR_NONE);
+    }
+    if (ABS(player->unk54->z) > 400.0f) {
+        player->unk54->z = 400.0f * ((player->unk54->z < 0.0f) ? -1.0f : 1.0f);
+    }
+    if (player->unk54->y < -9999.99f) {
+        player->unk54->z = 0.0f;
+        player->unk54->y = 1000.0f;
+        player->mgPlayer->actor->velY = 0.0f;
+        player->pad.unkC = player->pad.unk14 = 0;
+    }
+    if (!player->unk68) {
+        if (player->unk54->x < -660.0f + effect->unk10) {
+            player->unk54->x = -660.0f + effect->unk10;
+        }
+        else if (player->unk54->x > 660.0f + effect->unk10) {
+            player->unk54->x = 660.0f + effect->unk10;
+        }
+        if (player->pos->x < -660.0f + effect->unk10) {
+            player->pos->x = -660.0f + effect->unk10;
+        }
+        else if (player->pos->x > 660.0f + effect->unk10) {
+            player->pos->x = 660.0f + effect->unk10;
+        }
+        rate = (sub->unk24 < 15840.0f) ? 0.0f : (sub->unk24 - 15840.0f) / 300.0f;
+        rate = (rate > 1.0f) ? 1.0f : ((rate < 0.0f) ? 0.0f : rate);
+        lim = sub->unk24 + 200.0f * rate;
+        if (player->unk54->x < 340.0f + lim) {
+            player->unk54->x = 340.0f + lim;
+        }
+        if (player->pos->x < 340.0f + lim) {
+            player->pos->x = 340.0f + lim;
+        }
+    }
+    player->modeTime++;
+    return 0;
 }
 
 s32 fn_1_3AB0(M763_PLAYER *player)

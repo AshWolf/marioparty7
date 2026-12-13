@@ -61,12 +61,11 @@ typedef struct M763_PAD_s {
     float target; // 0x1C
     u8 unk20[0x10];
     s32 near; // 0x30
-    u8 unk34[0x8];
-    s32 stkX; // 0x3C
-    s32 stkY; // 0x40
-    s32 btn; // 0x44
-    s32 btnDown; // 0x48
-    u8 unk4C[0x4];
+    u8 unk34[0xC];
+    s32 stkX; // 0x40
+    s32 stkY; // 0x44
+    s32 btn; // 0x48
+    s32 btnDown; // 0x4C
 } M763_PAD; // size 0x50
 
 struct M763_PLAYER_s {
@@ -92,7 +91,8 @@ struct M763_PLAYER_s {
     s32 unk50; // 0x50
     HuVecF *unk54; // 0x54
     float *unk58; // 0x58
-    u8 unk5C[0x8];
+    M763_PLAYER *nearest; // 0x5C
+    float nearDist; // 0x60
     s32 unk64; // 0x64
     s32 unk68; // 0x68
     s32 unk6C; // 0x6C
@@ -129,7 +129,9 @@ typedef struct M763_EFFSUB_s {
     u8 unk16[0x2];
     float unk18; // 0x18
     float unk1C; // 0x1C
-    u8 unk20[0x30];
+    u8 unk20[0x4];
+    float unk24; // 0x24
+    u8 unk28[0x28];
     s32 unk50; // 0x50
     u8 unk54[0xAC];
     s32 unk100; // 0x100
@@ -254,7 +256,6 @@ s32 fn_1_7EC(s16 streamId, s16 chanNo);
 void fn_1_81C(int seNo, HuVecF *pos, s32 vol, s32 pan);void fn_1_1BF8(M763_EFFECT *effect, M763_WORK *work);
 void fn_1_2250(M763_EFFECT *effect);
 void fn_1_2314(M763_EFFECT *effect);
-void fn_1_2F5C(M763_PLAYER *player);
 void fn_1_AC40(M763_STAGE *stage, M763_WORK *work);
 void fn_1_B458(M763_STAGE *stage);
 void fn_1_B53C(M763_STAGE *stage);
@@ -283,8 +284,10 @@ s16 fn_1_11CC4(s16 cameraBit, float x, float y, float z, float scale, M763_EFFWO
 void fn_1_11F6C(void);
 void fn_1_121D8(void);
 void fn_1_12400(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+void fn_1_4C54(M763_PAD *pad);
 void fn_1_2B74(M763_PLAYER *player, s32 no, M763_WORK *work);
 void fn_1_2F14(M763_PLAYER *player);
+s32 fn_1_2F5C(M763_PLAYER *player);
 s32 fn_1_3AB0(M763_PLAYER *player);
 s32 fn_1_3D24(M763_PLAYER *player);
 s32 fn_1_4510(M763_PLAYER *player);
