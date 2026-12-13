@@ -603,6 +603,21 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 - Swapped saved-GPR pairs that no declaration order fixes (permute.py found nothing in m738
   fn_1_6948) come from use counts; leave them after a few tries.
 
+- A copy of a vector passed by address through a saved register (`addi r24, r1, off` ...
+  `mr r4, r24`, the copy sitting below the function's compound literals) is an inline helper
+  taking the struct by value: `static inline void f(OBJ *obj, HuVecF pos) { HuVecF *p = &pos;
+  fn_1_81C(obj->seNo, p, 0, 1); }` (m763 h.c fn_1_E608). Passing seNo as a parameter instead
+  adds its own register.
+- `x / 4.0f` is a multiply by 0.25 with x loaded first; `x * 0.25f` loads the constant first.
+- An s32 argument with no extsh where the header says s16 (CharFXPlay charNo, Hu3D3Dto2D
+  cameraBit): `#define Fn Fn_s16` before the include, `#undef Fn` after, then re-declare Fn
+  with an int parameter in the .c file.
+- Stack one float slot short of the target in a big function: add a separate float local for
+  a value the target spills (m763 player 2F5C `rate`). FPRs follow declaration order.
+- A function whose only diff is volatile registers spread across the whole body (m763 event
+  FB8C) is not worth more tries: leave it NonMatching.
+- Wrong float literals break the REL hash; extra trailing .rodata padding does not.
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
@@ -677,6 +692,12 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   shows a missing jumptable object, move it in splits.txt (m765 j.c to k.c).
 
 ## Next run starts here
+
+- m763dll (same developer as m765/m766, one player): Matching main, hit, camera, chara, player,
+  h. Partly: j.c 4/5 (m766 j.c port; fn_1_11CC4 has the same r27/r28 swap as m766 123BC),
+  event.c 3/4 (FB8C volatile registers only). Unwritten: c (1BF8, 2250, 2314), d (4C54-97A8,
+  CPU pad, large), e (AC40, B458, B53C), g (B630-E3AC), stage (EAB8, ED68 = m768 stage 1BC0
+  twin, EDDC, F284, F3FC). EFFWORK is 0x38 here; M763_PAD btn fields are at 0x48/0x4C.
 
 - m766dll (same developer as m765/m767/m768, one player): 11 files. Matching: main (m765 main),
   hit, camera (m767 camera + m765's fn_1_6800 debug camera), model (m767 model), chara
