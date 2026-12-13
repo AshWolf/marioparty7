@@ -94,7 +94,7 @@ struct M763_PLAYER_s {
     float *unk58; // 0x58
     u8 unk5C[0x8];
     s32 unk64; // 0x64
-    u8 unk68[0x4];
+    s32 unk68; // 0x68
     s32 unk6C; // 0x6C
     u8 unk70[0xC];
     s16 mdlId7C; // 0x7C
@@ -103,14 +103,49 @@ struct M763_PLAYER_s {
     u8 unkCC[0x4];
 }; // M763_PLAYER size 0xD0
 
+typedef struct M763_EFFOBJA_s {
+    u8 unk0[0xE];
+    s16 mdlIdE; // 0xE
+    u8 unk10[0x6];
+    s16 mdlId16; // 0x16
+    u8 unk18[0xC];
+} M763_EFFOBJA; // size 0x24
+
+typedef struct M763_EFFOBJB_s {
+    u8 unk0[0xC];
+    s16 mdlIdC; // 0xC
+    s16 mdlIdE; // 0xE
+    u8 unk10[0x18];
+} M763_EFFOBJB; // size 0x28
+
+typedef struct M763_EFFSUB_s {
+    u8 unk0[0x410];
+    float unk410; // 0x410
+    u8 unk414[0x14];
+} M763_EFFSUB; // size 0x428
+
 struct M763_EFFECT_s {
     M763_WORK *work; // 0x0
-    u8 unk4[0x620];
+    u8 unk4[0xC];
+    float unk10; // 0x10
+    u8 unk14[0x8];
+    s16 mdlId1C[16]; // 0x1C
+    s16 mdlIdA[16]; // 0x3C
+    M763_EFFOBJA objA[6]; // 0x5C
+    M763_EFFOBJB objB[5]; // 0x134
+    M763_EFFSUB sub; // 0x1FC
 }; // M763_EFFECT size 0x624
 
 struct M763_STAGE_s {
     M763_WORK *work; // 0x0
-    u8 unk4[0x54];
+    u8 unk4[0x2];
+    s16 mdlId6[16]; // 0x6
+    s16 mdlId26[8]; // 0x26
+    s16 mdlId36[8]; // 0x36
+    s16 mdlId46[3]; // 0x46
+    s16 mdlId4C; // 0x4C
+    s16 mdlId4E; // 0x4E
+    u8 unk50[0x8];
 }; // M763_STAGE size 0x58
 
 struct M763_CAMERA_s {
@@ -162,12 +197,12 @@ struct M763_WORK_s {
     s32 unkA88; // 0xA88
     s16 colList[0x1D]; // 0xA8C
     s16 colNum; // 0xAC6
-    u8 unkAC8[0xC];
+    s32 unkAC8; // 0xAC8
+    ANIMDATA *sprAnim; // 0xACC
+    s16 sprGrpId; // 0xAD0
+    u8 unkAD2[0x2];
 }; // M763_WORK size 0xAD4
 
-void fn_1_9C4(M763_WORK *work, OMOBJMAN *objman);
-void fn_1_DA8(M763_WORK *work);
-s32 fn_1_E58(M763_WORK *work, s32 arg1);
 void fn_1_48E0(M763_PLAYER *player, s32 spawn, s16 motNo);
 void fn_1_F6A4(M763_WORK *work);
 s32 fn_1_FB8C(M763_WORK *work);
@@ -196,5 +231,27 @@ void fn_1_77C(void);
 s32 fn_1_79C(s16 streamId);
 s32 fn_1_7C4(s16 streamId);
 s32 fn_1_7EC(s16 streamId, s16 chanNo);
-void fn_1_81C(int seNo, HuVecF *pos, s32 vol, s32 pan);
+void fn_1_81C(int seNo, HuVecF *pos, s32 vol, s32 pan);void fn_1_1BF8(M763_EFFECT *effect, M763_WORK *work);
+void fn_1_2250(M763_EFFECT *effect);
+void fn_1_2314(M763_EFFECT *effect);
+void fn_1_2B74(M763_PLAYER *player, s32 no, M763_WORK *work);
+void fn_1_2F14(M763_PLAYER *player);
+void fn_1_2F5C(M763_PLAYER *player);
+void fn_1_97A8(M763_CAMERA *camera, M763_WORK *work);
+void fn_1_99CC(M763_CAMERA *camera);
+void fn_1_99FC(M763_CAMERA *camera);
+void fn_1_AC40(M763_STAGE *stage, M763_WORK *work);
+void fn_1_B458(M763_STAGE *stage);
+void fn_1_B53C(M763_STAGE *stage);
+void fn_1_11548(void);
+void fn_1_11598(void);
+void fn_1_121D8(void);
+
+void fn_1_9C4(M763_WORK *work, OMOBJMAN *objman);
+void fn_1_DA8(M763_WORK *work);
+s32 fn_1_E58(M763_WORK *work, s32 arg1);
+void fn_1_11CC(M763_WORK *work, s16 mdlId, float range);
+void fn_1_1270(M763_WORK *work);
+void fn_1_15D4(M763_WORK *work, s32 flag);
+Quaternion fn_1_1888(Vec *a, Vec *b);
 #endif

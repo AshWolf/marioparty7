@@ -1165,7 +1165,7 @@ config.libs = [
         "m763dll",  # Minigame m763
         objects=[
             Object(Matching, "REL/m763dll/main.c"),
-            Object(NonMatching, "REL/m763dll/hit.c"),
+            Object(Matching, "REL/m763dll/hit.c"),
             Object(NonMatching, "REL/m763dll/c.c"),
             Object(NonMatching, "REL/m763dll/player.c"),
             Object(NonMatching, "REL/m763dll/d.c"),
