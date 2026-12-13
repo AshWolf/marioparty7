@@ -142,8 +142,8 @@ typedef struct M766_EFFOBJ_s {
     s16 mode; // 0x4
     u8 unk6[0x2];
     s32 time; // 0x8
-    u8 unkC[0x4];
-    s16 unk10; // 0x10
+    s32 unkC; // 0xC
+    u16 unk10; // 0x10
     s16 no; // 0x12
     s32 unk14; // 0x14
     s16 mdlId; // 0x18

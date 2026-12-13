@@ -46,6 +46,10 @@ runs). Note anything about behaviour that should be tested in game.
 | m764dll | player | fn_1_5C8C | 0x2D0 | 99.58 |  |
 | m764dll | player | fn_1_6828 | 0x280 | 99.69 |  |
 | m765dll | c | fn_1_5688 | 0x194 | 98.71 |  |
+| m766dll | event | fn_1_FDF8 | 0x1200 | 96.30 | Ending event. Calls and constants match; temp registers differ. |
+| m766dll | f | fn_1_7A2C | 0x15B8 | 99.78 | Player update, twin of m768 fn_1_4EA8. effect/pad registers swapped; target has no extsh on the Hu3D3Dto2D camera bit. |
+| m766dll | g | fn_1_A584 | 0x20C0 | 97.85 | Effect object update. Calls and constants match; register and stack temps differ. |
+| m766dll | h | fn_1_D2CC | 0x1A88 | 99.16 | COM pad AI. Calls and constants match; target uses more saved GPRs (r17-r18 for compound literals). |
 | m766dll | j | fn_1_123BC | 0x2A8 | 99.18 |  |
 | m767dll | effect | fn_1_B888 | 0x2A8 | 99.18 |  |
 | m768dll | effect | fn_1_D0D8 | 0x2A8 | 99.18 |  |

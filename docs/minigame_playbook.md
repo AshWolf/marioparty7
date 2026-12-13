@@ -4,10 +4,10 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 
 ## Credit check (rule, before anything else)
 
-The matching session cannot read the weekly Duet credit. After every pushed minigame, send
-the main chat coordinator a message asking for the current credit figure, and do not start
-the next minigame until it answers with a figure under the weekly limit. No answer means
-wait, not continue. (Dec 11: the run kept starting minigames after the $500 was spent.)
+The matching session cannot read the weekly Duet credit; the coordinator gives the figure.
+Under $400: ask after every 3 minigames or 30 minutes since the last figure, whichever comes
+first. From $400: ask after each minigame. Stop before $500. Run `date -u` before deciding a
+check is due: guessing the clock asked 18 minutes early on Dec 13. No answer means wait.
 
 ## Priority: all-C first, then byte-matching (Andrew, Dec 13 2026)
 
@@ -27,7 +27,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 4. C++ minigames stay in the queue after the C ones, with the same goal (working C/C++ for
    the port, not byte-matching). Before the first one, try a single small C++ REL to learn
    the build setup and cost, log it, and write what it takes here.
-5. Ask the coordinator for the credit figure after each minigame.
+5. Credit checks follow the rule above.
 
 ## Start here (checklist)
 
@@ -82,6 +82,10 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - Target asm of one function or section: `python3 tools/fasm.py <Rel> <file> <fn|.rodata|.data|.bss> [--addr]`.
 - Compact target asm for reading (folds lis/addi into `la`, shows float values):
   `python3 tools/casm.py <Rel> <file> <fn>`. Use this to write code; it is much shorter.
+  Switch cases reached only through a `.4byte fn+0x..` jump table get `.J_<addr>:` labels.
+  If that table sits in the neighbouring file's .data range, the split is wrong: move the
+  table's range to the file that owns the function (m766 h.c).
+- Float values of a file's rodata objects (vectors too): `python3 tools/rodata_vals.py <Rel> <file> [addr...]`.
 - Data sections, target vs ours (offsets, sizes, bytes, relocs):
   `python3 tools/secdiff.py <Rel> <file> [.rodata .data .bss]`. Use before marking a file Matching.
 - Which rodata/data/bss each function uses (to find file boundaries):
