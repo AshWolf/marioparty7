@@ -1085,7 +1085,7 @@ config.libs = [
             Object(Matching, "REL/m772Dll/main.c"),
             Object(Matching, "REL/m772Dll/b.c"),
             Object(Matching, "REL/m772Dll/c.c"),
-            Object(NonMatching, "REL/m772Dll/d.c"),
+            Object(Matching, "REL/m772Dll/d.c"),
             Object(Matching, "REL/m772Dll/e.c"),
             Object(Matching, "REL/m772Dll/f.c"),
             Object(

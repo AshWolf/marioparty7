@@ -323,6 +323,15 @@ typedef struct M772ObjData_s {
     OMOBJ_FUNC func;
 } M772_OBJDATA;
 
+typedef struct M772Shadow_s {
+    s32 active;
+    s32 unk4;
+    float alpha;
+    float radius;
+    float rot;
+    HuVecF *pos;
+} M772_SHADOW;
+
 /* A collision entry with the 0x18 bytes that follow it in every owner */
 typedef struct M772ColInit_s {
     M772_COL col;
@@ -349,14 +358,9 @@ typedef struct M772ObjWork_s {
     s32 unk328;
     s32 unk32C;
     float unk330;
-    s32 unk334;
+    void *unk334;
     HuVecF unk338;
-    s32 unk344;
-    s32 unk348;
-    float unk34C;
-    float unk350;
-    float unk354;
-    s32 unk358;
+    M772_SHADOW shadow; /* 0x344 */
     M772_COLINIT col; /* 0x35C */
     HuVecF unk450;
 } M772_OBJWORK;
@@ -380,14 +384,6 @@ typedef struct M772Item_s {
     u8 pad130[0x18];
 } M772_ITEM;
 
-typedef struct M772Shadow_s {
-    s32 active;
-    s32 unk4;
-    float alpha;
-    float radius;
-    float rot;
-    HuVecF *pos;
-} M772_SHADOW;
 
 /* b.c */
 void fn_1_5BC0(HuVecF *a, HuVecF *b, float t, HuVecF *out);

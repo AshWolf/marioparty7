@@ -726,6 +726,25 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   (path is relative to include/). HSF_OBJECT `mesh.curr.pos` is at 0x40, `mesh.base.pos` at 0x1C.
 - `tools/portO.py` ports a sibling file when bss/data names clash (libmatch map first).
 
+### Tricks found on m772 (Dec 2026)
+
+- fchk checks functions one by one, not their order. Before setting a file Matching, run
+  `ninja`: a "m7xx.rel: FAILED" checksum with sections the same size means a function sits
+  in the wrong place (m772 d.c had empty fn_1_B298 and fn_1_D95C before fn_1_AF54).
+- A float literal kept in a callee-saved FPR across a frand call: assign it to a float local
+  first (`dx = 150.0f; ... dx * rand`). `a = b = 270.0f` stores b first.
+- Dead `stw rX,0x8(r1)` = an assigned, unused local (`player = &work->player;`). A computed,
+  unused `cntlzw` = an expression statement (`other->type == 11;`).
+- `t = (a - b) / 500.0` wrong: try `t = a - b; t /= 500.0;`. fmod through a temp:
+  `t = fmod(...); a = t;`. `bgt skip` loops: `if (x > lim) continue;`.
+- Non-static helpers aren't auto-inlined: copy the body into a static inline and keep the
+  original function as it was.
+- Missing prototypes lose `extsh` (Hu3DModelShadowMapReset): add a local prototype.
+- Tools: `insfn.py <file.c> <snippet.c>` inserts or replaces functions in address order;
+  `fnsub.py <file.c> <fn> <old> <new>` replaces text inside one definition;
+  `cinit.py <Rel> <unit> <sym> --fmt "{fff}ii{fff}fffff"` prints a struct-array initializer
+  (f float, i int, x hex, p pointer, {} nested).
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
