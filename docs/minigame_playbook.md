@@ -77,6 +77,16 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   hides names again for files that name bss differently from the target.
 - Put functions in target address order with `python3 tools/forder.py <Rel> <file>`
   (`--check` only reports). Write code in any order, then run it once before the data step.
+  forder stops on data between functions; `python3 tools/reorder.py <file.c>` instead keeps
+  each data block glued to the function after it (place data before its first user first).
+- Sibling port flow (m771 from m770): libmatch/callmap give a sibling-to-target name map
+  (map.json with "funcs" and "data"); `python3 tools/portfns.py sib.c map.json fn...` prints
+  renamed bodies; then fix changed constants, struct offsets (offmap) and add protos.
+- Function-local `static const` tables are emitted with their function, after earlier
+  functions' tables but before their floats; if the target interleaves tables of two
+  functions, make them file-scope `static const` in target order before the first user (m771 d).
+- A string literal or a pad shown as a size diff only (0x12 vs 0x14) in secdiff is harmless;
+  check_all is the judge.
 - Data initializers from target bytes: `python3 tools/cinit.py` prints rodata/data as C
   (`.4byte`, `.2byte` as s16, `.byte` as hex). MGSEQ_PARAM hooks written as `void f(void)`
   need `(MGSEQ_FUNC)` casts in the initializer.
@@ -777,6 +787,9 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   then `#undef omVibrate` and an s32 prototype after them (m776).
 
 ## Next run starts here
+
+- m771Dll (C, sibling of m770): main, c, d, e, g Matching; f.c 10/11. Port from m770 with
+  tools/portfns.py; M771_PLAYER offsets are 4 past the header comments (see header).
 
 - m770Dll (C, 6 files): main, b, c, d, f Matching; e.c 13/14 (fn_1_D878 has an r29/r30
   swap). c.c's .data holds d.c's object table (lbl_1_data_3D4) because d.c's .data has to
