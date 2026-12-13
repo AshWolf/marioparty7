@@ -1106,9 +1106,209 @@ s32 fn_1_958C(M742_COL *col, M742_COL *other)
     }
     return 1;
 }
+#define M742_FRAND ((1.0 / 65536.0) * (float)(s32)(frand() & 0xFFFF))
 
 void fn_1_96B4(M742_PLAYER *player)
 {
+    float rate;
+    float diff;
+    float angle;
+    float mag;
+    float targetAngle;
+    float dist;
+    float moveAngle;
+    float limit;
+    float delta;
+    float step;
+    float partnerAngle;
+    float partnerDist;
+    float *tbl;
+    M742_PLAYER *partner;
+    s32 flag;
+    HuVecF pos;
+    HuVecF target;
+    HuVecF tmp;
+    HuVecF dir;
+
+    tbl = lbl_1_data_32C[player->comDif];
+    partner = player->partner;
+    flag = 0;
+    angle = 0.0f;
+    mag = 1.0f;
+    if (partner->com == 0 && player->pos.z < -3500.0) {
+        flag = 1;
+    }
+    fn_1_ED18(player->no, &pos, &dir);
+    pos.y -= 145.0;
+    switch (player->comMode) {
+        case 0:
+            player->comMode++;
+            player->unk330 = 180.0f;
+            player->unk32C = 100.0 * M742_FRAND;
+        case 1:
+            if (player->unk348 != 0) {
+                diff = player->pos.z - pos.z;
+                if (fabs(diff) > 250.0) {
+                    player->comMode = 7;
+                    break;
+                }
+            }
+            if (fn_1_A520(player) == 0 && flag == 0) {
+                rate = 1.0 - tbl[3];
+                player->unk32C += rate * M742_FRAND;
+                if (player->unk32C > 300.0) {
+                    player->comMode++;
+                    rate = 1.0 - tbl[2];
+                    player->unk324 = 72.0 * rate + 30.0 * (rate * M742_FRAND);
+                    player->unk32C = 30.0 * M742_FRAND;
+                    mag = 0.0f;
+                    break;
+                }
+            }
+            fn_1_A3B0(&pos, &target, 1, player->comDif);
+            targetAngle = fn_1_6638(&pos, &target);
+            dist = 100.0f;
+            tmp.x = pos.x - dist * sin(3.141592653589793 * targetAngle / 180.0);
+            tmp.y = pos.y;
+            tmp.z = pos.z - dist * cos(3.141592653589793 * targetAngle / 180.0);
+            moveAngle = fn_1_6638(&player->pos, &tmp);
+            if ((flag != 0 || fn_1_A520(player) != 0) && player->unk388 > 0 && partner->unk388 > 0) {
+                step = 60.0f;
+                if (player->pos.x < partner->pos.x) {
+                    step = -step;
+                }
+                tmp.x = pos.x + step;
+                tmp.z = 100.0 + pos.z;
+                if (0.2 * player->param.sub.unk0 + fn_1_A5C0(player, &tmp) > 50.0) {
+                    moveAngle = fn_1_6638(&player->pos, &tmp);
+                }
+                else {
+                    moveAngle = 180.0f;
+                }
+            }
+            else {
+                if (partner->unk388 > 0 && fn_1_67D0(&player->pos, &tmp) < 200.0) {
+                    partnerAngle = fn_1_6638(&partner->pos, &tmp);
+                    if (player->unk388 > 1) {
+                        partnerDist = fn_1_A5C0(partner, &target);
+                        if (fn_1_A5C0(player, &target) < partnerDist) {
+                            mag *= 0.85 + 0.15 * (1.0 - tbl[0]);
+                        }
+                    }
+                    if (fn_1_6584(moveAngle, partnerAngle) > 0.0) {
+                        moveAngle += 15.0;
+                    }
+                    else {
+                        moveAngle -= 15.0;
+                    }
+                }
+                if (fn_1_A520(player) != 0) {
+                    limit = 120.0f;
+                }
+                else {
+                    limit = 80.0f;
+                }
+                delta = fn_1_6584(moveAngle, targetAngle);
+                if (fabs(delta) > limit) {
+                    if (player->unk328 == 0 && fn_1_A520(player) == 0) {
+                        player->comMode++;
+                        rate = 1.0 - tbl[2];
+                        player->unk324 = 90.0 * rate + 18.0 * (rate * M742_FRAND);
+                        mag = 0.0f;
+                        break;
+                    }
+                    step = 50.0f;
+                    moveAngle += (delta <= 0.0) ? step : -step;
+                }
+            }
+            angle = moveAngle;
+            if (fn_1_A660(player) != 0) {
+                player->comMode = 3;
+                rate = 1.0 - tbl[2];
+                player->unk324 = 120.0 * rate + 30.0 * (rate * M742_FRAND);
+            }
+            break;
+        case 2:
+            mag = 0.0f;
+            if (--player->unk324 <= 0) {
+                player->comMode--;
+                player->unk328 = 180;
+            }
+            break;
+        case 3:
+            mag = 0.0f;
+            if (--player->unk324 > 0) {
+                break;
+            }
+            player->comMode++;
+        case 4:
+            if (player->pos.x > 0.0) {
+                angle = 5.0f;
+            }
+            else {
+                angle = 355.0f;
+            }
+            if (fn_1_A2B4(&pos) == 0 && fn_1_A660(player) == 0) {
+                player->comMode = 1;
+                break;
+            }
+            if (player->pos.z < -2500.0) {
+                break;
+            }
+            player->comMode++;
+            break;
+        case 5:
+            diff = player->pos.x - pos.x;
+            angle = (diff < 0.0) ? 70.0 : 290.0;
+            if (fabs(diff) > 30.0) {
+                break;
+            }
+            if (pos.y > 0.0) {
+                player->comMode++;
+            }
+            else {
+                player->comMode = 1;
+            }
+            break;
+        case 6:
+            diff = player->pos.z - pos.z;
+            if (diff > 200.0) {
+                fn_1_A2DC(&player->pos, &target, 1, 3);
+                angle = fn_1_6638(&player->pos, &target);
+            }
+            else {
+                player->comMode = 1;
+            }
+            break;
+        case 7:
+            diff = player->pos.z - pos.z;
+            if (fabs(diff) > 200.0) {
+                if (diff > 0.0) {
+                    fn_1_A2DC(&player->pos, &target, 1, player->comDif);
+                }
+                else {
+                    fn_1_A2DC(&player->pos, &target, 0, player->comDif);
+                }
+                angle = fn_1_6638(&player->pos, &target);
+            }
+            else {
+                player->comMode = 1;
+            }
+            break;
+    }
+    if (player->unk328 > 0) {
+        player->unk328--;
+    }
+    if (flag == 0) {
+        rate = 1.0 - tbl[1];
+        angle += 5.0 * (rate * ((1.0 / 32768.0) * (float)(s32)((frand() & 0xFFFF) - 0x8000)));
+        player->unk330 = fn_1_6468(player->unk330, angle, 0.2f);
+    }
+    else {
+        player->unk330 = fn_1_6468(player->unk330, angle, 0.3f);
+    }
+    player->stickAngle = player->unk330;
+    player->stickMag = mag;
 }
 HuVecF lbl_1_data_38C[12] = {
     { 0.0f, 0.0f, 5000.0f },

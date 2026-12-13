@@ -261,8 +261,8 @@ struct M742Player_s {
     s32 comMode; /* 0x320 */
     s32 unk324; /* 0x324 */
     s32 unk328; /* 0x328 */
-    s32 unk32C; /* 0x32C */
-    s32 unk330; /* 0x330 */
+    float unk32C; /* 0x32C */
+    float unk330; /* 0x330 */
     s32 unk334; /* 0x334 */
     s32 unk338; /* 0x338 */
     s32 unk33C; /* 0x33C */
