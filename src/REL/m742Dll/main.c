@@ -555,8 +555,8 @@ void fn_1_13D4(CAMLIB_CAMVIEW *a, CAMLIB_CAMVIEW *b, CAMLIB_CAMVIEW *out, float 
 
 HuVecF lbl_1_data_12C = { 0.0f, -1.0f, 0.0f };
 
-static const M742_CAMFIT lbl_1_rodata_48 = { { 0.0f, 0.0f, -1.0f }, { 0.0f, 1.0f, 0.0f }, 45.0f, 0, 0, 0, 0 };
-static const M742_CAMFIT lbl_1_rodata_74 = { { 0.0f, 0.0f, -1.0f }, { 0.0f, 1.0f, 0.0f }, 10.0f, 0, 0, 0, 0 };
+static const M742_CAMFIT lbl_1_rodata_48 = { { 0.0f, 0.0f, -1.0f }, { 0.0f, 1.0f, 0.0f }, 45.0f, 320, 480, 16, 40 };
+static const M742_CAMFIT lbl_1_rodata_74 = { { 0.0f, 0.0f, -1.0f }, { 0.0f, 1.0f, 0.0f }, 10.0f, 320, 480, 0, 0 };
 
 void fn_1_1494(OMOBJ *obj, u32 camBit, s32 camNo)
 {
