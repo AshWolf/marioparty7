@@ -215,6 +215,29 @@ M786_AVOID *fn_1_134A4(M786_COM *com, s16 bit, float angle, float range)
     return avoid;
 }
 
+void fn_1_13698(M786_GAME *game, M786_COM *com)
+{
+    HuVecF pos;
+
+    pos = com->player->mgp->actor->pos;
+    if (pos.x > 429.0f) {
+        fn_1_130F8(com, 0, 90.0f, 90.0f);
+        fn_1_132B8(com, 7, -90.0f, 90.0f);
+    }
+    if (pos.x < -429.0f) {
+        fn_1_130F8(com, 0, -90.0f, 90.0f);
+        fn_1_132B8(com, 7, 90.0f, 90.0f);
+    }
+    if (pos.z > 429.0f) {
+        fn_1_130F8(com, 0, 0.0f, 90.0f);
+        fn_1_132B8(com, 7, -180.0f, 90.0f);
+    }
+    if (pos.z < -429.0f) {
+        fn_1_130F8(com, 0, -180.0f, 90.0f);
+        fn_1_132B8(com, 7, 0.0f, 90.0f);
+    }
+}
+
 s32 fn_1_1748C(M786_COM *com, u16 mask)
 {
     M786_AVOID *avoid;
