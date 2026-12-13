@@ -175,9 +175,26 @@ typedef struct M770ColWork_s {
     M770_COL *obj[10];
 } M770_COLWORK;
 
+typedef struct M770ParamTail_s {
+    float unk0;
+    float unk4;
+    float unk8;
+    float unkC;
+} M770_PARAMTAIL;
+
 typedef struct M770PlayerParam_s {
-    float radius;
-    float height;
+    float radius; /* 0x0 */
+    float height; /* 0x4 */
+    float unk8;
+    float unkC;
+    float grav; /* 0x10 */
+    s32 motIdle; /* 0x14 */
+    s32 motWalk; /* 0x18 */
+    float walkSpeed; /* 0x1C */
+    s32 motRun; /* 0x20 */
+    float runSpeed; /* 0x24 */
+    s32 mot[6]; /* 0x28 */
+    M770_PARAMTAIL tail; /* 0x40 */
 } M770_PLAYERPARAM;
 
 typedef struct M770Player_s {
@@ -212,18 +229,41 @@ typedef struct M770Player_s {
     s32 jumpTime; /* 0x184 */
     u8 unk188[4];
     float stepDist; /* 0x18C */
-    u8 unk190[0x1A4 - 0x190];
+    s32 com; /* 0x190 */
+    s32 comDif; /* 0x194 */
+    s32 comMode; /* 0x198 */
+    u8 unk19C[0x1A4 - 0x19C];
     s32 motWait; /* 0x1A4 */
     s32 unk1A8;
     s32 jumping; /* 0x1AC */
-    u8 unk1B0[0x1C0 - 0x1B0];
+    u8 unk1B0[0x1B8 - 0x1B0];
+    s32 hit; /* 0x1B8 */
+    s32 motEnd; /* 0x1BC */
     u32 motAttr; /* 0x1C0 */
-    u8 unk1C4[0x1D8 - 0x1C4];
+    float unk1C4; /* 0x1C4 */
+    u8 unk1C8[0x1D8 - 0x1C8];
     s32 hookMdlId; /* 0x1D8 */
-    u8 unk1DC[0x1F4 - 0x1DC];
+    s32 hitNo; /* 0x1DC */
+    s32 timer; /* 0x1E0 */
+    s32 timer2; /* 0x1E4 */
+    u8 unk1E8[0x1F4 - 0x1E8];
     M770_PLAYERPARAM param; /* 0x1F4 */
-    u8 unk1FC[0x244 - 0x1FC];
 } M770_PLAYER;
+
+typedef struct M770PlayerWork_s {
+    M770_PLAYER player;
+    s32 playerNo; /* 0x244 */
+    s32 charNo; /* 0x248 */
+    s32 mode; /* 0x24C */
+    s32 unk250;
+    s32 unk254;
+    s32 unk258; /* 0x258 */
+} M770_PLAYERWORK;
+
+typedef struct M770CharParam_s {
+    s32 charNo;
+    M770_PARAMTAIL tail;
+} M770_CHARPARAM;
 
 typedef struct M770MotData_s {
     s32 dataNum;

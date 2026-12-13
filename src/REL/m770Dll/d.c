@@ -42,7 +42,7 @@ void fn_1_DEBC(s32 no, float *x, float *y);
 extern M770_MOTDATA lbl_1_data_35C[];
 /* c.c */
 void fn_1_7F6C(M770_PLAYER *player);
-void fn_1_90B4(M770_COL *col, M770_COL *other);
+s32 fn_1_90B4(M770_COL *col, M770_COL *other);
 void fn_1_96BC(M770_PLAYER *player);
 void fn_1_96F0(M770_PLAYER *player, s32 mdlId);
 /* d.c */
@@ -931,7 +931,7 @@ void fn_1_B74C(OMOBJ *obj)
     col->type = 0;
     col->user = obj;
     col->func = (void (*)(void *))fn_1_BACC;
-    col->u.actor.hook = fn_1_90B4;
+    col->u.actor.hook = (M770_COLHOOK)fn_1_90B4;
     col->u.actor.pos = &player->pos;
     col->u.actor.vel = &player->vel;
     col->u.actor.radius = param->radius;
