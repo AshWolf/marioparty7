@@ -1019,7 +1019,7 @@ config.libs = [
             Object(NonMatching, "REL/m770Dll/c.c"),
             Object(NonMatching, "REL/m770Dll/d.c"),
             Object(NonMatching, "REL/m770Dll/e.c"),
-            Object(NonMatching, "REL/m770Dll/f.c"),
+            Object(Matching, "REL/m770Dll/f.c"),
             Object(
                 Matching,
                 "REL/m770Dll/runtime.c",
