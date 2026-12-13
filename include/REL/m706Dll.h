@@ -176,54 +176,31 @@ typedef struct M706ColWork_s {
     M706_COL *obj[300];
 } M706_COLWORK;
 
-typedef struct M706ParamTail_s {
-    float unk0;
-    float unk4;
-    float unk8;
-    float unkC;
-} M706_PARAMTAIL;
-
-typedef union M706Scale_u {
-    s32 raw;
-    float f;
-} M706_SCALE;
-
-typedef struct M706ComParam_s {
-    float unk0;
-    float unk4;
-} M706_COMPARAM;
-
-typedef struct M706MotSpeed_s {
-    s32 mot;
-    float speed;
-} M706_MOTSPEED;
-
 typedef struct M706PlayerParam_s {
     float radius; /* 0x0 */
     float height; /* 0x4 */
-    float unk8;
-    float unkC;
-    float grav; /* 0x10 */
-    s32 motIdle; /* 0x14 */
-    M706_MOTSPEED move[2]; /* 0x18 */
-    s32 mot[3]; /* 0x28 */
-    M706_SCALE tail; /* 0x34 */
+    float unk8; /* 0x8 */
+    float unkC; /* 0xC */
+    float unk10; /* 0x10 */
+    float grav; /* 0x14 */
+    float unk18; /* 0x18 */
+    float unk1C; /* 0x1C */
+    s32 motIdle; /* 0x20 */
+    s32 mot[9]; /* 0x24 */
+    s32 charParam; /* 0x48 */
 } M706_PLAYERPARAM;
 
-typedef struct M706PlayerSub_s {
-    s32 unk0;
-    s32 no;
-    float unk8;
-    float unkC;
-    HuVecF *pos;
-    HuVecF *ofs;
-} M706_PLAYERSUB;
+typedef struct M706SubCol_s {
+    M706_COL col;
+    u8 pad[0xF0 - sizeof(M706_COL)];
+} M706_SUBCOL;
 
 typedef struct M706Player_s {
     M706_COL col; /* 0x0 */
-    u8 padD8[0x2D0 - 0xD8];
+    u8 padCol[0xF0 - sizeof(M706_COL)];
+    M706_SUBCOL subCol[2]; /* 0xF0 */
     u32 no; /* 0x2D0 */
-    u32 unkF4;
+    u32 side; /* 0x2D4 */
     u32 idx; /* 0x2D8 */
     s32 fc; /* 0x2DC */
     u32 camBit; /* 0x2E0 */
@@ -242,38 +219,40 @@ typedef struct M706Player_s {
     s32 time; /* 0x32C */
     HuVecF startPos; /* 0x330 */
     s32 com; /* 0x33C */
-    s32 comDif; /* 0x340 */
+    u32 comDif; /* 0x340 */
     s32 comMode; /* 0x344 */
     s32 comTime; /* 0x348 */
     float comAngle; /* 0x34C */
-    float comMag; /* 0x350 */
-    HuVecF comTarget; /* 0x354 */
-    s32 motWait; /* 0x360 */
-    s32 unk364;
-    s32 unk368;
-    s32 motEnd; /* 0x36C */
-    u32 motAttr; /* 0x370 */
-    s32 timer; /* 0x374 */
-    s32 hitTime; /* 0x378 */
+    s32 motWait; /* 0x350 */
+    s32 unk354; /* 0x354 */
+    s32 unk358; /* 0x358 */
+    s32 unk35C; /* 0x35C */
+    s32 unk360; /* 0x360 */
+    HuVecF subPos[2]; /* 0x364 */
     s32 subMdlId; /* 0x37C */
-    float unk380;
-    M706_PLAYERPARAM param; /* 0x384 */
-    u8 unk3BC[0x3E8 - 0x3BC];
+    s32 mdlId2; /* 0x380 */
+    u32 motAttr; /* 0x384 */
+    s32 unk388; /* 0x388 */
+    s32 unk38C; /* 0x38C */
+    s32 unk390; /* 0x390 */
+    s32 unk394; /* 0x394 */
+    float unk398; /* 0x398 */
+    M706_PLAYERPARAM param; /* 0x39C */
 } M706_PLAYER;
 
 typedef struct M706PlayerWork_s {
     M706_PLAYER player;
-    s32 playerNo; /* 0x1DC */
-    s32 charNo; /* 0x1E0 */
-    s32 mode; /* 0x1E4 */
-    s32 unk1E8;
-    s32 unk1EC;
-    s32 unk1F0; /* 0x1F0 */
+    s32 playerNo; /* 0x3E8 */
+    s32 charNo; /* 0x3EC */
+    s32 mode; /* 0x3F0 */
+    s32 unk3F4; /* 0x3F4 */
+    s32 unk3F8; /* 0x3F8 */
+    s32 unk3FC; /* 0x3FC */
 } M706_PLAYERWORK;
 
 typedef struct M706CharParam_s {
     s32 charNo;
-    M706_SCALE tail;
+    s32 value;
 } M706_CHARPARAM;
 
 typedef struct M706MotData_s {

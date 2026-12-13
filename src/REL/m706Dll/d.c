@@ -115,7 +115,7 @@ void fn_1_CD3C(OMOBJ *obj);
 void fn_1_CE34(OMOBJ *obj);
 void fn_1_D020(OMOBJ *obj);
 void fn_1_D188(OMOBJ *obj);
-void fn_1_D41C(HuVecF *out, float z, float dist);
+void fn_1_D41C(float z, float dist, HuVecF *out);
 void fn_1_F920(s32 no, HuVecF *pos, float angle, float alpha);
 void fn_1_A7BC(M706_PLAYER *player);
 void fn_1_6848(HuVecF *a, HuVecF *b, float t, HuVecF *out);
@@ -1198,7 +1198,7 @@ static inline OMOBJ *M706ObjFind(s32 kind, s32 no)
     return NULL;
 }
 
-void fn_1_D41C(HuVecF *out, float z, float dist)
+void fn_1_D41C(float z, float dist, HuVecF *out)
 {
     static const float laneX[4] = { 40.0f, -40.0f, 70.0f, -70.0f };
     OMOBJ *obj;
