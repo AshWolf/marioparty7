@@ -36,6 +36,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m760dll | main | fn_1_33C0 | 0x5C4 | 99.86 |  |
 | m760dll | main | fn_1_47C4 | 0x89C | 98.94 |  |
 | m760dll | main | fn_1_6474 | 0x15AC | 99.29 |  |
+| m762dll | main | fn_1_6348 | 0x2EFC | 92.21 | COM player AI (6 phases of the course) written from asm. logicchk.py clean: same 94 calls in order, same constants and tables. Needs an in-game test (COM players on the course). |
 | m763dll | d | fn_1_6E00 | 0x1578 | 99.69 |  |
 | m763dll | event | fn_1_FB8C | 0xBA8 | 99.45 |  |
 | m763dll | j | fn_1_11CC4 | 0x2A8 | 99.18 |  |

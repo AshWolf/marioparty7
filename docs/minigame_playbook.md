@@ -397,6 +397,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   order, float constants, ints, data symbols vs target). Fix real slips; write the target's
   duplicated blocks out rather than merging them (m734 fn_1_31E8 75→85%, calls identical).
   Mark such functions "needs an in-game test" in nonmatching_functions.md.
+- COM AI functions repeat one block per COM level (x jitter frandmod(N), z half-step,
+  stick from atan2). Decode one copy, write the C once with placeholders and expand it
+  with a throwaway script; m762 fn_1_6348 (0x2EF8) came out 92% and logicchk-clean.
 - `stfs/lfs` through a stack slot with no named local is `sqrtf` from math.h; if the static
   `_half/_three` doubles would add .rodata, copy m746's local `static inline` sqrtf under a
   new name (math.h's `extern inline` clashes) (m734 fn_1_824C).
