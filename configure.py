@@ -1067,6 +1067,10 @@ config.libs = [
             Object(NonMatching, "REL/m771Dll/main.c"),
             Object(Matching, "REL/m771Dll/b.c"),
             Object(NonMatching, "REL/m771Dll/c.c"),
+            Object(NonMatching, "REL/m771Dll/d.c"),
+            Object(NonMatching, "REL/m771Dll/e.c"),
+            Object(NonMatching, "REL/m771Dll/f.c"),
+            Object(Matching, "REL/m771Dll/g.c"),
             Object(
                 Matching,
                 "REL/m771Dll/runtime.c",
