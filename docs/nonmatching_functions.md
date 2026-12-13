@@ -49,4 +49,4 @@ runs). Note anything about behaviour that should be tested in game.
 | m773Dll | stageobj | fn_1_AFA0 | 0xB0 | 98.98 |  |
 | m776Dll | main | ObjectSetup | 0x984 | 99.98 |  |
 | m780Dll | sub | fn_1_7274 | 0x69C | 99.01 |  |
-| m785Dll | main | fn_1_156C | 0x268C | 96.77 |  |
+| m785Dll | main | fn_1_156C | 0x268C | 96.77 | Main game loop. Only register numbering differs from the target, so behaviour should be identical |

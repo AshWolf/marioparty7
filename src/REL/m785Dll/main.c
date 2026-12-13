@@ -42,20 +42,38 @@ typedef struct M785Unk70_s {
     s32 unk10;
 } M785_UNK70;
 
-extern u8 lbl_1_data_6E[];
-extern u8 lbl_1_data_74[];
-extern s32 lbl_1_data_7C[];
-extern u32 lbl_1_data_38[];
-extern s32 lbl_1_data_98;
-extern u32 lbl_1_data_9C;
-extern s32 lbl_1_data_A8;
-extern s32 lbl_1_data_A0;
-extern s32 lbl_1_data_A4;
-extern MGSEQ_PARAM lbl_1_data_F4;
-extern s32 lbl_1_data_B0;
-extern s32 lbl_1_data_B4;
-extern s32 lbl_1_data_E0[];
-extern s32 lbl_1_data_CC[];
+void fn_1_3BF8(s16 mode, s16 frameNo);
+void fn_1_3BFC(s16 mode, s16 frameNo);
+void fn_1_3C00(s16 mode, s16 frameNo);
+void fn_1_3C04(s16 mode, s16 frameNo);
+void fn_1_3C08(s16 mode, s16 frameNo);
+void fn_1_3C0C(s16 mode, s16 frameNo);
+void fn_1_3C10(s16 mode, s16 frameNo);
+void fn_1_4D50(s16 mode, s16 frameNo);
+void fn_1_4E94(s16 mode, s16 frameNo);
+
+/* Not referenced by any code in the target */
+s16 lbl_1_data_0[14][2] = { { 0xAC, 0 }, { 0x4B, 0 }, { 0xDD, 0 }, { 0x109, 0 }, { 0x101, 0 }, { 0x20, 0 }, { 0xFA, 0 }, { 0x44, 0 }, { 0xEA, 0 }, { 0xD6, 0 }, { 0x3D, 0 }, { 0xD6, 0 }, { 0xD6, 0 }, { 0xD6, 0 } };
+u32 lbl_1_data_38[12] = { 0xB00000, 0xAA007B, 0xB0001D, 0xB0001E, 0xB0001D, 0xB0001E, 0, 1, 1, 1, 0, 0 };
+u8 lbl_1_data_68[6] = { 3, 3, 3, 3, 3, 3 };
+u8 lbl_1_data_6E[6] = { 0, 1, 1, 1, 1, 1 };
+u8 lbl_1_data_74[6] = { 8, 8, 8, 8, 8, 8 };
+s32 lbl_1_data_7C[7] = { 0, 0, 0, 0, 0, 0, 0xFFFF0000 };
+s32 lbl_1_data_98 = -1;
+u32 lbl_1_data_9C = 0xFFFFFFFF;
+s32 lbl_1_data_A0 = -1;
+s32 lbl_1_data_A4 = 1;
+s32 lbl_1_data_A8 = -1;
+s32 lbl_1_data_AC = 300;
+s32 lbl_1_data_B0 = -1;
+s32 lbl_1_data_B4 = 5;
+s32 lbl_1_data_B8[5] = { 0, 1, 2, 3, 4 };
+s32 lbl_1_data_CC[5] = { 0, 1, 2, 3, 4 };
+s32 lbl_1_data_E0[5] = { 0, 0, 0, 0, 0 };
+MGSEQ_PARAM lbl_1_data_F4 = { 0, 0, fn_1_4D50, fn_1_3BF8, fn_1_3BFC, fn_1_3C00, fn_1_3C04, fn_1_3C08, fn_1_3C0C, fn_1_3C10, fn_1_4E94 };
+/* Not referenced by any code in the target */
+float lbl_1_data_11C[6] = { 0.0f, 5000.0f, 0.0f, 0.0f, -0.5f, -1.0f };
+u8 lbl_1_data_134[4] = { 0xB0, 0xB0, 0xFF, 0xFF };
 
 M785_SLOT lbl_1_bss_110[4][16];
 M785_UNK70 lbl_1_bss_70[8];
@@ -238,6 +256,9 @@ void fn_1_A50(HUMC_RESPONSE *resp)
         }
     }
 }
+
+/* Not referenced by any code in the target */
+float lbl_1_data_194[2] = { 90.0f, 90.0f };
 
 void fn_1_C58(s32 no, float value)
 {
