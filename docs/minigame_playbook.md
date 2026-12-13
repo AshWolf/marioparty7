@@ -627,6 +627,16 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   named local: `sin(x) * (300.0f * t + 5.0f * RAND01())` (m763 g CDBC).
 - Two `clrlwi` around a byte store: an s32 local with `(u8)` casts on assign and on store.
 - Unused `sub->effect->work` chains spill to the stack: write them, they match.
+- Pointer tests: `if (p != NULL)` gives `li r0,0; cmplw`; target `cmplwi rN, 0` wants `if (p)`.
+- `(x == 0) ? 0 : frand() % x` written as an if/else misplaces the temp register; use the
+  ternary in one assignment (m763 d 5540/63AC).
+- Two separate ternary arms that both store one field (`a = (c) ? X : Y` with nested
+  clamps): one assignment, not an if/else with two stores (m763 d 4C54).
+- `a = b = 0` stores b first: `subMode = subTime = 0` gives stw 0x14, extsh, sth 0xC.
+- A saved FPR holding a constant before a divide (`lfs f30, C; fsubs f29, f0, f30`) is
+  an existing local assigned inside the expression: `gx = (vz = (vz = x - (vx = C1)) / (vx = C2))`.
+  Saved FPRs are not colored: a new named local gets a new register and grows the frame.
+- A jumptable one entry longer than your cases: add the empty `case N: break;`.
 - A function whose only diff is volatile registers spread across the whole body (m763 event
   FB8C) is not worth more tries: leave it NonMatching.
 - Wrong float literals break the REL hash; extra trailing .rodata padding does not.
@@ -726,8 +736,9 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 
 - m763dll (same developer as m765/m766, one player): Matching main, hit, camera, chara, player,
   h, c, e, stage, g. Partly: j.c 4/5 (m766 j.c port; fn_1_11CC4 has the same r27/r28 swap as
-  m766 123BC), event.c 3/4 (FB8C volatile registers only). Unwritten: d (4C54-97A8, CPU pad,
-  large; calls g's fn_1_E250). EFFWORK is 0x38; M763_PAD btn fields are at 0x48/0x4C;
+  m766 123BC), event.c 3/4 (FB8C volatile registers only), d.c 6/7 (6E00 volatile registers
+  only). Nothing left that is worth a session; move to another REL. EFFWORK is 0x38; M763_PAD
+  is fully named (0x50);
   M763_EFFSUB has a[3] emitters (0xB0) and b[9] rollers (0x30).
 
 - m766dll (same developer as m765/m767/m768, one player): 11 files. Matching: main (m765 main),
