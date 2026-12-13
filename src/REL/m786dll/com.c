@@ -2,14 +2,14 @@
 #pragma auto_inline on
 
 float fn_1_12CE8(float angle);
-void fn_1_13698(M786_GAME *game, M786_COM *com);
-void fn_1_14518(M786_GAME *game, M786_COM *com);
-void fn_1_15700(M786_GAME *game, M786_COM *com);
-void fn_1_169F8(M786_GAME *game, M786_COM *com);
-void fn_1_17104(M786_GAME *game, M786_COM *com);
-void fn_1_18314(M786_GAME *game, M786_COM *com);
-void fn_1_186D0(M786_GAME *game, M786_COM *com);
-void fn_1_18EAC(M786_GAME *game, M786_COM *com);
+void fn_1_13698(M786_WORK *game, M786_COM *com);
+void fn_1_14518(M786_WORK *game, M786_COM *com);
+void fn_1_15700(M786_WORK *game, M786_COM *com);
+void fn_1_169F8(M786_WORK *game, M786_COM *com);
+void fn_1_17104(M786_WORK *game, M786_COM *com);
+void fn_1_18314(M786_WORK *game, M786_COM *com);
+void fn_1_186D0(M786_WORK *game, M786_COM *com);
+void fn_1_18EAC(M786_WORK *game, M786_COM *com);
 
 void fn_1_128F4(M786_COM *com, s32 stkX, s32 stkY)
 {
@@ -169,7 +169,7 @@ void fn_1_12D40(M786_COM *com)
 }
 
 #pragma dont_inline on
-void fn_1_13080(M786_GAME *game, M786_COM *com)
+void fn_1_13080(M786_WORK *game, M786_COM *com)
 {
     com->avoidNum = 0;
     fn_1_13698(game, com);
@@ -215,7 +215,7 @@ M786_AVOID *fn_1_134A4(M786_COM *com, s16 bit, float angle, float range)
     return avoid;
 }
 
-void fn_1_13698(M786_GAME *game, M786_COM *com)
+void fn_1_13698(M786_WORK *game, M786_COM *com)
 {
     HuVecF pos;
 
@@ -238,7 +238,7 @@ void fn_1_13698(M786_GAME *game, M786_COM *com)
     }
 }
 
-void fn_1_14518(M786_GAME *game, M786_COM *com)
+void fn_1_14518(M786_WORK *game, M786_COM *com)
 {
     s32 i;
     M786_OBJ *obj;
@@ -259,7 +259,7 @@ void fn_1_14518(M786_GAME *game, M786_COM *com)
             dir.y = 0.0f;
             dist = VECMag(&dir);
             angle = fn_1_12CE8(HuAtan(dir.x, dir.z));
-            rot = fn_1_12CE8(obj->rot);
+            rot = fn_1_12CE8(obj->rot.y);
             diff = fabs(fn_1_12CE8(180.0f + angle - rot));
             x = dist * HuSin(diff);
             z = dist * HuCos(diff);
@@ -283,7 +283,7 @@ void fn_1_14518(M786_GAME *game, M786_COM *com)
     }
 }
 
-void fn_1_15700(M786_GAME *game, M786_COM *com)
+void fn_1_15700(M786_WORK *game, M786_COM *com)
 {
     s32 i;
     M786_OBJ *obj;
@@ -302,7 +302,7 @@ void fn_1_15700(M786_GAME *game, M786_COM *com)
             dir.y = 0.0f;
             dist = VECMag(&dir);
             angle = fn_1_12CE8(HuAtan(dir.x, dir.z));
-            rot = fn_1_12CE8(obj->rot);
+            rot = fn_1_12CE8(obj->rot.y);
             diff = fabs(fn_1_12CE8(180.0f + angle - rot));
             x = dist * HuSin(diff);
             z = dist * HuCos(diff);
@@ -331,7 +331,7 @@ void fn_1_15700(M786_GAME *game, M786_COM *com)
     }
 }
 
-void fn_1_169F8(M786_GAME *game, M786_COM *com)
+void fn_1_169F8(M786_WORK *game, M786_COM *com)
 {
     HuVecF pos;
     s32 i;
@@ -352,7 +352,7 @@ void fn_1_169F8(M786_GAME *game, M786_COM *com)
     }
 }
 
-void fn_1_17104(M786_GAME *game, M786_COM *com)
+void fn_1_17104(M786_WORK *game, M786_COM *com)
 {
     M786_OBJ2 *obj;
     s32 i;
@@ -522,20 +522,20 @@ s32 fn_1_1796C(float angle, float min, float max)
     return result;
 }
 
-s32 fn_1_179D8(M786_GAME *game)
+s32 fn_1_179D8(M786_WORK *game)
 {
     s32 result;
-    M786_SUB *sub;
+    M786_KOOPA *sub;
 
     result = 0;
-    sub = &game->sub;
+    sub = &game->koopa[0];
     if (sub->mode == 3 || sub->mode == 5 || sub->mode == 4) {
         result = 1;
     }
     return result;
 }
 
-s32 fn_1_17A28(M786_GAME *game, M786_COM *com, float range)
+s32 fn_1_17A28(M786_WORK *game, M786_COM *com, float range)
 {
     s32 result;
     s32 i;
@@ -570,7 +570,7 @@ s32 fn_1_17A28(M786_GAME *game, M786_COM *com, float range)
     return result;
 }
 
-void fn_1_17C2C(M786_GAME *game, M786_COM *com)
+void fn_1_17C2C(M786_WORK *game, M786_COM *com)
 {
     com->stkX = 0;
     com->stkY = 0;
@@ -584,7 +584,7 @@ void fn_1_17C2C(M786_GAME *game, M786_COM *com)
     com->unk2C = 0;
     com->stkOn = 0;
     com->angle = 0.0f;
-    if (game->unk140 == 1) {
+    if (game->practice == 1) {
         com->state = (frandmod(10) < 5) ? 2 : 0;
     }
     else {
@@ -594,15 +594,15 @@ void fn_1_17C2C(M786_GAME *game, M786_COM *com)
     com->unk2C4 = 0;
 }
 
-void fn_1_17D18(M786_GAME *game, M786_COM *com)
+void fn_1_17D18(M786_WORK *game, M786_COM *com)
 {
-    if (com->player->unk1C == 1) {
+    if (com->player->com == 1) {
         return;
     }
     com->ground = (com->player->mgp->actor->colGroundAttr & 0x407F) ? 1 : 0;
     fn_1_13080(game, com);
     com->unk2E4 = 0;
-    if ((game->unk140 == 1 || game->unk144 == 0) && game->unkA2C >= 60) {
+    if ((game->practice == 1 || game->round == 0) && game->meter.count >= 60) {
         com->unk2E4 = 1;
     }
     switch (com->state) {
@@ -621,7 +621,7 @@ void fn_1_17D18(M786_GAME *game, M786_COM *com)
     MgPlayerPadSet(com->player->mgp, com->stkX, com->stkY, com->btnDown, com->btn);
 }
 
-void fn_1_18314(M786_GAME *game, M786_COM *com)
+void fn_1_18314(M786_WORK *game, M786_COM *com)
 {
     s32 flag;
     s32 hasX;
@@ -669,7 +669,7 @@ void fn_1_18314(M786_GAME *game, M786_COM *com)
     }
 }
 
-void fn_1_186D0(M786_GAME *game, M786_COM *com)
+void fn_1_186D0(M786_WORK *game, M786_COM *com)
 {
     s32 result;
     s32 flag;
@@ -723,12 +723,12 @@ void fn_1_186D0(M786_GAME *game, M786_COM *com)
                 com->target = (HuVecF) { 0.0f, 0.0f, 0.0f };
                 com->target.x = frandmod(10) * 10 - 50.0f;
                 com->target.z = frandmod(20) * 10 - 100.0f;
-                if (game->sub.mode != 4) {
+                if (game->koopa[0].mode != 4) {
                     if (com->unk2C4 == 0) {
-                        com->target.x += 0.8 * game->sub.unk20;
+                        com->target.x += 0.8 * game->koopa[0].pos.x;
                     }
                     else {
-                        com->target.x -= 0.8 * game->sub.unk20;
+                        com->target.x -= 0.8 * game->koopa[0].pos.x;
                     }
                 }
                 com->unk2C4++;
@@ -781,7 +781,7 @@ void fn_1_186D0(M786_GAME *game, M786_COM *com)
     }
 }
 
-void fn_1_18EAC(M786_GAME *game, M786_COM *com)
+void fn_1_18EAC(M786_WORK *game, M786_COM *com)
 {
     M786_AVOID *avoid;
     s32 flag;
