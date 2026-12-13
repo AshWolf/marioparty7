@@ -133,7 +133,7 @@ s32 fn_1_1164C(M766_WORK *work)
             for (i = 0; i < 16; i++) {
                 obj = &effect->obj[i];
                 if (obj->unk14) {
-                    if (obj->unk34 < 0.0f) {
+                    if (obj->pos.x < 0.0f) {
                         numNeg++;
                     }
                     else {
