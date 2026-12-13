@@ -917,6 +917,20 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - A second inlined copy of the same helper in one function can swap its two stack slots;
   a changed declaration order broke the other users, so left as is (6 diffs, NonMatching).
 
+### Tricks found on m790 (Dec 2026)
+
+- Writing a minigame from scratch: dump the target to one compact line per basic block
+  (`la`/`r3=W` folding, float constants inline), draft about 8 functions per file in
+  /tmp, then concatenate in address order and let addprotos/forder do the rest. Expect 60-70%
+  matching on the first build when struct offsets come from the asm.
+- A function that refers to `__float_nan`/`__float_huge` uses `sqrt` (double, math.h), not
+  `sqrtf`: two references per call.
+- logicchk "N calls target, fewer compiled" with an init loop: the target inlined an
+  existing creator function. Paste its body in a block (`{ M790_EFF *eff = ...; x = eff; }`).
+- `cmpwi` on `frand() & mask` or `frandmod(n)` compares means a cast: `(s32)(frand() & 0x30)`.
+  A signed int-to-float constant (4503601774854144.0) in logicchk means `(s32)frandmod(...)`.
+- In MP7 RELs the collision frame clear is `fn_800821B0()`, not ColDirtyClear.
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
@@ -1021,6 +1035,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   M774_OBJWORK in the header is d.c's object work (0x2B8); d.c's M774_BLOCK is a trap door.
 
 - m769Dll, m770Dll, m771Dll, m706Dll: done (whole). Their headers name the shared player structs.
+
+- m790dll: all-C (84 functions, main NonMatching, 67 match). Next: m786, then m759.
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
   ACC/2240/41EC/BE94 83-88% with calls, constants and symbols matching (need an in-game test);
