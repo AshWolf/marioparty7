@@ -317,25 +317,21 @@ typedef struct M769ColInit_s {
 
 typedef struct M769Item_s {
     s32 kind; /* 0x0 */
-    s32 slot; /* 0x4 */
-    s32 mode; /* 0x8 */
-    s32 timer; /* 0xC */
-    s32 timer2; /* 0x10 */
-    float t; /* 0x14 */
-    s32 owner; /* 0x18 */
-    s32 disp; /* 0x1C */
-    s32 hit; /* 0x20 */
-    s32 spin; /* 0x24 */
-    HuVecF pos; /* 0x28 */
-    HuVecF pos2; /* 0x34 */
-    HuVecF rot; /* 0x40 */
-    float scale; /* 0x4C */
-    HuVecF vel; /* 0x50 */
-    HuVecF startPos; /* 0x5C */
-    HuVecF endPos; /* 0x68 */
-    s32 mdlId; /* 0x74 */
-    M769_COL col; /* 0x78 */
-    u8 pad150[0x18];
+    s32 mode; /* 0x4 */
+    s32 timer; /* 0x8 */
+    s32 timer2; /* 0xC */
+    float t; /* 0x10 */
+    s32 owner; /* 0x14 */
+    s32 disp; /* 0x18 */
+    s32 hit; /* 0x1C */
+    HuVecF pos; /* 0x20 */
+    HuVecF rot; /* 0x2C */
+    float scale; /* 0x38 */
+    HuVecF startPos; /* 0x3C */
+    HuVecF endPos; /* 0x48 */
+    s32 mdlId; /* 0x54 */
+    M769_COL col; /* 0x58 */
+    u8 pad130[0x18];
 } M769_ITEM;
 
 /* b.c */
