@@ -794,6 +794,21 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   {} nested; leftover bytes print as a comment, often an unreferenced count like m736's 145).
   MGSEQ_PARAM's first word is `s16 maxTime; u8 timerPos`, so use h then a 'b'-sized field.
 
+### Tricks found on m764 (Dec 2026)
+
+- A local with an initializer that runs mid-function (`GXColor c = {...}` copied straight
+  from rodata, no temp pointer) = a declaration in an inner `{ }` block. A compound-literal
+  assignment `v = (HuVecF){...}` goes through a temp and a pointer register instead.
+- Stores through the parent (`cpu->eff.pos = pos`) vs a cached pointer (`eff->pos`) change
+  the base register; match whichever the target uses, per statement.
+- `x = *(cond ? &a : &b);` with no pointer local when the target never copies the pointer.
+- Direct `GXWGFifo.f32 = v;` writes when GXPosition3f32 makes temps.
+- After fchk passes, still run secdiff: a compound literal's rodata template holds its
+  constant fields (m764 9B38 z = -1800, not -900) and fchk does not see template values.
+- Inlined area loops that also exist as a real function: wrap that function in
+  `#pragma auto_inline on` / `reset` (it must be defined before the caller).
+- Renaming header fields breaks other files of the REL: run a full `ninja` before fchk loops.
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
@@ -913,19 +928,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - m763dll: done apart from d 6E00, event FB8C and j 11CC4 (register or volatile swaps only);
   not worth a session.
 
-- m766dll (same developer as m765/m767/m768, one player): 11 files. Matching: main (m765 main),
-  hit, camera (m767 camera + m765's fn_1_6800 debug camera), model (m767 model), chara
-  (m767 chara + m768 effect C948/C998 at the tail), c (15/15). Partly: j.c 4/5 (m768 effect.c;
-  123BC has an r27/r28 param-vs-i swap that 6-line permute didn't fix), event.c 3/4 (only the
-  0x1200-byte cutscene fn_1_FDF8 left; cases 0-2 are m768 fn_1_ADDC), f.c 8/9 (only the
-  0x15B8-byte player main fn_1_7A2C left; CharFXPlay needs the m764 CharFXPlay_s16 define),
-  g.c 10/11 (only A584, 2193 lines, left; the rest matched in 4 builds: s32 matNum, `!b`
-  not `== NULL`, i declared first in C8AC, D1A8 takes M766_PAD* and f.c casts
-  &player->unk88), h.c 10/11 (only the 0x1A88-byte CPU pad D2CC left; the hit list and
-  sweep-and-prune sort matched in 2 builds). M766_EFFECT is fully laid out (obj[16], b[16],
-  sub at 0xCD8);
-  M766_EFFOBJ (0x78) and M766_EFFB (0x4C) too.
-  Player: motId[15], motLoop 0x48, unk5C spawn flag, pad at 0x88, a second model at 0xDC.
+- m766dll and m764dll: all-C (see minigame_log.md); leftovers are listed in
+  nonmatching_functions.md.
 
 - m765dll: split into 11 files at its rodata pools; all .bss in main.c. Matching: main, hit,
   camera, f, result, i, j. Partly written: c.c has fn_1_581C and fn_1_5998 matching and

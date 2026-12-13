@@ -43,6 +43,9 @@ runs). Note anything about behaviour that should be tested in game.
 | m763dll | d | fn_1_6E00 | 0x1578 | 99.69 |  |
 | m763dll | event | fn_1_FB8C | 0xBA8 | 99.45 |  |
 | m763dll | j | fn_1_11CC4 | 0x2A8 | 99.18 |  |
+| m764dll | chara | fn_1_7340 | 0xBEC | 95.00 | COM stick AI. Area lookups are inlined copies of fn_1_714C (auto_inline). Differences are float register and stack-slot numbering; logicchk clean and checked by hand against the asm |
+| m764dll | cpu | fn_1_B4E4 | 0x780 | 99.91 | Boss flame particles. Two float registers swapped |
+| m764dll | effect | fn_1_1EBC | 0x1198 | 99.41 | Effect state machine. Only one register swap in a CPU reset loop |
 | m764dll | player | fn_1_5C8C | 0x2D0 | 99.58 |  |
 | m764dll | player | fn_1_6828 | 0x280 | 99.69 |  |
 | m765dll | c | fn_1_5688 | 0x194 | 98.71 |  |

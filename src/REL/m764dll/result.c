@@ -189,8 +189,8 @@ void fn_1_CD5C(M764_WORK *work)
     HuVecF shadowPos2;
     HuVecF shadowTarget2;
     HuVecF shadowUp2;
-    effect->unk4 = 0;
-    effect->unk8 = 0;
+    effect->mode = 0;
+    effect->time = 0;
     pos = (HuVecF) { 0.0f, 4050.0f, 0.0f };
     lbl_1_bss_74C = pos;
     pos.y += 1340.0f;

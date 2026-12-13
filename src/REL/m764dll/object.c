@@ -15,17 +15,17 @@ HuVecF lbl_1_data_2E0[] = {
     { 385.7143f, 3085.7144f, 0.0f },
 };
 
-void fn_1_BC64(M764_OBJECT *object, s32 no, M764_WORK *work)
+void fn_1_BC64(M764_OBJECT *object, s32 no, M764_EFFECT *effect)
 {
     HU3D_MODELID mdlId;
     memset(object, 0, sizeof(M764_OBJECT));
-    object->work = work;
+    object->effect = effect;
     object->no = no;
     if (no == 0) {
         object->mdlId = mdlId = Hu3DModelCreateData(0x8E0008);
     }
     else {
-        object->mdlId = mdlId = Hu3DModelLink(work->effect.cpu[0].mdlId2);
+        object->mdlId = mdlId = Hu3DModelLink(effect->object[0].mdlId);
     }
     object->pos = lbl_1_data_2E0[no];
     Hu3DModelPosSetV(mdlId, &object->pos);

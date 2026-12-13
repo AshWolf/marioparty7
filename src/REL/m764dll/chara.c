@@ -117,6 +117,7 @@ void fn_1_6F60(M764_PAD *pad)
     }
 }
 
+#pragma auto_inline on
 s32 fn_1_714C(HuVecF *pos, s32 first)
 {
     s32 result = -1;
@@ -131,6 +132,7 @@ s32 fn_1_714C(HuVecF *pos, s32 first)
     }
     return result;
 }
+#pragma auto_inline reset
 
 void fn_1_7218(M764_COM *com, M764_PAD *pad)
 {
@@ -145,4 +147,79 @@ void fn_1_7218(M764_COM *com, M764_PAD *pad)
 void fn_1_7310(M764_COM *com)
 {
     memset(com, 0, sizeof(M764_COM));
+}
+
+void fn_1_7340(M764_COM *com)
+{
+    M764_PAD *pad = com->pad;
+    M764_PLAYER *player = pad->player;
+    M764_WORK *work = player->work;
+    M764_EFFECT *effect = &work->effect;
+    M764_PLAYER *hit;
+    s32 area;
+    float rate;
+    float x;
+    float y;
+    HuVecF dir;
+    HuVecF pos;
+    HuVecF move;
+    HuVecF out;
+
+    x = y = 0.0f;
+    pad->btnDown = 0;
+    move = (HuVecF) { 0.0f, 0.0f, 0.0f };
+    dir = move;
+    if (player->unk34.y < effect->unk18 - (75.0f * player->unk30) && com->wait == 0) {
+        com->wait = (com->dif == 0) ? 40 : ((com->dif == 1) ? 30 : ((com->dif == 3) ? 10 : 20));
+        com->wait += frand() % 20;
+    }
+    if ((hit = player->hitPlayer) != 0) {
+        if (fn_1_714C(&player->unk34, 1) > fn_1_714C(&hit->unk34, 1)
+            || (fn_1_714C(&player->unk34, 1) == fn_1_714C(&hit->unk34, 1) && player->unk34.y >= hit->unk34.y)) {
+            hit->pad.com.wait = 0;
+            com->wait = (frand() % 20) + 40;
+        }
+    }
+    pos = player->unk34;
+    pos.y += 75.0f;
+    if (com->wait) {
+        area = fn_1_714C(&player->unk34, 1);
+        if (area >= 0) {
+            dir.x += lbl_1_data_138[area].dirX;
+            dir.y += lbl_1_data_138[area].dirY;
+            if (area == 6) {
+                dir.x += (player->unk10 & 1) ? -0.5f : 0.5f;
+            }
+        }
+        else {
+            dir.x += (player->unk34.x < 0.0f) ? 1.0f : -1.0f;
+        }
+        area = fn_1_714C(&player->unk34, 0);
+        if (area >= 0) {
+            dir.x += lbl_1_data_138[area].dirX;
+            dir.y += lbl_1_data_138[area].dirY;
+        }
+        else {
+            dir.x += (player->unk34.x < 0.0f) ? 1.0f : -1.0f;
+        }
+        if (dir.x != 0.0f || dir.y != 0.0f) {
+            VECNormalize(&dir, &dir);
+            VECAdd(&move, &dir, &move);
+        }
+        com->wait--;
+    }
+    if (fn_1_327C(effect, &pos, &out)) {
+        rate = (com->dif == 0) ? 1.0f : ((com->dif == 1) ? 0.75f : ((com->dif == 3) ? 0.45f : 0.55f));
+        move.x = (move.x * (1.0f - rate)) + (out.x * rate);
+        move.y = (move.y * (1.0f - rate)) + (out.y * rate);
+        move.z = (move.z * (1.0f - rate)) + (out.z * rate);
+    }
+    x = move.x;
+    y = move.y;
+    com->stkX += 0.2f * (x - com->stkX);
+    com->stkY += 0.2f * (y - com->stkY);
+    com->stkX = (com->stkX > 1.0f) ? 1.0f : ((com->stkX < -1.0f) ? -1.0f : com->stkX);
+    com->stkY = (com->stkY > 1.0f) ? 1.0f : ((com->stkY < -1.0f) ? -1.0f : com->stkY);
+    pad->stkX = 56.0f * com->stkX;
+    pad->stkY = 56.0f * com->stkY;
 }
