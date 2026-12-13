@@ -541,6 +541,193 @@ void fn_1_BC28(OMOBJ *obj)
     obj->objFunc = fn_1_BE3C;
 }
 
+static inline double M742Absd(float x)
+{
+    return fabs(x);
+}
+
+void fn_1_BE3C(OMOBJ *obj)
+{
+    M742_OBJWORK *work;
+    M742_PLAYER *player;
+    s32 mdlId;
+    float vx;
+    float vz;
+    float maxSpd;
+    float angle;
+    float mag;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    switch (work->mode) {
+        case 0:
+            work->mode++;
+        case 1:
+            if (fn_1_2184()) {
+                work->mode++;
+                player->pos.x = 0.0f;
+                player->pos.y = player->col[0].col.u.actor.radius;
+                player->pos.z = -5400.0f;
+                player->vel.x = player->vel.y = player->vel.z = 0.0f;
+                player->col[0].col.flags = 0;
+                player->col[0].col.u.actor.colOn = 0;
+                player->col[0].col.u.actor.param.unk2C = 0;
+                player->col[0].col.u.actor.oldPos = player->pos;
+                work->quat.x = 0.0f;
+                work->quat.y = 0.0f;
+                work->quat.z = 0.0f;
+                work->quat.w = 1.0f;
+                break;
+            }
+            player->vel.x *= 0.98;
+            player->vel.z *= 0.98;
+            if (player->col[0].col.u.actor.ground == NULL) {
+                player->vel.y -= 1.0896277777777779;
+            }
+            else {
+                player->vel.y = -5.4481387f;
+            }
+            if (player->pos.y > 75.0) {
+                vx = player->vel.x;
+                vz = player->vel.z;
+                mag = sqrtf(vx * vx + vz * vz);
+                maxSpd = 20.0f;
+                if (mag > maxSpd) {
+                    angle = 180.0 * (atan2(vx, vz) / M_PI);
+                    vx = maxSpd * sin(M_PI * angle / 180.0);
+                    vz = maxSpd * cos(M_PI * angle / 180.0);
+                    player->vel.x = player->vel.x + 0.2 * (vx - player->vel.x);
+                    player->vel.z = player->vel.z + 0.2 * (vz - player->vel.z);
+                }
+            }
+            PSVECAdd(&player->pos, &player->vel, &player->pos);
+            if (player->pos.y <= -1000.0 + player->col[0].col.u.actor.radius) {
+                player->pos.y = -1000.0 + player->col[0].col.u.actor.radius;
+            }
+            player->col[0].col.u.actor.unk64 = M742Absd(player->pos.x) < 200.0;
+            break;
+    }
+}
+
+void fn_1_C320(OMOBJ *obj) { }
+
+void fn_1_C324(OMOBJ *obj)
+{
+    float dx;
+    float dz;
+    float x;
+    float limit;
+    float dist;
+    float y;
+    float z;
+    M742_OBJWORK *work;
+    M742_PLAYER *player;
+    s32 mdlId;
+    s32 linkId;
+    u32 camBit;
+    Quaternion q;
+    HuVecF axis;
+    HuVecF up;
+    HuVecF dir;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    linkId = work->unk4D0;
+    camBit = fn_1_23F4(player->camBit, &player->pos, &lbl_1_data_1024, 225.0f, 300.0f, 300.0f);
+    Hu3DModelCameraSet(mdlId, camBit);
+    Hu3DModelCameraSet(linkId, camBit);
+    dx = player->pos.x - player->col[0].col.u.actor.oldPos.x;
+    dz = player->pos.z - player->col[0].col.u.actor.oldPos.z;
+    dist = sqrtf(dx * dx + dz * dz);
+    if (dist > 0.0) {
+        up.x = 0.0f;
+        up.y = 1.0f;
+        up.z = 0.0f;
+        dir.x = dx;
+        dir.y = 0.0f;
+        dir.z = dz;
+        PSVECNormalize(&dir, &dir);
+        PSVECCrossProduct(&up, &dir, &axis);
+        C_QUATRotAxisRad(&q, &axis, dist / 300.0);
+        PSQUATMultiply(&q, &work->quat, &work->quat);
+        fn_800A7FB0(&work->quat, &work->quat);
+    }
+    PSMTXQuat(work->mtx, &work->quat);
+    PSMTXCopy(work->mtx, Hu3DData[mdlId].mtx);
+    PSMTXCopy(work->mtx, Hu3DData[linkId].mtx);
+    Hu3DModelPosSetV(mdlId, &player->pos);
+    Hu3DModelScaleSet(mdlId, 3.0f, 3.0f, 3.0f);
+    Hu3DModelPosSetV(linkId, &player->pos);
+    Hu3DModelScaleSet(linkId, 3.0f, 3.0f, 3.0f);
+    fn_1_FF64(work->no, &player->pos);
+    if (MgSeqModeGet() == 5) {
+        x = player->pos.x;
+        y = 150.0f;
+        z = player->pos.z;
+        limit = 1100.0f;
+        if (x < -limit) {
+            x = -limit;
+        }
+        if (x > limit) {
+            x = limit;
+        }
+        fn_1_E38(player->camBit, x, y, z, 350.0f);
+    }
+    fn_1_F5C(player->camBit, player->pos.x, player->pos.y, player->pos.z, 200.0f);
+}
+
+void fn_1_C770(OMOBJ *obj)
+{
+    M742_OBJWORK *work;
+    M742_PLAYER *player;
+    M742_COL *col;
+    s32 mdlId;
+    s32 layer;
+    s32 linkId;
+    s32 linkId2;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    layer = work->data->layer;
+    player->no = work->no & 1;
+    player->camBit = fn_1_2194(player->no);
+    Hu3DModelCameraSet(mdlId, player->camBit);
+    fn_1_B3F8(obj, 0);
+    Hu3DModelAttrSet(mdlId, 1);
+    player->pos.y = -350.0f;
+    player->pos.z -= 250.0 * (float)(work->no >> 1);
+    linkId = Hu3DModelCreateData(0x78000C);
+    work->unk4D0 = linkId;
+    Hu3DModelCameraSet(linkId, player->camBit);
+    Hu3DModelLayerSet(linkId, layer);
+    Hu3DModelAttrSet(linkId, 1);
+    Hu3DModelShadowMapSet(linkId);
+    linkId2 = Hu3DModelCreateData(0x78000D);
+    work->unk4D4 = linkId2;
+    Hu3DModelCameraSet(linkId2, player->camBit);
+    Hu3DModelLayerSet(linkId2, layer);
+    Hu3DModelAttrSet(linkId2, 1);
+    Hu3DModelShadowMapSet(linkId2);
+    col = &player->col[0].col;
+    col->flags = 1;
+    col->mask = fn_1_21B0(work->no & 1) | 0x100;
+    col->id = 2;
+    col->no = work->no;
+    col->type = 0;
+    col->user = obj;
+    col->func = (void (*)(void *))fn_1_D5C4;
+    col->u.actor.hook = NULL;
+    col->u.actor.pos = &player->pos;
+    col->u.actor.vel = &player->vel;
+    col->u.actor.oldPos = player->pos;
+    col->u.actor.radius = 80.0f;
+    col->u.actor.unk4C = -100.0f;
+    col->u.actor.height = 100.0f;
+    col->u.actor.weight = 0.0f;
+    fn_1_11FCC(col);
+    obj->objFunc = fn_1_C9C0;
+}
+
 HuVecF lbl_1_data_10D8 = { 0.0f, 100.0f, 0.0f };
 M742_COLSEG lbl_1_data_10E4[4] = {
     { { 160.0f, 0.0f, -50.0f }, 1 },
