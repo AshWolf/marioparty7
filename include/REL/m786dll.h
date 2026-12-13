@@ -57,6 +57,14 @@ typedef struct M786_OBJ_s {
     u8 unk24[0x44];
 } M786_OBJ; // size 0x68
 
+typedef struct M786_OBJ2_s {
+    u8 unk0[0x1C];
+    HuVecF pos; // 0x1C
+    u8 unk28[0x18];
+    s32 type; // 0x40
+    u8 unk44[0x10];
+} M786_OBJ2; // size 0x54
+
 typedef struct M786_SUB_s {
     u8 unk0[0x14];
     s32 mode; // 0x14
@@ -70,7 +78,8 @@ typedef struct M786_GAME_s {
     M786_SUB sub; // 0x1A0
     u8 unk1B8[0x220];
     M786_OBJ obj[12]; // 0x3D8
-    u8 unk8B8[0x174];
+    M786_OBJ2 obj2[4]; // 0x8B8
+    u8 unkA08[0x24];
     s32 unkA2C; // 0xA2C
 } M786_GAME;
 

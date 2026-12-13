@@ -449,3 +449,98 @@ void fn_1_17D18(M786_GAME *game, M786_COM *com)
     fn_1_12D40(com);
     MgPlayerPadSet(com->player->mgp, com->stkX, com->stkY, com->btnDown, com->btn);
 }
+
+void fn_1_17104(M786_GAME *game, M786_COM *com)
+{
+    M786_OBJ2 *obj;
+    s32 i;
+    s32 best;
+    float angle;
+    float dist;
+    float minDist;
+    float bestAngle;
+    HuVecF dir;
+    M786_AVOID *avoid;
+
+    best = -1;
+    minDist = 10000.0f;
+    for (i = 0; i < 4; i++) {
+        obj = &game->obj2[i];
+        if (obj->type == 2) {
+            VECSubtract(&obj->pos, &com->player->mgp->actor->pos, &dir);
+            dir.y = 0.0f;
+            angle = fn_1_12CE8(HuAtan(dir.x, dir.z));
+            dist = VECMag(&dir);
+            if (dist < minDist) {
+                minDist = dist;
+                bestAngle = angle;
+                best = i;
+            }
+        }
+    }
+    if (best != -1) {
+        avoid = fn_1_130F8(com, 12, bestAngle, 0.0f);
+        avoid->range = minDist;
+    }
+}
+
+void fn_1_18EAC(M786_GAME *game, M786_COM *com)
+{
+    M786_AVOID *avoid;
+    s32 flag;
+    s32 near;
+    s32 hasX;
+
+    flag = 0;
+    near = 0;
+    hasX = 0;
+    avoid = fn_1_174F4(com, 0x1000);
+    hasX = fn_1_1748C(com, 0x7E);
+    flag = fn_1_179D8(game);
+    near = fn_1_17A28(game, com, 300.0f);
+    if (avoid == NULL || hasX == 1 || flag == 1) {
+        if (avoid == NULL) {
+            if (com->unk2E4 == 0) {
+                com->state = 1;
+                com->unk2C4 = 0;
+            }
+            else {
+                com->state = 0;
+                com->unk2C4 = 0;
+            }
+            return;
+        }
+        if (avoid->range > 360.0f) {
+            com->state = 1;
+            com->unk2C4 = 0;
+            return;
+        }
+    }
+    if (near == 1) {
+        fn_1_12AC4(com);
+        return;
+    }
+    switch (com->unk2C4) {
+        case 0:
+            fn_1_129CC(com, avoid->angle);
+            if (avoid->range < 105.0f) {
+                fn_1_12AD0(com, 1);
+            }
+            if (avoid->range < 37.5f) {
+                fn_1_12AC4(com);
+                com->unk2C4 = 1;
+            }
+            break;
+        case 1:
+            if (com->ground == 1) {
+                if (frandmod(10) < 5) {
+                    com->state = 0;
+                    com->unk2C4 = 0;
+                }
+                else {
+                    com->unk2C4 = 0;
+                }
+            }
+            break;
+    }
+}
