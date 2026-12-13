@@ -30,6 +30,9 @@ s32 fn_1_10FC(void);
 s32 fn_1_4760(s32 seNo, HuVecF *pos);
 extern HuVecF lbl_1_data_738;
 extern HuVecF lbl_1_data_744;
+extern s32 lbl_1_data_610[4];
+extern HuVecF lbl_1_data_620;
+void fn_1_F5A0(s32 no, s32 value);
 extern HuVecF lbl_1_data_6D4;
 extern char lbl_1_data_6E0[];
 extern M771_PLAYERPARAM lbl_1_data_33C;
@@ -1391,4 +1394,196 @@ void fn_1_B294(void)
     pos.y = 100.0f;
     pos.z = 0.0f;
     fn_1_B188_inline(type, owner, &pos);
+}
+
+static inline void fn_1_BA94_inline(s32 no, HuVecF *out)
+{
+    s32 camBit;
+    CAMLIB_CAM *cam;
+    float vpX;
+    float vpW;
+    float scale;
+    HuVecF pos;
+    float x;
+    camBit = fn_1_1054(no);
+    cam = fn_1_2570(camBit);
+    vpX = cam->vpX;
+    vpW = cam->vpW;
+    scale = vpW / 640.0;
+    fn_1_F674(no, &pos.x, &pos.y);
+    x = 1.1111111111111112 * pos.x - (vpX + vpW / 2.0f);
+    pos.x = 288.0 + 576.0f * scale * (x / vpW);
+    pos.y -= 10.0;
+    pos.z = 750.0f;
+    Hu3D2Dto3D(&pos, camBit, out);
+}
+
+void fn_1_BBF0(OMOBJ *obj)
+{
+    M771_OBJWORK *work;
+    M771_ITEM *item;
+    HuVecF *vec;
+    s32 i;
+    s32 done;
+    float floorY;
+    float scale;
+    HuVecF pos;
+    work = obj->data;
+    item = work->items;
+    floorY = 100.0f;
+    if (fn_1_1004(10)) {
+        for (i = 0; i < 52; i++, item++) {
+            item->col.flags &= ~1;
+            Hu3DModelAttrSet(item->mdlId, 1);
+        }
+        return;
+    }
+    for (i = 0; i < 52; i++, item++) {
+        done = 0;
+        switch (item->mode) {
+            case 1:
+                vec = &item->rot;
+                vec->x = vec->y = vec->z = 0.0f;
+                vec = &item->vel;
+                vec->x = vec->y = vec->z = 0.0f;
+                item->scale = 1.0f;
+                if (item->kind == 2) {
+                    item->mode = 30;
+                    item->rot.y = 180.0f;
+                    item->disp = 1;
+                    Hu3DModelAttrReset(item->mdlId, 1);
+                    break;
+                }
+                if (item->owner >= 4) {
+                    item->mode = 10;
+                    item->disp = 1;
+                    item->col.u.actor.radius += 40.0;
+                    Hu3DModelAttrReset(item->mdlId, 1);
+                    break;
+                }
+                item->mode++;
+            case 2:
+                if (!fn_1_1004(5)) {
+                    break;
+                }
+                item->mode++;
+                item->vel.y = -16.666666f;
+                item->disp = 1;
+                Hu3DModelAttrReset(item->mdlId, 1);
+            case 3:
+                item->vel.y -= 1.0896277777777779;
+                if (item->pos.y > floorY) {
+                    break;
+                }
+                item->pos.y = floorY;
+                if (item->vel.y > 0.0) {
+                    break;
+                }
+                item->vel.y = -0.3 * item->vel.y;
+                if (item->vel.y > 1.6666666666666667) {
+                    break;
+                }
+                item->mode = 10;
+                item->vel.y = 0.0f;
+                fn_1_101C(6);
+            case 10:
+                if (item->hit == 0) {
+                    break;
+                }
+                fn_1_428C(0x739, &item->pos);
+                if (item->owner >= 4) {
+                    item->mode = 40;
+                    break;
+                }
+                item->mode = 20;
+                break;
+            case 20:
+                item->scale += 0.1;
+                item->pos.y += 30.0;
+                if (item->scale < 1.5) {
+                    break;
+                }
+                item->mode++;
+            case 21:
+                item->scale -= 0.15;
+                if (item->scale > 1.0) {
+                    break;
+                }
+                item->scale = 1.0f;
+                if (item->kind == 0) {
+                    item->mode = 30;
+                    break;
+                }
+                item->mode++;
+                item->timer = 5;
+                item->timer2 = 2;
+            case 22:
+                if (--item->timer2 > 0) {
+                    break;
+                }
+                item->scale -= 0.05;
+                item->timer2 = 8;
+                fn_1_B188_inline(2, item->owner, &item->pos);
+                if (--item->timer > 0) {
+                    break;
+                }
+                done = 1;
+                break;
+            case 30:
+                item->mode++;
+                item->t = 0.0f;
+                item->startPos = item->pos;
+                Hu3DModelLayerSet(item->mdlId, 7);
+            case 31:
+                item->rot.y += 10.0;
+                item->t += 0.035;
+                fn_1_BA94_inline(item->owner, &item->endPos);
+                fn_1_57A0(&item->startPos, &item->endPos, item->t, &item->pos);
+                if (item->t < 1.0) {
+                    break;
+                }
+                fn_1_F5A0(item->owner, 1);
+                HuAudFXPlay(lbl_1_data_610[item->owner]);
+                done = 1;
+                break;
+            case 40:
+                item->mode++;
+                item->timer = fn_1_57F8(&item->pos, &lbl_1_data_620, 0.27240694f, 3000.0f, &item->vel);
+            case 41:
+                item->vel.y -= 0.27240694444444447;
+                if (item->timer < 25) {
+                    fn_1_101C(3);
+                }
+                if (--item->timer > 0) {
+                    break;
+                }
+                fn_1_101C(4);
+                done = 1;
+                break;
+        }
+        if (done) {
+            item->mode = 0;
+            item->disp = 0;
+            Hu3DModelAttrSet(item->mdlId, 1);
+            if (item->kind == 2) {
+                item->kind = 0;
+            }
+            if (item->owner >= 4) {
+                item->col.u.actor.radius -= 40.0;
+            }
+        }
+        if (item->mode != 0) {
+            PSVECAdd(&item->pos, &item->vel, &item->pos);
+        }
+        if (item->disp) {
+            pos = item->pos;
+            if (item->kind != 0) {
+                pos.y -= 30.0;
+            }
+            Hu3DModelPosSetV(item->mdlId, &pos);
+            Hu3DModelRotSetV(item->mdlId, &item->rot);
+            scale = item->scale;
+            Hu3DModelScaleSet(item->mdlId, scale, scale, scale);
+        }
+    }
 }

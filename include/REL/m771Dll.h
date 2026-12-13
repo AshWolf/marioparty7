@@ -335,14 +335,18 @@ typedef struct M771ColInit_s {
 typedef struct M771Item_s {
     s32 kind; /* 0x0 */
     s32 mode; /* 0x4 */
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
+    s32 timer; /* 0x8 */
+    s32 timer2; /* 0xC */
+    float t; /* 0x10 */
     s32 owner; /* 0x14 */
-    s32 unk18;
+    s32 disp; /* 0x18 */
     s32 hit; /* 0x1C */
     HuVecF pos; /* 0x20 */
-    u8 pad2C[0x60 - 0x2C];
+    HuVecF rot; /* 0x2C */
+    float scale; /* 0x38 */
+    HuVecF vel; /* 0x3C */
+    HuVecF startPos; /* 0x48 */
+    HuVecF endPos; /* 0x54 */
     s32 mdlId; /* 0x60 */
     M771_COL col; /* 0x64 */
     u8 pad140[0x18];
