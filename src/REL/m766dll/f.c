@@ -20,7 +20,7 @@ void fn_1_7644(M766_PLAYER *player, s32 no, M766_WORK *work)
     player->unk6C = 0;
     player->unk74 = 0;
     player->unk5C = 0;
-    fn_1_D1A8(&player->unk88, player);
+    fn_1_D1A8((M766_PAD *)&player->unk88, player);
     param.height = 150.0f;
     param.radius = 40.0f;
     param.param = no;

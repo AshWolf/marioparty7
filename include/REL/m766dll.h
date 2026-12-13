@@ -141,30 +141,42 @@ typedef struct M766_EFFOBJ_s {
     s16 mode; // 0x4
     u8 unk6[0x2];
     s32 time; // 0x8
-    u8 unkC[0x8];
+    u8 unkC[0x4];
+    s16 unk10; // 0x10
+    s16 no; // 0x12
     s32 unk14; // 0x14
-    u8 unk18[0x18];
+    s16 mdlId; // 0x18
+    s16 motId[9]; // 0x1A
+    s16 mdlId2; // 0x2C
+    u8 unk2E[0x2];
     s32 unk30; // 0x30
     HuVecF pos; // 0x34
     u8 unk40[0x1C];
     float unk5C; // 0x5C
-    u8 unk60[0x2];
+    s16 unk60; // 0x60
     s16 unk62; // 0x62
-    u8 unk64[0x4];
+    s32 unk64; // 0x64
     s32 unk68; // 0x68
-    u8 unk6C[0xC];
+    struct M766_EFFB_s *b; // 0x6C
+    s16 bMode; // 0x70
+    u8 unk72[0x2];
+    s32 bTime; // 0x74
 } M766_EFFOBJ; // size 0x78
 
 typedef struct M766_EFFB_s {
-    u8 unk0[0x8];
+    M766_EFFECT *effect; // 0x0
+    u8 unk4[0x2];
+    s16 time; // 0x6
     s32 unk8; // 0x8
     s32 unkC; // 0xC
-    u8 unk10[0x4];
+    s32 unk10; // 0x10
     s32 unk14; // 0x14
-    u8 unk18[0x8];
+    s32 unk18; // 0x18
+    s16 mdlId; // 0x1C
+    u8 unk1E[0x2];
     HuVecF pos; // 0x20
     float unk2C; // 0x2C
-    u8 unk30[0x18];
+    s16 cnt[12]; // 0x30
     s16 unk48; // 0x48
     u8 unk4A[0x2];
 } M766_EFFB; // size 0x4C
@@ -322,6 +334,8 @@ void fn_1_A584(M766_EFFOBJ *obj);
 void fn_1_C8AC(M766_EFFB *b, M766_EFFECT *effect);
 void fn_1_C9F8(M766_EFFB *b);
 void fn_1_CA28(M766_EFFB *b);
+void fn_1_C644(M766_EFFOBJ *obj);
+void fn_1_CFE0(M766_EFFB *b);
 void fn_1_ED54(M766_HITLIST *list, s32 num);
 void fn_1_EDD0(M766_HITLIST *list);
 void fn_1_EE24(M766_HITLIST *list, void (*func)(M766_HITENT *a, M766_HITENT *b));
@@ -351,7 +365,7 @@ void fn_1_11FC0(void);
 void fn_1_FB0C(M766_WORK *work);
 void fn_1_10FF8(M766_WORK *work);
 s32 fn_1_11050(M766_WORK *work);
-void fn_1_D1A8(void *pad, M766_PLAYER *player);
+void fn_1_D1A8(M766_PAD *pad, M766_PLAYER *player);
 void fn_1_D29C(void *pad);
 void fn_1_7644(M766_PLAYER *player, s32 no, M766_WORK *work);
 void fn_1_79E4(M766_PLAYER *player);
