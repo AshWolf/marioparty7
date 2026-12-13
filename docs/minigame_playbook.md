@@ -186,8 +186,7 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   but not started. Others: m704, m713, m717, m723, m724, m733, m747, m750, m754.
   Take the next C REL from the queue instead.
 - Also C++ (strings "vector length error", "new.cpp"), sharing about 550 library
-  functions: m701, m702, m782, m784. m776 is C but one 0x12488-byte main with huge
-  rodata blobs; skipped as too big for one run.
+  functions: m701, m702, m782, m784.
 
 ## Compiler quirks / matching tricks
 
@@ -737,8 +736,34 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   cases 0/10/20/30/40 and needed `case 21: case 31: case 40: break;`; cases 1..9 did not work.
 - A .data jumptable at the end of a file's .data range belongs to the next file: if secdiff
   shows a missing jumptable object, move it in splits.txt (m765 j.c to k.c).
+- Stack layout by scope (m776 ObjectSetup/8590): function-level aggregates get the highest
+  addresses, then inner `{ }` blocks in order, then inlined functions' locals (each later
+  inline lower). Small structs (GXColor) and spilled scalars sit below all arrays/vectors.
+  An aggregate whose `= {...}` copy happens mid-function lives in a block opened there.
+  A static inline's parameter is spilled to the stack (stw/lwz pair right after the load).
+- A local Mtx44 that overlaps the next Mtx on the stack was declared `Mtx` and cast
+  (`*(Mtx44 *)&proj`) for C_MTXOrtho/GXSetProjection (m776 8590).
+- Missing `extsh` on an s16 argument means the callee has no prototype: include its header
+  (m776: Hu3D3Dto2D is in game/hsfex.h).
+- A ternary whose outer result lands straight in a register while the inner ones spill is
+  `if (a) x = ...; else x = b ? c : d;` (m776 8590 tex).
+- Ring index `addi rX,rX,1` then `% 32` from rX: write the for-increment `idx++, idx %= 32`.
+- A switch inside a loop whose cases jump to a post-switch `b exit`: write `return;` after the
+  switch (m776 AC44). `!a || !b` gives `li 1; if (a && b) li 0`.
+- `x += (x < 0x7FFFFFFF)` is the branchless saturating increment (xor/srawi/and/subf/srwi).
+- Constant initializers are emitted before pointer initializers in a declaration list; put
+  `s32 x = -1` lines first to get that order (m776 11424).
+- omVibrate with an s32 first argument: `#define omVibrate omVibrate_s16` before the includes,
+  then `#undef omVibrate` and an s32 prototype after them (m776).
 
 ## Next run starts here
+
+- m776dll (C, one 0x12488-byte main.c, NonMatching): 56/62 functions match. Left: ObjectSetup
+  (only mode at 0x8 vs work9994 at 0xC on the stack; tried fn-level, block, inline local and
+  inline param), and five very large functions: ACC 0x15E0, 2240 0x194C, 41EC 0x43A4,
+  BE94 0x3DD8, FC6C 0x10A0. FC6C copies three 0x2D0-byte rodata tables (14C18/14EE8/151B8)
+  into locals, so it needs large rodata transcribed; leave it. Rodata has DUP constants from
+  0x13AF8 (A9F4 onward), so the original was probably two .c files split near A830/A9F4.
 
 - m786dll: main (0xA0-0x128F4, 130 functions, one rodata pool with no clean cut), com
   (Matching 30/30: m729 com.c port plus object-avoid AI), runtime. main twins: fn_1_7884/
