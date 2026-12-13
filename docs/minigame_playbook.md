@@ -831,6 +831,20 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   lists them as a symbol diff, which is expected for compiler-made tables.
 - `cond ? NULL : &a[n]` fails to compile in a macro used with `->`: cast NULL to the type.
 
+### Tricks found on m729 (Dec 2026)
+
+- Inlined-and-emitted chains: one `#pragma auto_inline on` region must hold every callee
+  and the caller (callees first). Sign of a missing inline: the caller is short and has a
+  `bl`; sign of a wrongly inlined one: `stw r3,0x8(r1); sth r4,0xc(r1)` param spills.
+- fmul operand order with a call result: `sin(..) * (4.0f + frandmod(6))` (no temp).
+- Load order: split `a = x->c; a -= x->d;` to put the first load first.
+- A discarded `p != NULL;` statement reproduces dead subf/or/srwi code.
+- Stack slots: the variable declared first gets the higher address (swap declarations).
+- `static const HuVecF` locals give a direct `la` to rodata; init order follows declaration.
+- Empty `case N: break;` arms are often needed for the target's compare tree or jump table.
+- Twins copied from another REL: check every float in secdiff (m729 902C used 650/1300
+  where m743 had 400/1200; fchk can't see constant values). Write thirds as 13.333333f.
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters

@@ -1,7 +1,10 @@
 #ifndef M729DLL_H
 #define M729DLL_H
 
-#include "REL/nomath.h"
+#include "game/mic.h"
+#include "game/object.h"
+#include "game/hu3d.h"
+#include "game/sprite.h"
 #include "dolphin.h"
 #include "game/frand.h"
 #include "game/mg/actman.h"
@@ -12,6 +15,7 @@ typedef struct M729_COM_s M729_COM;
 typedef struct M729_PLAYER_s M729_PLAYER;
 typedef struct M729_OBJ_s M729_OBJ;
 typedef struct M729_OBJ2_s M729_OBJ2;
+typedef struct M729_STAGE_s M729_STAGE;
 typedef struct M729_GAME_s M729_GAME;
 
 
@@ -58,44 +62,116 @@ struct M729_PLAYER_s {
     s16 charNo; // 0x6
     s32 padNo; // 0x8
     s16 mdlId; // 0xC
-    u8 unkE[0x3A];
+    u8 unkE[0x2];
+    s16 *mot; // 0x10
+    s32 unk14; // 0x14
+    s32 unk18; // 0x18
+    s32 unk1C; // 0x1C
+    s32 unk20; // 0x20
+    HuVecF unk24; // 0x24
+    HuVecF unk30; // 0x30
+    float unk3C; // 0x3C
+    float unk40; // 0x40
+    float unk44; // 0x44
     s32 unk48; // 0x48
     M729_COM* com; // 0x4C
 }; // M729_PLAYER size 0x50
 
 struct M729_OBJ_s {
-    u8 unk0[0xE];
+    MGACTOR *actor2; // 0x0
+    MGACTOR *actor; // 0x4
+    ANIMDATA *anim; // 0x8
+    s16 idx; // 0xC
     s16 type; // 0xE
-    u8 unk10[0x14];
-    float unk24; // 0x24
-    float unk28; // 0x28
-    u8 unk2C[0x14];
+    s16 mdlId; // 0x10
+    s16 mdlId2; // 0x12
+    s16 mdlId3; // 0x14
+    s16 mdlIdSub[2]; // 0x16
+    u8 unk1A[0x2];
+    s16 *mot; // 0x1C
+    s32 flag; // 0x20
+    float rot; // 0x24
+    float rotOfs; // 0x28
+    float rotVel; // 0x2C
+    HuVecF basePos; // 0x30
+    s32 timer; // 0x3C
     HuVecF dir; // 0x40
     HuVecF pos; // 0x4C
-    u8 unk58[0x8];
+    s16 parMdl; // 0x58
+    u8 unk5A[0x2];
+    s32 unk5C; // 0x5C
 }; // M729_OBJ size 0x60
 
 struct M729_OBJ2_s {
-    u8 unk0[0xA];
+    MGACTOR *actor; // 0x0
+    ANIMDATA *anim; // 0x4
+    s16 idx; // 0x8
     s16 type; // 0xA
-    u8 unkC[0x28];
+    s16 mdlId; // 0xC
+    u8 unkE[0x2];
+    s16 *mot; // 0x10
+    s16 mdlId2; // 0x14
+    u8 unk16[0x2];
+    s32 mode; // 0x18
+    HuVecF start; // 0x1C
+    HuVecF end; // 0x28
     HuVecF pos; // 0x34
     float rot; // 0x40
-    u8 unk44[0x1C];
+    HuVecF vel; // 0x44
+    s32 timer; // 0x50
+    s16 parMdl; // 0x54
+    u8 unk56[0x6];
+    s32 unk5C; // 0x5C
 }; // M729_OBJ2 size 0x60
 
+struct M729_STAGE_s {
+    s16 mdlId[4]; // 0x0
+    s16 mode; // 0x8
+    s16 mdlIdA; // 0xA
+    s16 *mot; // 0xC
+    s16 mdlIdB; // 0x10
+    s16 mdlIdC; // 0x12
+    s32 flag; // 0x14
+    float rot; // 0x18
+    s32 wait; // 0x1C
+    float rotVel; // 0x20
+    s32 unk24; // 0x24
+    MGACTOR *actor; // 0x28
+}; // M729_STAGE size 0x2C
+
+typedef struct M729_SEQ_s {
+    s32 mode; // 0x0
+    s32 time; // 0x4
+    float scale[3]; // 0x8
+    s16 motNo[3]; // 0x14
+    u8 unk1A[0x2];
+} M729_SEQ; // size 0x1C
+
 struct M729_GAME_s {
-    u8 unk0[0xA4];
+    OMOBJMAN *objman; // 0x0
+    s16 light[2]; // 0x4
+    u8 unk8[0x4];
+    HuVecF lightPos; // 0xC
+    HuVecF lightDir; // 0x18
+    GXColor lightColor; // 0x24
+    OM_CAMERA_VIEW camera; // 0x28
+    s16 mdlId[14]; // 0x44
+    s16 charMot[4][6]; // 0x60
+    s16 mot[8]; // 0x90
+    s16 colMdlId[2]; // 0xA0
     M729_PLAYER player[4]; // 0xA4
     M729_PLAYER* unk1E4; // 0x1E4
     M729_PLAYER* unk1E8[3]; // 0x1E8
     M729_COM com[4]; // 0x1F4
-    u8 unk894[0x18];
-    float unk8AC; // 0x8AC
-    u8 unk8B0[0x10];
+    M729_STAGE stage; // 0x894
     M729_OBJ2 obj2[2]; // 0x8C0
     M729_OBJ obj[2]; // 0x980
-}; // M729_GAME size 0xA40
+    s32 mcInit; // 0xA40
+    s16 ctxId; // 0xA44
+    u8 unkA46[0x2];
+    M729_SEQ seq; // 0xA48
+    s32 winF; // 0xA64
+}; // M729_GAME size 0xA68
 
 s32 fn_1_6FE8(M729_GAME *game, s32 type);
 

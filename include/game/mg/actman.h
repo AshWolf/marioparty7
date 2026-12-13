@@ -221,6 +221,7 @@ void MgActorColMapAttrParamGet(COL_ATTRPARAM *param, u32 polyAttr);
 u16 MgPlayerAttrCheck(MGPLAYER *playerP, u16 attr);
 void MgPlayerAttrReset(MGPLAYER *playerP, u16 attr);
 void MgPlayerAttrSet(MGPLAYER *playerP, u16 attr);
+void MgPlayerHitModeSet(MGPLAYER *playerP);
 
 u16 MgPlayerColAttrCheck(MGPLAYER *playerP, u16 attr);
 // Mario Party 5 name; not named in Mario Party 7 symbols.txt

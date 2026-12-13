@@ -1,3 +1,4 @@
+#include "REL/nomath.h"
 #include "REL/m729dll.h"
 
 static inline void fn_1_94D8_inl(M729_COM *com, float angle)
@@ -222,7 +223,7 @@ void fn_1_9E34(M729_GAME *game, M729_COM *com)
     HuVecF dir;
     Mtx rot;
 
-    angle = 45.0f + game->unk8AC;
+    angle = 45.0f + game->stage.rot;
     while (angle >= 90.0f) {
         angle -= 90.0f;
     }
@@ -309,7 +310,7 @@ void fn_1_A900(M729_GAME *game, M729_COM *com)
         dist = VECMag(&dir);
         angle = fn_1_98C0(HuAtan(dir.x, dir.z));
         if (obj->type == 4) {
-            rot = fn_1_98C0(obj->unk24 + obj->unk28);
+            rot = fn_1_98C0(obj->rot + obj->rotOfs);
             diff = fabs(fn_1_98C0(180.0f + angle - rot));
             x = dist * HuSin(diff);
             z = dist * HuCos(diff);

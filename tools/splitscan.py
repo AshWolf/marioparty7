@@ -36,6 +36,9 @@ for line in text.splitlines():
     m = re.search(r"\t\.(float|double) (\S+)", line)
     if m and cur is not None:
         cur[1].append(m.group(1)[0] + m.group(2))
+    m = re.search(r"\t\.4byte (0x[0-9A-Fa-f]+)$", line)
+    if m and cur is not None:
+        cur[1].append(m.group(1))
 
 # function -> min rodata address used
 fnuse = []
@@ -53,11 +56,11 @@ for line in text.splitlines():
 
 seen = set()
 for addr, vals in objs:
-    if len(vals) != 1:
+    if not 1 <= len(vals) <= 2:
         continue
-    v = vals[0]
+    v = vals[0] if len(vals) == 1 else tuple(vals)
     if v in seen:
         first = next((f for f, us in fnuse if any(u >= addr for u in us)), None)
-        print(f"rodata 0x{addr:X} {v:<24} first user {first}")
+        print(f"rodata 0x{addr:X} {str(v):<24} first user {first}")
         seen = set()
     seen.add(v)
