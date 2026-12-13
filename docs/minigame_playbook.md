@@ -205,7 +205,11 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 - Float compare operand order: `if (f)` and `if (!f)` load the variable first; `f != 0.0f`
   and `f == 0.0f` load the literal first (m768 effect.c).
   The same goes for `a * 0.5f` (literal loaded first) and `a / 2.0f`, which the compiler
-  turns into a multiply by 0.5 with the variable loaded first (m766 c.c fn_1_3F54).
+  turns into a multiply by 0.5 with the variable loaded first (m766 c.c fn_1_3F54). Also for
+  an int: `time / 4.0f` loads time first, `time * 0.25f` the constant (m766 f.c 9374).
+  `p->x = p->x + 10.0f` loads the constant first; `p->x += 10.0f` loads x first.
+- An extra FPR temp for a libm result (`frsp f25` after acos) is a float local:
+  `ac = acos(dot); angle = 180.0 * (ac / M_PI);` (m766 f.c 9E78).
 - Float register swaps between two locals: `python3 tools/declperm.py <Rel> <file> <fn>
   '<json orders>'` rebuilds once per declaration order and prints fchk for each (m766 c.c:
   moving `t` up to just after `dist` fixed three functions).
@@ -530,6 +534,9 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   r3: declare it `void` and cast where it is stored (`(M788_BLKFUNC)fn_1_8760`).
 - (m788) A self-inlined recursive quicksort: K&R version inside `#pragma push` /
   `auto_inline on` / `pop`, with the swap helper defined after it so it stays a call.
+  m766 h.c F41C is the same idea with a partition helper (s16 lo/hi, returns u16), used by
+  a sweep-and-prune hit list (EEDC): copy h.c for any REL with HuMemDirectMallocNum'd
+  0x1C/0xC-byte arrays and a recursive call passing 3 as the last argument.
 - (m788) A function pointer called through a saved register needs an explicit local
   (`func = blk->func; func(blk, t);`). A stack-only `li r0,0` store is an unused
   `s32 unused = 0;` (s16 too).
@@ -605,9 +612,8 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   is `0.1f` promoted (e.g. `fabs(x) < 0.1f`).
 - A clamp that evaluates the inner min twice is `MAX(MIN(x, 1.0f), 0.0f)` with macros
   `MIN(a,b) ((b) < (a) ? (b) : (a))`, `MAX(a,b) ((b) > (a) ? (b) : (a))`.
-- `x / 2.0f` loads x before the constant; `x * 0.5f` (either order) loads the constant
-  first. Stack: the first-declared aggregate gets the highest address.
-- tools/fdiff.py does not rebuild: run fchk.py first or you diff a stale .o. casm.py can
+- Stack: the first-declared aggregate gets the highest address.
+- casm.py can
   fold `la r4,sym` + `lwz r3,0(r4)` into `lwz r3, sym` (it is a copy from sym): check the
   raw .s when an access looks odd.
 - Swapped saved-GPR pairs that no declaration order fixes (permute.py found nothing in m738
@@ -751,12 +757,13 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   hit, camera (m767 camera + m765's fn_1_6800 debug camera), model (m767 model), chara
   (m767 chara + m768 effect C948/C998 at the tail), c (15/15). Partly: j.c 4/5 (m768 effect.c;
   123BC has an r27/r28 param-vs-i swap that 6-line permute didn't fix), event.c 3/4 (only the
-  0x1200-byte cutscene fn_1_FDF8 left; cases 0-2 are m768 fn_1_ADDC), f.c 5/9 (player:
-  7A2C, 8FE4 ~ m765 fn_1_9504, 9374 left), g.c 10/11 (only A584, 2193 lines, left; the
-  rest matched in 4 builds: s32 matNum, `!b` not `== NULL`, i declared first in C8AC, D1A8
-  takes M766_PAD* and f.c casts &player->unk88). h is unwritten and holds the hit list
-  (fn_1_ED54 init, EDD0 kill, EE24 set callback, EE2C run, EE74 add entry); c.c's
-  fn_1_38B8 is its callback. M766_EFFECT is fully laid out (obj[16], b[16], sub at 0xCD8);
+  0x1200-byte cutscene fn_1_FDF8 left; cases 0-2 are m768 fn_1_ADDC), f.c 8/9 (only the
+  0x15B8-byte player main fn_1_7A2C left; CharFXPlay needs the m764 CharFXPlay_s16 define),
+  g.c 10/11 (only A584, 2193 lines, left; the rest matched in 4 builds: s32 matNum, `!b`
+  not `== NULL`, i declared first in C8AC, D1A8 takes M766_PAD* and f.c casts
+  &player->unk88), h.c 10/11 (only the 0x1A88-byte CPU pad D2CC left; the hit list and
+  sweep-and-prune sort matched in 2 builds). M766_EFFECT is fully laid out (obj[16], b[16],
+  sub at 0xCD8);
   M766_EFFOBJ (0x78) and M766_EFFB (0x4C) too.
   Player: motId[15], motLoop 0x48, unk5C spawn flag, pad at 0x88, a second model at 0xDC.
 
