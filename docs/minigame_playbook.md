@@ -694,6 +694,38 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   - Two `player->motReq = ...; motSpeed = ...` blocks that each get a fresh callee register
     (r23, r22, ...) are a static inline setter; plain stores of locals are written out.
 
+### Tricks found on m769/m770 (Dec 2026)
+
+- `x / 2` compiles to `fmuls d, x, 0.5` with the constant second; `x * 0.5f` and
+  `0.5f * x` both put the constant first. Use `/ 2` when the target has `fmuls fX, fY, f0(0.5)`.
+- A float function whose params spill floats (`stfs f1,0x8(r1)`) before the `mr` of its
+  pointer params takes the floats first: `fn(float a, float b, float *p, float *q)`.
+- Two nested loops whose counters are in swapped registers: swap their declaration order.
+  Several locals in the wrong registers: the first declared gets the highest register.
+- A call result passed through an extra `mr` (`mr r19,r28; mr r20,r19`) needs a named local:
+  `bits = inline(...); Fn(mdlId, bits);`. Same for `bit = fn_1_1244(no); fn_1_1338(bit, ...)`.
+- A param spilled to the stack and reloaded (`stw r3,0x8(r1); lwz r3,0x8(r1)`) means the
+  function is short of registers; adding the missing local elsewhere usually brings it back.
+- An unused `work = obj->data` is stored to the stack; one kept in a register as well comes
+  from `i = (s32)work;` (m770/m769 fn_1_C1C4).
+- Chained assignment `player->grpId = grpId = HuSprGrpCreate(2);` and moving `s32 i;`
+  second fixed a register order (m769 f.c D40C, m770 e.c D878).
+- A local holding an s16 return that the target `extsh`es at each use is an s32, not
+  HUSPR_GROUPID. Missing prototypes show up as `lfd` args and `mr` in place of `extsh`.
+- Hu3D hook functions are `(HU3D_MODEL *model, Mtx *mtx)`; use `MTXConcat(*mtx, m, m)`.
+- `fabs(s) > 0.1` written inline gives `fabs` with no frsp; `static inline double
+  Absd(float x){return fabs(x);}` gives fabs + fmr.
+- `switch` whose waiting cases `return 0` and whose end sets `ret = 1`: write
+  `default: ret = 1;` as the last label and `break` in the waiting cases.
+- Data and string literals are emitted where their function is compiled: define a table
+  right before the first function that uses it, after the function whose jump table or
+  string must come first (m769 d.c lbl_1_data_A40 after fn_1_AB20).
+- Read float tables from the bytes, not the asm's `.float 1e-45` text: small ints stored in
+  a float table print as denormals (m769 d.c lbl_1_data_808 kinds/ids).
+- `tools/structoffs.py game/hsfformat.h HSF_OBJECT` prints a header struct's offsets
+  (path is relative to include/). HSF_OBJECT `mesh.curr.pos` is at 0x40, `mesh.base.pos` at 0x1C.
+- `tools/portO.py` ports a sibling file when bss/data names clash (libmatch map first).
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters
@@ -791,8 +823,10 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 - m771Dll (C, sibling of m770): main, c, d, e, g Matching; f.c 10/11. Port from m770 with
   tools/portfns.py; M771_PLAYER offsets are 4 past the header comments (see header).
 
-- m770Dll (C, 6 files): main, b, c, d, f Matching; e.c 13/14 (fn_1_D878 has an r29/r30
-  swap). c.c's .data holds d.c's object table (lbl_1_data_3D4) because d.c's .data has to
+- m769Dll: whole (8 files). Sibling of m770/m771; d.c is the stage, fruit items and
+  score flights, h.c the split-screen viewports.
+
+- m770Dll (C, 6 files): whole (e.c D878 fixed with the chained grpId assignment). c.c's .data holds d.c's object table (lbl_1_data_3D4) because d.c's .data has to
   start 8-aligned (0x508). Player struct is 0x244 (work 0x25C); fully named up to 0x244.
 
 - m776dll (C, one 0x12488-byte main.c, NonMatching): 56/62 functions match. Left: ObjectSetup
