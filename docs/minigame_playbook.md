@@ -845,6 +845,29 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - Twins copied from another REL: check every float in secdiff (m729 902C used 650/1300
   where m743 had 400/1200; fchk can't see constant values). Write thirds as 13.333333f.
 
+### Tricks found on m744 (Dec 2026)
+
+- Check with `fchk.py`, not `fdiff ... | grep '^[-+]' | wc -l`: a function missing from the
+  compiled object prints "not in compiled object" and counts as 0 differences.
+- `tools/datadump.py <Rel> <file> <section> <off>...` prints one target table as f32/s32/text
+  for copying into C (local array initializers, strings).
+- Inlined-and-emitted chain of 4 (m744 6224 inlines 2764 and 2BFC, which inline 5DC0, which
+  inlines 2934): wrap each helper's own definition and each caller in its own
+  `#pragma auto_inline on` / `reset` pair. Plain non-static `inline` inlined fine but the
+  emitted copies disappeared (no out-of-line caller).
+- Spill slots of an inlined helper's locals follow its declaration order; registers in its
+  standalone copy did not change when only the spilled locals were reordered.
+- -O0 file with math.h statics (0.5/3.0 doubles at .rodata 0x0) but whose header skips
+  math.h: put a copy of math.h's `extern inline sqrtf` (with its `static const` _half and
+  _three, inside `#pragma cplusplus on` / `reset`) under another name at the file top.
+- Inline atan2 in -O0 code, two shapes: volatile result in a stack slot (main 43CC), or
+  `atanVal = atan2(x, z); return atanVal;` with `if (0.0f == z)` returning the constants
+  directly (player.c; an extra `angle` local adds one `fmr`).
+- Floats used in two switch cases with separate registers: declare them inside each case's
+  block. A compare tree ending in `cmpwi rN, 4; b end` is an empty `case 3:`.
+- s16 pan/volume from a float: `pan = 64.0f + 16.0f * t;` then clamp with if/else if.
+- `return x >= 1024;` makes the srawi/subfc form; `if (x >= 1024) return 1; return 0;` the branch.
+
 ## Optimized files (-O4,p)
 
 - Not every file is -O0. Signs of the optimizer: unrolled fixed-count loops, loop counters

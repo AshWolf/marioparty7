@@ -37,6 +37,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m738Dll | c | fn_1_8BAC | 0xECC | 99.66 |  |
 | m738Dll | f | fn_1_D5F0 | 0x320 | 99.83 |  |
 | m740dll | game | fn_1_88C8 | 0xF9C | 97.54 | Same instructions as the target; only scratch registers (r0, r3, r4) differ, so behaviour should be identical |
+| m744Dll | main | fn_1_43CC | 0xD18 | 100.00 | COM AI. Only two inline stack slots swapped (sqrt and atan2 volatile temps at 0xC/0x10); scoping, helper order and explicit locals did not help |
 | m746dll | game | fn_1_1FB4 | 0x1A74 | 98.69 |  |
 | m760dll | main | fn_1_18B4 | 0x904 | 99.90 |  |
 | m760dll | main | fn_1_33C0 | 0x5C4 | 99.86 |  |

@@ -141,6 +141,116 @@ struct M744_POOLNODE_s {
     M744_POOLFUNC func; // 0x14
 }; // M744_POOLNODE size 0x18
 
+
+typedef struct M744_PLAYER_s {
+    s16 playerNo; // 0x0
+    s16 charNo; // 0x2
+    s16 team; // 0x4
+    s16 unk6; // 0x6
+    s16 unk8; // 0x8
+    s16 unkA; // 0xA
+    s16 unkC; // 0xC
+    s16 unkE; // 0xE
+    HuVecF pos; // 0x10
+    HuVecF unk1C; // 0x1C
+    HuVecF vel; // 0x28
+    s16 mdlId; // 0x34
+    s16 mot[6]; // 0x36
+    s16 mode; // 0x42
+    M744_EFFECT eff; // 0x44
+    s16 comTimer; // 0x64
+    s16 comMode; // 0x66
+    s16 comMax; // 0x68
+    s16 unk6A; // 0x6A
+    HuVecF comVel; // 0x6C
+    HuVecF comTarget; // 0x78
+    M744_COL *comCol; // 0x84
+    char hookName[0x40]; // 0x88
+    char hookName2[0x40]; // 0xC8
+    s16 effOn; // 0x108
+} M744_PLAYER; // size 0x10C
+
+typedef struct M744_TEAM_s {
+    s16 no; // 0x0
+    M744_PLAYER *player[2]; // 0x4
+    s16 mdlId; // 0xC
+    s16 mdlId2; // 0xE
+    s16 mdlId3; // 0x10
+    s16 unk12; // 0x12
+    HuVecF pos; // 0x14
+    HuVecF rot; // 0x20
+    s16 score; // 0x2C
+    s16 unk2E; // 0x2E
+    M744_COL col[5]; // 0x30
+    s16 unk1C0; // 0x1C0
+    HuVecF colPos[5]; // 0x1C4
+} M744_TEAM; // size 0x200
+
+typedef struct M744_SCORE_s {
+    s16 boxId; // 0x0
+    s16 grpId; // 0x2
+    M744_TEAM *team; // 0x4
+    s16 disp; // 0x8
+    s16 unkA; // 0xA
+} M744_SCORE; // size 0xC
+
+typedef struct M744_OBJ_s {
+    s16 mdlId; // 0x0
+    s16 mdlId2; // 0x2
+    HuVecF pos; // 0x4
+    HuVecF rot; // 0x10
+    M744_COL col; // 0x1C
+    s16 timer; // 0x6C
+    s16 mode; // 0x6E
+    float maxTime; // 0x70
+    float depth; // 0x74
+    s32 team; // 0x78
+    s32 dead; // 0x7C
+    s16 value; // 0x80
+    s16 unk82; // 0x82
+    HuVecF start; // 0x84
+    HuVecF end; // 0x90
+} M744_OBJ; // size 0x9C
+
+typedef struct M744_SPARK_s {
+    HuVecF pos; // 0x0
+    s16 mdlId; // 0xC
+    s16 unkE; // 0xE
+    s16 unk10; // 0x10
+    s16 unk12; // 0x12
+    s32 unk14; // 0x14
+} M744_SPARK; // size 0x18
+
+typedef struct M744_WORK_s {
+    s16 mdlId[18]; // 0x0
+    s16 mot[1]; // 0x24
+    s16 unk26; // 0x26
+    ANIMDATA *anim[6]; // 0x28
+    s16 seqMode[8]; // 0x40
+    M744_PLAYER *player[4]; // 0x50
+    M744_TEAM team[2]; // 0x60
+    M744_POOL pool[3]; // 0x460
+    s32 timer; // 0x490
+    s16 unk494; // 0x494
+    s16 order[4]; // 0x496
+    u8 unk49E[0x24]; // 0x49E
+    s16 unk4C2; // 0x4C2
+    M744_EFFECT eff[6]; // 0x4C4
+    M744_SCORE score[2]; // 0x584
+    s32 scoreOn; // 0x59C
+    s32 unk5A0; // 0x5A0
+    s32 unk5A4; // 0x5A4
+    float unk5A8; // 0x5A8
+    s32 task[2]; // 0x5AC
+    M744_POOL pool2; // 0x5B4
+    s16 mdlId2; // 0x5C4
+    s16 unk5C6; // 0x5C6
+    s16 unk5C8; // 0x5C8
+    float unk5CC; // 0x5CC
+    M744_EFFECT3 eff3[3]; // 0x5D0
+    M744_POOL pool3; // 0x654
+} M744_WORK; // size 0x664
+
 float fn_1_A89C(s32 a, s32 b);
 float fn_1_A8F4(s32 a, s32 b);
 float fn_1_A9A4(s32 a, s32 b);

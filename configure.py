@@ -916,7 +916,7 @@ config.libs = [
         "m744Dll",  # Minigame m744
         objects=[
             Object(NonMatching, "REL/m744Dll/main.c"),
-            Object(NonMatching, "REL/m744Dll/player.c"),
+            Object(Matching, "REL/m744Dll/player.c"),
             Object(Matching, "REL/m744Dll/spline.c"),
             Object(Matching, "REL/m744Dll/collision.c"),
             Object(Matching, "REL/m744Dll/camera.c", extra_cflags=["-inline auto"]),
