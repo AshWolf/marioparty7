@@ -52,9 +52,11 @@ def as_bytes(items):
                 return None
             b += int(v, 16).to_bytes(4, "big")
         elif k == "2byte":
-            b += int(v, 16).to_bytes(2, "big")
+            for x in v.split(","):
+                b += int(x.strip(), 16).to_bytes(2, "big")
         elif k == "byte":
-            b += int(v, 16).to_bytes(1, "big")
+            for x in v.split(","):
+                b += int(x.strip(), 16).to_bytes(1, "big")
         else:
             return None
     return bytes(b)

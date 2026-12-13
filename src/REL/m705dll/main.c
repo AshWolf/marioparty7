@@ -66,9 +66,6 @@ void fn_1_2E70(OMOBJ *obj);
 void fn_1_2288(OMOBJ *obj);
 void fn_1_261C(OMOBJ *obj);
 
-extern MGSEQ_PARAM lbl_1_data_0;
-extern unsigned int lbl_1_data_1D8[7];
-extern MGPLAYER_MODE_FUNC lbl_1_data_1F4[MGPLAYER_MODE_MAX];
 void fn_1_3158(OMOBJ *obj);
 void fn_1_32A0(OMOBJ *obj);
 void fn_1_3308(OMOBJ *obj);
@@ -77,17 +74,70 @@ void fn_1_510C(OMOBJ *obj);
 void fn_1_5B20(OMOBJ *obj);
 void fn_1_5CA0(OMOBJ *obj);
 void fn_1_46E8(OMOBJ *obj);
-extern s32 lbl_1_data_28[2];
-extern MGSCORE *lbl_1_data_13C[4];
-extern HUSPR_GROUPID lbl_1_data_14C[4];
-extern char *lbl_1_data_74[4];
-extern char *lbl_1_data_CC[];
-extern char *lbl_1_data_128[];
-extern s32 lbl_1_data_23C[4];
-extern HU3D_PARMAN_PARAM lbl_1_data_24C[4];
-extern HuVecF lbl_1_data_154;
-extern HuVecF lbl_1_data_160;
-extern HuVecF lbl_1_data_16C;
+
+void fn_1_284(s16 mode, s16 frameNo);
+void fn_1_2FC(s16 mode, s16 frameNo);
+void fn_1_300(s16 mode, s16 frameNo);
+void fn_1_374(s16 mode, s16 frameNo);
+void fn_1_378(s16 mode, s16 frameNo);
+void fn_1_3CC(s16 mode, s16 frameNo);
+void fn_1_3D0(s16 mode, s16 frameNo);
+void fn_1_3D4(s16 mode, s16 frameNo);
+void fn_1_3D8(s16 mode, s16 frameNo);
+void fn_1_2A9C(MGPLAYER *player);
+void fn_1_2B24(MGPLAYER *player);
+
+MGSEQ_PARAM lbl_1_data_0 = { 20, 0, fn_1_284, fn_1_2FC, fn_1_300, fn_1_374, fn_1_378, fn_1_3CC, fn_1_3D0, fn_1_3D4, fn_1_3D8 };
+s32 lbl_1_data_28[2] = { -1, 0 };
+char lbl_1_data_30[] = "mg705-null-cha01";
+char lbl_1_data_41[] = "mg705-null-cha2";
+char lbl_1_data_51[] = "mg705-null-cha3";
+char lbl_1_data_61[] = "mg705-null-cha4";
+char *lbl_1_data_74[] = { lbl_1_data_30, lbl_1_data_41, lbl_1_data_51, lbl_1_data_61 };
+char lbl_1_data_84[] = "mg705-null-A";
+char lbl_1_data_91[] = "mg705-null-A1";
+char lbl_1_data_9F[] = "mg705-null-A2";
+char lbl_1_data_AD[] = "mg705-null-A3";
+char lbl_1_data_BB[] = "mg705-null-A4";
+char *lbl_1_data_CC[] = { lbl_1_data_84, lbl_1_data_91, lbl_1_data_9F, lbl_1_data_AD, lbl_1_data_BB };
+char lbl_1_data_E0[] = "mg705-null-A5";
+char lbl_1_data_EE[] = "mg705-null-A6";
+char lbl_1_data_FC[] = "mg705-null-A7";
+char lbl_1_data_10A[] = "mg705-null-A8";
+char lbl_1_data_118[] = "mg705-null-A9";
+char *lbl_1_data_128[] = { lbl_1_data_E0, lbl_1_data_EE, lbl_1_data_FC, lbl_1_data_10A, lbl_1_data_118 };
+MGSCORE *lbl_1_data_13C[4] = { NULL };
+HUSPR_GROUPID lbl_1_data_14C[4] = { 0 };
+HuVecF lbl_1_data_154 = { 0.0f, 100.0f, 1000.0f };
+HuVecF lbl_1_data_160 = { 0.0f, 1.0f, 0.0f };
+HuVecF lbl_1_data_16C[9] = {
+    { 0.0f, 200.0f, 0.0f },
+    { -300.0f, 10.0f, 0.0f },
+    { -100.0f, 10.0f, 0.0f },
+    { 100.0f, 10.0f, 0.0f },
+    { 300.0f, 10.0f, 0.0f },
+    { 0.0f, 1.0f, 1420.0f },
+    { 0.0f, 1.0f, 1310.0f },
+    { -135.0f, 1.0f, 1470.0f },
+    { 135.0f, 1.0f, 1470.0f },
+};
+unsigned int lbl_1_data_1D8[7] = { 0xB00000, 0xB0000B, 0xB0001D, 0xB0001E, 0xB00006, 0xB00007, 0 };
+MGPLAYER_MODE_FUNC lbl_1_data_1F4[MGPLAYER_MODE_MAX] = { fn_1_2A9C, fn_1_2B24 };
+s32 lbl_1_data_23C[4] = { 1, 1, 8, 2 };
+HU3D_PARMAN_PARAM lbl_1_data_24C[4] = {
+    { 40, 0, 0.025f, 90.0f, 90.0f, { 0.0f, 0.05f, 0.0f }, 1.0f, 0.98f, 60.0f, 0.98f, 1,
+      { { 255, 255, 255, 112 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
+      { { 255, 255, 255, 48 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } },
+    { 40, 0, 0.025f, 90.0f, 90.0f, { 0.0f, 0.05f, 0.0f }, 1.0f, 0.98f, 60.0f, 0.98f, 1,
+      { { 255, 255, 255, 112 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
+      { { 255, 255, 255, 48 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } },
+    { 40, 0, 0.2f, 90.0f, 90.0f, { 0.0f, 0.05f, 0.0f }, 1.0f, 0.98f, 60.0f, 0.98f, 1,
+      { { 255, 255, 255, 255 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
+      { { 255, 255, 255, 64 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } },
+    { 40, 0, 0.05f, 90.0f, 90.0f, { 0.0f, 0.05f, 0.0f }, 1.0f, 0.98f, 60.0f, 0.98f, 1,
+      { { 255, 255, 255, 255 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } },
+      { { 255, 255, 255, 64 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 }, { 0, 0, 0, 0 } } },
+};
 
 s16 lbl_1_bss_C8[4][6];
 M705_GAME *lbl_1_bss_C4;
@@ -95,8 +145,10 @@ s16 lbl_1_bss_BC[4];
 M705_PLAYER *lbl_1_bss_AC[4];
 s32 lbl_1_bss_A8;
 s16 lbl_1_bss_A4;
-ANIMDATA *lbl_1_bss_90;
+u8 lbl_1_bss_98[0xC]; /* unused in the target */
 void *lbl_1_bss_94;
+ANIMDATA *lbl_1_bss_90;
+s32 lbl_1_bss_8C; /* unused in the target */
 HU3D_PARMANID lbl_1_bss_C[4][16];
 s32 lbl_1_bss_8;
 OMOBJMAN *lbl_1_bss_4;
@@ -147,7 +199,7 @@ void fn_1_260(void)
     }
 }
 
-void fn_1_284(void)
+void fn_1_284(s16 mode, s16 frameNo)
 {
     OMOBJ *obj;
 
@@ -157,11 +209,11 @@ void fn_1_284(void)
     MgSeqModeNext();
 }
 
-void fn_1_2FC(void)
+void fn_1_2FC(s16 mode, s16 frameNo)
 {
 }
 
-void fn_1_300(void)
+void fn_1_300(s16 mode, s16 frameNo)
 {
     if (lbl_1_data_28[0] == -1) {
         if (lbl_1_bss_0 == 5) {
@@ -171,11 +223,11 @@ void fn_1_300(void)
     }
 }
 
-void fn_1_374(void)
+void fn_1_374(s16 mode, s16 frameNo)
 {
 }
 
-void fn_1_378(void)
+void fn_1_378(s16 mode, s16 frameNo)
 {
     if (lbl_1_data_28[0] != -1) {
         HuAudSStreamFadeOut(lbl_1_data_28[0], 1000);
@@ -183,21 +235,24 @@ void fn_1_378(void)
     }
 }
 
-void fn_1_3CC(void)
+void fn_1_3CC(s16 mode, s16 frameNo)
 {
 }
 
-void fn_1_3D0(void)
+void fn_1_3D0(s16 mode, s16 frameNo)
 {
 }
 
-void fn_1_3D4(void)
+void fn_1_3D4(s16 mode, s16 frameNo)
 {
 }
 
-void fn_1_3D8(void)
+void fn_1_3D8(s16 mode, s16 frameNo)
 {
 }
+
+/* An unreferenced zero word in the target (0x44) */
+const float lbl_1_rodata_44 = 0.0f;
 
 static const u8 boxColorTbl[4][3] = {
     { 0xFF, 0x0F, 0x14 },
@@ -369,9 +424,9 @@ void fn_1_D5C(OMOBJ *obj)
     Hu3DCameraCreate(1);
     Hu3DCameraPerspectiveSet(1, 45.0f, 50.0f, 15000.0f, 1.2f);
     Hu3DCameraViewportSet(1, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
-    work->target.x = lbl_1_data_16C.x;
-    work->target.y = lbl_1_data_16C.y;
-    work->target.z = lbl_1_data_16C.z;
+    work->target.x = lbl_1_data_16C[0].x;
+    work->target.y = lbl_1_data_16C[0].y;
+    work->target.z = lbl_1_data_16C[0].z;
     work->pos.x = work->target.x + lbl_1_data_154.x;
     work->pos.y = work->target.y + lbl_1_data_154.y;
     work->pos.z = work->target.z + lbl_1_data_154.z;
@@ -397,9 +452,9 @@ void fn_1_F50(OMOBJ *obj)
     M705_CAMERA *work = obj->data;
     GXColor color = { 0, 0, 0, 128 };
 
-    work->target.x = lbl_1_data_16C.x;
-    work->target.y = lbl_1_data_16C.y;
-    work->target.z = lbl_1_data_16C.z;
+    work->target.x = lbl_1_data_16C[0].x;
+    work->target.y = lbl_1_data_16C[0].y;
+    work->target.z = lbl_1_data_16C[0].z;
     work->pos.x = work->target.x + lbl_1_data_154.x;
     work->pos.y = work->target.y + lbl_1_data_154.y;
     work->pos.z = work->target.z + lbl_1_data_154.z;
@@ -821,6 +876,9 @@ void fn_1_2DF4(M705_PLAYER *work, s32 motNo, float shift, u32 attr)
     fn_1_MotionSet(work, motNo, shift, attr);
 }
 
+/* A second, unpooled 10.0f in the target, after this function's template */
+extern const float lbl_1_rodata_20C[1];
+
 void fn_1_2E70(OMOBJ *obj)
 {
     M705_PLAYER *work = obj->data;
@@ -840,8 +898,8 @@ void fn_1_2E70(OMOBJ *obj)
     for (i = 0; i < 3; i++) {
         work->unk24[i] = 0;
     }
-    param.height = 10.0f;
-    param.radius = 10.0f;
+    param.height = lbl_1_rodata_20C[0];
+    param.radius = lbl_1_rodata_20C[0];
     param.param = work->no;
     param.type = 0;
     param.attr = 0;
@@ -867,6 +925,8 @@ void fn_1_2E70(OMOBJ *obj)
     work->player->actor->gravity = 0.0f;
     fn_1_140(obj, fn_1_3158);
 }
+
+__declspec(section ".rodata") const float lbl_1_rodata_20C[1] = { 10.0f };
 
 void fn_1_3158(OMOBJ *obj)
 {
@@ -966,72 +1026,6 @@ static inline void fn_1_EffectUpdate(M705_PLAYER *work)
 void fn_1_34AC(M705_PLAYER *work)
 {
     fn_1_EffectUpdate(work);
-}
-
-void fn_1_5B20(OMOBJ *obj)
-{
-    M705_PLAYER *work = obj->data;
-
-    if (work->unk4 != 0) {
-        fn_1_MotionSet(work, 4, 4.0f, 0);
-    }
-    else {
-        fn_1_MotionSet(work, 5, 4.0f, 0);
-    }
-}
-
-static inline s16 fn_1_ComWaitShort(void)
-{
-    return frandmod(30);
-}
-
-s16 fn_1_5BF4(void)
-{
-    return fn_1_ComWaitShort();
-}
-
-static inline s16 fn_1_ComWaitLong(void)
-{
-    return frandmod(30) + 45;
-}
-
-s16 fn_1_5C1C(void)
-{
-    return fn_1_ComWaitLong();
-}
-
-static inline s16 fn_1_ComJumpCheck(M705_PLAYER *work)
-{
-    if (frandf() > comJumpRateTbl[work->comDif]) {
-        return 0;
-    }
-    return 1;
-}
-
-s16 fn_1_5C48(M705_PLAYER *work)
-{
-    if (frandf() > comJumpRateTbl[work->comDif]) {
-        return 0;
-    }
-    return 1;
-}
-
-void fn_1_5CA0(OMOBJ *obj)
-{
-    M705_PLAYER *work = obj->data;
-
-    if (work->player->mode != MGPLAYER_MODE_JUMP) {
-        if (work->unk2E > 0) {
-            work->unk2E--;
-        }
-        else if (fn_1_ComJumpCheck(work) == 0) {
-            work->unk2E = fn_1_ComWaitLong();
-        }
-        else {
-            MgPlayerPadSet(work->player, 0, 0, PAD_BUTTON_A, PAD_BUTTON_A);
-            work->unk2E = fn_1_ComWaitShort();
-        }
-    }
 }
 
 void fn_1_37A0(OMOBJ *obj)
@@ -1240,5 +1234,71 @@ void fn_1_510C(OMOBJ *obj)
     if (MgSeqModeGet() == MGSEQ_MODE_WINNER) {
         fn_1_140(obj, fn_1_5B20);
         return;
+    }
+}
+
+void fn_1_5B20(OMOBJ *obj)
+{
+    M705_PLAYER *work = obj->data;
+
+    if (work->unk4 != 0) {
+        fn_1_MotionSet(work, 4, 4.0f, 0);
+    }
+    else {
+        fn_1_MotionSet(work, 5, 4.0f, 0);
+    }
+}
+
+static inline s16 fn_1_ComWaitShort(void)
+{
+    return frandmod(30);
+}
+
+s16 fn_1_5BF4(void)
+{
+    return fn_1_ComWaitShort();
+}
+
+static inline s16 fn_1_ComWaitLong(void)
+{
+    return frandmod(30) + 45;
+}
+
+s16 fn_1_5C1C(void)
+{
+    return fn_1_ComWaitLong();
+}
+
+static inline s16 fn_1_ComJumpCheck(M705_PLAYER *work)
+{
+    if (frandf() > comJumpRateTbl[work->comDif]) {
+        return 0;
+    }
+    return 1;
+}
+
+s16 fn_1_5C48(M705_PLAYER *work)
+{
+    if (frandf() > comJumpRateTbl[work->comDif]) {
+        return 0;
+    }
+    return 1;
+}
+
+void fn_1_5CA0(OMOBJ *obj)
+{
+    M705_PLAYER *work = obj->data;
+
+    if (work->player->mode != MGPLAYER_MODE_JUMP) {
+        if (work->unk2E > 0) {
+            work->unk2E--;
+        }
+        else if (fn_1_ComJumpCheck(work) == 0) {
+            work->unk2E = fn_1_ComWaitLong();
+        }
+        else {
+            MgPlayerPadSet(work->player, 0, 0, PAD_BUTTON_A, PAD_BUTTON_A);
+            work->unk2E = fn_1_ComWaitShort();
+        }
     }
 }

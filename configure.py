@@ -530,7 +530,7 @@ config.libs = [
     Rel(
         "m705dll",  # Minigame m705
         objects=[
-            Object(NonMatching, "REL/m705dll/main.c"),
+            Object(Matching, "REL/m705dll/main.c"),
             Object(
                 Matching,
                 "REL/m705dll/runtime.c",
