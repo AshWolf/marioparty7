@@ -3,7 +3,6 @@
 
 extern char lbl_1_data_920[];
 
-/* Near-match: the nested ternary temps take r25/r26 and posP r27; the target has posP in r25. */
 void fn_1_9E78(M765_CPU *cpu, s16 no, M765_EFFECT *effect)
 {
     M765_EFFECT *eff = effect;
@@ -53,11 +52,7 @@ void fn_1_9E78(M765_CPU *cpu, s16 no, M765_EFFECT *effect)
     Hu3DModelAttrReset(mdlId, HU3D_MOTATTR_LOOP);
     Hu3DModelAttrReset(mdlId, HU3D_ATTR_DISPOFF);
     Hu3DModelAttrSet(mdlId, HU3D_ATTR_ZCMP_OFF);
-    {
-        HuVecF pos = { 0.0f, 0.0f, 0.0f };
-        HuVecF *posP = &pos;
-        cpu->pos2 = *posP;
-    }
+    cpu->pos2 = (HuVecF) { 0.0f, 0.0f, 0.0f };
     cpu->unk8C = -1;
 }
 

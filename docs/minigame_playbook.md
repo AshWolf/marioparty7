@@ -190,7 +190,8 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   m767 is m768's twin: camera, model, effect, event and chara copied over with new ids, work
   offsets and SE numbers matched in one session. When a copied function has extra r3/r4 temps
   where yours uses r0, look for a missing branch (m767 effect fn_1_AEBC had a third `else`).
-- `x = (HuVecF){...}` copies through a register (`addi rN, r1, off`); once r14-r31 are used up the
+- `x = (HuVecF){...}` (m765 g.c 9E78: a pointer register appears where no named
+  local can explain it; a `tmp` + pointer local gets the register order wrong) copies through a register (`addi rN, r1, off`); once r14-r31 are used up the
   same code stores that pointer to the stack and reloads it. It is still a plain compound
   literal. A literal with a variable element (`{ g.x, 0.0f, -150.0f }`) copies the const
   template first, then stores the variable over it.
@@ -679,4 +680,4 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   k.c has fn_1_E350, E4E4 and E514 matching (CPU pad logic, M765_PAD in the header), only
   fn_1_EA80 (1318 lines, the jumptable in k's .data) is left there. Still unwritten:
   c.c fn_1_1978, 28E0, 2AA4, 4A34, 4E3C, 5A08; d.c fn_1_5FA0 (7060 and 71D8 match);
-  g.c A308, B8B4 (A2B0 matches; 9E78 is written and off only by register order, see its comment). M765_STAGE now has its full array layout. The header has all fields used so far.
+  g.c A308 (A2B0, 9E78, B8B4 match). M765_STAGE now has its full array layout. The header has all fields used so far.
