@@ -14,8 +14,8 @@ void fn_1_5A4(s16 mode, s16 frameNo);
 s32 lbl_1_data_0 = 1;
 MGSEQ_PARAM lbl_1_data_4 = { 30, 0, fn_1_E8, fn_1_1DC, fn_1_248, fn_1_36C, fn_1_3C8, fn_1_4AC, fn_1_500, fn_1_5A4, fn_1_180 };
 
-s32 lbl_1_bss_48;
-s32 lbl_1_bss_28[8];
+M766_EFFWORK *lbl_1_bss_48;
+s16 lbl_1_bss_28[16];
 s32 lbl_1_bss_24;
 s16 lbl_1_bss_22; // unreferenced padding
 s16 lbl_1_bss_20;

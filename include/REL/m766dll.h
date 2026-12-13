@@ -45,8 +45,7 @@ typedef struct M766_EFFWORK_s {
     float scaleSpeed; // 0x2C
     float alphaSpeed; // 0x30
     float colorSpeed; // 0x34
-    s16 no; // 0x38
-} M766_EFFWORK; // size 0x3C
+} M766_EFFWORK; // size 0x38
 
 typedef struct M766_PAD_s {
     M766_PLAYER *player; // 0x0
@@ -245,7 +244,6 @@ void fn_1_79E4(M766_PLAYER *player);
 void fn_1_7A2C(M766_PLAYER *player);
 void fn_1_11F70(void);
 void fn_1_11FC0(void);
-void fn_1_128D0(void);
 
 void fn_1_6078(M766_CAMERA *camera, M766_WORK *work);
 void fn_1_61CC(M766_CAMERA *camera, s32 cameraBit);
@@ -257,4 +255,9 @@ void fn_1_6800(M766_CAMERA *camera);
 void fn_1_5160(M766_STAGE *model, M766_WORK *work);
 void fn_1_5940(M766_STAGE *model);
 void fn_1_5A4C(M766_STAGE *model);
+void fn_1_12054(s16 cameraBit, HuVecF *pos);
+s16 fn_1_123BC(s16 cameraBit, float x, float y, float z, float scale, M766_EFFWORK *param);
+void fn_1_12664(void);
+void fn_1_128D0(void);
+void fn_1_12AF8(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
 #endif
