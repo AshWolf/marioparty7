@@ -1053,7 +1053,14 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 - m790dll: all-C (84 functions, main NonMatching, 67 match).
 
-- m786dll: all-C (main 106/130 match, com 30/30). Next: m759 (needs a configure.py entry).
+- m786dll: all-C (main 106/130 match, com 30/30).
+
+- C queue is done apart from m759dll (no configure.py entry). Its text is 0x2E000 bytes, and
+  fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
+  scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
+  m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
+  Next is C++ (m712dll is split) or byte-matching leftovers; m771 f F030 (99.39%) is a
+  register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
   ACC/2240/41EC/BE94 83-88% with calls, constants and symbols matching (need an in-game test);
