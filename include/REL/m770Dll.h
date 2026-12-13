@@ -175,8 +175,68 @@ typedef struct M770ColWork_s {
     M770_COL *obj[10];
 } M770_COLWORK;
 
+typedef struct M770Player_s {
+    M770_COL col;
+    u8 padD8[0x18];
+    u32 no; /* 0xF0 */
+    u32 unkF4;
+    u32 idx; /* 0xF8 */
+    s32 fc; /* 0xFC */
+    u32 camBit; /* 0x100 */
+    HuVecF pos; /* 0x104 */
+    HuVecF vel; /* 0x110 */
+    HuVecF rot; /* 0x11C */
+    u32 btnDown; /* 0x128 */
+    u32 btn; /* 0x12C */
+    float stickAngle; /* 0x130 */
+    float stickMag; /* 0x134 */
+    s32 motNo; /* 0x138 */
+    s32 motTime; /* 0x13C */
+    s32 motReq; /* 0x140 */
+    float motSpeed; /* 0x144 */
+    s32 mode; /* 0x148 */
+    s32 time; /* 0x14C */
+    u8 unk150[0x1A4 - 0x150];
+    s32 motWait; /* 0x1A4 */
+    u8 unk1A8[0x1C0 - 0x1A8];
+    u32 motAttr; /* 0x1C0 */
+    u8 unk1C4[0x244 - 0x1C4];
+} M770_PLAYER;
+
+typedef struct M770MotData_s {
+    s32 dataNum;
+    float shift;
+    u32 attr;
+} M770_MOTDATA;
+
+typedef struct M770ObjData_s {
+    s32 num;
+    s32 local;
+    s32 kind;
+    s16 noBase;
+    s16 layer;
+    u32 attr;
+    s32 shadow;
+    s32 dataNum;
+    M770_MOTDATA *mot;
+    HuVecF *pos;
+    float rotY;
+    OMOBJ_FUNC func;
+} M770_OBJDATA;
+
+typedef struct M770ObjWork_s {
+    M770_PLAYER player;
+    M770_OBJDATA *data; /* 0x244 */
+    s32 no; /* 0x248 */
+    s32 time; /* 0x24C */
+    HuVecF basePos; /* 0x250 */
+    u8 unk25C[0x324 - 0x25C];
+} M770_OBJWORK;
+
 /* b.c */
 void fn_1_56E4(HuVecF *a, HuVecF *b, float t, HuVecF *out);
+s32 fn_1_4FF8(s32 dataNum);
+s32 fn_1_5100(s32 mdlId, s32 dataNum);
 
 /* f.c (colman) */
 void fn_1_DF1C(OMOBJMAN *objman);
