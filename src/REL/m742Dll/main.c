@@ -542,18 +542,18 @@ static const M742_CAMFIT lbl_1_rodata_74 = { { 0.0f, 0.0f, -1.0f }, { 0.0f, 1.0f
 
 void fn_1_1494(OMOBJ *obj, u32 camBit, s32 camNo)
 {
-    float t;
-    float x;
-    float y;
+    float screenW;
     float w;
+    float t;
     float h;
     float half;
-    float ofs;
+    float x;
     float fitW;
     float fitH;
     float dist;
     float screenH;
-    float screenW;
+    float y;
+    float ofs;
     float dist2;
     s32 fitOn;
     s32 maxTime;
@@ -561,21 +561,21 @@ void fn_1_1494(OMOBJ *obj, u32 camBit, s32 camNo)
     CAMLIB_CAM *cam;
     CAMLIB_CAMVIEW *view;
     CAMLIB_CAMVIEW *view2;
-    HuVecF pos2;
-    HuVecF target2;
-    HuVecF rot;
-    HuVecF move;
-    HuVecF target;
-    Mtx rotZ2;
-    Mtx rotY2;
-    Mtx rotX2;
-    Mtx mtx2;
-    M742_CAMFIT fit2;
-    Mtx rotZ;
-    Mtx rotY;
-    Mtx rotX;
-    Mtx mtx;
     M742_CAMFIT fit;
+    Mtx mtx;
+    Mtx rotX;
+    Mtx rotY;
+    Mtx rotZ;
+    M742_CAMFIT fit2;
+    Mtx mtx2;
+    Mtx rotX2;
+    Mtx rotY2;
+    Mtx rotZ2;
+    HuVecF target;
+    HuVecF move;
+    HuVecF rot;
+    HuVecF target2;
+    HuVecF pos2;
     fitOn = 0;
     screenW = 640.0f;
     screenH = 480.0f;
@@ -588,15 +588,17 @@ void fn_1_1494(OMOBJ *obj, u32 camBit, s32 camNo)
     y = 0.0f;
     w = screenW;
     h = screenH;
-    if (work->mode == 0) {
-        work->mode++;
-        work->time = 0;
-        fn_1_3FB8(&lbl_1_data_12C);
-        fn_1_3F88(5.0f);
-        Hu3DShadowMultiCreate(work->shadowFov, 1.0f, 150000.0f, work->camBit);
-        Hu3DShadowMultiSizeSet(480, work->camBit);
-        Hu3DShadowMultiTPLvlSet(0.5f, work->camBit);
-        Hu3DShadowMultiColSet(work->shadowCol.r, work->shadowCol.g, work->shadowCol.b, work->camBit);
+    switch (work->mode) {
+        case 0:
+            work->mode++;
+            work->time = 0;
+            fn_1_3FB8(&lbl_1_data_12C);
+            fn_1_3F88(5.0f);
+            Hu3DShadowMultiCreate(work->shadowFov, 1.0f, 150000.0f, work->camBit);
+            Hu3DShadowMultiSizeSet(480, work->camBit);
+            Hu3DShadowMultiTPLvlSet(0.5f, work->camBit);
+            Hu3DShadowMultiColSet(work->shadowCol.r, work->shadowCol.g, work->shadowCol.b, work->camBit);
+            break;
     }
     switch (cam->mode) {
         case 0:
@@ -681,7 +683,7 @@ void fn_1_1494(OMOBJ *obj, u32 camBit, s32 camNo)
             fitH = h;
         }
         else {
-            ofs = 640.0 - (s32)(320.0 + 0.5 * fn_1_FEA4());
+            ofs = 640.0 - (float)(s32)(320.0 + 0.5 * fn_1_FEA4());
             fitW = 0.9f * ofs;
             fitH = 480.0f;
         }
