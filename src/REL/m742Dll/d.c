@@ -892,6 +892,137 @@ void fn_1_E2E4(OMOBJ *obj)
     obj->objFunc = fn_1_E450;
 }
 
+static inline void M742ObjMotUpdate(OMOBJ *obj)
+{
+    M742_PLAYER *player;
+    s32 mdlId;
+    M742_OBJWORK *work;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    if ((player->unk350 & 0x40000001) && Hu3DMotionShiftIDGet(mdlId) < 0) {
+        Hu3DModelAttrSet(mdlId, 0x40000001);
+        player->unk350 &= ~0x40000001;
+    }
+    if (player->unk334) {
+        if (M742ObjMotEndCheck(obj)) {
+            player->unk334 = 0;
+        }
+    }
+}
+
+void fn_1_E450(OMOBJ *obj)
+{
+    float speed;
+    float angle;
+    float dist;
+    M742_OBJWORK *work;
+    M742_PLAYER *player;
+    HuVecF *target;
+    s32 mdlId;
+    s32 linkId;
+    s32 num;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    linkId = work->unk4D0;
+    num = 7;
+    speed = 1.6666666f;
+    switch (work->mode) {
+        case 0:
+            work->mode++;
+            player->rot.y = 180.0f;
+            work->unk424 = 1;
+            work->unk434 = player->pos;
+            work->unk440 = work->unk434;
+        case 1:
+            if (fn_1_2184()) {
+                Hu3DModelAttrSet(mdlId, 1);
+                Hu3DModelAttrSet(linkId, 1);
+                work->mode++;
+                speed = 0.0f;
+                break;
+            }
+            target = &lbl_1_data_1278[work->unk424];
+            angle = fn_1_6638(&player->pos, target);
+            dist = fn_1_67D0(&player->pos, target);
+            if (M742Absd(fn_1_6584(player->rot.y, angle)) > 15.0) {
+                speed *= 0.5;
+            }
+            player->rot.y = fn_1_6468(player->rot.y, angle, 0.02f);
+            if (dist < 20.0) {
+                if (++work->unk424 >= num) {
+                    work->unk424 = 0;
+                }
+            }
+            break;
+        case 2:
+            speed = 0.0f;
+            break;
+    }
+    angle = player->rot.y;
+    player->vel.x = speed * sin(M_PI * angle / 180.0);
+    player->vel.z = speed * cos(M_PI * angle / 180.0);
+    PSVECAdd(&player->pos, &player->vel, &player->pos);
+    M742ObjMotUpdate(obj);
+    fn_1_E7DC(obj);
+}
+
+void fn_1_E7DC(OMOBJ *obj)
+{
+    float dx;
+    float dz;
+    float scale;
+    float radius;
+    float angle;
+    float dist;
+    M742_OBJWORK *work;
+    M742_PLAYER *player;
+    s32 mdlId;
+    s32 linkId;
+    u32 camBit;
+    Quaternion q;
+    HuVecF axis;
+    HuVecF up;
+    HuVecF dir;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    linkId = work->unk4D0;
+    scale = 3.0f;
+    radius = 50.0 * scale;
+    angle = player->rot.y;
+    work->unk434.x = player->pos.x + radius * sin(M_PI * angle / 180.0);
+    work->unk434.y = player->pos.y + radius;
+    work->unk434.z = player->pos.z + radius * cos(M_PI * angle / 180.0);
+    Hu3DModelPosSetV(linkId, &work->unk434);
+    Hu3DModelScaleSet(linkId, scale, scale, scale);
+    dx = work->unk434.x - work->unk440.x;
+    dz = work->unk434.z - work->unk440.z;
+    work->unk440 = work->unk434;
+    dist = sqrtf(dx * dx + dz * dz);
+    if (dist > 0.0) {
+        up.x = 0.0f;
+        up.y = 1.0f;
+        up.z = 0.0f;
+        dir.x = dx;
+        dir.y = 0.0f;
+        dir.z = dz;
+        PSVECNormalize(&dir, &dir);
+        PSVECCrossProduct(&up, &dir, &axis);
+        C_QUATRotAxisRad(&q, &axis, dist / (2.0 * radius));
+        PSQUATMultiply(&q, &work->quat, &work->quat);
+        fn_800A7FB0(&work->quat, &work->quat);
+        PSMTXQuat(work->mtx, &work->quat);
+        PSMTXCopy(work->mtx, Hu3DData[linkId].mtx);
+    }
+    camBit = fn_1_23F4(player->camBit, &player->pos, &lbl_1_data_12CC, 300.0f, 300.0f, 300.0f);
+    Hu3DModelCameraSet(mdlId, camBit);
+    camBit = fn_1_23F4(player->camBit, &work->unk434, &lbl_1_data_12CC, 300.0f, 300.0f, 300.0f);
+    Hu3DModelCameraSet(linkId, camBit);
+    M742ObjUpdate(obj);
+}
+
 void fn_1_ED18(s32 no, HuVecF *pos, HuVecF *dir)
 {
     OMOBJ *obj;
