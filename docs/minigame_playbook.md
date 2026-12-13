@@ -1009,6 +1009,12 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - omVibrate with an s32 first argument: `#define omVibrate omVibrate_s16` before the includes,
   then `#undef omVibrate` and an s32 prototype after them (m776).
 
+- logicchk "symbols" count too low with a matching "mulli N" gap: the original indexed the global
+  array every time (lbl[i].f), not through a pointer local. Swap the pointer for direct indexing.
+- Big GX draw hooks: write the whole function from a section-by-section read of the asm, then
+  check calls/consts/symbols with logicchk; compare the cmpwi/cmplwi order with
+  grep -o "cmpl\?wi r[0-9]*, 0x0" on both listings to catch signed/unsigned slips.
+
 ## Next run starts here
 
 - m774Dll: all-C. d.c NonMatching (A728/ABD8/B260, register only); rest Matching.
@@ -1016,12 +1022,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 - m769Dll, m770Dll, m771Dll, m706Dll: done (whole). Their headers name the shared player structs.
 
-- m776dll (C, one 0x12488-byte main.c, NonMatching): 56/62 functions match. Left: ObjectSetup
-  (only mode at 0x8 vs work9994 at 0xC on the stack; tried fn-level, block, inline local and
-  inline param), and five very large functions: ACC 0x15E0, 2240 0x194C, 41EC 0x43A4,
-  BE94 0x3DD8, FC6C 0x10A0. FC6C copies three 0x2D0-byte rodata tables (14C18/14EE8/151B8)
-  into locals, so it needs large rodata transcribed; leave it. Rodata has DUP constants from
-  0x13AF8 (A9F4 onward), so the original was probably two .c files split near A830/A9F4.
+- m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
+  ACC/2240/41EC/BE94 83-88% with calls, constants and symbols matching (need an in-game test);
+  FC6C keeps its three 0x2D0-byte rodata tables as extern const.
 
 - m786dll: main (0xA0-0x128F4, 130 functions, one rodata pool with no clean cut), com
   (Matching 30/30: m729 com.c port plus object-avoid AI), runtime. main twins: fn_1_7884/

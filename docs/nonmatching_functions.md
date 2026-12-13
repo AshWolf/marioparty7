@@ -80,6 +80,11 @@ runs). Note anything about behaviour that should be tested in game.
 | m774Dll | d | fn_1_A728 | 0x38C | 99.04 | logicchk clean; stack slots and one inline temp differ |
 | m774Dll | d | fn_1_ABD8 | 0x688 | 97.77 | logicchk clean; register allocation only (trap door setup) |
 | m774Dll | d | fn_1_B260 | 0x770 | 98.52 | logicchk clean; register allocation and an Absd-style inline |
-| m776Dll | main | ObjectSetup | 0x984 | 99.98 |  |
+| m776Dll | main | ObjectSetup | 0x984 | 99.98 | Stack slot order only (mode at 0x8 vs work9994 at 0xC) |
+| m776Dll | main | fn_1_2240 | 0x194C | 87.44 | Needs an in-game test. Main game loop; calls and constants match, register and block order differ |
+| m776Dll | main | fn_1_41EC | 0x43A4 | 87.90 | Needs an in-game test. Hook draw (balls, rings, links, queue, HUD numbers, confetti); 112/112 calls, constants and symbols match |
+| m776Dll | main | fn_1_ACC | 0x15E0 | 85.89 | Needs an in-game test. Calls and constants match; register allocation differs |
+| m776Dll | main | fn_1_BE94 | 0x3DD8 | 82.97 | Needs an in-game test. Ball physics, grouping and scoring; 34/34 calls, constants and symbols match |
+| m776Dll | main | fn_1_FC6C | 0x10A0 | 95.69 | Three 0x2D0-byte rodata tables kept as extern const, not transcribed |
 | m780Dll | sub | fn_1_7274 | 0x69C | 99.01 |  |
 | m785Dll | main | fn_1_156C | 0x268C | 96.77 | Main game loop. Only register numbering differs from the target, so behaviour should be identical |
