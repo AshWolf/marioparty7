@@ -189,14 +189,18 @@ typedef struct M769PlayerParam_s {
     float unk8;
     float unkC;
     float grav; /* 0x10 */
-    s32 motIdle; /* 0x14 */
-    s32 motWalk; /* 0x18 */
-    float walkSpeed; /* 0x1C */
-    s32 motRun; /* 0x20 */
-    float runSpeed; /* 0x24 */
-    s32 mot[6]; /* 0x28 */
-    M769_PARAMTAIL tail; /* 0x40 */
+    s32 mot[8]; /* 0x14 */
+    s32 tail; /* 0x34 */
 } M769_PLAYERPARAM;
+
+typedef struct M769PlayerSub_s {
+    s32 unk0;
+    s32 no;
+    float unk8;
+    float unkC;
+    HuVecF *pos;
+    void *data;
+} M769_PLAYERSUB;
 
 typedef struct M769Player_s {
     M769_COL col;
@@ -228,47 +232,44 @@ typedef struct M769Player_s {
     float turnSpeed; /* 0x17C */
     s32 turnMode; /* 0x180 */
     s32 jumpTime; /* 0x184 */
-    u8 unk188[4];
-    float stepDist; /* 0x18C */
-    s32 com; /* 0x190 */
-    s32 comDif; /* 0x194 */
-    s32 comMode; /* 0x198 */
-    s32 comTime; /* 0x19C */
-    float comDir; /* 0x1A0 */
-    s32 motWait; /* 0x1A4 */
+    float unk188; /* 0x188 */
+    s32 com; /* 0x18C */
+    s32 comDif; /* 0x190 */
+    s32 comMode; /* 0x194 */
+    s32 unk198;
+    float unk19C;
+    s32 unk1A0;
+    s32 unk1A4;
     s32 unk1A8;
-    s32 jumping; /* 0x1AC */
-    s32 toBoss; /* 0x1B0 */
-    s32 onBoss; /* 0x1B4 */
-    s32 hit; /* 0x1B8 */
-    s32 motEnd; /* 0x1BC */
-    u32 motAttr; /* 0x1C0 */
+    s32 motEnd; /* 0x1AC */
+    s32 unk1B0;
+    s32 unk1B4;
+    u32 motAttr; /* 0x1B8 */
+    s32 unk1BC;
+    s32 unk1C0;
     float unk1C4; /* 0x1C4 */
-    float ofsR; /* 0x1C8 */
-    float spin; /* 0x1CC */
-    float ofsY; /* 0x1D0 */
-    s32 flyTime; /* 0x1D4 */
-    s32 hookMdlId; /* 0x1D8 */
-    s32 hitNo; /* 0x1DC */
-    s32 timer; /* 0x1E0 */
-    s32 timer2; /* 0x1E4 */
-    HuVecF savePos; /* 0x1E8 */
-    M769_PLAYERPARAM param; /* 0x1F4 */
+    float unk1C8; /* 0x1C8 */
+    s32 timer; /* 0x1CC */
+    s32 unk1D0;
+    s32 unk1D4;
+    HuVecF savePos; /* 0x1D8 */
+    M769_PLAYERSUB sub; /* 0x1E4 */
+    M769_PLAYERPARAM param; /* 0x1FC */
 } M769_PLAYER;
 
 typedef struct M769PlayerWork_s {
     M769_PLAYER player;
-    s32 playerNo; /* 0x244 */
-    s32 charNo; /* 0x248 */
-    s32 mode; /* 0x24C */
-    s32 unk250;
-    s32 unk254;
-    s32 unk258; /* 0x258 */
+    s32 playerNo; /* 0x234 */
+    s32 charNo; /* 0x238 */
+    s32 mode; /* 0x23C */
+    s32 unk240;
+    s32 unk244;
+    s32 unk248; /* 0x248 */
 } M769_PLAYERWORK;
 
 typedef struct M769CharParam_s {
     s32 charNo;
-    M769_PARAMTAIL tail;
+    s32 tail;
 } M769_CHARPARAM;
 
 typedef struct M769MotData_s {
@@ -294,19 +295,18 @@ typedef struct M769ObjData_s {
 
 typedef struct M769ObjWork_s {
     M769_PLAYER player;
-    M769_OBJDATA *data; /* 0x244 */
-    s32 no; /* 0x248 */
-    s32 time; /* 0x24C */
-    HuVecF basePos; /* 0x250 */
-    float unk25C;
-    s32 mode; /* 0x260 */
-    s32 timer; /* 0x264 */
-    u8 unk268[0x270 - 0x268];
-    s32 unk270; /* 0x270 */
-    u8 unk274[0x318 - 0x274];
-    struct M769Item_s *items; /* 0x318 */
-    s32 seNo; /* 0x31C */
-    s32 mdlId; /* 0x320 */
+    M769_OBJDATA *data; /* 0x234 */
+    s32 no; /* 0x238 */
+    s32 time; /* 0x23C */
+    HuVecF basePos; /* 0x240 */
+    float unk24C;
+    s32 mode; /* 0x250 */
+    s32 timer; /* 0x254 */
+    u8 unk258[0x260 - 0x258];
+    s32 unk260; /* 0x260 */
+    u8 unk264[0x308 - 0x264];
+    struct M769Item_s *items; /* 0x308 */
+    s32 seNo; /* 0x30C */
 } M769_OBJWORK;
 
 /* A collision entry with the 0x18 bytes that follow it in every owner */
