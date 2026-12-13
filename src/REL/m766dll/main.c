@@ -122,7 +122,7 @@ void fn_1_3C8(s16 mode, s16 frameNo)
         for (i = 0; i < 1; i++) {
             player = &work->player[i];
             player->unk74 = 0;
-            player->unk8C = 0;
+            player->pad.type = 0;
         }
         for (i = 0; i < 16; i++) {
             obj = &effect->obj[i];

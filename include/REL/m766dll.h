@@ -56,12 +56,12 @@ typedef struct M766_PAD_s {
     u8 unkE[0x2];
     s32 time; // 0x10
     s32 unk14; // 0x14
-    s16 wait; // 0x18
-    u8 unk1A[0x2];
-    float target; // 0x1C
-    u8 unk20[0x10];
-    s32 near; // 0x30
-    u8 unk34[0x4];
+    u8 unk18[0x4];
+    HuVecF target; // 0x1C
+    s32 unk28; // 0x28
+    s32 unk2C; // 0x2C
+    float stkFX; // 0x30
+    float stkFY; // 0x34
     s32 stkX; // 0x38
     s32 stkY; // 0x3C
     s32 btn; // 0x40
