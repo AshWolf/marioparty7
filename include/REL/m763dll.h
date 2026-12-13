@@ -52,16 +52,19 @@ typedef struct M763_PAD_s {
     s32 type; // 0x4
     s16 dif; // 0x8
     s16 mode; // 0xA
-    s16 unkC; // 0xC
+    s16 subMode; // 0xC
     u8 unkE[0x2];
     s32 time; // 0x10
-    s32 unk14; // 0x14
-    s16 wait; // 0x18
-    u8 unk1A[0x2];
-    float target; // 0x1C
-    u8 unk20[0x10];
-    s32 near; // 0x30
-    u8 unk34[0xC];
+    s32 subTime; // 0x14
+    float rate; // 0x18
+    float ratePrev; // 0x1C
+    float probStart; // 0x20
+    float prob; // 0x24
+    HuVecF target; // 0x28
+    s16 wait; // 0x34
+    u8 unk36[0x2];
+    float stkXF; // 0x38
+    float stkYF; // 0x3C
     s32 stkX; // 0x40
     s32 stkY; // 0x44
     s32 btn; // 0x48
@@ -96,7 +99,9 @@ struct M763_PLAYER_s {
     s32 unk64; // 0x64
     s32 unk68; // 0x68
     s32 unk6C; // 0x6C
-    u8 unk70[0xC];
+    u8 unk70[0x8];
+    s16 gridX; // 0x78
+    s16 gridZ; // 0x7A
     s16 mdlId7C; // 0x7C
     u8 unk7E[0x2];
     M763_PAD pad; // 0x80
@@ -359,6 +364,7 @@ void fn_1_E3AC(M763_EFFOBJB *obj, M763_EFFECT *effect);
 void fn_1_E5C0(M763_EFFOBJB *obj);
 void fn_1_E608(M763_EFFOBJB *obj);
 M763_EFFOBJB *fn_1_E9CC(HuVecF *pos);
+M763_EFFSUBB *fn_1_E250(HuVecF *pos);
 void fn_1_EAB8(M763_EFFOBJA *obj, s16 type, M763_EFFECT *effect);
 void fn_1_ED68(M763_EFFOBJA *obj);
 void fn_1_EDDC(M763_EFFOBJA *obj);

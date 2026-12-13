@@ -203,7 +203,7 @@ s32 fn_1_2F5C(M763_PLAYER *player)
         player->unk54->z = 0.0f;
         player->unk54->y = 1000.0f;
         player->mgPlayer->actor->velY = 0.0f;
-        player->pad.unkC = player->pad.unk14 = 0;
+        player->pad.subMode = player->pad.subTime = 0;
     }
     if (!player->unk68) {
         if (player->unk54->x < -660.0f + effect->unk10) {

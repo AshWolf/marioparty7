@@ -95,8 +95,8 @@ void fn_1_2D0(s16 mode, s16 frameNo)
         player->unk6C = 1;
         player->pad.mode = 10;
         player->pad.time = 0;
-        player->pad.unkC = 0;
-        player->pad.unk14 = 0;
+        player->pad.subMode = 0;
+        player->pad.subTime = 0;
     }
     fn_1_E58(work, 0);
     lbl_1_data_0 = 1;
