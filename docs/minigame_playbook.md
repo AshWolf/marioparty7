@@ -30,7 +30,11 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
 5. Before decompiling a new REL, run `python3 tools/twinfind.py <Rel>` (seconds): it lists
    every function that already exists, exactly or at 90%+, in a Matching file of another
    REL, with the file to copy from. m765 found 35 of 104 (m764/m768 main and hit, m767
-   camera), which also shows where its files start. Port with libmatch/libport.
+   camera), which also shows where its files start. Port with libmatch/libport. twinfind
+   misses near-twins that differ in size: also read the same developer's whole file for the
+   same job (m766 chara's 110A4/1164C are m767 chara's CFD8/D5E4 with new cases; they
+   matched on the first or second build). After copying another REL's header, delete its
+   fn_1_ prototypes and run `python3 tools/addprotos.py <Rel> <file>` per written file.
 6. Pick the next REL: `python3 tools/rel_queue.py` lists the unstarted m7xx RELs by .text
    size; take the first (m718 has no REL).
 7. `python3 tools/new_rel.py <Rel> "Minigame <name>"` (after a plain `ninja`, so the auto
@@ -673,6 +677,14 @@ wait, not continue. (Dec 11: the run kept starting minigames after the $500 was 
   shows a missing jumptable object, move it in splits.txt (m765 j.c to k.c).
 
 ## Next run starts here
+
+- m766dll (same developer as m765/m767/m768, one player): 11 files. Matching: main (m765 main),
+  hit, camera (m767 camera + m765's fn_1_6800 debug camera), model (m767 model), chara
+  (m767 chara + m768 effect C948/C998 at the tail). Partly: j.c 4/5 (m768 effect.c; 123BC
+  has an r27/r28 param-vs-i swap that 6-line permute didn't fix), event.c 3/4 (only the
+  0x1200-byte cutscene fn_1_FDF8 left; cases 0-2 are m768 fn_1_ADDC), f.c 6/9 (player:
+  7A2C, 8FE4 ~ m765 fn_1_9504, 9374 left). c, g, h are game-specific and unwritten.
+  Player: motId[15], motLoop 0x48, unk5C spawn flag, pad at 0x88, a second model at 0xDC.
 
 - m765dll: split into 11 files at its rodata pools; all .bss in main.c. Matching: main, hit,
   camera, f, result, i, j. Partly written: c.c has fn_1_581C and fn_1_5998 matching and
