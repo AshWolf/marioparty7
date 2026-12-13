@@ -5,3 +5,64 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m766dll/main.c:
+	.text       start:0x000000A0 end:0x000009C4
+	.rodata     start:0x00000000 end:0x00000038
+	.data       start:0x00000000 end:0x00000030
+	.bss        start:0x00000000 end:0x0000004C
+
+REL/m766dll/hit.c:
+	.text       start:0x000009C4 end:0x0000186C
+	.rodata     start:0x00000038 end:0x000000A0
+	.data       start:0x00000030 end:0x00000050
+
+REL/m766dll/c.c:
+	.text       start:0x0000186C end:0x00005160
+	.rodata     start:0x000000A0 end:0x00000148
+	.data       start:0x00000050 end:0x00000070
+
+REL/m766dll/model.c:
+	.text       start:0x00005160 end:0x00006078
+	.rodata     start:0x00000148 end:0x00000198
+	.data       start:0x00000070 end:0x00000138
+
+REL/m766dll/camera.c:
+	.text       start:0x00006078 end:0x00007644
+	.rodata     start:0x00000198 end:0x00000218
+	.data       start:0x00000138 end:0x00000180
+
+REL/m766dll/f.c:
+	.text       start:0x00007644 end:0x0000A1F4
+	.rodata     start:0x00000218 end:0x00000390
+	.data       start:0x00000180 end:0x000002F0
+
+REL/m766dll/g.c:
+	.text       start:0x0000A1F4 end:0x0000D2CC
+	.rodata     start:0x00000390 end:0x000004A0
+	.data       start:0x000002F0 end:0x00000490
+
+REL/m766dll/h.c:
+	.text       start:0x0000D2CC end:0x0000FB0C
+	.rodata     start:0x000004A0 end:0x00000540
+
+REL/m766dll/event.c:
+	.text       start:0x0000FB0C end:0x000110A4
+	.rodata     start:0x00000540 end:0x000006A8
+	.data       start:0x00000490 end:0x00000588
+
+REL/m766dll/chara.c:
+	.text       start:0x000110A4 end:0x00012054
+	.rodata     start:0x000006A8 end:0x00000740
+
+REL/m766dll/j.c:
+	.text       start:0x00012054 end:0x00012FB8
+	.rodata     start:0x00000740 end:0x000007B0
+	.data       start:0x00000588 end:0x000005C0
+
+REL/m766dll/runtime.c:
+	.text       start:0x00012FB8 end:0x000139FC
+	.rodata     start:0x000007B0 end:0x000007C8

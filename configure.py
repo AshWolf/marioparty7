@@ -1139,6 +1139,28 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m766dll",  # Minigame m766
+        objects=[
+            Object(NonMatching, "REL/m766dll/main.c"),
+            Object(NonMatching, "REL/m766dll/hit.c"),
+            Object(NonMatching, "REL/m766dll/c.c"),
+            Object(NonMatching, "REL/m766dll/model.c"),
+            Object(NonMatching, "REL/m766dll/camera.c"),
+            Object(NonMatching, "REL/m766dll/f.c"),
+            Object(NonMatching, "REL/m766dll/g.c"),
+            Object(NonMatching, "REL/m766dll/h.c"),
+            Object(NonMatching, "REL/m766dll/event.c"),
+            Object(NonMatching, "REL/m766dll/chara.c"),
+            Object(NonMatching, "REL/m766dll/j.c"),
+            Object(
+                Matching,
+                "REL/m766dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
