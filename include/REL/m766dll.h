@@ -78,27 +78,27 @@ struct M766_PLAYER_s {
     u8 unk16[0x2];
     s32 charNo; // 0x18
     s16 mdlId; // 0x1C
-    s16 motId[14]; // 0x1E
-    u8 unk3A[0x2];
+    s16 motId[15]; // 0x1E
     HuVecF *pos; // 0x3C
     HuVecF *rot; // 0x40
     s16 motNoNext; // 0x44
     s16 motNo; // 0x46
-    u8 unk48[0x4];
-    s32 motLoop; // 0x4C
-    float velY; // 0x50
-    HuVecF vel; // 0x54
-    s32 unk60; // 0x60
-    HuVecF *unk64; // 0x64
+    s32 motLoop; // 0x48
+    u8 unk4C[0x10];
+    s32 unk5C; // 0x5C
+    HuVecF *unk60; // 0x60
+    float *unk64; // 0x64
     s16 unk68; // 0x68
     u8 unk6A[0x2];
     s32 unk6C; // 0x6C
     s32 unk70; // 0x70
     s32 unk74; // 0x74
-    u8 unk78[0x14];
+    u8 unk78[0x10];
+    u8 unk88[0x4]; // 0x88
     s32 unk8C; // 0x8C
-    u8 unk90[0x44];
-    HuVecF unkD4; // 0xD4
+    u8 unk90[0x4C];
+    s16 mdlIdDC; // 0xDC
+    u8 unkDE[0x2];
 }; // M766_PLAYER size 0xE0
 
 
@@ -156,7 +156,8 @@ struct M766_EFFECT_s {
     s16 mdlId30; // 0x30
     u8 unk32[0x2];
     s16 mdlId34; // 0x34
-    u8 unk36[0x18];
+    u8 unk36[0x16];
+    s16 mdlId4C; // 0x4C
     s16 mdlId4E; // 0x4E
     u8 unk50[0x4];
     M766_EFFOBJ obj[16]; // 0x54
@@ -244,17 +245,11 @@ void fn_1_81C(int seNo, HuVecF *pos, s32 vol, s32 pan);
 void fn_1_9C4(M766_WORK *work, OMOBJMAN *objman);
 void fn_1_C80(M766_WORK *work);
 s32 fn_1_D28(M766_WORK *work, s32 arg1);
-void fn_1_9AE0(M766_PLAYER *player, s32 spawn, s16 motNo);
-void fn_1_FB0C(M766_WORK *work);
 s32 fn_1_FDF8(M766_WORK *work);
-void fn_1_10FF8(M766_WORK *work);
-s32 fn_1_11050(M766_WORK *work);
 
 void fn_1_186C(M766_EFFECT *effect, M766_WORK *work);
 void fn_1_2034(M766_EFFECT *effect);
 void fn_1_213C(M766_EFFECT *effect);
-void fn_1_7644(M766_PLAYER *player, s32 no, M766_WORK *work);
-void fn_1_79E4(M766_PLAYER *player);
 void fn_1_7A2C(M766_PLAYER *player);
 
 void fn_1_6078(M766_CAMERA *camera, M766_WORK *work);
@@ -276,4 +271,14 @@ s32 fn_1_110A4(M766_WORK *work);
 void fn_1_11E30(M766_WORK *work);
 void fn_1_11F70(void);
 void fn_1_11FC0(void);
+void fn_1_FB0C(M766_WORK *work);
+void fn_1_10FF8(M766_WORK *work);
+s32 fn_1_11050(M766_WORK *work);
+void fn_1_D1A8(void *pad, M766_PLAYER *player);
+void fn_1_D29C(void *pad);
+void fn_1_7644(M766_PLAYER *player, s32 no, M766_WORK *work);
+void fn_1_79E4(M766_PLAYER *player);
+void fn_1_9AE0(M766_PLAYER *player, s32 spawn, s16 motNo);
+void fn_1_9C1C(HuVecF *pos, s16 cameraBit, HuVecF *out);
+void fn_1_A164(s16 mdlId, float alpha);
 #endif
