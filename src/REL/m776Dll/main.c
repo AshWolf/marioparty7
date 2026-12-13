@@ -1,3 +1,4 @@
+#define omVibrate omVibrate_s16
 #include "REL/nomath.h"
 #include "dolphin.h"
 #include "string.h"
@@ -15,6 +16,9 @@
 #include "game/mg/seqman.h"
 #include "game/mg/timer.h"
 #include "game/gamemes.h"
+
+#undef omVibrate
+void omVibrate(s32 playerNo, s16 duration, s16 off, s16 on);
 
 typedef void (*VoidFunc)(void);
 extern const VoidFunc _ctors[];
@@ -46,10 +50,13 @@ typedef struct M776_WORK7FE4_s {
     s32 padNo; // 0xC
     s32 comDif; // 0x10
     s32 unk14; // 0x14
-    u8 unk18[0x14];
+    u8 unk18[0xC];
+    s32 unk24; // 0x24
+    s32 unk28; // 0x28
     s32 unk2C; // 0x2C
     s32 unk30; // 0x30
-    u8 unk34[8];
+    s32 unk34; // 0x34
+    u8 unk38[4];
     s32 unk3C; // 0x3C
     u8 unk40[0x62C];
 } M776_WORK7FE4; // size 0x66C
@@ -61,20 +68,69 @@ typedef struct M776_LOTENT_s {
 } M776_LOTENT; // size 0xC
 
 typedef struct M776_ENT_s {
-    u8 unk0[4];
+    s32 no; // 0x0
     float x; // 0x4
     float z; // 0x8
-    u8 unkC[0xC];
+    float a; // 0xC
+    float b; // 0x10
+    float unk14; // 0x14
     float unk18; // 0x18
     s32 active; // 0x1C
-    u8 unk20[0x90];
+    s32 unk20; // 0x20
+    s32 unk24; // 0x24
+    s32 unk28; // 0x28
+    s32 unk2C; // 0x2C
+    u8 unk30; // 0x30
+    u8 unk31; // 0x31
+    u8 unk32; // 0x32
+    u8 unk33; // 0x33
+    u8 unk34[0x28];
+    s32 unk5C; // 0x5C
+    u8 unk60[0x28];
+    s32 unk88; // 0x88
+    u8 unk8C[4];
+    float unk90; // 0x90
+    s32 unk94; // 0x94
+    s32 unk98; // 0x98
+    u8 unk9C[2];
+    u8 unk9E; // 0x9E
+    u8 unk9F; // 0x9F
+    s32 unkA0; // 0xA0
+    s32 unkA4; // 0xA4
+    u8 unkA8[4];
+    float unkAC; // 0xAC
 } M776_ENT; // size 0xB0
+
+typedef struct M776_QUEUE_s {
+    float r; // 0x0
+    s32 active; // 0x4
+    s32 unk8; // 0x8
+    s32 unkC; // 0xC
+} M776_QUEUE; // size 0x10
 
 typedef struct M776_WORK99BC_s {
     M776_ENT ent[256]; // 0x0
-    u8 unkB000[0x248];
+    M776_ENT *cur; // 0xB000
+    M776_QUEUE queue[32]; // 0xB004
+    s16 head; // 0xB204
+    s16 tail; // 0xB206
+    float unkB208; // 0xB208
+    u8 unkB20C[4];
+    s32 unkB210; // 0xB210
+    s32 unkB214; // 0xB214
+    u8 unkB218[4];
+    float baseA; // 0xB21C
+    float baseB; // 0xB220
+    float unkB224; // 0xB224
+    u8 unkB228[0x10];
+    float rotCos; // 0xB238
+    float rotSin; // 0xB23C
+    u8 unkB240[8];
     s32 unkB248; // 0xB248
-    u8 unkB24C[0x10];
+    float unkB24C; // 0xB24C
+    float unkB250; // 0xB250
+    float unkB254; // 0xB254
+    u8 unkB258[4];
     M776_LOTENT lot[12]; // 0xB25C
     u8 unkB2EC[0x14];
 } M776_WORK99BC; // size 0xB300
@@ -82,11 +138,13 @@ typedef struct M776_WORK99BC_s {
 typedef struct M776_WORK9994_s {
     s32 num; // 0x0
     s32 num2; // 0x4
-    u8 unk8[0xC];
+    s32 mode; // 0x8
+    s32 time; // 0xC
+    u8 unk10[4];
     s32 unk14; // 0x14
     u8 unk18[8];
     s32 unk20; // 0x20
-    u8 unk24[4];
+    s32 unk24; // 0x24
 } M776_WORK9994; // size 0x28
 
 void fn_1_904(OMOBJ *obj);
@@ -95,6 +153,8 @@ void fn_1_9354(OMOBJ *obj);
 M776_WORK9994 *fn_1_AC08(void);
 M776_WORK7FE4 *fn_1_AC30(s32 no);
 void fn_1_9CE4(OMOBJ *obj);
+void fn_1_AE2C(s32 no);
+void fn_1_B8A8(s32 no, M776_ENT *ent);
 void fn_1_BE94(s32 no);
 void fn_1_11B34(s32 no);
 void fn_1_FC6C(s32 a, float b, float c, s32 d);
@@ -103,6 +163,9 @@ void fn_1_10DEC(void);
 void fn_1_112CC(void);
 void fn_1_1228C(void);
 void fn_1_122F0(s32 mode);
+
+#define M776_EPS (-0.0078125f)
+#define M776_CHK(w) ((w)->unkB210 >= 10 && (w)->unkB214 >= 60)
 
 extern s32 lbl_1_data_A0;
 extern s16 lbl_1_data_9C;
@@ -301,6 +364,43 @@ void fn_1_3B9C(float x, float y, float z, float r, s32 cr, s32 cg, s32 cb, s32 c
         GXPosition3f32(px, py, z);
         GXColor4u8(cr, cg, cb, ca);
         GXTexCoord2f32(s, t);
+    }
+}
+
+void fn_1_3D98(s32 value, s32 align, s32 cr, s32 cg, s32 cb, s32 ca, float x, float y, float z, float w, float h, float texW, float texH, float cellS, float cellT, float s0, float t0, float digitS, float digitT)
+{
+    char buf[256];
+    s32 len;
+    s32 i;
+    s32 j;
+    s32 digit;
+
+    sprintf(buf, "%d", value);
+    len = strlen(buf);
+    switch (align) {
+        case 0:
+            y += h / 2.0f;
+            break;
+        case 1:
+            x -= w * len / 2.0f;
+            y += h / 2.0f;
+            break;
+        case 2:
+            x -= w * len;
+            y += h / 2.0f;
+            break;
+    }
+    GXBegin(GX_QUADS, GX_VTXFMT0, len * 4);
+    for (i = 0; i < len; i++) {
+        s32 ofsX[4] = { 0, 1, 1, 0 };
+        s32 ofsY[4] = { 0, 0, 1, 1 };
+
+        digit = (s8)buf[i] - '0';
+        for (j = 0; j < 4; j++) {
+            GXPosition3f32(x + w * (i + ofsX[j]), y - h * ofsY[j], z);
+            GXColor4u8(cr, cg, cb, ca);
+            GXTexCoord2f32((s0 + cellS * ofsX[j] + digitS * digit) / texW, (t0 + cellT * ofsY[j] + digitT * digit) / texH);
+        }
     }
 }
 
@@ -580,4 +680,207 @@ float fn_1_123BC(float x)
         return y;
     }
     return x;
+}
+
+void fn_1_B8A8(s32 no, M776_ENT *ent)
+{
+    M776_ENT *other;
+    M776_ENT *best;
+    s32 i;
+    M776_WORK99BC *work;
+    float d;
+    float rr;
+
+    work = &lbl_1_bss_99BC[no];
+    best = NULL;
+    if (!ent || ent->active == 0) {
+        return;
+    }
+    for (i = 0; i < 256; i++) {
+        other = &work->ent[i];
+        if (other != ent && other->active && other->b >= 0.0f && ent->a - ent->unk18 - other->unk18 - M776_EPS < other->a
+            && other->a < ent->a + ent->unk18 + other->unk18 + M776_EPS) {
+            if (!best || best->b < other->b) {
+                best = other;
+            }
+        }
+    }
+    if (best && ent->b < best->b) {
+        d = best->a - ent->a;
+        rr = best->unk18 + ent->unk18 + M776_EPS;
+        d = d * d;
+        rr = rr * rr;
+        ent->b = best->b + sqrtf(rr - d);
+    }
+    ent->x = work->rotSin * ent->a + work->rotCos * ent->b;
+    ent->z = -work->rotCos * ent->a + work->rotSin * ent->b;
+}
+
+void fn_1_BB84(s32 no)
+{
+    M776_ENT *ent;
+    M776_ENT *other;
+    M776_WORK99BC *work;
+    M776_ENT *best;
+    s32 i;
+    float d;
+    float rr;
+
+    work = &lbl_1_bss_99BC[no];
+    ent = work->cur;
+    best = NULL;
+    if (!ent || ent->active == 0) {
+        return;
+    }
+    for (i = 0; i < 256; i++) {
+        other = &work->ent[i];
+        if (other != ent && other->active && ent->b > other->b && other->b >= 0.0f && ent->a - ent->unk18 - other->unk18 - M776_EPS < other->a
+            && other->a < ent->a + ent->unk18 + other->unk18 + M776_EPS) {
+            if (!best || best->b < other->b) {
+                best = other;
+            }
+        }
+    }
+    if (best) {
+        d = best->a - ent->a;
+        rr = best->unk18 + ent->unk18 + M776_EPS;
+        d = d * d;
+        rr = rr * rr;
+        ent->b = best->b + sqrtf(rr - d);
+    } else {
+        ent->b = M776_EPS + work->unkB208;
+    }
+    ent->x = work->rotSin * ent->a + work->rotCos * ent->b;
+    ent->z = -work->rotCos * ent->a + work->rotSin * ent->b;
+    ent->unk14 = work->unkB224;
+}
+
+void fn_1_B53C(s32 no)
+{
+    M776_ENT *ent;
+    M776_WORK99BC *work;
+    M776_QUEUE *q;
+    s32 i;
+
+    work = &lbl_1_bss_99BC[no];
+    if (work->tail != work->head) {
+        q = &work->queue[work->head];
+        for (i = 0; i < 256; i++) {
+            ent = &work->ent[i];
+            if (ent->active == 0) {
+                memset(ent, 0, sizeof(M776_ENT));
+                ent->no = i;
+                ent->unk18 = q->r;
+                ent->x = ent->a = work->baseA + 0.01f * (rand8() / 255.0f - 0.5f);
+                ent->z = ent->b = work->baseB + ent->unk18;
+                ent->x = work->rotSin * ent->a + work->rotCos * ent->b;
+                ent->z = -work->rotCos * ent->a + work->rotSin * ent->b;
+                ent->a = work->rotSin * ent->x - work->rotCos * ent->z;
+                ent->b = work->rotCos * ent->x + work->rotSin * ent->z;
+                ent->unk14 = 0.0f;
+                ent->active = q->active;
+                ent->unk20 = q->unk8;
+                ent->unkA4 = ent->unkA0 = q->unkC;
+                ent->unk24 = 0;
+                ent->unk28 = 0;
+                ent->unk2C = 0;
+                ent->unk30 = 0;
+                ent->unk5C = 0;
+                ent->unk88 = 0;
+                ent->unk90 = 0.0f;
+                ent->unk94 = 1;
+                ent->unk98 = 0;
+                ent->unkAC = 1.0f;
+                ent->unk32 = 0xFF;
+                ent->unk9E = 1;
+                ent->unk33 = 0;
+                fn_1_2130(1, no, 0.0f);
+                if (!work->cur) {
+                    work->cur = ent;
+                }
+                work->unkB24C = work->unkB250 - 2.0f * ent->unk18;
+                work->unkB250 = -ent->unk18;
+                work->unkB254 = 0.0f;
+                fn_1_2130(0, no, 0.0f);
+                fn_1_B8A8(no, ent);
+                break;
+            }
+        }
+        work->head++;
+        work->head %= 32;
+        fn_1_AE2C(no);
+    }
+}
+
+void fn_1_10DEC(void)
+{
+    M776_WORK99BC *works[2];
+    M776_WORK7FE4 *players[2];
+    M776_WORK9994 *sys = &lbl_1_bss_9994;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        works[i] = &lbl_1_bss_99BC[i];
+    }
+    for (i = 0; i < 2; i++) {
+        players[i] = &lbl_1_bss_7FE4[i];
+    }
+    i = 0;
+    switch (sys->mode) {
+        case 0:
+            sys->mode++;
+            sys->time = 0;
+            break;
+        case 1:
+            if (players[i]->unk3C > 0) {
+                sys->time += (sys->time < 0x7FFFFFFF);
+            }
+            if (sys->time >= ((players[i]->unk3C > 0) ? 90 : 150)) {
+                sys->mode++;
+                sys->time = 0;
+            }
+            break;
+        case 2:
+            sys->time += (sys->time < 0x7FFFFFFF);
+            if (sys->num == 1 && players[i]->unk28 >= players[i]->unk24) {
+                sys->mode = 3;
+                sys->time = 0;
+                break;
+            }
+            if (M776_CHK(works[0]) || (sys->num == 2 && M776_CHK(works[1]))) {
+                sys->mode = 4;
+                sys->time = 0;
+                sys->unk14 = (sys->num == 1) ? 4 : (!M776_CHK(works[0]) ? 0 : (!M776_CHK(works[1]) ? 1 : 4));
+            }
+            break;
+        case 3:
+            sys->time += (sys->time < 0x7FFFFFFF);
+            if (sys->time == 1) {
+                fn_1_20F4(0x19, 0);
+                omVibrate(players[i]->playerNo, 9, 1, 1);
+            }
+            if (sys->time >= 90) {
+                if (players[i]->unk3C >= (sys->unk24 ? 3 : 99)) {
+                    sys->mode = 5;
+                    sys->time = 0;
+                    sys->unk14 = 0;
+                    break;
+                }
+                players[i]->unk3C += (players[i]->unk3C < 99);
+                lbl_1_bss_9994.unk20 = 0;
+                if (players[i]->unk3C % 5 == 0) {
+                    players[i]->unk34 = players[i]->unk2C;
+                }
+                fn_1_11B34(i);
+                sys->mode = 1;
+                sys->time = 0;
+            }
+            break;
+        case 4:
+            sys->time += (sys->time < 0x7FFFFFFF);
+            break;
+        case 5:
+            sys->time += (sys->time < 0x7FFFFFFF);
+            break;
+    }
 }
