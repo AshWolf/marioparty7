@@ -145,6 +145,12 @@ typedef struct M712_ACTOR_s {
     u8 pad3BA[2];
 } M712_ACTOR; // size 0x3BC
 
+/* Hit points of a block stack; an inlined getter in the original. */
+static inline s16 M712_ActorHp(M712_ACTOR *actor)
+{
+    return actor->hp;
+}
+
 typedef struct M712_WORK_s {
     OMOBJMAN *objman; // 0x0
     MGTIMER *timer; // 0x4, time limit (solo mode)

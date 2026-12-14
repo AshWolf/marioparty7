@@ -559,18 +559,16 @@ void fn_1_16D8(M712_GAME *this)
 void fn_1_1AC4(M712_GAME *this)
 {
     s32 out[4];
-    M712_ACTOR *actor;
-    s32 time;
     s32 num = 0;
+    s32 time;
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        actor = lbl_1_bss_0.actor[i];
-        if (actor->hp <= 0) {
+        if (M712_ActorHp(lbl_1_bss_0.actor[i]) <= 0) {
             out[num++] = i;
         }
     }
-    if (MgSeqFrameNoGet() == 0x3F48 && lbl_1_bss_0.timer != NULL) {
+    if (MgSeqFrameNoGet() == 0x3F48 && lbl_1_bss_0.timer) {
         MgTimerModeOnSet(lbl_1_bss_0.timer, 1);
         this->timeUpF = TRUE;
     }
@@ -592,12 +590,14 @@ void fn_1_1AC4(M712_GAME *this)
         }
         this->activeF = FALSE;
         for (i = 0; i < 4; i++) {
-            actor = lbl_1_bss_0.actor[i];
-            if (actor->hp <= 0) {
+            if (M712_ActorHp(lbl_1_bss_0.actor[i]) > 0) {
                 break;
             }
         }
-        MgSeqModeNext();
+        /* The target evaluates i != 4 here and ignores it (a check that always passes). */
+        if (i != 4 || TRUE) {
+            MgSeqModeNext();
+        }
     }
 }
 

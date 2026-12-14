@@ -309,12 +309,6 @@ void fn_1_6BCC(M712_PLAYER *this)
 }
 
 /* State: play (MGSEQ_MODE_MAIN). */
-/* Inlined actor hit-point getter. */
-static inline s16 M712_ActorHp(M712_ACTOR *actor)
-{
-    return actor->hp;
-}
-
 void fn_1_6FF0(M712_PLAYER *this)
 {
     M712_PTMF state;
