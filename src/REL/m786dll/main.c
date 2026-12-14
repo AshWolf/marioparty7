@@ -175,8 +175,6 @@ void fn_1_594(s16 mode, s16 time)
     M786_WORK *work = &lbl_1_bss_20;
     M786_STAGE *wseq = &work->stage;
     M786_PLAYER *player = &work->player;
-    float rotY;
-
     if (time == 0) {
         MgSeqModeChangeOff();
     }
@@ -197,8 +195,7 @@ void fn_1_594(s16 mode, s16 time)
                     if (player->com == 0) {
                         MgPlayerColDisable(player->mgp->actor);
                         Hu3DModelRotGet(player->mdlId, &player->rot);
-                        rotY = player->rot.y;
-                        if (fabs(rotY) > 5.0) {
+                        if (fabs(player->rot.y) > 5.0) {
                             CharMotionShiftSet(player->charNo, player->mot[1], 0.0f, 8.0f, 0x40000001);
                             wseq->time = 30;
                             wseq->step = 1;
