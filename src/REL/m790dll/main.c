@@ -1928,15 +1928,15 @@ void fn_1_7860(M790_PL *pl)
 void fn_1_7C14(M790_PL *pl)
 {
     s32 unused = 0;
-    HuVecF n;
     HuVecF d;
+    HuVecF n;
     HuVecF d2;
     float dist;
     float a;
 
     if (!pl->ground || !(*pl->ground & 1)) {
         pl->unk20 = 0;
-        pl->unk58 = pl->unk54 = 0.0f;
+        pl->unk54 = pl->unk58 = 0.0f;
         pl->func = fn_1_4A30;
         if (pl->side == 0) {
             CharMotionShiftSet(pl->charNo, pl->mot[0], 0.0f, 4.0f, 0x40000001);
@@ -2066,7 +2066,7 @@ void fn_1_7C14(M790_PL *pl)
             break;
         case 6:
             if (pl->timer > 10.0f) {
-                Hu3DModelAttrReset(lbl_1_bss_28->map->mdl[pl->camNo + 3], 0x40000002);
+                Hu3DModelAttrReset((&lbl_1_bss_28->map->mdl[3])[pl->camNo], 0x40000002);
                 Hu3DMotionOverlayReset(pl->mdlId);
                 CharMotionShiftSet(pl->charNo, pl->mot[1], 0.0f, 4.0f, 0x40000001);
                 Hu3DMotionOverlaySet(pl->mdlId, pl->mot[7]);
@@ -2096,7 +2096,7 @@ void fn_1_7C14(M790_PL *pl)
             pl->unk36 = 2;
             pl->mode = 0;
             pl->timer = 0.0f;
-            pl->unk58 = pl->unk54 = 0.0f;
+            pl->unk54 = pl->unk58 = 0.0f;
             M790_PARTNER(pl)->side = 1;
             M790_PARTNER(pl)->unk36 = 3;
             pl->func = fn_1_3F18;
@@ -2116,13 +2116,13 @@ void fn_1_8AFC(M790_PL *pl)
 void fn_1_8B38(M790_PL *pl)
 {
     s32 i = 0;
-    HuVecF n;
     HuVecF d;
+    HuVecF n;
     float a;
 
     if (!pl->ground || !(*pl->ground & 1)) {
         pl->unk20 = 0;
-        pl->unk58 = pl->unk54 = 0.0f;
+        pl->unk54 = pl->unk58 = 0.0f;
         pl->func = fn_1_4A30;
         if (pl->side == 0) {
             CharMotionShiftSet(pl->charNo, pl->mot[0], 0.0f, 4.0f, 0x40000001);
