@@ -812,10 +812,10 @@ s32 fn_1_7958(M768_PLAYER *player)
             }
             break;
         case 2:
-            t = 0.25f * player->unkA;
+            t = player->unkA / 4.0f;
             t = M768_CLAMP(t, 0.0f, 1.0f);
             Hu3DModelScaleSet(player->mdlId2, t, 1.0f, t);
-            t = 0.125f * player->unkA;
+            t = player->unkA / 8.0f;
             t = 1.0f - M768_CLAMP(t, 0.0f, 1.0f);
             Hu3DModelScaleSet(player->mdlId, 1.05f * t, 0.05f, 1.05f * t);
             if (player->pos.x < -520.0f) {
