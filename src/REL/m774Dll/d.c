@@ -796,7 +796,10 @@ void fn_1_A728(OMOBJ *obj)
             pos.z = (area->z0 + area->z1) / 2.0f;
             w = 0.5 * (area->y0 - area->y1);
             h = 0.6 * (area->z1 - area->z0);
-            Hu3DModelCameraSet(mdlId, M774OnScreenBits(player->camBit, &pos, w, h));
+            {
+                u32 bits = M774OnScreenBits(player->camBit, &pos, w, h);
+                Hu3DModelCameraSet(mdlId, bits);
+            }
             break;
         }
     }
