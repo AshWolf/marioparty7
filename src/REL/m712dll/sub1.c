@@ -46,33 +46,48 @@ HuVecF fn_1_20AC(HuVecF start, HuVecF end, s32 time, s32 maxTime)
     return out;
 }
 
+static inline float M712_LerpIn(float start, float end, s32 time, s32 maxTime)
+{
+    return start + ((end - start) * (((time + 1) * time) >> 1)) / (((maxTime + 1) * maxTime) >> 1);
+}
+
 HuVecF fn_1_22C8(HuVecF start, HuVecF end, s32 time, s32 maxTime)
 {
     HuVecF out;
 
-    out.x = start.x + ((end.x - start.x) * (((time + 1) * time) >> 1)) / (((maxTime + 1) * maxTime) >> 1);
-    out.y = start.y + ((end.y - start.y) * (((time + 1) * time) >> 1)) / (((maxTime + 1) * maxTime) >> 1);
-    out.z = start.z + ((end.z - start.z) * (((time + 1) * time) >> 1)) / (((maxTime + 1) * maxTime) >> 1);
+    out.x = M712_LerpIn(start.x, end.x, time, maxTime);
+    out.y = M712_LerpIn(start.y, end.y, time, maxTime);
+    out.z = M712_LerpIn(start.z, end.z, time, maxTime);
     return out;
+}
+
+static inline float M712_LerpOut(float start, float end, s32 time, s32 maxTime)
+{
+    return start + ((end - start) * ((time * ((maxTime * 2 - time) + 1)) >> 1)) / (((maxTime + 1) * maxTime) >> 1);
 }
 
 HuVecF fn_1_252C(HuVecF start, HuVecF end, s32 time, s32 maxTime)
 {
     HuVecF out;
 
-    out.x = start.x + ((end.x - start.x) * ((time * ((maxTime * 2 - time) + 1)) >> 1)) / (((maxTime + 1) * maxTime) >> 1);
-    out.y = start.y + ((end.y - start.y) * ((time * ((maxTime * 2 - time) + 1)) >> 1)) / (((maxTime + 1) * maxTime) >> 1);
-    out.z = start.z + ((end.z - start.z) * ((time * ((maxTime * 2 - time) + 1)) >> 1)) / (((maxTime + 1) * maxTime) >> 1);
+    out.x = M712_LerpOut(start.x, end.x, time, maxTime);
+    out.y = M712_LerpOut(start.y, end.y, time, maxTime);
+    out.z = M712_LerpOut(start.z, end.z, time, maxTime);
     return out;
+}
+
+static inline float M712_Bezier(float start, float mid, float end, float t)
+{
+    return end * (t * t) + (start * ((1.0f - t) * (1.0f - t)) + mid * ((2.0f * (1.0f - t)) * t));
 }
 
 HuVecF fn_1_27A8(HuVecF start, HuVecF mid, HuVecF end, float t)
 {
     HuVecF out;
 
-    out.x = end.x * (t * t) + (start.x * ((1.0f - t) * (1.0f - t)) + mid.x * ((2.0f * (1.0f - t)) * t));
-    out.y = end.y * (t * t) + (start.y * ((1.0f - t) * (1.0f - t)) + mid.y * ((2.0f * (1.0f - t)) * t));
-    out.z = end.z * (t * t) + (start.z * ((1.0f - t) * (1.0f - t)) + mid.z * ((2.0f * (1.0f - t)) * t));
+    out.x = M712_Bezier(start.x, mid.x, end.x, t);
+    out.y = M712_Bezier(start.y, mid.y, end.y, t);
+    out.z = M712_Bezier(start.z, mid.z, end.z, t);
     return out;
 }
 
