@@ -112,11 +112,37 @@ typedef struct M712_PLAYER_s {
 } M712_PLAYER; // size 0x74
 
 /* One per player (size 0x3BC), made by fn_1_7DF8. */
+typedef struct M712_BLOCK_s {
+    s16 state; // 0x0, 0 resting, 1 falling, 2 knocked off, 3 gone
+    u8 pad2[2];
+    HuVecF pos; // 0x4
+    float swayX; // 0x10
+    float targetY; // 0x14
+    HuVecF vel; // 0x18
+    HuVecF rot; // 0x24
+    float time; // 0x30
+    M712_PTMF func; // 0x34, called with (actor, block index)
+} M712_BLOCK; // size 0x40
+
 typedef struct M712_ACTOR_s {
     M712_BASE base; // 0x0
-    u8 pad10[0x5C];
-    s16 hp; // 0x6C
-    u8 pad6E[0x34E];
+    M712_PTMF state; // 0x10
+    s16 srcMdl[6]; // 0x1C
+    s16 blockMdl[13]; // 0x28
+    s16 effMdl[3]; // 0x42
+    s16 hitMdl[8]; // 0x48
+    s16 no; // 0x58
+    u8 pad5A[2];
+    HuVecF pos; // 0x5C
+    float ofsY; // 0x68
+    s16 hp; // 0x6C, blocks left
+    s16 timer; // 0x6E
+    u8 swayF; // 0x70
+    u8 pad71[3];
+    float swayAngle; // 0x74
+    M712_BLOCK block[13]; // 0x78
+    s16 hitMdlNo; // 0x3B8
+    u8 pad3BA[2];
 } M712_ACTOR; // size 0x3BC
 
 typedef struct M712_WORK_s {
@@ -236,15 +262,18 @@ s32 fn_1_9478(void *ptmf);
 /* sub4.c */
 M712_ACTOR *fn_1_7DF8(M712_ACTOR *this, s16 no, s16 *mdlId, HuVecF *pos);
 M712_ACTOR *fn_1_7EC8(M712_ACTOR *this, s16 del);
-void fn_1_8894(void *this);
-void fn_1_8B14(void *this);
-void fn_1_8C68(void *this);
-void fn_1_8CE4(void *this);
-void fn_1_8FA4(void *this);
-void fn_1_921C(void *this);
-void fn_1_9290(void *this);
-void fn_1_9438(void *this);
+void fn_1_7FB0(M712_ACTOR *this);
 void fn_1_8314(M712_ACTOR *this);
 void fn_1_8754(M712_ACTOR *this);
+void fn_1_8894(M712_ACTOR *this, s32 no);
+void fn_1_8B14(M712_ACTOR *this, s32 no);
+void fn_1_8C68(M712_ACTOR *this, s32 no);
+void fn_1_8C6C(M712_ACTOR *this);
+void fn_1_8CE4(M712_ACTOR *this);
+void fn_1_8FA4(M712_ACTOR *this);
+void fn_1_921C(M712_ACTOR *this);
+void fn_1_9290(M712_ACTOR *this);
+void fn_1_9438(M712_ACTOR *this);
+void fn_1_943C(void);
 
 #endif
