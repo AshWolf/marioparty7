@@ -18,7 +18,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m712dll | main | fn_1_1214 | 0x4C4 | 99.96 | logicchk clean (second lerp result temp sits above the first call's argument copies in the target) |
 | m712dll | main | fn_1_220 | 0x16C | 99.78 | logicchk clean (two registers swapped in the coopF copy chain) |
 | m712dll | main | fn_1_608 | 0x48 | 99.17 | logicchk clean (C++ virtual call loads the vtable through r3 in the target) |
-| m712dll | main | fn_1_7F4 | 0xA20 | 66.15 | Needs an in-game test; logicchk clean |
+| m712dll | main | fn_1_7F4 | 0xA20 | 66.15 | Needs an in-game test; logicchk clean. Target: the file-id arrays are copied from rodata right before their loops (after the shadow setup) yet sit above the shadow vectors on the stack; motFile is indexed flat [i * 2], [i * 2 + 1]; saves f30/f31 and r17 up |
 | m712dll | sub2 | fn_1_4BD0 | 0x438 | 98.87 | logicchk clean (target keeps an unused register pointer to the inlined pos copy) |
 | m712dll | sub2 | fn_1_5008 | 0x122C | 99.80 | logicchk clean (quake and sway bodies written out inline) |
 | m712dll | sub3 | fn_1_6B84 | 0x48 | 49.11 | Needs an in-game test; logicchk clean apart from the PTMF call written in C instead of fn_1_954C |
