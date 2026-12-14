@@ -802,11 +802,11 @@ void fn_1_2380(void)
         Hu3DModelLayerSet(map->mdl[3], 1);
     }
     for (i = 1; i < 4; i++) {
-        map->mdl[i + 3] = Hu3DModelLink(linkMdl);
-        Hu3DModelAttrSet(map->mdl[i + 3], 0x4000);
-        Hu3DModelAttrSet(map->mdl[i + 3], 0x40000002);
-        Hu3DModelLayerSet(map->mdl[i + 3], 1);
-        Hu3DModelCameraSet(map->mdl[i + 3], 1 << i);
+        (&map->mdl[3])[i] = Hu3DModelLink(linkMdl);
+        Hu3DModelAttrSet((&map->mdl[3])[i], 0x4000);
+        Hu3DModelAttrSet((&map->mdl[3])[i], 0x40000002);
+        Hu3DModelLayerSet((&map->mdl[3])[i], 1);
+        Hu3DModelCameraSet((&map->mdl[3])[i], 1 << i);
     }
     Hu3DModelAttrSet(map->mdl[8], 1);
     Hu3DModelAttrSet(map->mdl[0], 0x40000001);
