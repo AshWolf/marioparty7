@@ -3637,9 +3637,8 @@ void fn_1_CA08(M786_WORK *work)
     HuVecF pos;
     HuVecF rot;
     float y;
-    float t;
-    s32 num;
     u16 idx;
+    s32 num;
 
     if (player->comWork->unk0 != 0 && MgSeqModeGet() == 5) {
         fn_1_17D18(work, player->comWork);
@@ -3676,8 +3675,7 @@ void fn_1_CA08(M786_WORK *work)
             }
             break;
         case 2:
-            t = fn_1_11750(player->time, 45);
-            pos = fn_1_119B8(t, &player->pos, &player->endPos);
+            pos = fn_1_119B8(fn_1_11750(player->time, 45), &player->pos, &player->endPos);
             pos.y = player->pos.y + 1200.0f * fn_1_11858(player->time, 45);
             Hu3DModelPosSetV(player->mdlId, &pos);
             if (player->unk28 == 0) {
@@ -3694,7 +3692,7 @@ void fn_1_CA08(M786_WORK *work)
                 player->mode = 3;
             }
             break;
-        case 4:
+        case 3:
             break;
     }
 }
