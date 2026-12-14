@@ -16,7 +16,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m710Dll | main | fn_1_EBC | 0x830 | 97.76 |  |
 | m710Dll | prop | fn_1_7544 | 0x9C4 | 99.85 |  |
 | m712dll | main | fn_1_1214 | 0x4C4 | 99.96 | logicchk clean (second lerp result temp sits above the first call's argument copies in the target) |
-| m712dll | main | fn_1_220 | 0x16C | 99.78 | logicchk clean (two registers swapped in the coopF copy chain) |
+| m712dll | main | fn_1_220 | 0x16C | 99.78 | logicchk clean (two registers swapped in the coopF copy chain). Nested inlines, a function-scope tmp in any order and an inline local were no better |
 | m712dll | main | fn_1_608 | 0x48 | 99.17 | logicchk clean (C++ virtual call loads the vtable through r3 in the target) |
 | m712dll | main | fn_1_7F4 | 0xA20 | 98.63 | logicchk clean (registers r20-r22 and two stack copies around the new-player inline; tried a ctor inline, nested inlines and plain new) |
 | m712dll | sub2 | fn_1_5008 | 0x122C | 99.95 | logicchk clean. Quake and sway are static inlines; the sway tail (fn_1_47F4 and the stop check) sits in the switch. Left: f16/f17 swapped in the roll math and the inlined fn_1_47F4 copies |
@@ -87,7 +87,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m774Dll | d | fn_1_A728 | 0x38C | 99.04 | logicchk clean; stack slots and one inline temp differ |
 | m774Dll | d | fn_1_ABD8 | 0x688 | 97.77 | logicchk clean; register allocation only (trap door setup) |
 | m774Dll | d | fn_1_B260 | 0x770 | 98.52 | logicchk clean; register allocation and an Absd-style inline |
-| m776Dll | main | ObjectSetup | 0x984 | 100.00 | Stack slot order only (mode at 0x8 vs work9994 at 0xC). Reading the player count through a void inline (M776_PlayerNumSet) fixed the GXColor slots; mode still lands above work9994, and reordering fn_1_9CF4_inline's locals or nesting either inline did not help |
 | m776Dll | main | fn_1_2240 | 0x194C | 87.44 | Needs an in-game test. Main game loop; calls and constants match, register and block order differ |
 | m776Dll | main | fn_1_41EC | 0x43A4 | 87.90 | Needs an in-game test. Hook draw (balls, rings, links, queue, HUD numbers, confetti); 112/112 calls, constants and symbols match |
 | m776Dll | main | fn_1_ACC | 0x15E0 | 85.89 | Needs an in-game test. Calls and constants match; register allocation differs |

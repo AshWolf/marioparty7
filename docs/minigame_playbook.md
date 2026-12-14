@@ -466,6 +466,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - An initialized local array (`s32 idx[7] = {1, ...}`, `char *names[2] = {"a", "b"}`) shows
   as lwz/stw copies from a rodata object at the top of the function; its strings land in
   .data in declaration order.
+- Two inlines' stack slots in the wrong order: wrapping one of them in one more inline (a void wrapper that just calls it) moved its slot below the other's (m776 ObjectSetup). A wrapper that returns a value adds a temp, so it made m744 fn_1_43CC worse.
 - Two inlined copies of one helper with their stack slots swapped: give the later caller its own copy of the inline with the locals declared in the other order (m742 fn_1_C9C0).
 - Open question: a switch whose last case is an empty `case 4: break;` compiles to `cmpwi 4; beq END; b END`, but the target has `cmpwi 4; b END` (m768 fn_1_7958, m786 fn_1_CA08). Removing case 4, adding default, moving it first, `return`, and falling into it all failed.
 - A file whose functions all match can still fail the REL check when marked Matching; that means its data differs, so leave it NonMatching and note it (m742 d.c).
