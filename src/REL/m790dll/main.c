@@ -1363,9 +1363,9 @@ void fn_1_4948(M790_PL *pl)
 
 void fn_1_4A30(M790_PL *pl)
 {
-    HuVecF hook;
-    HuVecF n;
     HuVecF dir;
+    HuVecF n;
+    HuVecF hook;
     float a;
 
     Hu3DModelHookReset(pl->mdlId);
