@@ -228,10 +228,14 @@ void fn_1_6B84(M712_PLAYER *this)
 }
 
 /* State: intro (MGSEQ_MODE_FADEIN), until the game starts. */
+static inline void M712_GameReadySet(M712_GAME *game)
+{
+    game->readyF = TRUE;
+}
+
 void fn_1_6BCC(M712_PLAYER *this)
 {
     HuVecF pos;
-    s32 frame;
     float time;
     float rot;
     M712_PTMF state;
@@ -239,8 +243,9 @@ void fn_1_6BCC(M712_PLAYER *this)
     switch (MgSeqModeGet()) {
         case MGSEQ_MODE_FADEIN:
             switch (this->introState) {
-                case 0:
-                    frame = MgSeqFrameNoGet();
+                case 0: {
+                    s32 frame = MgSeqFrameNoGet();
+
                     if (frame == 245) {
                         M712_PLAYER_MOTION(this, this->motId[2], TRUE, FALSE, 4.0f);
                     }
@@ -250,6 +255,7 @@ void fn_1_6BCC(M712_PLAYER *this)
                         this->introState++;
                     }
                     break;
+                }
                 case 1:
                     time = CharMotionTimeGet(this->charNo);
                     rot = (90.0f * time) / CharMotionMaxTimeGet(this->charNo);
@@ -259,8 +265,9 @@ void fn_1_6BCC(M712_PLAYER *this)
                         this->introState++;
                     }
                     break;
-                case 2:
-                    frame = MgSeqFrameNoGet();
+                case 2: {
+                    s32 frame = MgSeqFrameNoGet();
+
                     if (frame >= 390) {
                         M712_PLAYER_MOTION(this, this->motId[1], TRUE, FALSE, 4.0f);
                         Hu3DModelObjPosGet(this->mdlId, lbl_1_data_FC, &pos);
@@ -275,6 +282,7 @@ void fn_1_6BCC(M712_PLAYER *this)
                         this->introState++;
                     }
                     break;
+                }
                 case 3:
                     if (++this->timer >= 5) {
                         this->hookMdlId = Hu3DModelCreate(HuDataSelHeapReadNum(0x5B0006, HU_MEMNUM_OVL, HEAP_MODEL));
@@ -286,7 +294,7 @@ void fn_1_6BCC(M712_PLAYER *this)
                     break;
                 case 4:
                     if (++this->timer >= 90) {
-                        lbl_1_bss_0.game->readyF = TRUE;
+                        M712_GameReadySet(lbl_1_bss_0.game);
                         this->introState++;
                     }
                     break;
