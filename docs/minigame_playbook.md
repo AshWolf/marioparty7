@@ -6,8 +6,10 @@ Read this first on every run. Keep it short: edit and prune, don't just append.
 
 The matching session cannot read the weekly Duet credit; the coordinator gives the figure.
 Under $400: ask after every 3 minigames or 30 minutes since the last figure, whichever comes
-first. From $400: ask after each minigame. Stop before $500. Run `date -u` before deciding a
-check is due: guessing the clock asked 18 minutes early on Dec 13. No answer means wait.
+first. From $400: ask after each minigame (about every $10 of work from $450). Use the whole
+$500: Andrew (Dec 14) would rather run a little into regular usage than leave credit unused,
+so don't stop with a margin; wrap up and push once a figure reaches $500. Run `date -u` before
+deciding a check is due: guessing the clock asked 18 minutes early on Dec 13. No answer means wait.
 
 ## Priority: all-C first, then byte-matching (Andrew, Dec 13 2026)
 
