@@ -29,7 +29,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m712dll | sub3 | fn_1_6B84 | 0x48 | 49.11 | logicchk clean apart from the PTMF call written in C instead of fn_1_954C |
 | m712dll | sub3 | fn_1_6FF0 | 0x528 | 99.94 | logicchk clean (register order of an inlined game pointer) |
 | m712dll | sub3 | fn_1_751C | 0x650 | 99.49 | logicchk clean (winner value goes through a stack slot in the target) |
-| m712dll | sub4 | fn_1_8314 | 0x440 | 90.30 | Needs an in-game test; logicchk clean |
+| m712dll | sub4 | fn_1_8314 | 0x440 | 94.12 | Needs an in-game test; logicchk clean (effPos initializer runs later in the target) |
 | m712dll | sub4 | fn_1_8894 | 0x280 | 99.11 | logicchk clean (argument evaluation order) |
 | m712dll | sub4 | fn_1_8B14 | 0x154 | 98.33 | logicchk clean (argument evaluation order) |
 | m712dll | sub4 | fn_1_8C6C | 0x78 | 71.83 | Needs an in-game test; PTMF call written in C instead of fn_1_954C |
