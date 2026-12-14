@@ -246,6 +246,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   parameter order is the other way round (args are evaluated right to left): m712 fn_1_2058 is
   `(float pos, float *speed)`; the ABI registers are the same, so only the call order moves.
 - An unused `addi rN,r1,X` held in a saved register is a pointer local (`p = &tmp; up = *p;`).
+- If an inline's local gets its register after a later inline call's, wrap the body in a second
+  inline (`Done(p) { DoneBody(p); }`): nested inline locals are allocated after the outer ones
+  (m712 6FF0).
 - A field store with `extsh` before `sth` of an s16 parameter is an explicit `(s16)` cast.
 - MWCC hands out saved registers in this order: function-level locals, then the parameters and
   locals of inlined calls (in source order), then locals of inner `{ }` blocks. A local that sits
@@ -1105,7 +1108,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll (first C++ REL) is all-C: 122/122 functions, 106 match; leftovers in
+  m712dll (first C++ REL) is all-C: 122/122 functions, 107 match; leftovers in
   nonmatching_functions.md. Next C++ RELs: the list in the C++ section. Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
