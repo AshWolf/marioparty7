@@ -91,7 +91,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m776Dll | main | fn_1_FC6C | 0x10A0 | 95.69 | Three 0x2D0-byte rodata tables kept as extern const, not transcribed |
 | m780Dll | sub | fn_1_7274 | 0x69C | 99.01 |  |
 | m785Dll | main | fn_1_156C | 0x268C | 96.77 | Main game loop. Only register numbering differs from the target, so behaviour should be identical |
-| m786dll | main | fn_1_1038C | 0x550 | 99.65 | logicchk clean (registers or order only) |
+| m786dll | main | fn_1_1038C | 0x550 | 99.65 | logicchk clean (registers or order only). Target branches `beq +8; b END` for the unk8 check and puts the lerp result temp above the block-local pos; `if (unk8)`, an empty then-branch and moving pos to function scope did not help |
 | m786dll | main | fn_1_3430 | 0x278 | 99.89 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_36A8 | 0x4B0 | 99.12 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_57E4 | 0x470 | 99.88 | logicchk clean (registers or order only) |
