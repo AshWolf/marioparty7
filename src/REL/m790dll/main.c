@@ -3279,6 +3279,29 @@ void fn_1_CFAC(OMOBJ *obj)
     }
 }
 
+static inline M790_EFF *M790_ThrowEffCreate(s32 i)
+{
+    M790_EFF *eff = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M790_EFF), HU_MEMNUM_OVL);
+
+    memset(eff, 0, sizeof(M790_EFF));
+    eff->camBit = 1 << i;
+    eff->anim = HuSprAnimRead(HuDataReadNum(0xA80022, HU_MEMNUM_OVL));
+    eff->mdlId = Hu3DParticleCreate(eff->anim, 60);
+    Hu3DModelPosSet(eff->mdlId, 0.0f, 0.0f, 0.0f);
+    Hu3DModelScaleSet(eff->mdlId, 1.0f, 1.0f, 1.0f);
+    Hu3DModelLayerSet(eff->mdlId, 2);
+    Hu3DModelAttrSet(eff->mdlId, 1);
+    Hu3DModelAttrSet(eff->mdlId, 0x4000);
+    Hu3DParticleColSet(eff->mdlId, 255, 255, 255);
+    Hu3DParticleTPLvlSet(eff->mdlId, 1.0f);
+    Hu3DParticleScaleSet(eff->mdlId, 30.0f);
+    Hu3DParticleAttrSet(eff->mdlId, 1);
+    Hu3DModelCameraSet(eff->mdlId, (u16)eff->camBit);
+    Hu3DParticleBlendModeSet(eff->mdlId, 1);
+    Hu3DParticleHookSet(eff->mdlId, fn_1_CA44);
+    return eff;
+}
+
 void fn_1_D1CC(void)
 {
     s32 i = 0;
@@ -3289,27 +3312,7 @@ void fn_1_D1CC(void)
         thr = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M790_THROW), HU_MEMNUM_OVL);
         lbl_1_bss_28->throwA[i] = thr;
         memset(thr, 0, sizeof(M790_THROW));
-        {
-            M790_EFF *eff = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M790_EFF), HU_MEMNUM_OVL);
-
-            memset(eff, 0, sizeof(M790_EFF));
-            eff->camBit = 1 << i;
-            eff->anim = HuSprAnimRead(HuDataReadNum(0xA80022, HU_MEMNUM_OVL));
-            eff->mdlId = Hu3DParticleCreate(eff->anim, 60);
-            Hu3DModelPosSet(eff->mdlId, 0.0f, 0.0f, 0.0f);
-            Hu3DModelScaleSet(eff->mdlId, 1.0f, 1.0f, 1.0f);
-            Hu3DModelLayerSet(eff->mdlId, 2);
-            Hu3DModelAttrSet(eff->mdlId, 1);
-            Hu3DModelAttrSet(eff->mdlId, 0x4000);
-            Hu3DParticleColSet(eff->mdlId, 255, 255, 255);
-            Hu3DParticleTPLvlSet(eff->mdlId, 1.0f);
-            Hu3DParticleScaleSet(eff->mdlId, 30.0f);
-            Hu3DParticleAttrSet(eff->mdlId, 1);
-            Hu3DModelCameraSet(eff->mdlId, (u16)eff->camBit);
-            Hu3DParticleBlendModeSet(eff->mdlId, 1);
-            Hu3DParticleHookSet(eff->mdlId, fn_1_CA44);
-            lbl_1_bss_28->throwA[i]->lite = eff;
-        }
+        lbl_1_bss_28->throwA[i]->lite = M790_ThrowEffCreate(i);
         if (i == 0) {
             mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(0xA80012, HU_MEMNUM_OVL, HEAP_MODEL));
             thr->hookMdl = mdlId;
