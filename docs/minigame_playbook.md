@@ -464,6 +464,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - An initialized local array (`s32 idx[7] = {1, ...}`, `char *names[2] = {"a", "b"}`) shows
   as lwz/stw copies from a rodata object at the top of the function; its strings land in
   .data in declaration order.
+- Two inlined copies of one helper with their stack slots swapped: give the later caller its own copy of the inline with the locals declared in the other order (m742 fn_1_C9C0).
+- A file whose functions all match can still fail the REL check when marked Matching; that means its data differs, so leave it NonMatching and note it (m742 d.c).
 - A table compared with `cmpw` against a u16 pad value is `s32`, not `u32` (u32 gives cmplw).
 - `x * t / 2` gives `fmul 0.5` (`* 0.5f` written out reassociates differently). For
   `fmuls x, 0.5` with x first, write `x / 2.0f`; `x * 0.5f` loads the constant first.

@@ -49,7 +49,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m742Dll | c | fn_1_8BBC | 0x58C | 99.83 | frsp vs fmr on two fabs results; logic same |
 | m742Dll | c | fn_1_958C | 0x128 | 99.19 | frsp vs fmr on fabs; logic same |
 | m742Dll | c | fn_1_96B4 | 0xBB8 | 97.97 | CPU control; registers and stack only, logicchk 35/35 calls, same jumptable |
-| m742Dll | d | fn_1_C9C0 | 0xC04 | 99.99 | second inlined motion end check has its two stack slots swapped |
 | m744Dll | main | fn_1_43CC | 0xD18 | 100.00 | COM AI. Only two inline stack slots swapped (sqrt and atan2 volatile temps at 0xC/0x10); scoping, helper order and explicit locals did not help |
 | m746dll | game | fn_1_1FB4 | 0x1A74 | 98.69 |  |
 | m760dll | main | fn_1_18B4 | 0x904 | 99.90 |  |
