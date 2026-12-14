@@ -105,20 +105,33 @@ void fn_1_218(s16 mode, s16 time) { }
 
 void fn_1_21C(s16 mode, s16 time) { }
 
+static inline u8 M712_GameCoopF(M712_GAME *game)
+{
+    return game->coopF;
+}
+
 void fn_1_220(s16 mode, s16 time)
 {
-    M712_GAME *game = lbl_1_bss_0.game;
-    u8 coopF = game->coopF;
     s32 i;
+    s32 j;
+    s32 k;
+    M712_GAME *game;
+    u8 coopF;
 
+    game = lbl_1_bss_0.game;
+    {
+        u8 tmp = M712_GameCoopF(game);
+
+        coopF = tmp;
+    }
     for (i = 0; i < 4; i++) {
         if (lbl_1_bss_0.player[i]) {
             fn_1_62F0(lbl_1_bss_0.player[i], 1);
         }
     }
-    for (i = 0; i < 4; i++) {
-        if (lbl_1_bss_0.actor[i]) {
-            fn_1_7EC8(lbl_1_bss_0.actor[i], 1);
+    for (j = 0; j < 4; j++) {
+        if (lbl_1_bss_0.actor[j]) {
+            fn_1_7EC8(lbl_1_bss_0.actor[j], 1);
         }
     }
     fn_1_734(lbl_1_bss_0.game, 1);
@@ -130,8 +143,8 @@ void fn_1_220(s16 mode, s16 time)
         }
     }
     else {
-        for (i = 0; i < 4; i++) {
-            MgTimerKill(lbl_1_bss_0.playerTimer[i]);
+        for (k = 0; k < 4; k++) {
+            MgTimerKill(lbl_1_bss_0.playerTimer[k]);
         }
     }
     GMesClose();
