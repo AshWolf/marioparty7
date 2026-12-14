@@ -270,13 +270,32 @@ inline HuVecF fn_1_4B14(HuVecF pos, HuVecF target)
     return up;
 }
 
+/* fn_1_4B14 as inlined into fn_1_4BD0: the original kept an unused pointer to pos. */
+static inline HuVecF M712_UpGet(HuVecF pos, HuVecF target)
+{
+    HuVecF *posP = &pos;
+    HuVecF yAxis = { 0.0f, 1.0f, 0.0f };
+    HuVecF up;
+    HuVecF dir;
+    HuVecF side;
+
+    (void)posP;
+    PSVECSubtract(&target, &pos, &dir);
+    PSVECNormalize(&dir, &dir);
+    PSVECCrossProduct(&yAxis, &dir, &side);
+    PSVECNormalize(&side, &side);
+    PSVECCrossProduct(&dir, &side, &up);
+    PSVECNormalize(&up, &up);
+    return up;
+}
+
 void fn_1_4BD0(HuVecF pos, HuVecF target)
 {
     HuVecF up;
     HuVecF tmp;
     HuVecF *p;
 
-    tmp = fn_1_4B14(pos, target);
+    tmp = M712_UpGet(pos, target);
     p = &tmp;
     up = *p;
     Hu3DCameraPosSetV(1, &pos, &up, &target);
