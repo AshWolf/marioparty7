@@ -603,7 +603,6 @@ void fn_1_1AC4(M712_GAME *this)
 
 void fn_1_1CC8(M712_GAME *this)
 {
-    M712_ACTOR *actor;
     s32 num = 0;
     s32 i;
 
@@ -612,8 +611,7 @@ void fn_1_1CC8(M712_GAME *this)
             num++;
             continue;
         }
-        actor = lbl_1_bss_0.actor[i];
-        if (actor->hp <= 0) {
+        if (M712_ActorHp(lbl_1_bss_0.actor[i]) <= 0) {
             if (lbl_1_bss_0.playerTimer[i]->stopF == FALSE) {
                 lbl_1_bss_0.playerTimer[i]->stopF = TRUE;
                 lbl_1_bss_0.playerTimer[i]->mode = 1;
