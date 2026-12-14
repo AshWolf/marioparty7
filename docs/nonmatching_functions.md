@@ -33,8 +33,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m712dll | sub1 | fn_1_3644 | 0x2C8 | 96.35 | logicchk clean |
 | m712dll | sub2 | fn_1_4BD0 | 0x438 | 97.50 | logicchk clean (argument register order) |
 | m712dll | sub2 | fn_1_5008 | 0x122C | 99.80 | logicchk clean (quake and sway bodies written out inline) |
-| m712dll | sub3 | fn_1_6234 | 0xBC | 95.64 | logicchk clean (extsh on stores) |
-| m712dll | sub3 | fn_1_6370 | 0x1F4 | 99.91 | logicchk clean (stack order) |
 | m712dll | sub3 | fn_1_67C4 | 0x200 | 97.50 | logicchk clean (motion macro compare form) |
 | m712dll | sub3 | fn_1_69C4 | 0x1C0 | 94.29 | Needs an in-game test; logicchk clean (motion macro compare form) |
 | m712dll | sub3 | fn_1_6B84 | 0x48 | 39.94 | logicchk clean apart from the PTMF call written in C instead of fn_1_954C |

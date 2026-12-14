@@ -236,6 +236,10 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   `M712_PTMF state; state = lbl_1_data_X; this->state = state;`. A call through one is
   `if (fn_1_9478(&p)) ((void (*)(T *))p.func)((u8 *)this + p.thisOfs);`; the target calls
   __ptmf_scall (fn_1_954C) instead, so those functions stay NonMatching (logic the same).
+- Stack order with inner blocks: a temp declared in a later `{ }` block gets a lower slot than
+  an array in an earlier block, so `{ float posX[4] = ...; }` ... `{ M712_PTMF state; ... }`
+  reproduces "array high, temp low" when one top-level declaration order cannot.
+- A field store with `extsh` before `sth` of an s16 parameter is an explicit `(s16)` cast.
 - MWCC inlines a member function called later in the same file and emits it only if it is
   also called out of line; when the target has both, keep a real function plus a macro copy.
 - Also C++ (strings "vector length error", "new.cpp"), sharing about 550 library
@@ -1078,7 +1082,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll (first C++ REL) is all-C: 122/122 functions, 91 match; leftovers in
+  m712dll (first C++ REL) is all-C: 122/122 functions, 93 match; leftovers in
   nonmatching_functions.md. Next C++ RELs: the list in the C++ section. Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
