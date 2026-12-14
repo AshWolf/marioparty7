@@ -120,8 +120,8 @@ M712_PLAYER *fn_1_6234(M712_PLAYER *this, s16 no, s16 grpNo)
     this->base.vtbl = (M712_VTBL *)lbl_1_data_118;
     memset(&this->no, 0, 0x40);
     memset(&this->comF, 0, 0x18);
-    this->no = no;
-    this->grpNo = grpNo;
+    this->no = (s16)no;
+    this->grpNo = (s16)grpNo;
     this->padNo = GwPlayerConf[no].padNo;
     this->curMot = 9;
     fn_1_6370(this);
