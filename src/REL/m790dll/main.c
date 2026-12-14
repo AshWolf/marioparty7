@@ -473,10 +473,10 @@ void fn_1_FC4(OMOBJ *obj)
         if (HuPadBtn[0] & PAD_BUTTON_DOWN) {
             lbl_1_data_0.y -= 10.0f;
         }
-        if (HuPadBtn[0] & PAD_BUTTON_X) {
+        if (HuPadBtn[0] & PAD_BUTTON_Y) {
             lbl_1_data_0.z += 20.0f;
         }
-        if (HuPadBtn[0] & PAD_BUTTON_Y) {
+        if (HuPadBtn[0] & PAD_BUTTON_X) {
             lbl_1_data_0.z -= 20.0f;
         }
         fontcolor = 15;
