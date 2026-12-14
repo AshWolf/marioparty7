@@ -2657,8 +2657,8 @@ void fn_1_AEB4(M790_JUGEM *jugem, s32 no)
     s32 i = 0;
     s32 found = -1;
     M790_PL *pl;
-    HuVecF n;
     HuVecF d;
+    HuVecF n;
     float a;
 
     for (i = 0; i < 8; i++) {
@@ -2713,7 +2713,7 @@ void fn_1_AEB4(M790_JUGEM *jugem, s32 no)
             }
             break;
         case 2:
-            pl->unk58 = pl->unk54 = 0.0f;
+            pl->unk54 = pl->unk58 = 0.0f;
             if (pl->side == 0) {
                 CharMotionShiftSet(pl->charNo, pl->mot[10], 0.0f, 4.0f, 0x40000001);
             }
