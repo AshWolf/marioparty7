@@ -688,7 +688,7 @@ config.libs = [
             Object(NonMatching, "REL/m712dll/sub2.c"),
             Object(NonMatching, "REL/m712dll/sub3.c"),
             Object(NonMatching, "REL/m712dll/sub4.c"),
-            Object(NonMatching, "REL/m712dll/sub5.c"),
+            Object(Matching, "REL/m712dll/sub5.c"),
             Object(
                 Matching,
                 "REL/m712dll/runtime.c",
