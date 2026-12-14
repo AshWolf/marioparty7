@@ -2113,6 +2113,7 @@ void fn_1_8AFC(M790_PL *pl)
     }
 }
 
+/* The shadow setup at the start of fn_1_2E38, inlined into fn_1_8B38. */
 static inline void M790_ShadowSet(M790_PL *pl)
 {
     s32 unused = 0;
