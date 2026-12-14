@@ -269,6 +269,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   target, move that call up a level (m712 5008: the sway tail's `fn_1_47F4()` belongs in the
   caller's switch, not inside the sway inline). A big function whose locals sit far above
   where yours do usually has its case bodies written as inline calls.
+- A saved register set to `addi rN,r1,X` (X an inlined parameter's copy) and never read is an
+  unused pointer local declared first in the inline: `T *p = &param; (void)p;` (m712 4BD0; a
+  plain unused local goes to the stack instead).
 - A field store with `extsh` before `sth` of an s16 parameter is an explicit `(s16)` cast.
 - MWCC hands out saved registers in this order: function-level locals, then the parameters and
   locals of inlined calls (in source order), then locals of inner `{ }` blocks. A local that sits
@@ -1128,7 +1131,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll (first C++ REL) is all-C: 122/122 functions, 112 match; leftovers in
+  m712dll (first C++ REL) is all-C: 122/122 functions, 113 match; leftovers in
   nonmatching_functions.md. Next C++ RELs: the list in the C++ section. Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
