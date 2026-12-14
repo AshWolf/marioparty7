@@ -1466,7 +1466,6 @@ void fn_1_4A80(M786_WORK *work, M786_KOOPA *koopa)
 {
     HuVecF ofs;
     Mtx mtx;
-    float diff;
 
     koopa->pos.y = koopa->basePos.y + 25.0 * sin(M_PI * (360.0f * fn_1_11750(koopa->timer, 240)) / 180.0);
     if (koopa->timer < 240) {
@@ -1481,8 +1480,7 @@ void fn_1_4A80(M786_WORK *work, M786_KOOPA *koopa)
     VECAdd(&koopa->pos, &ofs, &koopa->headPos);
     switch (koopa->sub) {
         case 0:
-            diff = koopa->rot.y - koopa->rotY;
-            if (fabs(diff) < 0.01f) {
+            if (fabs(koopa->rot.y - koopa->rotY) < 0.01f) {
                 koopa->sub++;
             }
             break;
