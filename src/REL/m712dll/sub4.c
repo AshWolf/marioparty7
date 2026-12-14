@@ -128,13 +128,17 @@ void fn_1_7FB0(M712_ACTOR *this)
 }
 
 /* Strong hit: the bottom block flies away and the ones above start to fall. */
+static inline void M712_BlockFuncSet(M712_ACTOR *this, s32 no, M712_PTMF func)
+{
+    this->block[no].func = func;
+}
+
 void fn_1_8314(M712_ACTOR *this)
 {
     s32 i;
 
     if (this->hp > 0) {
         float velX[4] = { -8.0f, 2.0f, 4.0f, 16.0f };
-        HuVecF effPos = { 0.0f, 0.0f, 0.0f };
 
         this->hp--;
         this->block[this->hp].state = 2;
@@ -142,12 +146,7 @@ void fn_1_8314(M712_ACTOR *this)
         this->block[this->hp].vel.y = lbl_1_bss_E8 * (150.0f + 30.0f * frandf());
         this->block[this->hp].vel.z = 50.000004f + (1.0f / 60.0f) * (100.0f * (-5.0f + 10.0f * frandf()));
         this->block[this->hp].time = 0.0f;
-        {
-            M712_PTMF func = lbl_1_data_144;
-            s32 no = this->hp;
-
-            this->block[no].func = func;
-        }
+        M712_BlockFuncSet(this, this->hp, lbl_1_data_144);
         for (i = 0; i < this->hp; i++) {
             this->block[i].targetY = 90.0f * ((this->hp - 1) - i);
             if (i == 0) {
@@ -162,21 +161,20 @@ void fn_1_8314(M712_ACTOR *this)
         }
         if (this->hp > 0) {
             this->block[this->hp - 1].state = 1;
-            {
-                M712_PTMF func = lbl_1_data_150;
-                s32 no = this->hp - 1;
-
-                this->block[no].func = func;
-            }
+            M712_BlockFuncSet(this, this->hp - 1, lbl_1_data_150);
         }
-        effPos.x = this->pos.x + lbl_1_rodata_338[this->no];
-        effPos.y = 80.0f + this->pos.y;
-        effPos.z = 55.0f + this->pos.z;
-        Hu3DModelAttrReset(this->effMdl[2], HU3D_ATTR_DISPOFF);
-        Hu3DModelAttrReset(this->effMdl[2], HU3D_MOTATTR_PAUSE);
-        Hu3DMotionTimeSet(this->effMdl[2], 0.0f);
-        Hu3DModelPosSetV(this->effMdl[2], &effPos);
-        HuAudFXPlay(lbl_1_rodata_358[this->no]);
+        {
+            HuVecF effPos = { 0.0f, 0.0f, 0.0f };
+
+            effPos.x = this->pos.x + lbl_1_rodata_338[this->no];
+            effPos.y = 80.0f + this->pos.y;
+            effPos.z = 55.0f + this->pos.z;
+            Hu3DModelAttrReset(this->effMdl[2], HU3D_ATTR_DISPOFF);
+            Hu3DModelAttrReset(this->effMdl[2], HU3D_MOTATTR_PAUSE);
+            Hu3DMotionTimeSet(this->effMdl[2], 0.0f);
+            Hu3DModelPosSetV(this->effMdl[2], &effPos);
+            HuAudFXPlay(lbl_1_rodata_358[this->no]);
+        }
     }
 }
 
