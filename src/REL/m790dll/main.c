@@ -2113,6 +2113,18 @@ void fn_1_8AFC(M790_PL *pl)
     }
 }
 
+static inline void M790_ShadowSet(M790_PL *pl)
+{
+    s32 unused = 0;
+    HuVecF pos = { -500.0f, 2000.0f, 500.0f };
+    HuVecF up = { 0.0f, 1.0f, 0.0f };
+    HuVecF target = { -500.0f, 0.0f, -100.0f };
+
+    Hu3DShadowMultiCreate(30.0f, 20.0f, 3000.0f, pl->camBit);
+    Hu3DShadowMultiTPLvlSet(0.4f, pl->camBit);
+    Hu3DShadowMultiPosSet(&pos, &up, &target, pl->camBit);
+}
+
 void fn_1_8B38(M790_PL *pl)
 {
     s32 i = 0;
@@ -2232,16 +2244,7 @@ void fn_1_8B38(M790_PL *pl)
                         Hu3DCameraKill(lbl_1_bss_28->cam[i]->bit);
                     }
                 }
-                {
-                    s32 unused = 0;
-                    HuVecF pos = { -500.0f, 2000.0f, 500.0f };
-                    HuVecF up = { 0.0f, 1.0f, 0.0f };
-                    HuVecF target = { -500.0f, 0.0f, -100.0f };
-
-                    Hu3DShadowMultiCreate(30.0f, 20.0f, 3000.0f, pl->camBit);
-                    Hu3DShadowMultiTPLvlSet(0.4f, pl->camBit);
-                    Hu3DShadowMultiPosSet(&pos, &up, &target, pl->camBit);
-                }
+                M790_ShadowSet(pl);
                 Hu3DModelShadowSet(pl->mdlId);
                 Hu3DModelShadowSet(M790_PARTNER(pl)->mdlId);
                 Hu3DModelShadowSet(lbl_1_bss_28->item[pl->camNo]->mdlId);
