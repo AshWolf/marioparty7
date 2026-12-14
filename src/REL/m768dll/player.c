@@ -839,7 +839,7 @@ s32 fn_1_7958(M768_PLAYER *player)
                 player->unkA = 0;
             }
             break;
-        case 4:
+        case 3:
             break;
     }
     player->unkA++;
