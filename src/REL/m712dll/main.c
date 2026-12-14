@@ -530,14 +530,18 @@ void fn_1_16D8(M712_GAME *this)
     HuVecF pos;
     HuVecF objPos;
     HuVecF scrPos;
-    s32 frame;
-    s32 r;
     s32 i;
+    s32 no;
+    s32 r;
+    s32 frame;
+    float y;
+    float z;
 
     for (i = 0; i < 2; i++) {
-        Hu3DModelPosGet(this->base.obj->mdlId[i + 2], &pos);
+        no = i + 2;
+        Hu3DModelPosGet(this->base.obj->mdlId[no], &pos);
         pos.x += this->scrollSpeed[i];
-        Hu3DModelPosSetV(this->base.obj->mdlId[i + 2], &pos);
+        Hu3DModelPosSetV(this->base.obj->mdlId[no], &pos);
     }
     if (this->activeF == FALSE) {
         return;
@@ -545,7 +549,9 @@ void fn_1_16D8(M712_GAME *this)
     this->seTimer -= 1.0f / 60.0f;
     if (this->seTimer < 0.0f) {
         r = frand() % 3;
-        Hu3DModelPosSet(this->base.obj->mdlId[4], 0.0f, lbl_1_rodata_D8[r][0], lbl_1_rodata_D8[r][1]);
+        y = ((const float *)lbl_1_rodata_D8)[r * 2];
+        z = ((const float *)lbl_1_rodata_D8)[r * 2 + 1];
+        Hu3DModelPosSet(this->base.obj->mdlId[4], 0.0f, y, z);
         Hu3DMotionTimeSet(this->base.obj->mdlId[4], 0.0f);
         Hu3DModelAttrReset(this->base.obj->mdlId[4], HU3D_MOTATTR_PAUSE);
         Hu3DModelPosSet(this->base.obj->mdlId[5], 0.0f, 0.0f, 350.0f);
@@ -575,16 +581,18 @@ void fn_1_16D8(M712_GAME *this)
             fn_1_3644(this->seNo, objPos, 48.0f, 80.0f, 1);
         }
     }
-    if (MgSeqModeGet() == 2) {
-        frame = MgSeqFrameNoGet();
-        switch (frame) {
-            case 241:
-                HuAudFXPlay(0x559);
-                break;
-            case 311:
-                HuAudFXPlay(0x55A);
-                break;
-        }
+    switch (MgSeqModeGet()) {
+        case 2:
+            frame = MgSeqFrameNoGet();
+            switch (frame) {
+                case 241:
+                    HuAudFXPlay(0x559);
+                    break;
+                case 311:
+                    HuAudFXPlay(0x55A);
+                    break;
+            }
+            break;
     }
 }
 
