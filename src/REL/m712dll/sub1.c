@@ -134,11 +134,20 @@ float fn_1_2E44(float x, float z)
     return sqrtf(x * x + z * z);
 }
 
+static inline float M712_Len2D(float x, float z)
+{
+    return sqrtf(x * x + z * z);
+}
+
 void fn_1_2F78(float *x, float *z, float max)
 {
-    float fx = *x;
-    float fz = *z;
-    float len = sqrtf(fx * fx + fz * fz);
+    float fx;
+    float fz;
+    float len;
+
+    fz = *z;
+    fx = *x;
+    len = M712_Len2D(fx, fz);
 
     if (len > max) {
         *x = max * (*x / len);
@@ -148,9 +157,13 @@ void fn_1_2F78(float *x, float *z, float max)
 
 void fn_1_3120(s32 *x, s32 *z, float max)
 {
-    float fx = *x;
-    float fz = *z;
-    float len = sqrtf(fx * fx + fz * fz);
+    float fx;
+    float fz;
+    float len;
+
+    fz = *z;
+    fx = *x;
+    len = M712_Len2D(fx, fz);
 
     if (len > max) {
         *x = max * (*x / len);
@@ -159,7 +172,7 @@ void fn_1_3120(s32 *x, s32 *z, float max)
 }
 
 /* Plays a sound panned by where pos sits left or right of the camera. */
-void fn_1_3370(s32 seId, HuVecF pos, float panMin, float panMax, s32 vol, s32 cameraBit)
+void fn_1_3370(s32 seId, HuVecF pos, s32 vol, float panMin, float panMax, s32 cameraBit)
 {
     Mtx mtx;
     HuVecF camPos;
@@ -167,8 +180,8 @@ void fn_1_3370(s32 seId, HuVecF pos, float panMin, float panMax, s32 vol, s32 ca
     HuVecF camTarget;
     HuVecF dir;
     HuVecF side;
-    float len;
     float scale;
+    float len;
     float pan;
 
     Hu3DCameraPosGet(cameraBit, &camPos, &camUp, &camTarget);
@@ -189,7 +202,7 @@ void fn_1_3370(s32 seId, HuVecF pos, float panMin, float panMax, s32 vol, s32 ca
     }
     C_MTXLookAt(mtx, &camPos, &camUp, &camTarget);
     PSMTXMultVecSR(mtx, &side, &side);
-    pan = (127.0f * (1.0f + side.x)) * 0.5f;
+    pan = (127.0f * (1.0f + side.x)) / 2.0f;
     if (pan < panMin) {
         pan = panMin;
     }
@@ -208,8 +221,8 @@ void fn_1_3644(s32 seNo, HuVecF pos, float panMin, float panMax, s32 cameraBit)
     HuVecF camTarget;
     HuVecF dir;
     HuVecF side;
-    float len;
     float scale;
+    float len;
     float pan;
 
     Hu3DCameraPosGet(cameraBit, &camPos, &camUp, &camTarget);
@@ -230,7 +243,7 @@ void fn_1_3644(s32 seNo, HuVecF pos, float panMin, float panMax, s32 cameraBit)
     }
     C_MTXLookAt(mtx, &camPos, &camUp, &camTarget);
     PSMTXMultVecSR(mtx, &side, &side);
-    pan = (127.0f * (1.0f + side.x)) * 0.5f;
+    pan = (127.0f * (1.0f + side.x)) / 2.0f;
     if (pan < panMin) {
         pan = panMin;
     }
