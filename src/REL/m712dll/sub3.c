@@ -209,12 +209,17 @@ static inline void M712_PlayerMotState(M712_PLAYER *this)
     M712_PLAYER_MOTSTATE(this);
 }
 
-static inline void M712_PlayerDone(M712_PLAYER *this)
+static inline void M712_PlayerDoneBody(M712_PLAYER *this)
 {
     M712_GAME *game;
     float rot;
 
     M712_PLAYER_DONE(this, game, rot);
+}
+
+static inline void M712_PlayerDone(M712_PLAYER *this)
+{
+    M712_PlayerDoneBody(this);
 }
 
 /* Virtual update: calls the current state method. */
