@@ -1877,7 +1877,7 @@ HuVecF fn_1_5D2C(M786_KOOPA *koopa)
     koopa->shakeTime++;
     amp = koopa->shakeAmp * sin(M_PI * (90.0f + 90.0f * fn_1_11750(koopa->shakeTime, koopa->shakeMax)) / 180.0);
     pos.x += amp * sin(M_PI * (koopa->shakeTime * 45) / 180.0);
-    pos.y += (0.5f * amp) * sin(M_PI * (koopa->shakeTime * 90) / 180.0);
+    pos.y += (amp / 2.0f) * sin(M_PI * (koopa->shakeTime * 90) / 180.0);
     if (koopa->shakeTime >= koopa->shakeMax) {
         koopa->shakeOn = 0;
     }
