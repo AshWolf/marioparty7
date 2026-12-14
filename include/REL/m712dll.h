@@ -143,10 +143,30 @@ void fn_1_1AC4(M712_GAME *this);
 void fn_1_1CC8(M712_GAME *this);
 
 /* sub1.c */
-HuVecF fn_1_20AC(HuVecF a, HuVecF b, s32 time, s32 maxTime);
-void fn_1_3644(s32 seNo, HuVecF pos, float near, float far, s32 arg4);
+extern float lbl_1_bss_48[2];
+extern float lbl_1_data_B0[2];
+float fn_1_1E90(float start, float end, s32 time, s32 maxTime);
+float fn_1_1EF4(float start, float end, s32 time, s32 maxTime);
+float fn_1_1F70(float start, float end, s32 time, s32 maxTime);
+float fn_1_1FF4(float start, float mid, float end, float t);
+float fn_1_2058(float *speed, float pos);
+HuVecF fn_1_20AC(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_22C8(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_252C(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_27A8(HuVecF start, HuVecF mid, HuVecF end, float t);
+void fn_1_2A1C(HuVecF *in, HuVecF *out);
+void fn_1_2BCC(float *angle);
+void fn_1_2C6C(HuVecF *angle);
+float fn_1_2E44(float x, float z);
+void fn_1_2F78(float *x, float *z, float max);
+void fn_1_3120(s32 *x, s32 *z, float max);
+void fn_1_3370(s32 seId, HuVecF pos, float panMin, float panMax, s32 vol, s32 cameraBit);
+void fn_1_3644(s32 seNo, HuVecF pos, float panMin, float panMax, s32 cameraBit);
 void *fn_1_390C(u32 size);
+void *fn_1_393C(u32 size);
 void fn_1_396C(void *p);
+void fn_1_3994(void *p);
+void fn_1_39BC(void);
 
 /* sub2.c */
 void fn_1_39F8(void);
