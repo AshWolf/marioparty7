@@ -87,7 +87,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m774Dll | d | fn_1_A728 | 0x38C | 99.04 | logicchk clean; stack slots and one inline temp differ |
 | m774Dll | d | fn_1_ABD8 | 0x688 | 97.77 | logicchk clean; register allocation only (trap door setup) |
 | m774Dll | d | fn_1_B260 | 0x770 | 98.52 | logicchk clean; register allocation and an Absd-style inline |
-| m776Dll | main | ObjectSetup | 0x984 | 99.98 | Stack slot order only (mode at 0x8 vs work9994 at 0xC) |
+| m776Dll | main | ObjectSetup | 0x984 | 100.00 | Stack slot order only (mode at 0x8 vs work9994 at 0xC). Reading the player count through a void inline (M776_PlayerNumSet) fixed the GXColor slots; mode still lands above work9994, and reordering fn_1_9CF4_inline's locals or nesting either inline did not help |
 | m776Dll | main | fn_1_2240 | 0x194C | 87.44 | Needs an in-game test. Main game loop; calls and constants match, register and block order differ |
 | m776Dll | main | fn_1_41EC | 0x43A4 | 87.90 | Needs an in-game test. Hook draw (balls, rings, links, queue, HUD numbers, confetti); 112/112 calls, constants and symbols match |
 | m776Dll | main | fn_1_ACC | 0x15E0 | 85.89 | Needs an in-game test. Calls and constants match; register allocation differs |
