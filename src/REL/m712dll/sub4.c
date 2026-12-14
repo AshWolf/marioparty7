@@ -130,21 +130,24 @@ void fn_1_7FB0(M712_ACTOR *this)
 /* Strong hit: the bottom block flies away and the ones above start to fall. */
 void fn_1_8314(M712_ACTOR *this)
 {
-    float velX[4] = { -8.0f, 2.0f, 4.0f, 16.0f };
-    HuVecF effPos = { 0.0f, 0.0f, 0.0f };
-    M712_PTMF func;
-    M712_PTMF fallFunc;
     s32 i;
 
     if (this->hp > 0) {
+        float velX[4] = { -8.0f, 2.0f, 4.0f, 16.0f };
+        HuVecF effPos = { 0.0f, 0.0f, 0.0f };
+
         this->hp--;
         this->block[this->hp].state = 2;
         this->block[this->hp].vel.x = 10.0f + velX[this->no] + 2.0f * frandf();
         this->block[this->hp].vel.y = lbl_1_bss_E8 * (150.0f + 30.0f * frandf());
         this->block[this->hp].vel.z = 50.000004f + (1.0f / 60.0f) * (100.0f * (-5.0f + 10.0f * frandf()));
         this->block[this->hp].time = 0.0f;
-        func = lbl_1_data_144;
-        this->block[this->hp].func = func;
+        {
+            M712_PTMF func = lbl_1_data_144;
+            s32 no = this->hp;
+
+            this->block[no].func = func;
+        }
         for (i = 0; i < this->hp; i++) {
             this->block[i].targetY = 90.0f * ((this->hp - 1) - i);
             if (i == 0) {
@@ -159,8 +162,12 @@ void fn_1_8314(M712_ACTOR *this)
         }
         if (this->hp > 0) {
             this->block[this->hp - 1].state = 1;
-            fallFunc = lbl_1_data_150;
-            this->block[this->hp - 1].func = fallFunc;
+            {
+                M712_PTMF func = lbl_1_data_150;
+                s32 no = this->hp - 1;
+
+                this->block[no].func = func;
+            }
         }
         effPos.x = this->pos.x + lbl_1_rodata_338[this->no];
         effPos.y = 80.0f + this->pos.y;
