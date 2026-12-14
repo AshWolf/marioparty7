@@ -339,11 +339,6 @@ static inline void M712_CameraSway(void)
     up.y = tmp.y;
     up.z = tmp.z;
     Hu3DCameraPosSetV(1, &pos, &up, &target);
-    fn_1_47F4();
-    if (lbl_1_bss_C4 == 1 && (0.0f == lbl_1_bss_C0 || 180.0f == lbl_1_bss_C0)) {
-        lbl_1_bss_C4 = 0;
-        lbl_1_bss_94 = 0;
-    }
 }
 
 /* Camera object: follows motions, CRot/Center/CZoom, quake and sway. */
@@ -397,6 +392,11 @@ void fn_1_5008(OMOBJ *obj)
                 break;
             case 2:
                 M712_CameraSway();
+                fn_1_47F4();
+                if (lbl_1_bss_C4 == 1 && (0.0f == lbl_1_bss_C0 || 180.0f == lbl_1_bss_C0)) {
+                    lbl_1_bss_C4 = 0;
+                    lbl_1_bss_94 = 0;
+                }
                 break;
         }
     }
