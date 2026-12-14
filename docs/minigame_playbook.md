@@ -239,6 +239,13 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - Stack order with inner blocks: a temp declared in a later `{ }` block gets a lower slot than
   an array in an earlier block, so `{ float posX[4] = ...; }` ... `{ M712_PTMF state; ... }`
   reproduces "array high, temp low" when one top-level declaration order cannot.
+  Inline-call temps go below all block locals, so a PTMF copy that sits below a late-initialised
+  `{ HuVecF v = {0,0,0}; ... }` block is a `static inline void Set(T *this, s32 no, M712_PTMF f)`
+  call (m712 8314).
+- A call that computes the pointer argument before an earlier float argument means the
+  parameter order is the other way round (args are evaluated right to left): m712 fn_1_2058 is
+  `(float pos, float *speed)`; the ABI registers are the same, so only the call order moves.
+- An unused `addi rN,r1,X` held in a saved register is a pointer local (`p = &tmp; up = *p;`).
 - A field store with `extsh` before `sth` of an s16 parameter is an explicit `(s16)` cast.
 - MWCC hands out saved registers in this order: function-level locals, then the parameters and
   locals of inlined calls (in source order), then locals of inner `{ }` blocks. A local that sits
@@ -1098,7 +1105,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll (first C++ REL) is all-C: 122/122 functions, 103 match; leftovers in
+  m712dll (first C++ REL) is all-C: 122/122 functions, 106 match; leftovers in
   nonmatching_functions.md. Next C++ RELs: the list in the C++ section. Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
