@@ -197,6 +197,26 @@ void fn_1_69C4(M712_PLAYER *this)
     M712_PLAYER_DONE(this, game, rot);
 }
 
+/* Inlined copies of fn_1_66E4, fn_1_67C4 and fn_1_69C4 for fn_1_6FF0 and fn_1_751C (the target emits the
+   originals out of line and inlines them there; MWCC only does both when the call precedes the definition). */
+static inline void M712_PlayerPress(M712_PLAYER *this)
+{
+    M712_PLAYER_PRESS(this);
+}
+
+static inline void M712_PlayerMotState(M712_PLAYER *this)
+{
+    M712_PLAYER_MOTSTATE(this);
+}
+
+static inline void M712_PlayerDone(M712_PLAYER *this)
+{
+    M712_GAME *game;
+    float rot;
+
+    M712_PLAYER_DONE(this, game, rot);
+}
+
 /* Virtual update: calls the current state method. */
 void fn_1_6B84(M712_PLAYER *this)
 {
@@ -289,8 +309,6 @@ static inline s16 M712_ActorHp(M712_ACTOR *actor)
 
 void fn_1_6FF0(M712_PLAYER *this)
 {
-    M712_GAME *game;
-    float rot;
     M712_PTMF state;
 
     if (this->comF == TRUE) {
@@ -300,11 +318,11 @@ void fn_1_6FF0(M712_PLAYER *this)
         this->btn = HuPadBtnDown[this->padNo];
     }
     if (M712_ActorHp(lbl_1_bss_0.actor[this->no]) > 0) {
-        M712_PLAYER_PRESS(this);
-        M712_PLAYER_MOTSTATE(this);
+        M712_PlayerPress(this);
+        M712_PlayerMotState(this);
     }
     else {
-        M712_PLAYER_DONE(this, game, rot);
+        M712_PlayerDone(this);
     }
     if (MgSeqModeGet() != MGSEQ_MODE_MAIN) {
         this->introState = 0;
@@ -330,7 +348,7 @@ void fn_1_751C(M712_PLAYER *this)
     s16 winner;
 
     if (lbl_1_bss_0.game->coopF) {
-        M712_PLAYER_DONE(this, game, rot);
+        M712_PlayerDone(this);
         return;
     }
     switch (MgSeqModeGet()) {
