@@ -21,7 +21,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m712dll | main | fn_1_7F4 | 0xA20 | 98.63 | logicchk clean (registers r20-r22 and two stack copies around the new-player inline; tried a ctor inline, nested inlines and plain new) |
 | m712dll | sub2 | fn_1_5008 | 0x122C | 99.95 | logicchk clean. Quake and sway are static inlines; the sway tail (fn_1_47F4 and the stop check) sits in the switch. Left: f16/f17 swapped in the roll math and the inlined fn_1_47F4 copies |
 | m712dll | sub3 | fn_1_6B84 | 0x48 | 49.11 | Needs an in-game test; logicchk clean apart from the PTMF call written in C instead of fn_1_954C |
-| m712dll | sub3 | fn_1_751C | 0x650 | 99.49 | logicchk clean (winner value goes through a stack slot in the target) |
+| m712dll | sub3 | fn_1_751C | 0x650 | 99.49 | logicchk clean (winner value goes through a stack slot in the target). The target keeps winner in r17 and stores it once to 0x8; ours adds a copy at 0xA. return game->winner directly and an s32 local were worse |
 | m712dll | sub4 | fn_1_8C6C | 0x78 | 71.83 | Needs an in-game test; PTMF call written in C instead of fn_1_954C |
 | m712dll | sub4 | fn_1_8CE4 | 0x2C0 | 93.27 | Needs an in-game test; logicchk clean apart from PTMF calls written in C instead of fn_1_954C |
 | m715dll | main | fn_1_164 | 0x410 | 95.22 |  |
@@ -49,7 +49,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m742Dll | c | fn_1_8BBC | 0x58C | 99.83 | frsp vs fmr on two fabs results; logic same |
 | m742Dll | c | fn_1_958C | 0x128 | 99.19 | frsp vs fmr on fabs; logic same |
 | m742Dll | c | fn_1_96B4 | 0xBB8 | 97.97 | CPU control; registers and stack only, logicchk 35/35 calls, same jumptable |
-| m744Dll | main | fn_1_43CC | 0xD18 | 100.00 | COM AI. Only two inline stack slots swapped (sqrt and atan2 volatile temps at 0xC/0x10); scoping, helper order and explicit locals did not help |
+| m744Dll | main | fn_1_43CC | 0xD18 | 100.00 | COM AI. Only two inline stack slots swapped (sqrt and atan2 volatile temps at 0xC/0x10); scoping, helper order and explicit locals did not help. Moving either inline's volatile y to the top or into the if block did not change the slots |
 | m746dll | game | fn_1_1FB4 | 0x1A74 | 98.69 |  |
 | m760dll | main | fn_1_18B4 | 0x904 | 99.90 |  |
 | m760dll | main | fn_1_33C0 | 0x5C4 | 99.86 |  |
