@@ -1251,8 +1251,8 @@ void fn_1_39A0(void)
 
 void fn_1_3F18(M790_PL *pl)
 {
-    HU3D_MODEL *modelP;
     s32 unused = 0;
+    HU3D_MODEL *modelP;
     HuVecF dir;
     HuVecF n;
     float lenX;
