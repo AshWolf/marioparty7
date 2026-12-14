@@ -2313,7 +2313,7 @@ void fn_1_985C(void)
     struct {
         s32 no;
         s32 rnd;
-    } list[8];
+    } list[4];
     M790_PL *pl;
 
     for (i = 0, num = 0; i < 8; i++) {
