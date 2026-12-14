@@ -264,6 +264,11 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - If an inline's local gets its register after a later inline call's, wrap the body in a second
   inline (`Done(p) { DoneBody(p); }`): nested inline locals are allocated after the outer ones
   (m712 6FF0).
+- Inline stack slots are handed out breadth first: a function's own inline calls in order, then
+  the calls nested inside them. When a nested inline's locals sit above a sibling's in the
+  target, move that call up a level (m712 5008: the sway tail's `fn_1_47F4()` belongs in the
+  caller's switch, not inside the sway inline). A big function whose locals sit far above
+  where yours do usually has its case bodies written as inline calls.
 - A field store with `extsh` before `sth` of an s16 parameter is an explicit `(s16)` cast.
 - MWCC hands out saved registers in this order: function-level locals, then the parameters and
   locals of inlined calls (in source order), then locals of inner `{ }` blocks. A local that sits
