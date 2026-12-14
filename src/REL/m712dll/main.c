@@ -1,1 +1,644 @@
-#include "game/object.h"
+#include "REL/m712dll.h"
+
+/* The whole REL's .data and .bss sit in this file's sections, so the data that the
+ * classes in sub1.c to sub4.c use is defined here too. */
+
+MGSEQ_PARAM lbl_1_data_0 = { 0, 1, fn_1_1E4, fn_1_204, fn_1_208, fn_1_20C, fn_1_210, fn_1_214, fn_1_218, fn_1_21C, fn_1_220 };
+char lbl_1_data_28[] = "******* Sequence Manager Example ObjectSetup *********\n";
+char lbl_1_data_88[] = "mg712ef-kare";
+M712_VTBL lbl_1_data_98 = { NULL, NULL, { fn_1_1214 } };
+M712_VTBL lbl_1_data_A4 = { NULL, NULL, { NULL } };
+float lbl_1_data_B0[2] = { 980.665f, 0.0f };
+u32 lbl_1_data_B8[10] = { 0x00B00000, 0x00AA0087, 0x00B00017, 0x00B00018, 0x00AA0088, 0x00B00007, 0x00B00006, 0x00AA0040, 0x00AA0041, 0 };
+float lbl_1_data_E0 = 980.665f;
+M712_PTMF lbl_1_data_E4 = { 0, -1, fn_1_6BCC };
+M712_PTMF lbl_1_data_F0 = { 0, -1, fn_1_6FF0 };
+char lbl_1_data_FC[] = "f-itemhook-r";
+M712_PTMF lbl_1_data_10C = { 0, -1, fn_1_751C };
+void *lbl_1_data_118[4] = { NULL, NULL, fn_1_6B84, NULL };
+float lbl_1_data_128 = 980.665f;
+M712_PTMF lbl_1_data_12C = { 0, -1, fn_1_8C68 };
+M712_PTMF lbl_1_data_138 = { 0, -1, fn_1_8FA4 };
+M712_PTMF lbl_1_data_144 = { 0, -1, fn_1_8B14 };
+M712_PTMF lbl_1_data_150 = { 0, -1, fn_1_8894 };
+M712_PTMF lbl_1_data_15C = { 0, -1, fn_1_8894 };
+M712_PTMF lbl_1_data_168 = { 0, -1, fn_1_8C68 };
+M712_PTMF lbl_1_data_174 = { 0, -1, fn_1_8C68 };
+M712_PTMF lbl_1_data_180 = { 0, -1, fn_1_921C };
+M712_PTMF lbl_1_data_18C = { 0, -1, fn_1_9290 };
+M712_PTMF lbl_1_data_198 = { 0, -1, fn_1_9438 };
+M712_VTBL lbl_1_data_1A4 = { NULL, NULL, { fn_1_8CE4 } };
+
+M712_WORK lbl_1_bss_0;
+float lbl_1_bss_48[2];
+s16 lbl_1_bss_50[16];
+s16 lbl_1_bss_70[16];
+s16 lbl_1_bss_90;
+s16 lbl_1_bss_92;
+s16 lbl_1_bss_94;
+s32 lbl_1_bss_98;
+float lbl_1_bss_9C;
+float lbl_1_bss_A0;
+float lbl_1_bss_A4;
+HuVecF lbl_1_bss_A8;
+HuVecF lbl_1_bss_B4;
+float lbl_1_bss_C0;
+u8 lbl_1_bss_C4;
+s32 lbl_1_bss_C8[3];
+s32 lbl_1_bss_D4[3];
+float lbl_1_bss_E0[2];
+float lbl_1_bss_E8;
+
+const M712_CAMPATH lbl_1_rodata_18[4] = {
+    { { 0.0f, 360.0f, 1520.0f }, { 125.0f, 350.0f, 0.0f }, { -479.0f, 181.0f, 971.0f }, { -400.0f, 175.0f, 0.0f } },
+    { { 0.0f, 360.0f, 1520.0f }, { 125.0f, 350.0f, 0.0f }, { -179.0f, 181.0f, 971.0f }, { -100.0f, 175.0f, 0.0f } },
+    { { 0.0f, 360.0f, 1520.0f }, { 125.0f, 350.0f, 0.0f }, { 120.0f, 181.0f, 971.0f }, { 200.0f, 175.0f, 0.0f } },
+    { { 0.0f, 360.0f, 1520.0f }, { 125.0f, 350.0f, 0.0f }, { 420.0f, 181.0f, 971.0f }, { 500.0f, 175.0f, 0.0f } },
+};
+const float lbl_1_rodata_D8[3][2] = { { 0.0f, 350.0f }, { 0.0f, 500.0f }, { 30.0f, -200.0f } };
+const float lbl_1_rodata_F0[4][2] = { { 64.0f, 384.0f }, { 202.0f, 384.0f }, { 340.0f, 384.0f }, { 478.0f, 384.0f } };
+
+void ObjectSetup(void)
+{
+    M712_GAME *game;
+
+    OSReport(lbl_1_data_28);
+    memset(&lbl_1_bss_0, 0, sizeof(M712_WORK));
+    lbl_1_bss_0.objman = omInitObjMan(0x100, 0x2000);
+    omGameSysInit(lbl_1_bss_0.objman);
+    fn_1_1A0();
+    game = lbl_1_bss_0.game;
+    if (game->coopF == 0) {
+        lbl_1_bss_0.timer = MgTimerCreate(0);
+        MgTimerParamSet(lbl_1_bss_0.timer, 1800, 0, 0);
+        MgTimerPosSet(lbl_1_bss_0.timer, 288.0f, 419.0f);
+    }
+    MgSeqCreate(&lbl_1_data_0);
+    MgSeqModeHookAdd(4, fn_1_38C);
+}
+
+void fn_1_1A0(void)
+{
+    M712_GAME *game = fn_1_390C(sizeof(M712_GAME));
+
+    if (game) {
+        game = fn_1_650(game);
+    }
+}
+
+void fn_1_1E4(s16 mode, s16 time)
+{
+    MgSeqModeNext();
+}
+
+void fn_1_204(s16 mode, s16 time) { }
+
+void fn_1_208(s16 mode, s16 time) { }
+
+void fn_1_20C(s16 mode, s16 time) { }
+
+void fn_1_210(s16 mode, s16 time) { }
+
+void fn_1_214(s16 mode, s16 time) { }
+
+void fn_1_218(s16 mode, s16 time) { }
+
+void fn_1_21C(s16 mode, s16 time) { }
+
+void fn_1_220(s16 mode, s16 time)
+{
+    M712_GAME *game = lbl_1_bss_0.game;
+    u8 coopF = game->coopF;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (lbl_1_bss_0.player[i]) {
+            fn_1_62F0(lbl_1_bss_0.player[i], 1);
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (lbl_1_bss_0.actor[i]) {
+            fn_1_7EC8(lbl_1_bss_0.actor[i], 1);
+        }
+    }
+    fn_1_734(lbl_1_bss_0.game, 1);
+    fn_1_3D58();
+    if (coopF == 0) {
+        MgTimerKill(lbl_1_bss_0.recTimer);
+        if (lbl_1_bss_0.timer) {
+            MgTimerKill(lbl_1_bss_0.timer);
+        }
+    }
+    else {
+        for (i = 0; i < 4; i++) {
+            MgTimerKill(lbl_1_bss_0.playerTimer[i]);
+        }
+    }
+    GMesClose();
+    HuAudAllStop();
+}
+
+void fn_1_38C(s16 mode, s16 time)
+{
+    s32 i;
+    M712_GAME *game;
+    s32 frame = MgSeqFrameNoGet();
+
+    if (frame == 0) {
+        game = lbl_1_bss_0.game;
+        if (game->coopF == 0) {
+            MgTimerModeOnSet(lbl_1_bss_0.recTimer, 0);
+        }
+        else {
+            for (i = 0; i < 4; i++) {
+                MgTimerModeOnSet(lbl_1_bss_0.playerTimer[i], 2);
+                MgScoreBoxDispSet(lbl_1_bss_0.scoreBox[i], TRUE);
+            }
+        }
+    }
+}
+
+s32 fn_1_44C(s32 no)
+{
+    s32 num = 0;
+    s32 i;
+
+    for (i = 0; i <= no; i++) {
+        if (GwPlayerConf[i].grpNo != 0) {
+            num++;
+        }
+    }
+    return num;
+}
+
+M712_BASE *fn_1_4A4(M712_BASE *this, s16 prio, u16 mdlNum, u16 mtnNum)
+{
+    s32 i;
+
+    this->vtbl = &lbl_1_data_A4;
+    this->prio = prio;
+    this->mdlNum = mdlNum;
+    this->mtnNum = mtnNum;
+    this->obj = omAddObjEx(lbl_1_bss_0.objman, prio, mdlNum, mtnNum, -1, fn_1_608);
+    this->obj->work[0] = (u32)this;
+    for (i = 0; i < mdlNum; i++) {
+        this->obj->mdlId[i] = -1;
+    }
+    return this;
+}
+
+M712_BASE *fn_1_55C(M712_BASE *this, s16 del)
+{
+    s32 i;
+
+    if (this) {
+        this->vtbl = &lbl_1_data_A4;
+        for (i = 0; i < this->mdlNum; i++) {
+            Hu3DModelKill(this->obj->mdlId[i]);
+        }
+        if (this->obj) {
+            omDelObjEx(lbl_1_bss_0.objman, this->obj);
+        }
+        if (del > 0) {
+            fn_1_396C(this);
+        }
+    }
+    return this;
+}
+
+void fn_1_608(OMOBJ *obj)
+{
+    M712_BASE *this = (M712_BASE *)obj->work[0];
+
+    ((void (*)(M712_BASE *))this->vtbl->func[0])(this);
+}
+
+M712_GAME *fn_1_650(M712_GAME *this)
+{
+    s32 i;
+
+    this->base.vtbl = &lbl_1_data_A4;
+    this->base.prio = 0x67;
+    this->base.mdlNum = 12;
+    this->base.mtnNum = 2;
+    this->base.obj = omAddObjEx(lbl_1_bss_0.objman, 0x67, 12, 2, -1, fn_1_608);
+    this->base.obj->work[0] = (u32)this;
+    for (i = 0; i < 12; i++) {
+        this->base.obj->mdlId[i] = -1;
+    }
+    this->base.vtbl = &lbl_1_data_98;
+    memset(&this->bgmNo, 0, 0x44);
+    fn_1_7F4(this);
+    lbl_1_bss_0.game = this;
+    return this;
+}
+
+M712_GAME *fn_1_734(M712_GAME *this, s16 del)
+{
+    s32 i;
+
+    if (this) {
+        this->base.vtbl = &lbl_1_data_98;
+        if (this) {
+            this->base.vtbl = &lbl_1_data_A4;
+            for (i = 0; i < this->base.mdlNum; i++) {
+                Hu3DModelKill(this->base.obj->mdlId[i]);
+            }
+            if (this->base.obj) {
+                omDelObjEx(lbl_1_bss_0.objman, this->base.obj);
+            }
+        }
+        if (del > 0) {
+            fn_1_396C(this);
+        }
+    }
+    return this;
+}
+
+void fn_1_7F4(M712_GAME *this)
+{
+    s32 mdlFile[6] = { 0x005B0000, 0x005B0001, 0x005B0002, 0x005B0003, 0x005B0004, 0x005B0005 };
+    s32 subFile[6] = { 0x005B0007, 0x005B0008, 0x005B0009, 0x005B000A, 0x005B000C, 0x005B000E };
+    s32 motFile[2][2] = { { 9, 0x005B000B }, { 10, 0x005B000D } };
+    float actorX[4] = { -300.0f, -0.0f, 300.0f, 600.0f };
+    s16 actorMdl[6] = { 0, 0, 0, 0, 0, 0 };
+    HuVecF shadowPos;
+    HuVecF shadowUp;
+    HuVecF shadowTarget;
+    HuVecF pos;
+    HU3D_LIGHTID light;
+    MGTIMER *timer;
+    HUSPR_GROUPID scoreBox;
+    M712_PLAYER *player;
+    M712_ACTOR *actor;
+    OMOBJ *obj;
+    s32 grpNum;
+    s32 r;
+    s32 i;
+    s32 j;
+
+    this->bgmNo = -1;
+    this->winner = -1;
+    this->coopF = _CheckFlag(0x30002) != 0;
+    this->seNo = -1;
+    if (this->coopF == 0) {
+        lbl_1_bss_0.recTimer = MgTimerCreate(1);
+        this->record = GWMgRecordGet(2);
+        MgTimerParamSet(lbl_1_bss_0.recTimer, 0, 18000, this->record);
+        MgTimerPosSet(lbl_1_bss_0.recTimer, 292.0f, 74.0f);
+        MgTimerRecordDispOn(lbl_1_bss_0.recTimer);
+    }
+    else {
+        for (i = 0; i < 4; i++) {
+            timer = MgTimerCreate(2);
+            MgTimerPosSet(timer, 22.0f + (17.0f + lbl_1_rodata_F0[i][0]), 8.0f + (36.0f + lbl_1_rodata_F0[i][1]));
+            MgTimerParamSet(timer, 0, 5400, 0);
+            MgScoreBoxDispSet(timer->winGrpId, FALSE);
+            timer->winDispF = FALSE;
+            lbl_1_bss_0.playerTimer[i] = timer;
+            scoreBox = MgScoreBoxCreateChar(0x80, 0x30, GwPlayerConf[i].charNo);
+            MgScoreBoxPosSet(scoreBox, (s16)lbl_1_rodata_F0[i][0] + 17, (s16)lbl_1_rodata_F0[i][1] + 36);
+            MgScoreBoxCharColorSet(scoreBox, i);
+            MgScoreBoxDispSet(scoreBox, FALSE);
+            lbl_1_bss_0.scoreBox[i] = scoreBox;
+        }
+    }
+    fn_1_39F8();
+    Hu3DLighInit();
+    light = Hu3DGLightCreate(0.0f, 1000.0f, 1000.0f, 1.0f, -1.0f, -1.0f, 255, 255, 255);
+    Hu3DGLightInfinitytSet(light);
+    shadowPos.x = -100.0f;
+    shadowPos.y = 8000.0f;
+    shadowPos.z = 0.0f;
+    shadowUp.x = 0.0f;
+    shadowUp.y = 1.0f;
+    shadowUp.z = 0.0f;
+    shadowTarget.x = 0.0f;
+    shadowTarget.y = 0.0f;
+    shadowTarget.z = -0.1f;
+    Hu3DShadowCreate(15.0f, 10.0f, 10000.0f);
+    Hu3DShadowTPLvlSet(0.3f);
+    Hu3DShadowPosSet(&shadowPos, &shadowUp, &shadowTarget);
+    Hu3DShadowColSet(16, 16, 16);
+    obj = this->base.obj;
+    for (i = 0; i < 6; i++) {
+        obj->mdlId[i] = Hu3DModelCreate(HuDataSelHeapReadNum(mdlFile[i], HU_MEMNUM_OVL, HEAP_MODEL));
+        Hu3DModelAttrReset(obj->mdlId[i], HU3D_ATTR_DISPOFF);
+        Hu3DModelAttrSet(obj->mdlId[i], HU3D_MOTATTR_LOOP);
+        Hu3DModelLayerSet(obj->mdlId[i], 0);
+    }
+    Hu3DModelShadowMapSet(obj->mdlId[0]);
+    this->scrollSpeed[0] = -1.1805556f;
+    Hu3DModelPosSet(obj->mdlId[2], 0.0f, 0.0f, 0.0f);
+    this->scrollSpeed[1] = -0.6944444f;
+    Hu3DModelPosSet(obj->mdlId[3], 0.0f, 0.0f, 0.0f);
+    Hu3DModelAttrReset(obj->mdlId[4], HU3D_MOTATTR_LOOP);
+    Hu3DModelAttrSet(obj->mdlId[4], HU3D_MOTATTR_PAUSE);
+    r = frand() % 3;
+    Hu3DModelPosSet(obj->mdlId[4], 0.0f, lbl_1_rodata_D8[r][0], lbl_1_rodata_D8[r][1]);
+    Hu3DModelAttrReset(obj->mdlId[5], HU3D_MOTATTR_LOOP);
+    Hu3DModelPosSet(obj->mdlId[5], 0.0f, 0.0f, 350.0f);
+    for (i = 0; i < 6; i++) {
+        obj->mdlId[i + 6] = Hu3DModelCreate(HuDataSelHeapReadNum(subFile[i], HU_MEMNUM_OVL, HEAP_MODEL));
+        Hu3DModelAttrSet(obj->mdlId[i + 6], HU3D_ATTR_DISPOFF);
+    }
+    for (i = 0; i < 2; i++) {
+        obj->mtnId[i] = Hu3DJointMotion(obj->mdlId[motFile[i][0]], HuDataSelHeapReadNum(motFile[i][1], HU_MEMNUM_OVL, HEAP_MODEL));
+        Hu3DMotionSet(obj->mdlId[motFile[i][0]], obj->mtnId[i]);
+    }
+    for (i = 0; i < 4; i++) {
+        grpNum = 0;
+        for (j = 0; j <= i; j++) {
+            if (GwPlayerConf[j].grpNo != 0) {
+                grpNum++;
+            }
+        }
+        player = fn_1_390C(sizeof(M712_PLAYER));
+        if (player) {
+            player = fn_1_6234(player, i, grpNum);
+        }
+        lbl_1_bss_0.player[i] = player;
+        if (GwPlayerConf[i].type != 0) {
+            lbl_1_bss_0.player[i]->comF = TRUE;
+            fn_1_6564(lbl_1_bss_0.player[i], GwPlayerConf[i].comDif);
+        }
+    }
+    for (i = 0; i < 6; i++) {
+        actorMdl[i] = obj->mdlId[i + 6];
+    }
+    for (i = 0; i < 4; i++) {
+        pos.x = actorX[i];
+        pos.y = 0.0f;
+        pos.z = 0.0f;
+        actor = fn_1_390C(sizeof(M712_ACTOR));
+        if (actor) {
+            actor = fn_1_7DF8(actor, i, actorMdl, &pos);
+        }
+        lbl_1_bss_0.actor[i] = actor;
+    }
+    this->activeF = TRUE;
+}
+
+void fn_1_1214(M712_GAME *this)
+{
+    s16 winner[4];
+    HuVecF pos;
+    HuVecF target;
+    M712_PLAYER *player;
+    const M712_CAMPATH *path;
+    s32 frame;
+    s32 recordF;
+    s32 i;
+
+    switch (MgSeqModeGet()) {
+        case 2:
+            switch (this->state) {
+                case 0:
+                    MgSeqModeChangeOff();
+                    this->state++;
+                    break;
+                case 1:
+                    if (this->readyF == TRUE) {
+                        this->state = 0;
+                        MgSeqModeNext();
+                    }
+                    break;
+            }
+            break;
+        case 3:
+            if (this->bgmNo == -1 && MgSeqFrameNoGet() == 3) {
+                this->bgmNo = HuAudBGMPlay(0x35);
+                this->activeF = TRUE;
+            }
+            break;
+        case 5:
+            if (this->coopF == 0) {
+                fn_1_1AC4(this);
+            }
+            else {
+                fn_1_1CC8(this);
+            }
+            break;
+        case 6:
+            if (this->bgmNo != -1 && (GMesStatGet(MgSeqTimerGMesIDGet()) & 0x10)) {
+                HuAudSStreamFadeOut(this->bgmNo, 1000);
+                this->bgmNo = -1;
+            }
+            if (MgSeqFrameNoGet() == 0) {
+                if (this->coopF == 0) {
+                    for (i = 0; i < 4; i++) {
+                        if (this->winner == i) {
+                            player = lbl_1_bss_0.player[i];
+                            winner[i] = player->charNo;
+                            if (!_CheckFlag(0x10010)) {
+                                GwPlayer[i].unk32 = 10;
+                            }
+                        }
+                        else {
+                            winner[i] = -1;
+                        }
+                    }
+                    MgSeqWinSet(winner[0], winner[1], winner[2], winner[3]);
+                    if (lbl_1_bss_0.timer && this->timeUpF && lbl_1_bss_0.timer->stopF == FALSE) {
+                        lbl_1_bss_0.timer->stopF = TRUE;
+                        lbl_1_bss_0.timer->mode = 1;
+                    }
+                    MgTimerModeOffSet(lbl_1_bss_0.recTimer);
+                }
+                else {
+                    for (i = 0; i < 4; i++) {
+                        M712_GW_TIME(i) = MgTimerValueGet(lbl_1_bss_0.playerTimer[i]);
+                    }
+                }
+            }
+            break;
+        case 7:
+            recordF = FALSE;
+            if (this->coopF) {
+                MgSeqModeNext();
+                break;
+            }
+            frame = MgSeqFrameNoGet();
+            if (this->winner == -1) {
+                if (frame >= 120) {
+                    MgSeqModeNext();
+                }
+            }
+            else if (frame >= 30 && frame <= 90) {
+                frame -= 30;
+                path = &lbl_1_rodata_18[this->winner];
+                pos = fn_1_20AC(path->posStart, path->posEnd, frame, 60);
+                target = fn_1_20AC(path->targetStart, path->targetEnd, frame, 60);
+                fn_1_4BD0(pos, target);
+                if (frame >= 60) {
+                    if (this->recordF == TRUE) {
+                        recordF = TRUE;
+                    }
+                    else {
+                        MgSeqModeNext();
+                    }
+                }
+            }
+            if ((u8)recordF == TRUE && this->recordF == TRUE) {
+                MgTimerRecordSet(lbl_1_bss_0.recTimer, -1);
+            }
+            break;
+        case 8:
+            if (this->coopF) {
+                MgSeqModeNext();
+            }
+            break;
+    }
+    fn_1_16D8(this);
+    frand();
+}
+
+void fn_1_16D8(M712_GAME *this)
+{
+    HuVecF pos;
+    HuVecF objPos;
+    HuVecF scrPos;
+    s32 frame;
+    s32 r;
+    s32 i;
+
+    for (i = 0; i < 2; i++) {
+        Hu3DModelPosGet(this->base.obj->mdlId[i + 2], &pos);
+        pos.x += this->scrollSpeed[i];
+        Hu3DModelPosSetV(this->base.obj->mdlId[i + 2], &pos);
+    }
+    if (this->activeF == FALSE) {
+        return;
+    }
+    this->seTimer -= 1.0f / 60.0f;
+    if (this->seTimer < 0.0f) {
+        r = frand() % 3;
+        Hu3DModelPosSet(this->base.obj->mdlId[4], 0.0f, lbl_1_rodata_D8[r][0], lbl_1_rodata_D8[r][1]);
+        Hu3DMotionTimeSet(this->base.obj->mdlId[4], 0.0f);
+        Hu3DModelAttrReset(this->base.obj->mdlId[4], HU3D_MOTATTR_PAUSE);
+        Hu3DModelPosSet(this->base.obj->mdlId[5], 0.0f, 0.0f, 350.0f);
+        Hu3DMotionTimeSet(this->base.obj->mdlId[5], 0.0f);
+        this->seTimer = 20.0f + 10.0f * frandf();
+        if (frand() % 20 == 0) {
+            this->seTimer *= 2.0f;
+        }
+        HuAudFXPlay(0x54F);
+    }
+    if (Hu3DMotionEndCheck(this->base.obj->mdlId[4])) {
+        Hu3DModelAttrSet(this->base.obj->mdlId[4], HU3D_MOTATTR_PAUSE);
+        HuAudFXStop(this->seNo);
+        this->seNo = -1;
+    }
+    if (Hu3DModelMotionAttrGet(this->base.obj->mdlId[4]) != HU3D_MOTATTR_PAUSE) {
+        Hu3DMotionCalc(this->base.obj->mdlId[4]);
+        Hu3DModelObjPosGet(this->base.obj->mdlId[4], lbl_1_data_88, &objPos);
+        if (this->seNo == -1) {
+            Hu3D3Dto2D(&objPos, 1, &scrPos);
+            if (scrPos.x >= -5.0f) {
+                this->seNo = HuAudFXPlay(0x550);
+                fn_1_3644(this->seNo, objPos, 48.0f, 80.0f, 1);
+            }
+        }
+        else {
+            fn_1_3644(this->seNo, objPos, 48.0f, 80.0f, 1);
+        }
+    }
+    if (MgSeqModeGet() == 2) {
+        frame = MgSeqFrameNoGet();
+        switch (frame) {
+            case 241:
+                HuAudFXPlay(0x559);
+                break;
+            case 311:
+                HuAudFXPlay(0x55A);
+                break;
+        }
+    }
+}
+
+void fn_1_1AC4(M712_GAME *this)
+{
+    s32 out[4];
+    M712_ACTOR *actor;
+    s32 time;
+    s32 num = 0;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        actor = lbl_1_bss_0.actor[i];
+        if (actor->hp <= 0) {
+            out[num++] = i;
+        }
+    }
+    if (MgSeqFrameNoGet() == 0x3F48 && lbl_1_bss_0.timer != NULL) {
+        MgTimerModeOnSet(lbl_1_bss_0.timer, 1);
+        this->timeUpF = TRUE;
+    }
+    if (lbl_1_bss_0.timer && MgTimerDoneCheck(lbl_1_bss_0.timer)) {
+        this->activeF = FALSE;
+        MgSeqModeNext();
+    }
+    if (num > 0) {
+        this->winner = out[frand() % num];
+        MgTimerModeOffSet(lbl_1_bss_0.recTimer);
+        if (!_CheckFlag(0x10010) && GwPlayerConf[this->winner].type == 0) {
+            time = MgTimerValueGet(lbl_1_bss_0.recTimer);
+            if (time < this->record) {
+                this->record = time;
+                this->recordF = TRUE;
+                MgSeqRecordSet(time);
+                GWMgRecordSet(2, time);
+            }
+        }
+        this->activeF = FALSE;
+        for (i = 0; i < 4; i++) {
+            actor = lbl_1_bss_0.actor[i];
+            if (actor->hp <= 0) {
+                break;
+            }
+        }
+        MgSeqModeNext();
+    }
+}
+
+void fn_1_1CC8(M712_GAME *this)
+{
+    M712_ACTOR *actor;
+    s32 num = 0;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (this->doneF[i]) {
+            num++;
+            continue;
+        }
+        actor = lbl_1_bss_0.actor[i];
+        if (actor->hp <= 0) {
+            if (lbl_1_bss_0.playerTimer[i]->stopF == FALSE) {
+                lbl_1_bss_0.playerTimer[i]->stopF = TRUE;
+                lbl_1_bss_0.playerTimer[i]->mode = 1;
+            }
+            this->doneF[i] = TRUE;
+            num++;
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        if (MgTimerDoneCheck(lbl_1_bss_0.playerTimer[i])) {
+            num = 4;
+            break;
+        }
+    }
+    if (num >= 4) {
+        for (i = 0; i < 4; i++) {
+            if (this->doneF[i] == FALSE) {
+                if (lbl_1_bss_0.playerTimer[i]->stopF == FALSE) {
+                    lbl_1_bss_0.playerTimer[i]->stopF = TRUE;
+                    lbl_1_bss_0.playerTimer[i]->mode = 1;
+                }
+                this->doneF[i] = TRUE;
+            }
+        }
+        this->activeF = FALSE;
+        MgSeqModeNext();
+    }
+}
