@@ -283,28 +283,80 @@ void fn_1_4BD0(HuVecF pos, HuVecF target)
     fn_1_47F4();
 }
 
+/* One frame of the camera quake, inlined into fn_1_5008. */
+static inline void M712_CameraQuake(void)
+{
+    HuVecF pos;
+    HuVecF target;
+    HuVecF up;
+    HuVecF ofs;
+    HuVecF posDiff;
+    HuVecF targetDiff;
+
+    Hu3DCameraPosGet(1, &pos, &up, &target);
+    if (--lbl_1_bss_98 < 0) {
+        lbl_1_bss_94 = 0;
+        Hu3DCameraPosSetV(1, &lbl_1_bss_C8, &up, &lbl_1_bss_D4);
+        return;
+    }
+    lbl_1_bss_A4 += lbl_1_bss_A0;
+    if (lbl_1_bss_A4 > 1.0f) {
+        lbl_1_bss_A4 = 1.0f;
+    }
+    ofs.x = -lbl_1_bss_9C + (lbl_1_bss_9C - -lbl_1_bss_9C) * frandf();
+    ofs.y = -lbl_1_bss_9C + (lbl_1_bss_9C - -lbl_1_bss_9C) * frandf();
+    ofs.z = 0.0f;
+    PSVECScale(&ofs, &ofs, lbl_1_bss_A4);
+    PSVECAdd(&lbl_1_bss_C8, &ofs, &lbl_1_bss_A8);
+    PSVECAdd(&lbl_1_bss_D4, &ofs, &lbl_1_bss_B4);
+    PSVECSubtract(&lbl_1_bss_A8, &pos, &posDiff);
+    PSVECSubtract(&lbl_1_bss_B4, &target, &targetDiff);
+    PSVECScale(&posDiff, &posDiff, 0.5f);
+    PSVECScale(&targetDiff, &targetDiff, 0.5f);
+    PSVECAdd(&posDiff, &pos, &pos);
+    PSVECAdd(&targetDiff, &target, &target);
+    Hu3DCameraPosSetV(1, &pos, &up, &target);
+}
+
+/* One frame of the camera sway, inlined into fn_1_5008. */
+static inline void M712_CameraSway(void)
+{
+    HuVecF pos;
+    HuVecF target;
+    HuVecF up;
+    HuVecF tmp;
+    float s;
+
+    pos = lbl_1_bss_C8;
+    target = lbl_1_bss_D4;
+    lbl_1_bss_C0 += 0.5f;
+    fn_1_2BCC(&lbl_1_bss_C0);
+    s = HuSin(lbl_1_bss_C0);
+    pos.y += 100.0f * s;
+    pos.x += 50.0f * s;
+    tmp = fn_1_4B14(pos, target);
+    up.x = tmp.x;
+    up.y = tmp.y;
+    up.z = tmp.z;
+    Hu3DCameraPosSetV(1, &pos, &up, &target);
+    fn_1_47F4();
+    if (lbl_1_bss_C4 == 1 && (0.0f == lbl_1_bss_C0 || 180.0f == lbl_1_bss_C0)) {
+        lbl_1_bss_C4 = 0;
+        lbl_1_bss_94 = 0;
+    }
+}
+
 /* Camera object: follows motions, CRot/Center/CZoom, quake and sway. */
 void fn_1_5008(OMOBJ *obj)
 {
     HuVecF pos;
     HuVecF target;
+    HuVecF rollUp;
     HuVecF up;
     HuVecF dir;
-    HuVecF rollUp;
     float rotX;
     float rotY;
     float rotZ;
-    HuVecF qPos;
-    HuVecF qTarget;
-    HuVecF qUp;
-    HuVecF qOfs;
-    HuVecF qPosDiff;
-    HuVecF qTargetDiff;
-    HuVecF sPos;
-    HuVecF sTarget;
-    HuVecF sUp;
-    HuVecF sTmp;
-    float s;
 
     if (lbl_1_bss_92 != -1) {
         fn_1_47F4();
@@ -341,48 +393,10 @@ void fn_1_5008(OMOBJ *obj)
         /* The quake and sway steps (fn_1_4244 and fn_1_4554) inlined. */
         switch (lbl_1_bss_94) {
             case 1:
-                Hu3DCameraPosGet(1, &qPos, &qUp, &qTarget);
-                if (--lbl_1_bss_98 < 0) {
-                    lbl_1_bss_94 = 0;
-                    Hu3DCameraPosSetV(1, &lbl_1_bss_C8, &qUp, &lbl_1_bss_D4);
-                    break;
-                }
-                lbl_1_bss_A4 += lbl_1_bss_A0;
-                if (lbl_1_bss_A4 > 1.0f) {
-                    lbl_1_bss_A4 = 1.0f;
-                }
-                qOfs.x = -lbl_1_bss_9C + (lbl_1_bss_9C - -lbl_1_bss_9C) * frandf();
-                qOfs.y = -lbl_1_bss_9C + (lbl_1_bss_9C - -lbl_1_bss_9C) * frandf();
-                qOfs.z = 0.0f;
-                PSVECScale(&qOfs, &qOfs, lbl_1_bss_A4);
-                PSVECAdd(&lbl_1_bss_C8, &qOfs, &lbl_1_bss_A8);
-                PSVECAdd(&lbl_1_bss_D4, &qOfs, &lbl_1_bss_B4);
-                PSVECSubtract(&lbl_1_bss_A8, &qPos, &qPosDiff);
-                PSVECSubtract(&lbl_1_bss_B4, &qTarget, &qTargetDiff);
-                PSVECScale(&qPosDiff, &qPosDiff, 0.5f);
-                PSVECScale(&qTargetDiff, &qTargetDiff, 0.5f);
-                PSVECAdd(&qPosDiff, &qPos, &qPos);
-                PSVECAdd(&qTargetDiff, &qTarget, &qTarget);
-                Hu3DCameraPosSetV(1, &qPos, &qUp, &qTarget);
+                M712_CameraQuake();
                 break;
             case 2:
-                sPos = lbl_1_bss_C8;
-                sTarget = lbl_1_bss_D4;
-                lbl_1_bss_C0 += 0.5f;
-                fn_1_2BCC(&lbl_1_bss_C0);
-                s = HuSin(lbl_1_bss_C0);
-                sPos.y += 100.0f * s;
-                sPos.x += 50.0f * s;
-                sTmp = fn_1_4B14(sPos, sTarget);
-                sUp.x = sTmp.x;
-                sUp.y = sTmp.y;
-                sUp.z = sTmp.z;
-                Hu3DCameraPosSetV(1, &sPos, &sUp, &sTarget);
-                fn_1_47F4();
-                if (lbl_1_bss_C4 == 1 && (0.0f == lbl_1_bss_C0 || 180.0f == lbl_1_bss_C0)) {
-                    lbl_1_bss_C4 = 0;
-                    lbl_1_bss_94 = 0;
-                }
+                M712_CameraSway();
                 break;
         }
     }
