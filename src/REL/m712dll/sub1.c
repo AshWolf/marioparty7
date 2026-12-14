@@ -27,7 +27,8 @@ float fn_1_2058(float *speed, float pos)
     float old = *speed;
 
     *speed = *speed - lbl_1_bss_48[0];
-    return pos + 0.5f * (old + *speed);
+    old = 0.5f * (old + *speed);
+    return pos + old;
 }
 
 HuVecF fn_1_20AC(HuVecF start, HuVecF end, s32 time, s32 maxTime)
