@@ -274,9 +274,11 @@ void fn_1_4BD0(HuVecF pos, HuVecF target)
 {
     HuVecF up;
     HuVecF tmp;
+    HuVecF *p;
 
     tmp = fn_1_4B14(pos, target);
-    up = tmp;
+    p = &tmp;
+    up = *p;
     Hu3DCameraPosSetV(1, &pos, &up, &target);
     fn_1_47F4();
 }
