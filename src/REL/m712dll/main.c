@@ -392,16 +392,24 @@ void fn_1_7F4(M712_GAME *this)
     this->activeF = TRUE;
 }
 
+static inline s16 M712_PlayerCharNo(M712_PLAYER *player)
+{
+    return player->charNo;
+}
+
 void fn_1_1214(M712_GAME *this)
 {
-    s16 winner[4];
     HuVecF pos;
     HuVecF target;
-    M712_PLAYER *player;
-    const M712_CAMPATH *path;
-    s32 frame;
-    s32 recordF;
+    HuVecF tmp1;
+    HuVecF tmp2;
     s32 i;
+    s32 frame;
+    s32 j;
+    M712_PLAYER *player;
+    s32 recordF;
+    s32 frame6;
+    s32 time;
 
     switch (MgSeqModeGet()) {
         case 2:
@@ -437,12 +445,15 @@ void fn_1_1214(M712_GAME *this)
                 HuAudSStreamFadeOut(this->bgmNo, 1000);
                 this->bgmNo = -1;
             }
-            if (MgSeqFrameNoGet() == 0) {
+            frame6 = MgSeqFrameNoGet();
+            if (frame6 == 0) {
                 if (this->coopF == 0) {
+                    s16 winner[4];
+
                     for (i = 0; i < 4; i++) {
                         if (this->winner == i) {
                             player = lbl_1_bss_0.player[i];
-                            winner[i] = player->charNo;
+                            winner[i] = (s16)M712_PlayerCharNo(player);
                             if (!_CheckFlag(0x10010)) {
                                 GwPlayer[i].unk32 = 10;
                             }
@@ -459,8 +470,9 @@ void fn_1_1214(M712_GAME *this)
                     MgTimerModeOffSet(lbl_1_bss_0.recTimer);
                 }
                 else {
-                    for (i = 0; i < 4; i++) {
-                        M712_GW_TIME(i) = MgTimerValueGet(lbl_1_bss_0.playerTimer[i]);
+                    for (j = 0; j < 4; j++) {
+                        time = MgTimerValueGet(lbl_1_bss_0.playerTimer[j]);
+                        M712_GW_TIME(j) = time;
                     }
                 }
             }
@@ -479,9 +491,14 @@ void fn_1_1214(M712_GAME *this)
             }
             else if (frame >= 30 && frame <= 90) {
                 frame -= 30;
-                path = &lbl_1_rodata_18[this->winner];
-                pos = fn_1_20AC(path->posStart, path->posEnd, frame, 60);
-                target = fn_1_20AC(path->targetStart, path->targetEnd, frame, 60);
+                tmp1 = fn_1_20AC(lbl_1_rodata_18[this->winner].posStart, lbl_1_rodata_18[this->winner].posEnd, frame, 60);
+                pos.x = tmp1.x;
+                pos.y = tmp1.y;
+                pos.z = tmp1.z;
+                tmp2 = fn_1_20AC(lbl_1_rodata_18[this->winner].targetStart, lbl_1_rodata_18[this->winner].targetEnd, frame, 60);
+                target.x = tmp2.x;
+                target.y = tmp2.y;
+                target.z = tmp2.z;
                 fn_1_4BD0(pos, target);
                 if (frame >= 60) {
                     if (this->recordF == TRUE) {
@@ -500,6 +517,8 @@ void fn_1_1214(M712_GAME *this)
             if (this->coopF) {
                 MgSeqModeNext();
             }
+            break;
+        case 9:
             break;
     }
     fn_1_16D8(this);
