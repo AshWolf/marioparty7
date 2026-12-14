@@ -246,6 +246,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   parameter order is the other way round (args are evaluated right to left): m712 fn_1_2058 is
   `(float pos, float *speed)`; the ABI registers are the same, so only the call order moves.
 - An unused `addi rN,r1,X` held in a saved register is a pointer local (`p = &tmp; up = *p;`).
+- `lfs/stfs` per component out of a call's return slot is `tmp = f(); v.x = tmp.x; ...`; a jump
+  table one entry longer than your switch is an explicit empty `case N: break;` (m712 1214).
 - If an inline's local gets its register after a later inline call's, wrap the body in a second
   inline (`Done(p) { DoneBody(p); }`): nested inline locals are allocated after the outer ones
   (m712 6FF0).

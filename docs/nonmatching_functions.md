@@ -15,7 +15,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m710Dll | main | fn_1_2528 | 0xBD4 | 95.83 |  |
 | m710Dll | main | fn_1_EBC | 0x830 | 97.76 |  |
 | m710Dll | prop | fn_1_7544 | 0x9C4 | 99.85 |  |
-| m712dll | main | fn_1_1214 | 0x4C4 | 89.05 | Needs an in-game test; logicchk clean |
+| m712dll | main | fn_1_1214 | 0x4C4 | 99.96 | logicchk clean (second lerp result temp sits above the first call's argument copies in the target) |
 | m712dll | main | fn_1_16D8 | 0x3EC | 90.03 | Needs an in-game test; logicchk clean |
 | m712dll | main | fn_1_220 | 0x16C | 99.78 | logicchk clean (two registers swapped in the coopF copy chain) |
 | m712dll | main | fn_1_608 | 0x48 | 99.17 | logicchk clean |
