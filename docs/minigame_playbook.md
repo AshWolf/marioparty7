@@ -248,6 +248,11 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   parameter order is the other way round (args are evaluated right to left): m712 fn_1_2058 is
   `(float pos, float *speed)`; the ABI registers are the same, so only the call order moves.
 - An unused `addi rN,r1,X` held in a saved register is a pointer local (`p = &tmp; up = *p;`).
+- A big init function whose table copies (`lwz/stw` from rodata) sit right before each loop,
+  with `this->base.obj` reloaded every time and a new counter register per loop: put each table in
+  its own `{ }` block before its loop, drop the cached obj local, and give each loop its own
+  counter (`mdlNo = i + 6` style index locals too). m712 7F4 went from 66% to 98.6% this way.
+  `-lang=c` rejects non-constant aggregate initialisers: write `= {0}` then assign elements.
 - Twelve saved float registers in a small vector function (params loaded b-then-a per component,
   `fadds fA; fmr fB,fA; stfs fB`) is one `static inline float f(float a, float b, ...)` called per
   component: m712 sub1's four lerp/bezier helpers all matched this way.
