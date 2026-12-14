@@ -268,27 +268,42 @@ M712_GAME *fn_1_734(M712_GAME *this, s16 del)
     return this;
 }
 
+static inline void M712_PlayerComSet(M712_PLAYER *player)
+{
+    player->comF = TRUE;
+}
+
+static inline M712_PLAYER *M712_PlayerNew(s32 no, s32 grpNum)
+{
+    M712_PLAYER *player = fn_1_390C(sizeof(M712_PLAYER));
+
+    if (player) {
+        player = fn_1_6234(player, no, grpNum);
+    }
+    return player;
+}
+
 void fn_1_7F4(M712_GAME *this)
 {
-    s32 mdlFile[6] = { 0x005B0000, 0x005B0001, 0x005B0002, 0x005B0003, 0x005B0004, 0x005B0005 };
-    s32 subFile[6] = { 0x005B0007, 0x005B0008, 0x005B0009, 0x005B000A, 0x005B000C, 0x005B000E };
-    s32 motFile[2][2] = { { 9, 0x005B000B }, { 10, 0x005B000D } };
-    float actorX[4] = { -300.0f, -0.0f, 300.0f, 600.0f };
-    s16 actorMdl[6] = { 0, 0, 0, 0, 0, 0 };
     HuVecF shadowPos;
     HuVecF shadowUp;
     HuVecF shadowTarget;
-    HuVecF pos;
-    HU3D_LIGHTID light;
+    s32 i;
+    s32 timerNo;
+    s32 mdlNo;
+    s32 playerNo;
     MGTIMER *timer;
+    s32 actorNo;
     HUSPR_GROUPID scoreBox;
+    s32 j;
     M712_PLAYER *player;
     M712_ACTOR *actor;
-    OMOBJ *obj;
     s32 grpNum;
     s32 r;
-    s32 i;
-    s32 j;
+    s32 mtnNo;
+    float y;
+    float z;
+    HU3D_LIGHTID light;
 
     this->bgmNo = -1;
     this->winner = -1;
@@ -302,18 +317,18 @@ void fn_1_7F4(M712_GAME *this)
         MgTimerRecordDispOn(lbl_1_bss_0.recTimer);
     }
     else {
-        for (i = 0; i < 4; i++) {
+        for (timerNo = 0; timerNo < 4; timerNo++) {
             timer = MgTimerCreate(2);
-            MgTimerPosSet(timer, 22.0f + (17.0f + lbl_1_rodata_F0[i][0]), 8.0f + (36.0f + lbl_1_rodata_F0[i][1]));
+            MgTimerPosSet(timer, 22.0f + (17.0f + ((const float *)lbl_1_rodata_F0)[timerNo * 2]), 8.0f + (36.0f + ((const float *)lbl_1_rodata_F0)[timerNo * 2 + 1]));
             MgTimerParamSet(timer, 0, 5400, 0);
             MgScoreBoxDispSet(timer->winGrpId, FALSE);
             timer->winDispF = FALSE;
-            lbl_1_bss_0.playerTimer[i] = timer;
-            scoreBox = MgScoreBoxCreateChar(0x80, 0x30, GwPlayerConf[i].charNo);
-            MgScoreBoxPosSet(scoreBox, (s16)lbl_1_rodata_F0[i][0] + 17, (s16)lbl_1_rodata_F0[i][1] + 36);
-            MgScoreBoxCharColorSet(scoreBox, i);
+            lbl_1_bss_0.playerTimer[timerNo] = timer;
+            scoreBox = MgScoreBoxCreateChar(0x80, 0x30, GwPlayerConf[timerNo].charNo);
+            MgScoreBoxPosSet(scoreBox, (s16)((const float *)lbl_1_rodata_F0)[timerNo * 2] + 17, (s16)((const float *)lbl_1_rodata_F0)[timerNo * 2 + 1] + 36);
+            MgScoreBoxCharColorSet(scoreBox, timerNo);
             MgScoreBoxDispSet(scoreBox, FALSE);
-            lbl_1_bss_0.scoreBox[i] = scoreBox;
+            lbl_1_bss_0.scoreBox[timerNo] = scoreBox;
         }
     }
     fn_1_39F8();
@@ -333,61 +348,85 @@ void fn_1_7F4(M712_GAME *this)
     Hu3DShadowTPLvlSet(0.3f);
     Hu3DShadowPosSet(&shadowPos, &shadowUp, &shadowTarget);
     Hu3DShadowColSet(16, 16, 16);
-    obj = this->base.obj;
-    for (i = 0; i < 6; i++) {
-        obj->mdlId[i] = Hu3DModelCreate(HuDataSelHeapReadNum(mdlFile[i], HU_MEMNUM_OVL, HEAP_MODEL));
-        Hu3DModelAttrReset(obj->mdlId[i], HU3D_ATTR_DISPOFF);
-        Hu3DModelAttrSet(obj->mdlId[i], HU3D_MOTATTR_LOOP);
-        Hu3DModelLayerSet(obj->mdlId[i], 0);
+    {
+        s32 mdlFile[6] = { 0x005B0000, 0x005B0001, 0x005B0002, 0x005B0003, 0x005B0004, 0x005B0005 };
+
+        for (i = 0; i < 6; i++) {
+            mdlNo = i;
+            this->base.obj->mdlId[mdlNo] = Hu3DModelCreate(HuDataSelHeapReadNum(mdlFile[i], HU_MEMNUM_OVL, HEAP_MODEL));
+            Hu3DModelAttrReset(this->base.obj->mdlId[mdlNo], HU3D_ATTR_DISPOFF);
+            Hu3DModelAttrSet(this->base.obj->mdlId[mdlNo], HU3D_MOTATTR_LOOP);
+            Hu3DModelLayerSet(this->base.obj->mdlId[mdlNo], 0);
+        }
     }
-    Hu3DModelShadowMapSet(obj->mdlId[0]);
+    Hu3DModelShadowMapSet(this->base.obj->mdlId[0]);
     this->scrollSpeed[0] = -1.1805556f;
-    Hu3DModelPosSet(obj->mdlId[2], 0.0f, 0.0f, 0.0f);
+    Hu3DModelPosSet(this->base.obj->mdlId[2], 0.0f, 0.0f, 0.0f);
     this->scrollSpeed[1] = -0.6944444f;
-    Hu3DModelPosSet(obj->mdlId[3], 0.0f, 0.0f, 0.0f);
-    Hu3DModelAttrReset(obj->mdlId[4], HU3D_MOTATTR_LOOP);
-    Hu3DModelAttrSet(obj->mdlId[4], HU3D_MOTATTR_PAUSE);
+    Hu3DModelPosSet(this->base.obj->mdlId[3], 0.0f, 0.0f, 0.0f);
+    Hu3DModelAttrReset(this->base.obj->mdlId[4], HU3D_MOTATTR_LOOP);
+    Hu3DModelAttrSet(this->base.obj->mdlId[4], HU3D_MOTATTR_PAUSE);
     r = frand() % 3;
-    Hu3DModelPosSet(obj->mdlId[4], 0.0f, lbl_1_rodata_D8[r][0], lbl_1_rodata_D8[r][1]);
-    Hu3DModelAttrReset(obj->mdlId[5], HU3D_MOTATTR_LOOP);
-    Hu3DModelPosSet(obj->mdlId[5], 0.0f, 0.0f, 350.0f);
-    for (i = 0; i < 6; i++) {
-        obj->mdlId[i + 6] = Hu3DModelCreate(HuDataSelHeapReadNum(subFile[i], HU_MEMNUM_OVL, HEAP_MODEL));
-        Hu3DModelAttrSet(obj->mdlId[i + 6], HU3D_ATTR_DISPOFF);
+    y = ((const float *)lbl_1_rodata_D8)[r * 2];
+    z = ((const float *)lbl_1_rodata_D8)[r * 2 + 1];
+    Hu3DModelPosSet(this->base.obj->mdlId[4], 0.0f, y, z);
+    Hu3DModelAttrReset(this->base.obj->mdlId[5], HU3D_MOTATTR_LOOP);
+    Hu3DModelPosSet(this->base.obj->mdlId[5], 0.0f, 0.0f, 350.0f);
+    {
+        s32 subFile[6] = { 0x005B0007, 0x005B0008, 0x005B0009, 0x005B000A, 0x005B000C, 0x005B000E };
+
+        for (i = 0; i < 6; i++) {
+            mdlNo = i + 6;
+            this->base.obj->mdlId[mdlNo] = Hu3DModelCreate(HuDataSelHeapReadNum(subFile[i], HU_MEMNUM_OVL, HEAP_MODEL));
+            Hu3DModelAttrSet(this->base.obj->mdlId[mdlNo], HU3D_ATTR_DISPOFF);
+        }
     }
-    for (i = 0; i < 2; i++) {
-        obj->mtnId[i] = Hu3DJointMotion(obj->mdlId[motFile[i][0]], HuDataSelHeapReadNum(motFile[i][1], HU_MEMNUM_OVL, HEAP_MODEL));
-        Hu3DMotionSet(obj->mdlId[motFile[i][0]], obj->mtnId[i]);
+    {
+        s32 motFile[4] = { 9, 0x005B000B, 10, 0x005B000D };
+
+        for (i = 0; i < 2; i++) {
+            mdlNo = motFile[i * 2];
+            mtnNo = i;
+            this->base.obj->mtnId[mtnNo] = Hu3DJointMotion(this->base.obj->mdlId[mdlNo], HuDataSelHeapReadNum(motFile[i * 2 + 1], HU_MEMNUM_OVL, HEAP_MODEL));
+            Hu3DMotionSet(this->base.obj->mdlId[mdlNo], this->base.obj->mtnId[mtnNo]);
+        }
     }
-    for (i = 0; i < 4; i++) {
+    for (playerNo = 0; playerNo < 4; playerNo++) {
         grpNum = 0;
-        for (j = 0; j <= i; j++) {
+        for (j = 0; j <= playerNo; j++) {
             if (GwPlayerConf[j].grpNo != 0) {
                 grpNum++;
             }
         }
-        player = fn_1_390C(sizeof(M712_PLAYER));
-        if (player) {
-            player = fn_1_6234(player, i, grpNum);
-        }
-        lbl_1_bss_0.player[i] = player;
-        if (GwPlayerConf[i].type != 0) {
-            lbl_1_bss_0.player[i]->comF = TRUE;
-            fn_1_6564(lbl_1_bss_0.player[i], GwPlayerConf[i].comDif);
+        player = M712_PlayerNew(playerNo, grpNum);
+        lbl_1_bss_0.player[playerNo] = player;
+        if (GwPlayerConf[playerNo].type != 0) {
+            M712_PlayerComSet(lbl_1_bss_0.player[playerNo]);
+            fn_1_6564(lbl_1_bss_0.player[playerNo], GwPlayerConf[playerNo].comDif);
         }
     }
-    for (i = 0; i < 6; i++) {
-        actorMdl[i] = obj->mdlId[i + 6];
-    }
-    for (i = 0; i < 4; i++) {
-        pos.x = actorX[i];
-        pos.y = 0.0f;
-        pos.z = 0.0f;
-        actor = fn_1_390C(sizeof(M712_ACTOR));
-        if (actor) {
-            actor = fn_1_7DF8(actor, i, actorMdl, &pos);
+    {
+        float actorX[4] = { -300.0f, -0.0f, 300.0f, 600.0f };
+        s16 actorMdl[6] = { 0, 0, 0, 0, 0, 0 };
+        HuVecF pos;
+
+        actorMdl[0] = this->base.obj->mdlId[6];
+        actorMdl[1] = this->base.obj->mdlId[7];
+        actorMdl[2] = this->base.obj->mdlId[8];
+        actorMdl[3] = this->base.obj->mdlId[9];
+        actorMdl[4] = this->base.obj->mdlId[10];
+        actorMdl[5] = this->base.obj->mdlId[11];
+
+        for (actorNo = 0; actorNo < 4; actorNo++) {
+            pos.x = actorX[actorNo];
+            pos.y = 0.0f;
+            pos.z = 0.0f;
+            actor = fn_1_390C(sizeof(M712_ACTOR));
+            if (actor) {
+                actor = fn_1_7DF8(actor, actorNo, actorMdl, &pos);
+            }
+            lbl_1_bss_0.actor[actorNo] = actor;
         }
-        lbl_1_bss_0.actor[i] = actor;
     }
     this->activeF = TRUE;
 }
