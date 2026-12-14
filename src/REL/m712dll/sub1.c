@@ -22,7 +22,7 @@ float fn_1_1FF4(float start, float mid, float end, float t)
     return end * (t * t) + (start * ((1.0f - t) * (1.0f - t)) + mid * ((2.0f * (1.0f - t)) * t));
 }
 
-float fn_1_2058(float *speed, float pos)
+float fn_1_2058(float pos, float *speed)
 {
     float old = *speed;
 

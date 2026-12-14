@@ -205,7 +205,7 @@ void fn_1_8894(M712_ACTOR *this, s32 no)
     s32 below;
     float dist;
 
-    this->block[no].pos.y = fn_1_2058(&this->block[no].vel.y, this->block[no].pos.y);
+    this->block[no].pos.y = fn_1_2058(this->block[no].pos.y, &this->block[no].vel.y);
     this->block[no].time += 1.0f / 60.0f;
     if (this->block[no].time >= 0.050000004f && no > 0) {
         this->block[no - 1].state = 1;
@@ -235,7 +235,7 @@ void fn_1_8B14(M712_ACTOR *this, s32 no)
 {
     M712_PTMF func;
 
-    this->block[no].pos.y = fn_1_2058(&this->block[no].vel.y, this->block[no].pos.y);
+    this->block[no].pos.y = fn_1_2058(this->block[no].pos.y, &this->block[no].vel.y);
     this->block[no].pos.x += this->block[no].vel.x;
     this->block[no].pos.z -= this->block[no].vel.z;
     this->block[no].rot.y += 30.000002f;

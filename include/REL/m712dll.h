@@ -205,7 +205,7 @@ float fn_1_1E90(float start, float end, s32 time, s32 maxTime);
 float fn_1_1EF4(float start, float end, s32 time, s32 maxTime);
 float fn_1_1F70(float start, float end, s32 time, s32 maxTime);
 float fn_1_1FF4(float start, float mid, float end, float t);
-float fn_1_2058(float *speed, float pos);
+float fn_1_2058(float pos, float *speed);
 HuVecF fn_1_20AC(HuVecF start, HuVecF end, s32 time, s32 maxTime);
 HuVecF fn_1_22C8(HuVecF start, HuVecF end, s32 time, s32 maxTime);
 HuVecF fn_1_252C(HuVecF start, HuVecF end, s32 time, s32 maxTime);
