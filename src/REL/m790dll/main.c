@@ -3489,6 +3489,47 @@ void fn_1_DB88(M790_THROW *thr)
     thr->time += 1.0f;
 }
 
+static inline M790_EFF *M790_ThrowLiteCreate(s32 i)
+{
+    M790_EFF *eff = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M790_EFF), HU_MEMNUM_OVL);
+
+    memset(eff, 0, sizeof(M790_EFF));
+    eff->camBit = 1 << i;
+    eff->mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(0xA80021, HU_MEMNUM_OVL, HEAP_MODEL));
+    Hu3DModelScaleSet(eff->mdlId, 1.0f, 1.0f, 1.0f);
+    Hu3DModelLayerSet(eff->mdlId, 3);
+    Hu3DModelTPLvlSet(eff->mdlId, 1.0f);
+    Hu3DModelCameraSet(eff->mdlId, (u16)eff->camBit);
+    Hu3DModelAttrSet(eff->mdlId, 1);
+    Hu3DModelAttrSet(eff->mdlId, 0x40000001);
+    eff->pos.x = eff->pos.y = eff->pos.z = 0.0f;
+    eff->rot.x = eff->rot.y = eff->pos.z = 0.0f;
+    Hu3DModelPosSet(eff->mdlId, eff->pos.x, eff->pos.y, eff->pos.z);
+    Hu3DModelRotSet(eff->mdlId, eff->rot.x, eff->rot.y, eff->rot.z);
+    return eff;
+}
+
+static inline M790_EFF *M790_ThrowEff2Create(s32 i)
+{
+    M790_EFF *eff = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M790_EFF), HU_MEMNUM_OVL);
+
+    memset(eff, 0, sizeof(M790_EFF));
+    eff->camBit = 1 << i;
+    eff->mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(0xA80020, HU_MEMNUM_OVL, HEAP_MODEL));
+    Hu3DModelScaleSet(eff->mdlId, 1.0f, 1.0f, 1.0f);
+    Hu3DModelLayerSet(eff->mdlId, 3);
+    Hu3DModelTPLvlSet(eff->mdlId, 1.0f);
+    Hu3DModelCameraSet(eff->mdlId, (u16)eff->camBit);
+    Hu3DModelAttrSet(eff->mdlId, 1);
+    Hu3DModelAttrSet(eff->mdlId, 0x40000001);
+    eff->pos.x = -170.0f;
+    eff->pos.y = eff->pos.z = 0.0f;
+    eff->rot.x = eff->rot.y = eff->pos.z = 0.0f;
+    Hu3DModelPosSet(eff->mdlId, eff->pos.x, eff->pos.y, eff->pos.z);
+    Hu3DModelRotSet(eff->mdlId, eff->rot.x, eff->rot.y, eff->rot.z);
+    return eff;
+}
+
 void fn_1_DCD0(void)
 {
     s32 i = 0;
@@ -3510,44 +3551,9 @@ void fn_1_DCD0(void)
             thr->hookMdl = Hu3DModelLink(hookMdl);
             thr->mdlId = Hu3DModelLink(mdlId);
         }
-        {
-            M790_EFF *eff = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M790_EFF), HU_MEMNUM_OVL);
-
-            memset(eff, 0, sizeof(M790_EFF));
-            eff->camBit = 1 << i;
-            eff->mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(0xA80021, HU_MEMNUM_OVL, HEAP_MODEL));
-            Hu3DModelScaleSet(eff->mdlId, 1.0f, 1.0f, 1.0f);
-            Hu3DModelLayerSet(eff->mdlId, 3);
-            Hu3DModelTPLvlSet(eff->mdlId, 1.0f);
-            Hu3DModelCameraSet(eff->mdlId, (u16)eff->camBit);
-            Hu3DModelAttrSet(eff->mdlId, 1);
-            Hu3DModelAttrSet(eff->mdlId, 0x40000001);
-            eff->pos.x = eff->pos.y = eff->pos.z = 0.0f;
-            eff->rot.x = eff->rot.y = eff->pos.z = 0.0f;
-            Hu3DModelPosSet(eff->mdlId, eff->pos.x, eff->pos.y, eff->pos.z);
-            Hu3DModelRotSet(eff->mdlId, eff->rot.x, eff->rot.y, eff->rot.z);
-            lbl_1_bss_28->throwB[i]->lite = eff;
-        }
+        lbl_1_bss_28->throwB[i]->lite = M790_ThrowLiteCreate(i);
         Hu3DModelHookSet(thr->hookMdl, "hook_lite", lbl_1_bss_28->throwB[i]->lite->mdlId);
-        {
-            M790_EFF *eff = HuMemDirectMallocNum(HEAP_HEAP, sizeof(M790_EFF), HU_MEMNUM_OVL);
-
-            memset(eff, 0, sizeof(M790_EFF));
-            eff->camBit = 1 << i;
-            eff->mdlId = Hu3DModelCreate(HuDataSelHeapReadNum(0xA80020, HU_MEMNUM_OVL, HEAP_MODEL));
-            Hu3DModelScaleSet(eff->mdlId, 1.0f, 1.0f, 1.0f);
-            Hu3DModelLayerSet(eff->mdlId, 3);
-            Hu3DModelTPLvlSet(eff->mdlId, 1.0f);
-            Hu3DModelCameraSet(eff->mdlId, (u16)eff->camBit);
-            Hu3DModelAttrSet(eff->mdlId, 1);
-            Hu3DModelAttrSet(eff->mdlId, 0x40000001);
-            eff->pos.x = -170.0f;
-            eff->pos.y = eff->pos.z = 0.0f;
-            eff->rot.x = eff->rot.y = eff->pos.z = 0.0f;
-            Hu3DModelPosSet(eff->mdlId, eff->pos.x, eff->pos.y, eff->pos.z);
-            Hu3DModelRotSet(eff->mdlId, eff->rot.x, eff->rot.y, eff->rot.z);
-            lbl_1_bss_28->throwB[i]->eff60 = eff;
-        }
+        lbl_1_bss_28->throwB[i]->eff60 = M790_ThrowEff2Create(i);
         thr->camBit = 1 << i;
         thr->func = NULL;
         thr->pos.x = 0.0f;
