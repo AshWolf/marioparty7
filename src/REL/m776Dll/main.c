@@ -1819,11 +1819,16 @@ static inline void fn_1_9CF4_inline(void)
     work0->unk30 = lbl_1_bss_8;
 }
 
-/* ObjectSetup reads the player count through an inline, so mode sits in a stack slot. */
-static inline void M776_PlayerNumSet(void)
+/* ObjectSetup reads the player count through two nested inlines: the mode copy sits in a
+   stack slot, and the extra nesting level puts it below fn_1_9CF4_inline's work9994. */
+static inline void M776_PlayerNumSet(s32 mode)
 {
-    s32 mode = GwSystem.masuCapsule[2];
     lbl_1_data_A0 = (mode == 1) ? 2 : 1;
+}
+
+static inline void M776_SetupStart(void)
+{
+    M776_PlayerNumSet(GwSystem.masuCapsule[2]);
 }
 
 void ObjectSetup(void)
@@ -1835,7 +1840,7 @@ void ObjectSetup(void)
     cameraBit = 1;
     OSReport("****** M776 ObjectSetup *********\n");
     HuAudSndGrpSet(0x69);
-    M776_PlayerNumSet();
+    M776_SetupStart();
     cameraBit = (lbl_1_data_A0 == 1) ? 1 : 3;
     lbl_1_bss_40C0 = omInitObjMan(600, 0x2000);
     omGameSysInit(lbl_1_bss_40C0);
