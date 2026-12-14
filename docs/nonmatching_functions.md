@@ -46,8 +46,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m738Dll | c | fn_1_8BAC | 0xECC | 99.66 |  |
 | m738Dll | f | fn_1_D5F0 | 0x320 | 99.83 |  |
 | m740dll | game | fn_1_88C8 | 0xF9C | 97.54 | Same instructions as the target; only scratch registers (r0, r3, r4) differ, so behaviour should be identical |
-| m742Dll | c | fn_1_8BBC | 0x58C | 99.83 | frsp vs fmr on two fabs results; logic same |
-| m742Dll | c | fn_1_958C | 0x128 | 99.19 | frsp vs fmr on fabs; logic same |
 | m742Dll | c | fn_1_96B4 | 0xBB8 | 97.97 | CPU control; registers and stack only, logicchk 35/35 calls, same jumptable |
 | m744Dll | main | fn_1_43CC | 0xD18 | 100.00 | COM AI. Only two inline stack slots swapped (sqrt and atan2 volatile temps at 0xC/0x10); scoping, helper order and explicit locals did not help. Moving either inline's volatile y to the top or into the if block did not change the slots |
 | m746dll | game | fn_1_1FB4 | 0x1A74 | 98.69 |  |
@@ -84,7 +82,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m773Dll | player | fn_1_6EFC | 0x3F0 | 99.66 |  |
 | m773Dll | stageobj | fn_1_A67C | 0x164 | 99.66 |  |
 | m773Dll | stageobj | fn_1_AFA0 | 0xB0 | 98.98 |  |
-| m774Dll | d | fn_1_A728 | 0x38C | 99.04 | logicchk clean; stack slots and one inline temp differ |
 | m774Dll | d | fn_1_ABD8 | 0x688 | 97.77 | logicchk clean; register allocation only (trap door setup) |
 | m774Dll | d | fn_1_B260 | 0x770 | 98.52 | logicchk clean; register allocation and an Absd-style inline |
 | m776Dll | main | fn_1_2240 | 0x194C | 87.44 | Needs an in-game test. Main game loop; calls and constants match, register and block order differ |
@@ -100,7 +97,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m786dll | main | fn_1_36A8 | 0x4B0 | 99.12 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_4A80 | 0x428 | 98.06 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_57E4 | 0x470 | 99.88 | logicchk clean (registers or order only) |
-| m786dll | main | fn_1_594 | 0x378 | 97.67 | logicchk clean. Target copies fabs(rotY) with fmr into a third float register before the compare (same as m742 c 958C/8BBC). `static inline float f(float x) { return fabs(x); }` gets to DIFF 2 but gives frsp; double and __fabs variants were worse |
 | m786dll | main | fn_1_5D2C | 0x1F4 | 99.92 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_6690 | 0x11F4 | 90.87 | Needs an in-game test. Same calls; one switch case placed in a different order |
 | m786dll | main | fn_1_886C | 0x35C | 95.17 | logicchk clean (registers or order only) |

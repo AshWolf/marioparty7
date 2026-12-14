@@ -478,7 +478,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - `x *= c` loads x before c; `x = x * c` loads c first. It can also swap GPRs elsewhere: the
   allocator seems to rank by use count, not declaration order (m719 fn_1_55F0).
 - `fabs fA, fX; fmr fB, fA` feeding a compare: pass the expression straight in,
-  `if (fabs(a - b) > lim)`, with no dx/dist locals (m719 1828, 68F8).
+  `if (fabs(a - b) > lim)`, with no dx/dist locals (m719 1828, 68F8). Same for a field or a
+  call: `fabs(player->rot.y)` (m786 594), `fabs(fn_1_6584(a, b))` (m742 8BBC/958C). A float
+  local or a float-returning inline in between gives frsp instead of fmr.
 - A float compare with a plain `bge skip` (no cror) is `if (e < lim) { ...; break; }`, not
   `if (e >= lim) continue;` (m719 fn_1_1828).
 - `MAKE_MESSID` is not defined in MP7 headers (it compiles as an implicit call): write the
