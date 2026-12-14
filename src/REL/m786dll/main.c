@@ -952,6 +952,9 @@ void fn_1_317C(M786_WORK *work)
     for (i = 0; i < 4; i++) {
         obj = &work->obj2[i];
         switch (obj->type) {
+            case 0:
+            case 1:
+                break;
             case 2:
                 obj->time++;
                 if (obj->time > 4) {
