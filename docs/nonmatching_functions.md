@@ -17,15 +17,11 @@ runs). Note anything about behaviour that should be tested in game.
 | m710Dll | prop | fn_1_7544 | 0x9C4 | 99.85 |  |
 | m712dll | main | fn_1_1214 | 0x4C4 | 99.96 | logicchk clean (second lerp result temp sits above the first call's argument copies in the target) |
 | m712dll | main | fn_1_220 | 0x16C | 99.78 | logicchk clean (two registers swapped in the coopF copy chain) |
-| m712dll | main | fn_1_608 | 0x48 | 99.17 | logicchk clean |
+| m712dll | main | fn_1_608 | 0x48 | 99.17 | logicchk clean (C++ virtual call loads the vtable through r3 in the target) |
 | m712dll | main | fn_1_7F4 | 0xA20 | 66.15 | Needs an in-game test; logicchk clean |
-| m712dll | sub1 | fn_1_20AC | 0x21C | 54.61 | Needs an in-game test; logicchk clean (vector maths written per component; float order not checked by logicchk) |
-| m712dll | sub1 | fn_1_22C8 | 0x264 | 63.81 | Needs an in-game test; logicchk clean (vector maths written per component; float order not checked by logicchk) |
-| m712dll | sub1 | fn_1_252C | 0x27C | 65.18 | Needs an in-game test; logicchk clean (vector maths written per component; float order not checked by logicchk) |
-| m712dll | sub1 | fn_1_27A8 | 0x274 | 50.62 | Needs an in-game test; logicchk clean (vector maths written per component; float order not checked by logicchk) |
 | m712dll | sub2 | fn_1_4BD0 | 0x438 | 98.87 | logicchk clean (target keeps an unused register pointer to the inlined pos copy) |
 | m712dll | sub2 | fn_1_5008 | 0x122C | 99.80 | logicchk clean (quake and sway bodies written out inline) |
-| m712dll | sub3 | fn_1_6B84 | 0x48 | 49.11 | logicchk clean apart from the PTMF call written in C instead of fn_1_954C |
+| m712dll | sub3 | fn_1_6B84 | 0x48 | 49.11 | Needs an in-game test; logicchk clean apart from the PTMF call written in C instead of fn_1_954C |
 | m712dll | sub3 | fn_1_751C | 0x650 | 99.49 | logicchk clean (winner value goes through a stack slot in the target) |
 | m712dll | sub4 | fn_1_8C6C | 0x78 | 71.83 | Needs an in-game test; PTMF call written in C instead of fn_1_954C |
 | m712dll | sub4 | fn_1_8CE4 | 0x2C0 | 93.27 | Needs an in-game test; logicchk clean apart from PTMF calls written in C instead of fn_1_954C |
