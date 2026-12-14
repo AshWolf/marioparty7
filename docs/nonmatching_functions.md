@@ -31,6 +31,21 @@ runs). Note anything about behaviour that should be tested in game.
 | m712dll | sub1 | fn_1_3120 | 0x250 | 96.03 | logicchk clean |
 | m712dll | sub1 | fn_1_3370 | 0x2D4 | 95.27 | logicchk clean |
 | m712dll | sub1 | fn_1_3644 | 0x2C8 | 96.35 | logicchk clean |
+| m712dll | sub2 | fn_1_4BD0 | 0x438 | 97.50 | logicchk clean (argument register order) |
+| m712dll | sub2 | fn_1_5008 | 0x122C | 99.80 | logicchk clean (quake and sway bodies written out inline) |
+| m712dll | sub3 | fn_1_6234 | 0xBC | 95.64 | logicchk clean (extsh on stores) |
+| m712dll | sub3 | fn_1_6370 | 0x1F4 | 99.91 | logicchk clean (stack order) |
+| m712dll | sub3 | fn_1_67C4 | 0x200 | 97.50 | logicchk clean (motion macro compare form) |
+| m712dll | sub3 | fn_1_69C4 | 0x1C0 | 94.29 | Needs an in-game test; logicchk clean (motion macro compare form) |
+| m712dll | sub3 | fn_1_6B84 | 0x48 | 39.94 | logicchk clean apart from the PTMF call written in C instead of fn_1_954C |
+| m712dll | sub3 | fn_1_6BCC | 0x424 | 93.41 | Needs an in-game test; logicchk clean |
+| m712dll | sub3 | fn_1_6FF0 | 0x528 | 95.15 | logicchk clean |
+| m712dll | sub3 | fn_1_751C | 0x650 | 90.44 | Needs an in-game test; logicchk clean |
+| m712dll | sub4 | fn_1_8314 | 0x440 | 90.30 | Needs an in-game test; logicchk clean |
+| m712dll | sub4 | fn_1_8894 | 0x280 | 99.11 | logicchk clean (argument evaluation order) |
+| m712dll | sub4 | fn_1_8B14 | 0x154 | 98.33 | logicchk clean (argument evaluation order) |
+| m712dll | sub4 | fn_1_8C6C | 0x78 | 71.83 | Needs an in-game test; PTMF call written in C instead of fn_1_954C |
+| m712dll | sub4 | fn_1_8CE4 | 0x2C0 | 93.27 | Needs an in-game test; logicchk clean apart from PTMF calls written in C instead of fn_1_954C |
 | m715dll | main | fn_1_164 | 0x410 | 95.22 |  |
 | m715dll | main | fn_1_6D8 | 0x3D8 | 94.93 | logicchk.py clean (same 23 calls). Needs an in-game test. |
 | m719Dll | main | fn_1_68F8 | 0x31C | 99.92 |  |

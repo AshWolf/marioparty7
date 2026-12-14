@@ -230,6 +230,14 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - A file's static initializer goes in .ctors with
   `__declspec(section ".ctors") static void (*const name)(void) = fn;` (compiles fine).
 - m712 sub5 is the MSL __ptmf helpers: kept as asm functions, Matching.
+- Type a member function's `this` as the class pointer, never `void *` plus a cast local:
+  the local spills `this` to the stack (`stw r3,8(r1); lwz r31,8(r1)`) and shifts every slot.
+- Copying a `{0, -1, fn}` table entry into a member goes through a stack temp:
+  `M712_PTMF state; state = lbl_1_data_X; this->state = state;`. A call through one is
+  `if (fn_1_9478(&p)) ((void (*)(T *))p.func)((u8 *)this + p.thisOfs);`; the target calls
+  __ptmf_scall (fn_1_954C) instead, so those functions stay NonMatching (logic the same).
+- MWCC inlines a member function called later in the same file and emits it only if it is
+  also called out of line; when the target has both, keep a real function plus a macro copy.
 - Also C++ (strings "vector length error", "new.cpp"), sharing about 550 library
   functions: m701, m702, m782, m784.
 
@@ -1070,8 +1078,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  C++ started: m712dll main, sub1 and sub5 in C; sub2, sub3 and sub4 are next (16, 18 and
-  15 functions; dump with tools/asmline.py). Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll (first C++ REL) is all-C: 122/122 functions, 91 match; leftovers in
+  nonmatching_functions.md. Next C++ RELs: the list in the C++ section. Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
