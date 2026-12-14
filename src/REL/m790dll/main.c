@@ -187,7 +187,7 @@ void fn_1_264(s16 mode, s16 frameNo)
         MgSeqModeChangeOff();
     }
     if (!WipeCheckEnd()) {
-        if (lbl_1_bss_28->time == 0.0f) {
+        if (!lbl_1_bss_28->time) {
             HuAudFXPlay(0x7E6);
         }
         if (60.0f == lbl_1_bss_28->time) {
@@ -1433,11 +1433,11 @@ void fn_1_4F90(M790_PL *pl)
     else {
         pl->fallTime += 1.0f;
     }
-    pl->vy -= 100.0f * (pl->fallTime * 0.5f);
+    pl->vy -= 100.0f * (pl->fallTime / 2.0f);
     pl->pos.y += pl->vy / 100.0f;
     if (pl->oldPos.y > 80.0f + pl->pos.y && pl->unk20) {
         pl->unk20 = 0;
-        pl->unk58 = pl->unk54 = 0.0f;
+        pl->unk54 = pl->unk58 = 0.0f;
         pl->func = fn_1_4A30;
         if (pl->side == 0) {
             CharMotionShiftSet(pl->charNo, pl->mot[0], 0.0f, 4.0f, 0x40000001);
@@ -1450,7 +1450,7 @@ void fn_1_4F90(M790_PL *pl)
     }
     else if (pl->oldPos.y > 40.0f + pl->pos.y && MgSeqModeGet() == 6 && pl->func != fn_1_4F8C) {
         pl->unk20 = 0;
-        pl->unk58 = pl->unk54 = 0.0f;
+        pl->unk54 = pl->unk58 = 0.0f;
         pl->func = fn_1_4A30;
         if (pl->side == 0) {
             CharMotionShiftSet(pl->charNo, pl->mot[0], 0.0f, 4.0f, 0x40000001);
