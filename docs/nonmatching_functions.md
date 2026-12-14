@@ -95,7 +95,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m786dll | main | fn_1_317C | 0x2B4 | 98.72 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_3430 | 0x278 | 99.89 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_36A8 | 0x4B0 | 99.12 | logicchk clean (registers or order only) |
-| m786dll | main | fn_1_4A80 | 0x428 | 98.06 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_57E4 | 0x470 | 99.88 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_5D2C | 0x1F4 | 99.92 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_6690 | 0x11F4 | 90.87 | Needs an in-game test. Same calls; one switch case placed in a different order |
