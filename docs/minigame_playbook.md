@@ -468,7 +468,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - `x * t / 2` gives `fmul 0.5` (`* 0.5f` written out reassociates differently). For
   `fmuls x, 0.5` with x first, write `x / 2.0f`; `x * 0.5f` loads the constant first.
   Same for 0.125: `dir.x / 8.0f` loads dir.x first (m736 fn_1_40E0), and `x / 2` with an
-  int literal (m740). `(a - b) / 2.0f` loads a, b, then 0.5 (m719).
+  int literal (m740), and `x / 4.0f` for 0.25 (m768). `(a - b) / 2.0f` loads a, b, then 0.5 (m719).
 - `x *= c` loads x before c; `x = x * c` loads c first. It can also swap GPRs elsewhere: the
   allocator seems to rank by use count, not declaration order (m719 fn_1_55F0).
 - `fabs fA, fX; fmr fB, fA` feeding a compare: pass the expression straight in,
