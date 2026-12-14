@@ -2662,10 +2662,10 @@ s32 fn_1_9840(HuVecF a, HuVecF b, HuVecF pos, float r)
 {
     float minX;
     float maxX;
-    float minY;
-    float maxY;
     float minZ;
     float maxZ;
+    float minY;
+    float maxY;
     s32 result = 0;
 
     minX = (a.x < b.x) ? a.x : b.x;
