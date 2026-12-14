@@ -31,13 +31,18 @@ float fn_1_2058(float pos, float *speed)
     return pos + old;
 }
 
+static inline float M712_Lerp(float start, float end, s32 time, s32 maxTime)
+{
+    return start + (time * (end - start)) / maxTime;
+}
+
 HuVecF fn_1_20AC(HuVecF start, HuVecF end, s32 time, s32 maxTime)
 {
     HuVecF out;
 
-    out.x = start.x + (time * (end.x - start.x)) / maxTime;
-    out.y = start.y + (time * (end.y - start.y)) / maxTime;
-    out.z = start.z + (time * (end.z - start.z)) / maxTime;
+    out.x = M712_Lerp(start.x, end.x, time, maxTime);
+    out.y = M712_Lerp(start.y, end.y, time, maxTime);
+    out.z = M712_Lerp(start.z, end.z, time, maxTime);
     return out;
 }
 
