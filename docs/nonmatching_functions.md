@@ -101,7 +101,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m786dll | main | fn_1_36A8 | 0x4B0 | 99.12 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_4A80 | 0x428 | 98.06 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_57E4 | 0x470 | 99.88 | logicchk clean (registers or order only) |
-| m786dll | main | fn_1_594 | 0x378 | 97.67 | logicchk clean (registers or order only) |
+| m786dll | main | fn_1_594 | 0x378 | 97.67 | logicchk clean. Target copies fabs(rotY) with fmr into a third float register before the compare (same as m742 c 958C/8BBC). `static inline float f(float x) { return fabs(x); }` gets to DIFF 2 but gives frsp; double and __fabs variants were worse |
 | m786dll | main | fn_1_5D2C | 0x1F4 | 99.92 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_6690 | 0x11F4 | 90.87 | Needs an in-game test. Same calls; one switch case placed in a different order |
 | m786dll | main | fn_1_886C | 0x35C | 95.17 | logicchk clean (registers or order only) |

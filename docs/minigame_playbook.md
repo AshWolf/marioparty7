@@ -10,6 +10,8 @@ first. From $400: ask after each minigame (about every $10 of work from $450). U
 $500: Andrew (Dec 14) would rather run a little into regular usage than leave credit unused,
 so don't stop with a margin; wrap up and push once a figure reaches $500. Run `date -u` before
 deciding a check is due: guessing the clock asked 18 minutes early on Dec 13. No answer means wait.
+Near-miss sweeping costs about $0.55 a minute (Dec 14: $465 at 01:08 UTC, $484 at 01:42), so
+$10 is about 18 minutes; estimates made inside the session ran about double the real figure.
 
 ## Priority: all-C first, then byte-matching (Andrew, Dec 13 2026)
 
