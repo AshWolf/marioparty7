@@ -613,8 +613,8 @@ void fn_1_72C8(M768_PLAYER *player)
     float s;
     float scaleY;
     float dist;
-    HuVecF target;
     HuVecF dir;
+    HuVecF target;
 
     work = player->work;
     object = &work->object;
