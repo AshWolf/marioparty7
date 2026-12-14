@@ -145,8 +145,6 @@ M712_PLAYER *fn_1_62F0(M712_PLAYER *this, s16 del)
 
 void fn_1_6370(M712_PLAYER *this)
 {
-    M712_PTMF state;
-
     this->charNo = GwPlayerConf[this->no].charNo;
     this->mdlId = CharModelMotListCreate(this->charNo, 4, (unsigned int *)lbl_1_data_B8, this->motId);
     {
@@ -165,8 +163,12 @@ void fn_1_6370(M712_PLAYER *this)
     Hu3DLLightInfinitytSet(this->mdlId, this->lightId);
     Hu3DLLightStaticSet(this->mdlId, this->lightId, TRUE);
     CharEffectLayerSet(2);
-    state = lbl_1_data_E4;
-    this->state = state;
+    {
+        M712_PTMF state;
+
+        state = lbl_1_data_E4;
+        this->state = state;
+    }
 }
 
 /* Sets the computer's difficulty and its first press wait. */
