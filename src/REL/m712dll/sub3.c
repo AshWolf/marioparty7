@@ -24,16 +24,7 @@ const float lbl_1_rodata_2B0[16] = {
 const float lbl_1_rodata_330[2] = { 1.0f / 60.0f, 0.0f };
 
 /* Motion change. Inlined everywhere except fn_1_6370, so the inlined copies use this macro. */
-#define M712_PLAYER_MOTION(p, motNo, forceF, noLoopF, shift)                              \
-    {                                                                                   \
-        u32 mot = (motNo);                                                              \
-        if ((p)->curMot != mot || (forceF)) {                                           \
-            CharModelAttrSet((p)->charNo, HU3D_MOTATTR_PAUSE);                          \
-            CharMotionShiftSet((p)->charNo, mot, 0.0f, (shift),                         \
-                (noLoopF) ? HU3D_MOTATTR_NONE : HU3D_MOTATTR_LOOP);                     \
-            (p)->curMot = mot;                                                          \
-        }                                                                               \
-    }
+#define M712_PLAYER_MOTION(p, motNo, forceF, noLoopF, shift) fn_1_6630((p), (motNo), (forceF), (noLoopF), (shift))
 
 /* The next three bodies are also inlined into fn_1_6FF0 and fn_1_751C, so they are macros used in both places. */
 
@@ -179,19 +170,11 @@ void fn_1_6564(M712_PLAYER *this, s16 comDif)
         + (lbl_1_rodata_2B0[comDif * 4 + 2] + frandf() * (lbl_1_rodata_2B0[comDif * 4 + 3] - lbl_1_rodata_2B0[comDif * 4 + 2]));
 }
 
-void fn_1_6630(M712_PLAYER *this, u32 motNo, u8 forceF, u8 noLoopF, float shift)
+inline void fn_1_6630(M712_PLAYER *this, u32 motNo, u8 forceF, u8 noLoopF, float shift)
 {
-    u32 attr;
-
     if (this->curMot != motNo || forceF) {
         CharModelAttrSet(this->charNo, HU3D_MOTATTR_PAUSE);
-        if (!noLoopF) {
-            attr = HU3D_MOTATTR_LOOP;
-        }
-        else {
-            attr = HU3D_MOTATTR_NONE;
-        }
-        CharMotionShiftSet(this->charNo, motNo, 0.0f, shift, attr);
+        CharMotionShiftSet(this->charNo, motNo, 0.0f, shift, !noLoopF ? HU3D_MOTATTR_LOOP : HU3D_MOTATTR_NONE);
         this->curMot = motNo;
     }
 }
@@ -298,6 +281,12 @@ void fn_1_6BCC(M712_PLAYER *this)
 }
 
 /* State: play (MGSEQ_MODE_MAIN). */
+/* Inlined actor hit-point getter. */
+static inline s16 M712_ActorHp(M712_ACTOR *actor)
+{
+    return actor->hp;
+}
+
 void fn_1_6FF0(M712_PLAYER *this)
 {
     M712_GAME *game;
@@ -310,7 +299,7 @@ void fn_1_6FF0(M712_PLAYER *this)
     else {
         this->btn = HuPadBtnDown[this->padNo];
     }
-    if (lbl_1_bss_0.actor[this->no]->hp > 0) {
+    if (M712_ActorHp(lbl_1_bss_0.actor[this->no]) > 0) {
         M712_PLAYER_PRESS(this);
         M712_PLAYER_MOTSTATE(this);
     }
@@ -319,7 +308,7 @@ void fn_1_6FF0(M712_PLAYER *this)
     }
     if (MgSeqModeGet() != MGSEQ_MODE_MAIN) {
         this->introState = 0;
-        if (lbl_1_bss_0.actor[this->no]->hp > 0) {
+        if (M712_ActorHp(lbl_1_bss_0.actor[this->no]) > 0) {
             omVibrate(this->no, 20, 7, 3);
         }
         state = lbl_1_data_10C;
