@@ -22,7 +22,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m712dll | main | fn_1_220 | 0x16C | 88.97 | Needs an in-game test; logicchk clean |
 | m712dll | main | fn_1_608 | 0x48 | 99.17 | logicchk clean |
 | m712dll | main | fn_1_7F4 | 0xA20 | 66.15 | Needs an in-game test; logicchk clean |
-| m712dll | sub1 | fn_1_2058 | 0x54 | 99.52 | logicchk clean |
 | m712dll | sub1 | fn_1_20AC | 0x21C | 54.61 | Needs an in-game test; logicchk clean (vector maths written per component; float order not checked by logicchk) |
 | m712dll | sub1 | fn_1_22C8 | 0x264 | 63.81 | Needs an in-game test; logicchk clean (vector maths written per component; float order not checked by logicchk) |
 | m712dll | sub1 | fn_1_252C | 0x27C | 65.18 | Needs an in-game test; logicchk clean (vector maths written per component; float order not checked by logicchk) |
