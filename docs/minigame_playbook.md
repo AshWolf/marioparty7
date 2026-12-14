@@ -210,15 +210,26 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   map" is a REL-specific variant: diff it against casm by hand (m769's camera update just
   drops three trailing set calls). The .data GXColor shows as size 1+3 in secdiff; harmless.
 
-## C++ RELs (skipped for now)
+## C++ RELs (written as C, started on m712, Dec 14 2026)
 
 - RELs whose .data has "Sequence Manager Example ObjectSetup" are C++: `new` through a
   small allocator function, delete-style `if (p) dtor(p, 1)`, pointer-to-member tables
-  `{0, -1, fn}` in .data, and one `__sinit` per file listed in .ctors (so .ctors must be
-  split per file in splits.txt). Matching them needs mangled names in symbols.txt and
-  .cpp objects, which nothing here does yet. m712dll is split (main, sub1-sub5, 130 OK)
-  but not started. Others: m704, m713, m717, m723, m724, m733, m747, m750, m754.
-  Take the next C REL from the queue instead.
+  `{0, -1, fn}` in .data, and one `__sinit` per file listed in .ctors.
+  Others: m704, m713, m717, m723, m724, m733, m747, m750, m754.
+- Write them in C so the fn_1_ names stay and objdiff counts them (see include/REL/m712dll.h):
+  explicit `this` first argument; vtables as `{rtti, rtti, {fn...}}` data; `new T(a)` is
+  `p = fn_1_390C(sizeof(T)); if (p) p = ctor(p, a);`; `delete p` is `dtor(p, 1)`; derived
+  ctors and dtors inline the base body (set base vtable, build, then set own vtable).
+  Struct-by-value args and returns (HuVecF) compile the same as C++ (caller copies, passes a
+  pointer; return through r3).
+- The OMOBJ field the C++ base uses for its back pointer is at 0x4C, which is `work[0]` in
+  our OMOBJ, not `data` (0x5C).
+- `if (p)` gives `cmplwi`; `if (p != NULL)` gives `li r0,0; cmplw`. Use the bare form.
+- All of the REL's .data and .bss sit in main.c's split, so main.c defines every class's
+  data (vtables, member-function tables, bss) and the subs use them extern.
+- A file's static initializer goes in .ctors with
+  `__declspec(section ".ctors") static void (*const name)(void) = fn;` (compiles fine).
+- m712 sub5 is the MSL __ptmf helpers: kept as asm functions, Matching.
 - Also C++ (strings "vector length error", "new.cpp"), sharing about 550 library
   functions: m701, m702, m782, m784.
 
@@ -1059,7 +1070,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  Next is C++ (m712dll is split) or byte-matching leftovers; m771 f F030 (99.39%) is a
+  C++ started: m712dll main, sub1 and sub5 in C; sub2, sub3 and sub4 are next (16, 18 and
+  15 functions; dump with tools/asmline.py). Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
