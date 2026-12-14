@@ -80,11 +80,35 @@ typedef struct M712_GAME_s {
 /* One per player (size 0x74), made by fn_1_6234. */
 typedef struct M712_PLAYER_s {
     M712_BASE base; // 0x0
-    u8 pad10[0x12];
+    M712_PTMF state; // 0x10, current state method (6BCC intro, 6FF0 play, 751C end)
+    s16 no; // 0x1C
+    s16 grpNo; // 0x1E
+    s16 padNo; // 0x20
     s16 charNo; // 0x22
-    u8 pad24[0x38];
+    s16 mdlId; // 0x24
+    s16 hookMdlId; // 0x26, item held on the "f-itemhook-r" hook
+    s16 motId[9]; // 0x28
+    s16 curMot; // 0x3A
+    s16 lightId; // 0x3C
+    u16 btn; // 0x3E, buttons pressed this frame
+    s16 hitCnt; // 0x40
+    u8 pad42[2];
+    HuVecF pos; // 0x44
+    u8 pad50[4];
+    s16 introState; // 0x54
+    s16 doneState; // 0x56
+    s16 timer; // 0x58
+    s16 motState; // 0x5A
     u8 comF; // 0x5C
-    u8 pad5D[0x17];
+    u8 pad5D;
+    s16 comDif; // 0x5E
+    u8 comPressF; // 0x60
+    u8 pad61[3];
+    float comWait; // 0x64
+    s16 comPressCnt; // 0x68
+    u8 pad6A[2];
+    float comTimer; // 0x6C
+    u8 pad70[4];
 } M712_PLAYER; // size 0x74
 
 /* One per player (size 0x3BC), made by fn_1_7DF8. */
@@ -190,10 +214,24 @@ void fn_1_5008(OMOBJ *obj);
 M712_PLAYER *fn_1_6234(M712_PLAYER *this, s16 no, s16 grpNo);
 M712_PLAYER *fn_1_62F0(M712_PLAYER *this, s16 del);
 void fn_1_6564(M712_PLAYER *this, s16 comDif);
+void fn_1_6370(M712_PLAYER *this);
+void fn_1_6630(M712_PLAYER *this, u32 motNo, u8 forceF, u8 noLoopF, float shift);
+void fn_1_66E4(M712_PLAYER *this);
+void fn_1_67C4(M712_PLAYER *this);
+void fn_1_69C4(M712_PLAYER *this);
 void fn_1_6B84(void *this);
 void fn_1_6BCC(void *this);
 void fn_1_6FF0(void *this);
+void fn_1_7518(void);
 void fn_1_751C(void *this);
+void fn_1_7B6C(M712_PLAYER *this);
+void fn_1_7D68(M712_PLAYER *this);
+void fn_1_7D7C(M712_PLAYER *this);
+void fn_1_7DB8(void);
+void fn_1_7DBC(void);
+
+/* sub5.c (C++ runtime helpers) */
+s32 fn_1_9478(void *ptmf);
 
 /* sub4.c */
 M712_ACTOR *fn_1_7DF8(M712_ACTOR *this, s16 no, s16 *mdlId, HuVecF *pos);
@@ -206,5 +244,7 @@ void fn_1_8FA4(void *this);
 void fn_1_921C(void *this);
 void fn_1_9290(void *this);
 void fn_1_9438(void *this);
+void fn_1_8314(M712_ACTOR *this);
+void fn_1_8754(M712_ACTOR *this);
 
 #endif
