@@ -244,8 +244,12 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   inline helper returning `sqrtf(x*x+z*z)`; `/ 2.0f` (not `* 0.5f`) when the constant loads last;
   an int parameter saved before the float ones is declared before them; z converted before x
   with x in the higher float register is `fx; fz;` declared, then `fz = *z; fx = *x;`.
-- MWCC inlines a member function called later in the same file and emits it only if it is
-  also called out of line; when the target has both, keep a real function plus a macro copy.
+- MWCC inlines an `inline` function at calls after its definition, but a call placed before the
+  definition (with a plain prototype in the header) stays out of line and emits it (weak). m712
+  fn_1_6630 works that way: `inline` definition, called by the earlier fn_1_6370, inlined later.
+  The inlined body also keeps `if (a != b || forceF)` as cmplw/bne, which a macro with a literal
+  TRUE never does. Where the target emits a helper with no earlier caller, keep the real function
+  and use a `static inline` copy of its body at the inlined sites (closer registers than a macro).
 - Also C++ (strings "vector length error", "new.cpp"), sharing about 550 library
   functions: m701, m702, m782, m784.
 
@@ -1086,7 +1090,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll (first C++ REL) is all-C: 122/122 functions, 98 match; leftovers in
+  m712dll (first C++ REL) is all-C: 122/122 functions, 100 match; leftovers in
   nonmatching_functions.md. Next C++ RELs: the list in the C++ section. Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 

@@ -28,12 +28,10 @@ runs). Note anything about behaviour that should be tested in game.
 | m712dll | sub1 | fn_1_27A8 | 0x274 | 50.62 | Needs an in-game test; logicchk clean (vector maths written per component; float order not checked by logicchk) |
 | m712dll | sub2 | fn_1_4BD0 | 0x438 | 97.50 | logicchk clean (argument register order) |
 | m712dll | sub2 | fn_1_5008 | 0x122C | 99.80 | logicchk clean (quake and sway bodies written out inline) |
-| m712dll | sub3 | fn_1_67C4 | 0x200 | 97.50 | logicchk clean (motion macro compare form) |
-| m712dll | sub3 | fn_1_69C4 | 0x1C0 | 94.29 | Needs an in-game test; logicchk clean (motion macro compare form) |
 | m712dll | sub3 | fn_1_6B84 | 0x48 | 49.11 | logicchk clean apart from the PTMF call written in C instead of fn_1_954C |
-| m712dll | sub3 | fn_1_6BCC | 0x424 | 94.06 | Needs an in-game test; logicchk clean |
-| m712dll | sub3 | fn_1_6FF0 | 0x528 | 95.65 | logicchk clean |
-| m712dll | sub3 | fn_1_751C | 0x650 | 90.82 | Needs an in-game test; logicchk clean |
+| m712dll | sub3 | fn_1_6BCC | 0x424 | 98.81 | logicchk clean (register order) |
+| m712dll | sub3 | fn_1_6FF0 | 0x528 | 99.94 | logicchk clean (register order of an inlined game pointer) |
+| m712dll | sub3 | fn_1_751C | 0x650 | 99.50 | logicchk clean (register order) |
 | m712dll | sub4 | fn_1_8314 | 0x440 | 90.30 | Needs an in-game test; logicchk clean |
 | m712dll | sub4 | fn_1_8894 | 0x280 | 99.11 | logicchk clean (argument evaluation order) |
 | m712dll | sub4 | fn_1_8B14 | 0x154 | 98.33 | logicchk clean (argument evaluation order) |
