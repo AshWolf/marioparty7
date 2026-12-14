@@ -245,11 +245,11 @@ void fn_1_6630(M712_PLAYER *this, u32 motNo, u8 forceF, u8 noLoopF, float shift)
 void fn_1_66E4(M712_PLAYER *this);
 void fn_1_67C4(M712_PLAYER *this);
 void fn_1_69C4(M712_PLAYER *this);
-void fn_1_6B84(void *this);
-void fn_1_6BCC(void *this);
-void fn_1_6FF0(void *this);
+void fn_1_6B84(M712_PLAYER *this);
+void fn_1_6BCC(M712_PLAYER *this);
+void fn_1_6FF0(M712_PLAYER *this);
 void fn_1_7518(void);
-void fn_1_751C(void *this);
+void fn_1_751C(M712_PLAYER *this);
 void fn_1_7B6C(M712_PLAYER *this);
 void fn_1_7D68(M712_PLAYER *this);
 void fn_1_7D7C(M712_PLAYER *this);

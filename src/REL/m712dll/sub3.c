@@ -215,9 +215,8 @@ void fn_1_69C4(M712_PLAYER *this)
 }
 
 /* Virtual update: calls the current state method. */
-void fn_1_6B84(void *obj)
+void fn_1_6B84(M712_PLAYER *this)
 {
-    M712_PLAYER *this = obj;
 
     if (fn_1_9478(&this->state)) {
         /* __ptmf_scall: every state pointer here is non-virtual (vtblOfs -1, thisOfs 0). */
@@ -226,9 +225,8 @@ void fn_1_6B84(void *obj)
 }
 
 /* State: intro (MGSEQ_MODE_FADEIN), until the game starts. */
-void fn_1_6BCC(void *obj)
+void fn_1_6BCC(M712_PLAYER *this)
 {
-    M712_PLAYER *this = obj;
     HuVecF pos;
     s32 frame;
     float time;
@@ -300,9 +298,8 @@ void fn_1_6BCC(void *obj)
 }
 
 /* State: play (MGSEQ_MODE_MAIN). */
-void fn_1_6FF0(void *obj)
+void fn_1_6FF0(M712_PLAYER *this)
 {
-    M712_PLAYER *this = obj;
     M712_GAME *game;
     float rot;
     M712_PTMF state;
@@ -335,9 +332,8 @@ void fn_1_7518(void)
 }
 
 /* State: end (finish, results and winner). */
-void fn_1_751C(void *obj)
+void fn_1_751C(M712_PLAYER *this)
 {
-    M712_PLAYER *this = obj;
     M712_GAME *game;
     HuVecF pos;
     s32 frame;
