@@ -998,10 +998,18 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - A function that refers to `__float_nan`/`__float_huge` uses `sqrt` (double, math.h), not
   `sqrtf`: two references per call.
 - logicchk "N calls target, fewer compiled" with an init loop: the target inlined an
-  existing creator function. Paste its body in a block (`{ M790_EFF *eff = ...; x = eff; }`).
+  existing creator function. Copy its body into a static inline that returns the pointer.
 - `cmpwi` on `frand() & mask` or `frandmod(n)` compares means a cast: `(s32)(frand() & 0x30)`.
   A signed int-to-float constant (4503601774854144.0) in logicchk means `(s32)frandmod(...)`.
 - In MP7 RELs the collision frame clear is `fn_800821B0()`, not ColDirtyClear.
+- Near-misses left by a first pass are often cheap (m790 went 67 to 80 in one sitting). Check
+  these first: local declaration order for swapped stack slots; `a = b = 0` store order;
+  `!f` for a float compared to 0 with the field loaded first; `x / 2.0f` when the target
+  multiplies the field first by 0.5; an extra local the target passes straight (`tz`); an
+  array smaller than it looks (frame size off); index-then-add order `(&a[3])[i]`.
+- A `mr` chain (`mr r25,r30; mr r24,r25; stw r24`) after a pasted creator block means the
+  block is an inline that returns the pointer: `x->lite = M790_ThrowLiteCreate(i);`. Block
+  locals that sit in ascending order (first declared lowest) are an inline's locals too.
 
 ### Tricks found on m786 (Dec 2026)
 
@@ -1123,7 +1131,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 - m769Dll, m770Dll, m771Dll, m706Dll: done (whole). Their headers name the shared player structs.
 
-- m790dll: all-C (84 functions, main NonMatching, 67 match).
+- m790dll: all-C (84 functions, main NonMatching, 80 match).
 
 - m786dll: all-C (main 106/130 match, com 30/30).
 

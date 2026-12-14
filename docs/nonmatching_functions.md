@@ -121,20 +121,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m786dll | main | fn_1_E33C | 0x414 | 97.32 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_E48 | 0x1E4 | 75.01 | Needs an in-game test. Same calls and constants; camera vectors copied differently |
 | m786dll | main | fn_1_E7C8 | 0x151C | 95.28 | logicchk clean (registers or order only) |
-| m790dll | main | fn_1_2248 | 0x74 | 85.72 | Needs an in-game test. Stack frame and one float register only; logicchk clean |
-| m790dll | main | fn_1_2380 | 0x41C | 96.01 | Index form for map->mdl[i + 3]; logicchk clean |
-| m790dll | main | fn_1_264 | 0x148 | 96.10 | Load order only |
 | m790dll | main | fn_1_29C4 | 0x2AC | 98.26 | Register order only |
 | m790dll | main | fn_1_31C8 | 0x7D8 | 98.30 | Stack slots only (GXColor locals) |
-| m790dll | main | fn_1_3F18 | 0xA30 | 100.00 | Rounds to 100%, few stack slots |
-| m790dll | main | fn_1_4A30 | 0x55C | 99.94 | Stack slots only |
-| m790dll | main | fn_1_4F90 | 0x3F0 | 99.17 | Load order only |
-| m790dll | main | fn_1_7C14 | 0xEE8 | 99.77 | Stack slots only |
-| m790dll | main | fn_1_8B38 | 0xD24 | 99.96 | Stack slots only |
-| m790dll | main | fn_1_985C | 0x3DC | 99.92 | Stack frame size only |
 | m790dll | main | fn_1_9C38 | 0x540 | 86.86 | Needs an in-game test. Float add order in the two distance sums; logicchk clean |
 | m790dll | main | fn_1_A68 | 0x55C | 94.01 | Needs an in-game test. Viewport float registers and branch layout; logicchk clean |
-| m790dll | main | fn_1_AEB4 | 0x9B0 | 99.98 | Stack slots only |
-| m790dll | main | fn_1_D1CC | 0x318 | 94.29 | Needs an in-game test. Inlined particle setup saves fewer registers; logicchk clean |
-| m790dll | main | fn_1_DCD0 | 0x4F0 | 98.68 | Register order in the inlined effect setup |
-| m790dll | main | fn_1_FC4 | 0x1E0 | 99.83 | Bit test order only |
