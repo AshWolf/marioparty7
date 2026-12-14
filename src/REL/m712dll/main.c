@@ -44,8 +44,8 @@ HuVecF lbl_1_bss_A8;
 HuVecF lbl_1_bss_B4;
 float lbl_1_bss_C0;
 u8 lbl_1_bss_C4;
-s32 lbl_1_bss_C8[3];
-s32 lbl_1_bss_D4[3];
+HuVecF lbl_1_bss_C8;
+HuVecF lbl_1_bss_D4;
 float lbl_1_bss_E0[2];
 float lbl_1_bss_E8;
 

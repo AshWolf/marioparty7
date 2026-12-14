@@ -171,7 +171,20 @@ void fn_1_39BC(void);
 /* sub2.c */
 void fn_1_39F8(void);
 void fn_1_3D58(void);
+void fn_1_3DE0(s32 dataNum);
+void fn_1_3ED0(s16 no);
+void fn_1_3F7C(s16 no);
+void fn_1_4028(void);
+u8 fn_1_408C(void);
+void fn_1_40F8(s32 time, float power);
+void fn_1_4244(void);
+void fn_1_448C(void);
+void fn_1_4554(void);
+void fn_1_475C(HuVecF *pos, HuVecF *target);
+void fn_1_47F4(void);
+HuVecF fn_1_4B14(HuVecF pos, HuVecF target);
 void fn_1_4BD0(HuVecF pos, HuVecF target);
+void fn_1_5008(OMOBJ *obj);
 
 /* sub3.c */
 M712_PLAYER *fn_1_6234(M712_PLAYER *this, s16 no, s16 grpNo);
