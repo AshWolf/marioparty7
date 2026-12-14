@@ -437,6 +437,43 @@ static inline void M742ObjMotUpdate(OMOBJ *obj)
     }
 }
 
+/* fn_1_C9C0's copy of the motion update: its end check keeps work below player on the stack. */
+static inline s32 M742ObjMotEndCheck2(OMOBJ *obj)
+{
+    M742_OBJWORK *work;
+    M742_PLAYER *player;
+    s32 mdlId;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    if (player->motNo == -1) {
+        return 1;
+    }
+    if (Hu3DMotionEndCheck(mdlId) && Hu3DMotionShiftIDGet(mdlId) < 0) {
+        return 1;
+    }
+    return 0;
+}
+
+static inline void M742ObjMotUpdate2(OMOBJ *obj)
+{
+    M742_PLAYER *player;
+    s32 mdlId;
+    M742_OBJWORK *work;
+    work = obj->data;
+    player = &work->player;
+    mdlId = obj->mdlId[0];
+    if ((player->unk350 & 0x40000001) && Hu3DMotionShiftIDGet(mdlId) < 0) {
+        Hu3DModelAttrSet(mdlId, 0x40000001);
+        player->unk350 &= ~0x40000001;
+    }
+    if (player->unk334) {
+        if (M742ObjMotEndCheck2(obj)) {
+            player->unk334 = 0;
+        }
+    }
+}
+
 void fn_1_B704(OMOBJ *obj)
 {
     M742ObjUpdate(obj);
@@ -955,7 +992,7 @@ void fn_1_C9C0(OMOBJ *obj)
             work->unk41C = 2;
             break;
     }
-    M742ObjMotUpdate(obj);
+    M742ObjMotUpdate2(obj);
 }
 HuVecF lbl_1_data_10D8 = { 0.0f, 100.0f, 0.0f };
 M742_COLSEG lbl_1_data_10E4[4] = {
