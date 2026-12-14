@@ -245,6 +245,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   below the inline temps in the target belongs in a block (m712 6BCC: `case 0: { s32 frame = ...`).
   A field write through a register the target loads first (`lwz rX; li r0,1; stb r0,..(rX)`) is
   an inline setter taking the object pointer.
+- `lha rA,X(rB); mr rC,rA; extsh r0,rC` right after a pointer load is an inlined getter
+  (`return p->hp;`) called with that pointer (m712 actor hp, fixed four functions). A value
+  computed and thrown away (`subf; subf; or; srwi 31`) is `if (a != b || TRUE)`.
 - m712 sub1 leftovers fixed by: `fmr f26,f27; fmr f28,f26` after an inline sqrt means a small
   inline helper returning `sqrtf(x*x+z*z)`; `/ 2.0f` (not `* 0.5f`) when the constant loads last;
   an int parameter saved before the float ones is declared before them; z converted before x
@@ -1095,7 +1098,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll (first C++ REL) is all-C: 122/122 functions, 101 match; leftovers in
+  m712dll (first C++ REL) is all-C: 122/122 functions, 103 match; leftovers in
   nonmatching_functions.md. Next C++ RELs: the list in the C++ section. Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 

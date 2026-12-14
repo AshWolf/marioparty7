@@ -17,8 +17,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m710Dll | prop | fn_1_7544 | 0x9C4 | 99.85 |  |
 | m712dll | main | fn_1_1214 | 0x4C4 | 89.05 | Needs an in-game test; logicchk clean |
 | m712dll | main | fn_1_16D8 | 0x3EC | 90.03 | Needs an in-game test; logicchk clean |
-| m712dll | main | fn_1_1AC4 | 0x204 | 91.12 | Needs an in-game test; logicchk clean |
-| m712dll | main | fn_1_1CC8 | 0x1C8 | 90.08 | Needs an in-game test; logicchk clean |
 | m712dll | main | fn_1_220 | 0x16C | 88.97 | Needs an in-game test; logicchk clean |
 | m712dll | main | fn_1_608 | 0x48 | 99.17 | logicchk clean |
 | m712dll | main | fn_1_7F4 | 0xA20 | 66.15 | Needs an in-game test; logicchk clean |
