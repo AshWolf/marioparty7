@@ -77,7 +77,7 @@ runs). Note anything about behaviour that should be tested in game.
 | m768dll | effect | fn_1_D0D8 | 0x2A8 | 99.18 |  |
 | m768dll | player | fn_1_4EA8 | 0x152C | 98.59 | Player control; logicchk clean. |
 | m768dll | player | fn_1_63D4 | 0xEF4 | 99.38 | Fishing-rod aim; logicchk clean. |
-| m768dll | player | fn_1_7958 | 0x728 | 99.55 | Fall-in sequence; logicchk clean. Left: target passes charNo to CharFXPlay without extsh, and its switch drops the beq for the empty case 4 (fallthrough and default variants made no difference). |
+| m768dll | player | fn_1_7958 | 0x728 | 99.77 | Fall-in sequence; logicchk clean. Left: target passes charNo to CharFXPlay without extsh (the switch's empty case is 3) |
 | m771Dll | f | fn_1_F030 | 0x274 | 99.39 |  |
 | m773Dll | player | fn_1_6EFC | 0x3F0 | 99.66 |  |
 | m773Dll | stageobj | fn_1_A67C | 0x164 | 99.66 |  |
@@ -92,22 +92,18 @@ runs). Note anything about behaviour that should be tested in game.
 | m780Dll | sub | fn_1_7274 | 0x69C | 99.01 |  |
 | m785Dll | main | fn_1_156C | 0x268C | 96.77 | Main game loop. Only register numbering differs from the target, so behaviour should be identical |
 | m786dll | main | fn_1_1038C | 0x550 | 99.65 | logicchk clean (registers or order only) |
-| m786dll | main | fn_1_317C | 0x2B4 | 98.72 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_3430 | 0x278 | 99.89 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_36A8 | 0x4B0 | 99.12 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_57E4 | 0x470 | 99.88 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_6690 | 0x11F4 | 90.88 | Needs an in-game test. Same calls; one switch case placed in a different order |
 | m786dll | main | fn_1_886C | 0x35C | 95.17 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_8BC8 | 0x394 | 99.93 | logicchk clean (registers or order only) |
-| m786dll | main | fn_1_9840 | 0x200 | 99.69 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_A33C | 0x5B4 | 99.87 | logicchk clean (registers or order only) |
-| m786dll | main | fn_1_A8F0 | 0x584 | 99.89 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_B20 | 0x328 | 99.87 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_B5B0 | 0x214 | 91.20 | Needs an in-game test. Same calls, register use differs |
 | m786dll | main | fn_1_B9A0 | 0x360 | 95.38 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_BD00 | 0x530 | 99.61 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_C230 | 0x364 | 98.16 | logicchk clean (registers or order only) |
-| m786dll | main | fn_1_CA08 | 0x314 | 96.30 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_D13C | 0x11A8 | 90.51 | Needs an in-game test. Same calls and constants; meter helper written as a static inline |
 | m786dll | main | fn_1_E33C | 0x414 | 97.32 | logicchk clean (registers or order only) |
 | m786dll | main | fn_1_E48 | 0x1E4 | 75.01 | Needs an in-game test. Same calls and constants; camera vectors copied differently |
