@@ -740,9 +740,7 @@ void fn_1_2014(s32 no)
 
 void fn_1_2248(s32 bit, HuVecF *pos, HuVecF *up, HuVecF *target)
 {
-    float tz = target->z;
-
-    Hu3DCameraPosSet(bit, pos->x, pos->y, pos->z, up->x, up->y, up->z, target->x, target->y, tz);
+    Hu3DCameraPosSet(bit, pos->x, pos->y, pos->z, up->x, up->y, up->z, target->x, target->y, target->z);
 }
 
 void fn_1_22BC(void)
