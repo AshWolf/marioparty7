@@ -132,11 +132,6 @@ float lbl_1_data_32C[4][4] = {
     { 0.9f, 0.99f, 0.9f, 0.98f },
 };
 
-static inline float M742Absf(float x)
-{
-    return (float)fabs(x);
-}
-
 static inline double M742Absf2(float x)
 {
     return fabs(x);
@@ -894,7 +889,6 @@ void fn_1_8BBC(M742_PLAYER *player)
     float vz;
     float dist;
     float angle;
-    float diff;
     s32 motIdle;
     s32 motWalk;
     s32 motRun;
@@ -922,8 +916,7 @@ void fn_1_8BBC(M742_PLAYER *player)
         angle = fn_1_6638(&player->pos, &stage);
         dist = fn_1_67D0(&player->pos, &stage);
         if (dist < 20.0 + (150.0 + player->col[0].col.u.actor.radius)) {
-            diff = fn_1_6584(player->rot.y, angle);
-            if (M742Absf(diff) < 70.0 && fn_1_A804(player)) {
+            if (fabs(fn_1_6584(player->rot.y, angle)) < 70.0 && fn_1_A804(player)) {
                 player->unk344 = 1;
             }
         }
@@ -1082,14 +1075,12 @@ s32 fn_1_958C(M742_COL *col, M742_COL *other)
     M742_PLAYERWORK *work;
     M742_PLAYER *player;
     float angle;
-    float diff;
     obj = col->user;
     work = obj->data;
     player = &work->player;
     if (other->type == 0 && other->id == 1) {
         angle = fn_1_6638(&player->pos, other->u.actor.pos);
-        diff = fn_1_6584(player->rot.y, angle);
-        if (M742Absf(diff) < 60.0) {
+        if (fabs(fn_1_6584(player->rot.y, angle)) < 60.0) {
             player->unk344 = 1;
         }
     }
