@@ -339,15 +339,23 @@ void fn_1_7518(void)
 }
 
 /* State: end (finish, results and winner). */
+static inline s16 M712_GameWinner(M712_GAME *game)
+{
+    s16 winner = game->winner;
+
+    return winner;
+}
+
 void fn_1_751C(M712_PLAYER *this)
 {
-    M712_GAME *game;
-    HuVecF pos;
     s32 frame;
+    M712_GAME *game;
+    M712_GAME *game2;
+    HuVecF pos;
     float rot;
-    s16 winner;
 
-    if (lbl_1_bss_0.game->coopF) {
+    game = lbl_1_bss_0.game;
+    if (game->coopF) {
         M712_PlayerDone(this);
         return;
     }
@@ -402,8 +410,8 @@ void fn_1_751C(M712_PLAYER *this)
             break;
         case MGSEQ_MODE_WINNER:
             if (MgSeqFrameNoGet() == 0) {
-                winner = lbl_1_bss_0.game->winner;
-                if (this->no == winner) {
+                game2 = lbl_1_bss_0.game;
+                if (this->no == M712_GameWinner(game2)) {
                     M712_PLAYER_MOTION(this, this->motId[6], TRUE, TRUE, 4.0f);
                 }
                 else {
