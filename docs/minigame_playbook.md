@@ -467,6 +467,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   as lwz/stw copies from a rodata object at the top of the function; its strings land in
   .data in declaration order.
 - Two inlined copies of one helper with their stack slots swapped: give the later caller its own copy of the inline with the locals declared in the other order (m742 fn_1_C9C0).
+- Open question: a switch whose last case is an empty `case 4: break;` compiles to `cmpwi 4; beq END; b END`, but the target has `cmpwi 4; b END` (m768 fn_1_7958, m786 fn_1_CA08). Removing case 4, adding default, moving it first, `return`, and falling into it all failed.
 - A file whose functions all match can still fail the REL check when marked Matching; that means its data differs, so leave it NonMatching and note it (m742 d.c).
 - A table compared with `cmpw` against a u16 pad value is `s32`, not `u32` (u32 gives cmplw).
 - `x * t / 2` gives `fmul 0.5` (`* 0.5f` written out reassociates differently). For
