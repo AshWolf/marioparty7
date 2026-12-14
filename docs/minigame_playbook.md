@@ -246,6 +246,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   parameter order is the other way round (args are evaluated right to left): m712 fn_1_2058 is
   `(float pos, float *speed)`; the ABI registers are the same, so only the call order moves.
 - An unused `addi rN,r1,X` held in a saved register is a pointer local (`p = &tmp; up = *p;`).
+- `cmpwi r3,N; beq +8; b ...` for a single test of a call result is a one-case `switch`.
+  A 2D float table indexed `slwi r0,rX,1; slwi r4,r0,2` (and `+1`) is flat `[r * 2]`/`[r * 2 + 1]`
+  (m712 16D8).
 - `lfs/stfs` per component out of a call's return slot is `tmp = f(); v.x = tmp.x; ...`; a jump
   table one entry longer than your switch is an explicit empty `case N: break;` (m712 1214).
 - If an inline's local gets its register after a later inline call's, wrap the body in a second
@@ -1110,7 +1113,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll (first C++ REL) is all-C: 122/122 functions, 107 match; leftovers in
+  m712dll (first C++ REL) is all-C: 122/122 functions, 108 match; leftovers in
   nonmatching_functions.md. Next C++ RELs: the list in the C++ section. Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
