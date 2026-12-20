@@ -307,11 +307,6 @@ extern float lbl_1_bss_128;
 /* sub3.c */
 
 /* sub4.c */
-void *fn_1_A4EC(u32 size);
-void fn_1_A54C(void *ptr);
-void fn_1_ADBC(M713_COLMAN *this);
-u8 fn_1_A59C(M713_COLOBJ *a, M713_COLOBJ *b);
-u8 fn_1_A8B0(M713_COLOBJ *a, M713_COLOBJ *b);
 
 /* sub5.c */
 void fn_1_B118(void);
@@ -410,4 +405,14 @@ void fn_1_9B58(float *x, float *z, float max);
 void fn_1_9D00(s32 *x, s32 *z, float max);
 void fn_1_9F50(s32 seId, HuVecF pos, s32 vol, float panMin, float panMax, s32 cameraBit);
 void fn_1_A224(s32 seNo, HuVecF pos, float panMin, float panMax, s32 cameraBit);
+void *fn_1_A4EC(u32 size);
+void *fn_1_A51C(u32 size);
+void fn_1_A54C(void *p);
+void fn_1_A574(void *p);
+u8 fn_1_A59C(M713_COLOBJ *a, M713_COLOBJ *b);
+u8 fn_1_A658(M713_COLOBJ *a, M713_COLOBJ *b);
+u8 fn_1_A6F0(HuVecF *pos, M713_COLOBJ *c);
+void fn_1_A76C(HuVecF *in, HuVecF *out);
+u8 fn_1_A8B0(M713_COLOBJ *a, M713_COLOBJ *b);
+void fn_1_ADBC(M713_COLMAN *this);
 #endif
