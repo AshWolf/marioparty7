@@ -35,9 +35,14 @@ REL/m704dll/sub3.c:
 	.bss        start:0x00000260 end:0x00000264
 
 REL/m704dll/sub4.c:
-	.text       start:0x0000EA14 end:0x00012B30
-	.rodata     start:0x00000E70 end:0x00001490
-	.data       start:0x00000340 end:0x000003F8
+	.text       start:0x0000EA14 end:0x00011734
+	.rodata     start:0x00000E70 end:0x00000FE0
+	.data       start:0x00000340 end:0x000003E0
+
+REL/m704dll/dust.c:
+	.text       start:0x00011734 end:0x00012B30
+	.rodata     start:0x00000FE0 end:0x00001490
+	.data       start:0x000003E0 end:0x000003F8
 
 REL/m704dll/sub5.c:
 	.text       start:0x00012B30 end:0x000182F0

@@ -18,7 +18,9 @@ for line in open(path):
     m = re.match(r'\t\.(4byte|float|double) (\S+)', line)
     if m:
         k, v = m.groups()
-        if k == '4byte':
+        if k == '4byte' and not v.startswith('0x'):
+            vals.append(v)
+        elif k == '4byte':
             vals.append(round(struct.unpack('>f', bytes.fromhex(v[2:].zfill(8)))[0], 4))
         else:
             vals.append(float(v))

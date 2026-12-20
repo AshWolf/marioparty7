@@ -235,8 +235,43 @@ typedef struct M704_PARTREF_s {
     u8 pad6[2];
 } M704_PARTREF;
 
-typedef struct M704_OBJF8_s M704_OBJF8;
-typedef struct M704_OBJFC_s M704_OBJFC;
+/* The dust kicked up when a player lands (sub4.c, size 0x20). */
+typedef struct M704_OBJFC_s {
+    M704_BASE base; // 0x0
+    ANIMDATA *anim; // 0x10
+    HU3D_PARTICLE *particle; // 0x14
+    s16 no; // 0x18
+    s16 mdl; // 0x1A
+    float radius; // 0x1C
+} M704_OBJFC;
+
+/* The dust trail behind a running player (sub4.c, size 0x20). */
+typedef struct M704_OBJF8_s {
+    M704_BASE base; // 0x0
+    ANIMDATA *anim; // 0x10
+    HU3D_PARTICLE *particle; // 0x14
+    s16 no; // 0x18
+    s16 mdl; // 0x1A
+    s16 next; // 0x1C
+    u8 pad1E[2];
+} M704_OBJF8;
+
+/* One piece of a lane's layout: which lap, where round the drum and what kind (size 0x1C). */
+typedef struct M704_LANEPART_s {
+    s32 lap; // 0x0
+    float rot; // 0x4
+    s16 kind; // 0x8
+    s16 sub; // 0xA
+    s32 flag; // 0xC
+    s32 pad10[3];
+} M704_LANEPART;
+
+/* The colour fade of the running dust. */
+typedef struct M704_DUSTCOLOR_s {
+    GXColor from; // 0x0
+    GXColor to; // 0x4
+    float speed; // 0x8
+} M704_DUSTCOLOR;
 /* sub7.c (size 0x64). */
 typedef struct M704_OBJ100_s {
     u8 pad0[0x34];
@@ -323,19 +358,94 @@ typedef struct M704_PLAYER_s {
     M704_PLAYERCOM com; // 0x104
 } M704_PLAYER;
 
-/* sub4.c (size 0x26C). */
+/* One step of the track pattern for a lap (size 0x8). */
+typedef struct M704_LANESTEP_s {
+    s32 kind; // 0x0, model kind, -1 none
+    s32 sub; // 0x4
+} M704_LANESTEP;
+
+/* One track piece on the drum (size 0xC). */
+typedef struct M704_DRUMSLOT_s {
+    s16 mdl; // 0x0
+    s16 mdl2; // 0x2
+    s16 colMdl; // 0x4
+    s16 colNo; // 0x6
+    float rot; // 0x8
+} M704_DRUMSLOT;
+
+/* A pattern of track kinds (size 0xC), sub4.c. */
+typedef struct M704_PATTERN_s {
+    const s32 *kind; // 0x0
+    s32 sub; // 0x4
+    s32 light; // 0x8, 0 light off, 1 light on, 2 the colour fade
+} M704_PATTERN;
+
+/* The drum each player runs on (sub4.c, size 0x26C). */
 typedef struct M704_OBJ38_s {
-    u8 pad0[0x98];
+    M704_BASE base; // 0x0
+    M704_PTMF state; // 0x10
+    s16 no; // 0x1C
+    s16 srcMdl[9]; // 0x1E
+    s16 mdl[9][4]; // 0x30
+    s16 nextCopy[9]; // 0x78
+    s16 colNo[4]; // 0x8A
+    s16 nextCol[2]; // 0x92
+    s16 lightId; // 0x96
     u8 goalF; // 0x98
-    u8 pad99[3];
+    u8 lightF; // 0x99
+    u8 pad9A[2];
     s32 lane; // 0x9C
     s32 lap; // 0xA0
     float laneT; // 0xA4
-    u8 padA8[0x1C4];
+    float amb; // 0xA8
+    HuVecF ambFrom; // 0xAC
+    u8 padB8[0xC];
+    M704_LANESTEP step[11][4]; // 0xC4
+    M704_DRUMSLOT slot[4]; // 0x224
+    s32 slotNext; // 0x254
+    HU3D_LIGHT *light; // 0x258
+    s16 lightNo; // 0x25C
+    u8 pad25E[2];
+    float lightRange; // 0x260
+    float lightBright; // 0x264
+    float rot; // 0x268
 } M704_OBJ38;
 
-typedef struct M704_OBJ48_s M704_OBJ48;
-typedef struct M704_OBJ58_s M704_OBJ58;
+/* The turning wheel beside each drum (sub4.c, size 0x28). */
+typedef struct M704_OBJ48_s {
+    M704_BASE base; // 0x0
+    M704_PTMF state; // 0x10
+    s16 no; // 0x1C
+    s16 srcMdl[1]; // 0x1E
+    s16 mdl[1]; // 0x20
+    u8 pad22[2];
+    float rot; // 0x24
+} M704_OBJ48;
+
+/* The background that scrolls behind each player (sub4.c, size 0x70). */
+typedef struct M704_OBJ58_s {
+    M704_BASE base; // 0x0
+    M704_PTMF state; // 0x10
+    s16 no; // 0x1C
+    s16 srcMdl[8]; // 0x1E
+    s16 skyMdl[1]; // 0x2E
+    s16 farMdl; // 0x30
+    s16 wallMdl[2]; // 0x32
+    s16 wall2Mdl[2]; // 0x36
+    u8 pad3A[2];
+    float wallX; // 0x3C
+    s16 hillMdl[2]; // 0x40
+    s16 hill2Mdl[2]; // 0x44
+    float hillX; // 0x48
+    u8 pad4C[4];
+    float goalX; // 0x50
+    s16 goalMdl; // 0x54
+    s16 goal2Mdl; // 0x56
+    u8 pad58[4];
+    HuVecF pos; // 0x5C
+    float skyRot; // 0x68
+    float cloudRot; // 0x6C
+} M704_OBJ58;
 /* One player's lane of track pieces (size 0x164). */
 typedef struct M704_LANE_s {
     u8 pad0[0xE0];
@@ -371,23 +481,8 @@ extern M704_WORK lbl_1_bss_0;
 M704_OBJ100 *fn_1_196AC(M704_OBJ100 *this, s16 no);
 M704_OBJ100 *fn_1_19758(M704_OBJ100 *this, s16 del);
 void fn_1_19894(M704_OBJ100 *this, HuVecF pos);
-M704_OBJFC *fn_1_11734(M704_OBJFC *this, s16 no);
-M704_OBJFC *fn_1_1186C(M704_OBJFC *this, s16 del);
-M704_OBJF8 *fn_1_1211C(M704_OBJF8 *this, s16 no);
-M704_OBJF8 *fn_1_12280(M704_OBJF8 *this, s16 del);
-void fn_1_122F8(M704_OBJF8 *this, HuVecF pos, HuVecF vel);
-void fn_1_118E4(M704_OBJFC *this, HuVecF pos);
 void fn_1_136A0(M704_OBJ68 *this, s32 no, float speed);
 M704_PART *fn_1_13600(M704_OBJ68 *this, s32 no, u16 colMesh);
-void fn_1_1001C(M704_OBJ38 *this, float speed);
-void fn_1_10E70(M704_OBJ58 *this, float speed);
-void fn_1_11380(M704_OBJ48 *this, float speed);
-M704_OBJ38 *fn_1_EA70(M704_OBJ38 *this, s16 no, s16 *mdl);
-M704_OBJ38 *fn_1_EB44(M704_OBJ38 *this, s16 del);
-M704_OBJ58 *fn_1_102E4(M704_OBJ58 *this, s16 no, s16 *mdl);
-M704_OBJ58 *fn_1_10398(M704_OBJ58 *this, s16 del);
-M704_OBJ48 *fn_1_11098(M704_OBJ48 *this, s16 no, s16 *mdl);
-M704_OBJ48 *fn_1_1114C(M704_OBJ48 *this, s16 del);
 M704_OBJ68 *fn_1_12B30(M704_OBJ68 *this);
 M704_OBJ68 *fn_1_12B94(M704_OBJ68 *this, s16 del);
 
@@ -532,4 +627,49 @@ void fn_1_D37C(MGPLAYER *player);
 void fn_1_E2EC(MGPLAYER *player);
 void fn_1_E9D4(MGPLAYER *player);
 void fn_1_E9D8(void);
+void *fn_1_EA14(void *this, s16 del);
+float fn_1_EA60(float *this);
+float fn_1_EA68(float *this);
+M704_OBJ38 *fn_1_EA70(M704_OBJ38 *this, s32 no, s16 *mdl);
+M704_OBJ38 *fn_1_EB44(M704_OBJ38 *this, s16 del);
+void fn_1_EC14(M704_OBJ38 *this);
+void fn_1_F318(M704_OBJ38 *this);
+void fn_1_F360(M704_OBJ38 *this, s32 i);
+void fn_1_F4B8(M704_OBJ38 *this, float d);
+void fn_1_1001C(M704_OBJ38 *this, float d);
+void fn_1_10050(M704_OBJ38 *this, s32 i, s32 j, s32 kind, s32 sub);
+void fn_1_1007C(M704_OBJ38 *this);
+void fn_1_100C4(M704_OBJ38 *this);
+void fn_1_102E0(M704_OBJ38 *this);
+M704_OBJ58 *fn_1_102E4(M704_OBJ58 *this, s16 no, s16 *mdl);
+M704_OBJ58 *fn_1_10398(M704_OBJ58 *this, s16 del);
+void fn_1_10494(M704_OBJ58 *this);
+void fn_1_10A30(M704_OBJ58 *this, float d);
+void fn_1_10E70(M704_OBJ58 *this, float d);
+void fn_1_10EA4(M704_OBJ58 *this);
+void fn_1_10EEC(M704_OBJ58 *this);
+void fn_1_10FE0(M704_OBJ58 *this);
+void fn_1_11094(M704_OBJ58 *this);
+M704_OBJ48 *fn_1_11098(M704_OBJ48 *this, s16 no, s16 *mdl);
+M704_OBJ48 *fn_1_1114C(M704_OBJ48 *this, s16 del);
+void fn_1_111DC(M704_OBJ48 *this);
+void fn_1_1133C(M704_OBJ48 *this, float d);
+void fn_1_11380(M704_OBJ48 *this, float d);
+void fn_1_113C8(M704_OBJ48 *this, float rot);
+void fn_1_11480(M704_OBJ48 *this);
+void fn_1_114C8(M704_OBJ48 *this);
+void fn_1_115FC(M704_OBJ48 *this);
+void fn_1_116C4(M704_OBJ48 *this);
+M704_OBJFC *fn_1_11734(M704_OBJFC *this, s16 no);
+M704_OBJFC *fn_1_1186C(M704_OBJFC *this, s16 del);
+void fn_1_118E4(M704_OBJFC *this, HuVecF pos);
+void fn_1_11C18(M704_OBJFC *this);
+void fn_1_11DBC(M704_OBJFC *this);
+void fn_1_11F70(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+M704_OBJF8 *fn_1_1211C(M704_OBJF8 *this, s16 no);
+M704_OBJF8 *fn_1_12280(M704_OBJF8 *this, s16 del);
+void fn_1_122F8(M704_OBJF8 *this, HuVecF pos, HuVecF vel);
+void fn_1_12420(M704_OBJF8 *this);
+void fn_1_125B8(M704_OBJF8 *this);
+void fn_1_12750(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
 #endif
