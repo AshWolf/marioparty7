@@ -1,4 +1,5 @@
 #include "REL/m702DLL.h"
+#include "REL/m702DLL_vec.h"
 
 /* ---- 3D sound (no RCS Id: the end of the game's own files) ---- */
 
@@ -1108,9 +1109,7 @@ void fn_1_10090(M702_CAMERA *cam)
 
 /* ---- camera_ut0.cpp ---- */
 
-void fn_1_1270(M702_VECTOR *vec, s32 num, void *value);
 void fn_1_A56C(M702_VECTOR *vec, u32 num);
-void fn_1_1368(M702_VECTOR *vec, float *pos, s32 num, float *value);
 
 static inline void M702_CamFitInit(M702_CAMFIT *fit)
 {
@@ -1236,7 +1235,7 @@ s32 fn_1_1066C(M702_CAMFIT *fit, M702_CAMERA *cam, M702_VECTOR *targets)
         M702_FITTARGET *target = ((M702_FITTARGET **)targets->data)[i];
         float radius = target->radius;
         if (!(radius <= 0.0f)) {
-            fn_1_1368(&fit->rad, (float *)fit->rad.data + fit->rad.size, 1, &radius);
+            fn_1_1368(&fit->rad, (u32 *)fit->rad.data + fit->rad.size, 1, (u32 *)&radius);
         }
     }
     num = fit->pts.size;
@@ -1408,68 +1407,6 @@ M702_VECTOR *fn_1_1131C(M702_VECTOR *vec, s16 del)
         }
     }
     return vec;
-}
-
-/* Generic std::vector<POD> helpers: the target instantiates one copy of each per type. */
-static inline void M702_VectorGrow(M702_VECTOR *vec, u32 newCap, u32 elemSize)
-{
-    u8 *data = fn_1_F3B0(newCap * elemSize);
-    if (data == NULL) {
-        fprintf(M702_STDERR, "Memory allocation failure");
-        fn_800F6464();
-    }
-    if (vec->size) {
-        memcpy(data, vec->data, vec->size * elemSize);
-    }
-    if (vec->data) {
-    }
-    vec->data = data;
-    vec->cap = newCap;
-}
-
-static inline void M702_VectorReserve(M702_VECTOR *vec, u32 num, u32 elemSize, u32 maxNum)
-{
-    if (num > vec->cap) {
-        if (num > maxNum) {
-            fprintf(M702_STDERR, "vector::reserve length error\n");
-            fn_800F6464();
-        }
-        M702_VectorGrow(vec, num, elemSize);
-    }
-}
-
-/* insert(pos, num, value) */
-static inline void M702_VectorInsert(M702_VECTOR *vec, void *pos, u32 num, void *value, u32 elemSize, u32 maxNum)
-{
-    u32 index;
-    u32 i;
-    u8 *at;
-    if (num == 0) {
-        return;
-    }
-    if (num > maxNum || vec->size > maxNum - num) {
-        fprintf(M702_STDERR, "vector::insert length error\n");
-        fn_800F6464();
-    }
-    index = ((u8 *)pos - (u8 *)vec->data) / elemSize;
-    if (vec->size + num > vec->cap) {
-        u32 newCap = vec->cap ? vec->cap : 1;
-        while (vec->size + num > newCap) {
-            if (newCap < maxNum / 2) {
-                newCap *= 2;
-            }
-            else {
-                newCap = maxNum;
-            }
-        }
-        M702_VectorGrow(vec, newCap, elemSize);
-    }
-    at = (u8 *)vec->data + index * elemSize;
-    memmove(at + num * elemSize, at, (vec->size - index) * elemSize);
-    for (i = 0; i < num; i++) {
-        memcpy(at + i * elemSize, value, elemSize);
-    }
-    vec->size += num;
 }
 
 void fn_1_11374(M702_VECTOR *vec, HuVecF *pos, s32 num, HuVecF *value)
@@ -1945,7 +1882,7 @@ M702_DEBUGCAM *fn_1_13608(M702_DEBUGCAM *dbg)
     return dbg;
 }
 
-void fn_1_1366C(void) { }
+void fn_1_1366C(M702_DEBUGCAM *dbg, s32 a, s32 b) { }
 
 M702_CAMERA *fn_1_13670(M702_CAMERA *dst, M702_CAMERA *src)
 {
@@ -3003,7 +2940,6 @@ void fn_1_18C14(M702_EVENT *first, s32 len, s32 hole, M702_EVENT *value, u8 *com
 
 M702_GOBJMAN *lbl_1_bss_64;
 
-void fn_1_1368(M702_VECTOR *vec, float *pos, s32 num, float *value);
 
 void *lbl_1_data_1270[4] = { NULL, NULL, fn_1_18E20, NULL };
 void *lbl_1_data_12E8[4] = { NULL, NULL, fn_1_1B32C, NULL };
@@ -3216,7 +3152,7 @@ void fn_1_19990(s32 id, M702_VECTOR *out)
     head = M702_ListGet(id);
     if (head) {
         for (node = head->next; node != head; node = node->next) {
-            fn_1_1368(out, (float *)out->data + out->size, 1, (float *)&node);
+            fn_1_1368(out, (u32 *)out->data + out->size, 1, (u32 *)&node);
         }
     }
 }
@@ -3950,7 +3886,6 @@ void *fn_1_1C81C(void *obj, s16 del)
     return obj;
 }
 
-s32 fn_1_75C(s32 arg);
 double fn_1_3254(double sec);
 s32 lbl_1_bss_120;
 s32 lbl_1_bss_128;
@@ -4216,7 +4151,7 @@ static inline void M702_ModelObjNames(M702_MODEL *model, M702_VECTOR *out)
         HSF_OBJECT *obj = hsf->object;
         s32 i;
         for (i = 0; i < hsf->objectNum; i++, obj++) {
-            fn_1_1368(out, (float *)out->data + out->size, 1, (float *)obj);
+            fn_1_1368(out, (u32 *)out->data + out->size, 1, (u32 *)obj);
         }
     }
 }

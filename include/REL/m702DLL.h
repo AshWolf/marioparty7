@@ -350,39 +350,61 @@ typedef struct M702_DTORLINK_s {
     void *obj;
 } M702_DTORLINK;
 
-BOOL fn_1_2168C(M702_SPHERE *a, M702_SPHERE *b);
-BOOL fn_1_21734(M702_SPHERE *a, M702_SPHERE *b, float ratio, float push);
-BOOL fn_1_21904(float *t, HuVecF *a0, M702_SPHERE *a1, HuVecF *b0, M702_SPHERE *b1);
-void fn_1_21C58(void);
-s32 fn_1_21C5C(void);
-M702_THREAD *fn_1_21C80(M702_THREAD *th, u32 stackSize);
-M702_THREAD *fn_1_21CFC(M702_THREAD *th, s16 del);
-u8 fn_1_21D60(M702_THREAD *th);
-s32 fn_1_21DA8(M702_THREAD *th, s32 value);
-s32 fn_1_21E2C(M702_THREAD *th, s32 value);
-void *fn_1_21E8C(void *arg);
-M702_OSTHREAD *fn_1_21EE8(M702_OSTHREAD *th, void *(*func)(void *), void *arg, u32 stackSize, s32 prio, u16 attr);
-M702_OSTHREAD *fn_1_21F70(M702_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 stackSize, s32 prio, u16 attr);
-void fn_1_21FEC(M702_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 words, s32 prio, u16 attr);
-M702_OSTHREAD *fn_1_220B0(M702_OSTHREAD *th, s16 del);
-u32 fn_1_221C8(M702_OSTHREAD *th);
-BOOL fn_1_22268(u32 *stack, s32 mode);
-void fn_1_222DC(u32 *stack, u32 words);
-M702_TIMER *fn_1_22328(M702_TIMER *timer, s32 type);
-M702_TIMER *fn_1_223C0(M702_TIMER *timer, s16 del);
-void fn_1_22414(M702_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
-s32 fn_1_2245C(M702_TIMER *timer);
-void fn_1_2248C(M702_TIMER *timer, float x, float y);
-void fn_1_224CC(M702_TIMER *timer, s32 x, s32 y);
-void fn_1_2257C(M702_TIMER *timer, float *x, float *y);
-void fn_1_225BC(M702_TIMER *timer, s32 offType);
-void fn_1_22640(M702_TIMER *timer);
-void fn_1_22670(M702_TIMER *timer);
-void fn_1_2269C(M702_TIMER *timer);
-void fn_1_226CC(M702_TIMER *timer);
-u8 fn_1_22708(M702_TIMER *timer);
-void fn_1_22748(M702_TIMER *timer, s32 recordTime);
-void fn_1_22794(M702_TIMER *timer, u8 r, u8 g, u8 b);
+
+/* ---- The game (game.c) ---- */
+
+/* A member-function pointer: called through __ptmf_scall when func is set. */
+typedef struct M702_PTMF_s {
+    s32 thisOfs;
+    s32 vtblOfs;
+    void *func;
+} M702_PTMF;
+
+/* Linear blend from one value to another over max + 1 steps. */
+typedef struct M702_LERP_s {
+    s32 max; /* 0x00 */
+    s32 cur; /* 0x04 */
+    float value; /* 0x08 */
+    float from; /* 0x0C */
+    float to; /* 0x10 */
+} M702_LERP;
+
+/* The game camera: moves from start to end over the lerp. */
+typedef struct M702_GAMECAM_s {
+    M702_LISTENER base; /* 0x00 */
+    M702_CAMERA cam; /* 0x10 */
+    M702_LERP lerp; /* 0x34 */
+    M702_CAMQUAT start; /* 0x48 */
+    M702_CAMQUAT end; /* 0x64 */
+    M702_DEBUGCAM dbg; /* 0x80 */
+} M702_GAMECAM;
+
+/* A game player: the player and model, then its state. */
+typedef struct M702_GPLAYER_s {
+    M702_PLAYER player; /* 0x00 */
+    u8 pad18[0x30];
+    u8 out : 1; /* 0x48 bit 7 */
+    u8 flag6 : 1;
+    u8 flag5 : 1;
+    u8 flag4 : 1;
+    u8 flag3 : 1;
+    u8 flag2 : 1;
+    u8 flag1 : 1;
+    u8 flag0 : 1;
+    u8 pad49[3];
+    M702_SPHERE sphere; /* 0x4C */
+} M702_GPLAYER;
+
+/* A player's controller: the pad, or the computer (state is a member function). */
+typedef struct M702_CTRL_s {
+    void **vtbl; /* 0x00 */
+    M702_GPLAYER *player; /* 0x04 */
+    s32 comDif; /* 0x08 */
+    M702_PTMF state; /* 0x0C */
+    s32 target; /* 0x18 */
+    s32 timer; /* 0x1C */
+} M702_CTRL;
+
 HU3D_CAMERA *fn_1_AF0C(u16 mask);
 M702_PANINFO *fn_1_AF70(u16 mask);
 float fn_1_AFD4(HuVecF *pos, HuVecF *out, HU3D_CAMERA *cam, M702_PANINFO *info);
@@ -535,7 +557,7 @@ void fn_1_135A4(M702_VECTOR *vec);
 void fn_1_13600(void);
 void fn_1_13604(void);
 M702_DEBUGCAM *fn_1_13608(M702_DEBUGCAM *dbg);
-void fn_1_1366C(void);
+void fn_1_1366C(M702_DEBUGCAM *dbg, s32 a, s32 b);
 M702_CAMERA *fn_1_13670(M702_CAMERA *dst, M702_CAMERA *src);
 M702_BROADCASTER *fn_1_136D0(M702_BROADCASTER *bc);
 M702_EVQUEUE *fn_1_13788(M702_EVQUEUE *queue, s16 del);
@@ -822,4 +844,67 @@ float fn_1_20B6C(void);
 float fn_1_20B94(float max);
 float fn_1_20BCC(float min, float max);
 void fn_1_20C1C(void);
+M702_GAMECAM *fn_1_0(M702_GAMECAM *cam);
+M702_GAMECAM *fn_1_1C8(M702_GAMECAM *cam, s16 del);
+void fn_1_244(M702_GAMECAM *cam, float sec);
+void fn_1_2A0(M702_GAMECAM *cam, float sec);
+u8 fn_1_444(M702_GAMECAM *cam);
+void fn_1_464(M702_GAMECAM *cam);
+M702_GAMECAM *fn_1_51C(M702_GAMECAM *cam, s16 del);
+float fn_1_578(M702_LERP *lerp);
+void fn_1_658(M702_LERP *lerp, float to, s32 max);
+void fn_1_69C(M702_LERP *lerp, float from, float to, s32 max);
+float fn_1_6D0(float sec);
+void fn_1_6E4(void);
+s32 fn_1_75C(s32 sec);
+M702_CTRL *fn_1_764(M702_CTRL *ctrl, s16 del);
+void fn_1_7D0(M702_CTRL *ctrl);
+M702_CTRL *fn_1_84C(M702_CTRL *ctrl, M702_GPLAYER *player);
+M702_CTRL *fn_1_8DC(M702_CTRL *ctrl, s16 del);
+void fn_1_948(M702_CTRL *ctrl);
+void fn_1_A20(M702_CTRL *ctrl);
+void fn_1_A68(M702_CTRL *ctrl);
+M702_VECTOR *fn_1_C30(M702_VECTOR *vec, s16 del);
+M702_VECTOR *fn_1_CC4(M702_VECTOR *vec, s16 del);
+void fn_1_D50(M702_CTRL *ctrl);
+void fn_1_FB8(M702_CTRL *ctrl);
+M702_CTRL *fn_1_1190(M702_CTRL *ctrl, s16 del);
+void fn_1_11E8(M702_CTRL *ctrl);
+M702_VECTOR *fn_1_11EC(M702_VECTOR *vec, s16 del);
+void fn_1_1270(M702_VECTOR *vec, s32 num, void *value);
+void fn_1_1368(M702_VECTOR *vec, u32 *pos, s32 num, u32 *value);
+void fn_1_1720(void);
+void fn_1_21C58(void);
+s32 fn_1_21C5C(void);
+M702_THREAD *fn_1_21C80(M702_THREAD *th, u32 stackSize);
+M702_THREAD *fn_1_21CFC(M702_THREAD *th, s16 del);
+u8 fn_1_21D60(M702_THREAD *th);
+s32 fn_1_21DA8(M702_THREAD *th, s32 value);
+s32 fn_1_21E2C(M702_THREAD *th, s32 value);
+void *fn_1_21E8C(void *arg);
+M702_OSTHREAD *fn_1_21EE8(M702_OSTHREAD *th, void *(*func)(void *), void *arg, u32 stackSize, s32 prio, u16 attr);
+M702_OSTHREAD *fn_1_21F70(M702_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 stackSize, s32 prio, u16 attr);
+void fn_1_21FEC(M702_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 words, s32 prio, u16 attr);
+M702_OSTHREAD *fn_1_220B0(M702_OSTHREAD *th, s16 del);
+u32 fn_1_221C8(M702_OSTHREAD *th);
+BOOL fn_1_22268(u32 *stack, s32 mode);
+void fn_1_222DC(u32 *stack, u32 words);
+M702_TIMER *fn_1_22328(M702_TIMER *timer, s32 type);
+M702_TIMER *fn_1_223C0(M702_TIMER *timer, s16 del);
+void fn_1_22414(M702_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
+s32 fn_1_2245C(M702_TIMER *timer);
+void fn_1_2248C(M702_TIMER *timer, float x, float y);
+void fn_1_224CC(M702_TIMER *timer, s32 x, s32 y);
+void fn_1_2257C(M702_TIMER *timer, float *x, float *y);
+void fn_1_225BC(M702_TIMER *timer, s32 offType);
+void fn_1_22640(M702_TIMER *timer);
+void fn_1_22670(M702_TIMER *timer);
+void fn_1_2269C(M702_TIMER *timer);
+void fn_1_226CC(M702_TIMER *timer);
+u8 fn_1_22708(M702_TIMER *timer);
+void fn_1_22748(M702_TIMER *timer, s32 recordTime);
+void fn_1_22794(M702_TIMER *timer, u8 r, u8 g, u8 b);
+BOOL fn_1_2168C(M702_SPHERE *a, M702_SPHERE *b);
+BOOL fn_1_21734(M702_SPHERE *a, M702_SPHERE *b, float ratio, float push);
+BOOL fn_1_21904(float *t, HuVecF *a0, M702_SPHERE *a1, HuVecF *b0, M702_SPHERE *b1);
 #endif
