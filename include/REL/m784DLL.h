@@ -418,7 +418,7 @@ typedef struct M784_WORLD_s {
     u8 pad0[0x20];
     M784_WPLAYER players[4]; /* 0x020 */
     u8 padC0[0xDC];
-    M784_SPOT spots[2][6]; /* 0x19C */
+    M784_SPOT spots[4][6]; /* 0x19C */
 } M784_WORLD;
 
 /* The second world object (lbl_1_bss_28): the four player stage models at 0x18. */
@@ -440,6 +440,14 @@ typedef struct M784_CAMDIR_s {
     u8 pad1FD[3];
     M784_PTMF state; /* 0x200 */
 } M784_CAMDIR;
+
+/* Debug outlines over every spot (0x13C). */
+typedef struct M784_SPOTDBG_s {
+    M784_LISTENER listener; /* 0x000 */
+    M784_HOOKOBJ hook; /* 0x010 */
+    HuVecF pos[4][6]; /* 0x018 */
+    float size; /* 0x138 */
+} M784_SPOTDBG;
 
 /* The sign over a player that shows the picture under them (0x78). */
 typedef struct M784_SIGN_s {
@@ -954,4 +962,11 @@ u8 fn_1_1B70(M784_CAMDIR *dir);
 void *fn_1_1EE4(void *obj, s16 del);
 float fn_1_1F40(float sec);
 void fn_1_1F54(void);
+void fn_1_1F88(void);
+void fn_1_1F90(void);
+M784_SPOTDBG *fn_1_1F98(M784_SPOTDBG *dbg);
+M784_SPOTDBG *fn_1_20D8(M784_SPOTDBG *dbg, s16 del);
+void fn_1_217C(M784_SPOTDBG *dbg);
+void fn_1_2180(M784_SPOTDBG *dbg, Mtx *view);
+void fn_1_2654(void);
 #endif

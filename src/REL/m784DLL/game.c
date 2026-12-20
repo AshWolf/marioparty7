@@ -621,3 +621,141 @@ void fn_1_1F54(void)
     lbl_1_bss_20 = 0.27240694f;
     lbl_1_bss_24 = 100.0f;
 }
+
+void fn_1_1F90(void);
+
+#ifdef __MWERKS__
+asm void fn_1_1F88(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_19FC
+}
+
+asm void fn_1_1F90(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_173C
+}
+#else
+void fn_1_1F88(void) { }
+void fn_1_1F90(void) { }
+#endif
+
+void *lbl_1_data_EC[9] = { NULL, NULL, fn_1_173C, fn_1_17D8, NULL, NULL, fn_1_1F90, fn_1_1F88, fn_1_19FC };
+
+/* ---- debug outlines over the spots (third file) ---- */
+
+float lbl_1_bss_30;
+float lbl_1_bss_34;
+
+extern void *lbl_1_data_110[];
+const GXColor lbl_1_rodata_3FC = { 0x00, 0xFF, 0x00, 0xFF };
+
+M784_SPOTDBG *fn_1_1F98(M784_SPOTDBG *dbg)
+{
+    M784_WORLD *world;
+    s32 i;
+    s32 j;
+    fn_1_1AE5C(&dbg->listener, 9);
+    fn_1_1D3F0(&dbg->hook);
+    dbg->listener.vtbl = lbl_1_data_68;
+    dbg->hook.vtbl = lbl_1_data_68 + 4;
+    dbg->listener.vtbl = lbl_1_data_110;
+    dbg->hook.vtbl = lbl_1_data_110 + 4;
+    dbg->size = 16.0f;
+    fn_1_1F36C(&dbg->hook.model, 4);
+    world = lbl_1_bss_10;
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 6; j++) {
+            M784_SPOT *spot = &world->spots[i][j];
+            dbg->pos[i][j].x = spot->pos.x;
+            dbg->pos[i][j].y = spot->pos.y;
+            dbg->pos[i][j].z = spot->pos.z;
+        }
+    }
+    return dbg;
+}
+
+M784_SPOTDBG *fn_1_20D8(M784_SPOTDBG *dbg, s16 del)
+{
+    if (dbg) {
+        dbg->listener.vtbl = lbl_1_data_110;
+        dbg->hook.vtbl = lbl_1_data_110 + 4;
+        if (dbg) {
+            dbg->listener.vtbl = lbl_1_data_68;
+            dbg->hook.vtbl = lbl_1_data_68 + 4;
+            fn_1_1D444(&dbg->hook, 0);
+        }
+        fn_1_1AF38(&dbg->listener, 0);
+        if (del > 0) {
+            fn_1_1139C(dbg);
+        }
+    }
+    return dbg;
+}
+
+void fn_1_217C(M784_SPOTDBG *dbg) { }
+
+/* Draws a green square over every spot. */
+void fn_1_2180(M784_SPOTDBG *dbg, Mtx *view)
+{
+    s32 i;
+    s32 j;
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 6; j++) {
+            Mtx trans;
+            Mtx mtx;
+            GXColor color;
+            PSMTXTrans(trans, dbg->pos[i][j].x, dbg->pos[i][j].y + 150.0f, dbg->pos[i][j].z);
+            PSMTXRotRad(mtx, 'x', 0.0f);
+            PSMTXConcat(trans, mtx, mtx);
+            PSMTXConcat(*view, mtx, mtx);
+            GXLoadPosMtxImm(mtx, GX_PNMTX0);
+            GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+            GXSetCullMode(GX_CULL_NONE);
+            GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_ONE, GX_LO_NOOP);
+            GXSetZCompLoc(GX_TRUE);
+            GXSetAlphaUpdate(GX_TRUE);
+            GXSetColorUpdate(GX_TRUE);
+            GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+            {
+                GXColor c = lbl_1_rodata_3FC;
+                color = c;
+            }
+            GXSetTevColor(GX_TEVREG0, color);
+            GXSetNumTevStages(1);
+            GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+            GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
+            GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+            GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_A0);
+            GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+            GXSetNumTexGens(1);
+            GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+            GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+            GXSetNumChans(1);
+            GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+            GXClearVtxDesc();
+            GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+            GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+            GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+            GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+            GXPosition3f32(-dbg->size, 0.0f, dbg->size);
+            GXTexCoord2f32(0.0f, 0.0f);
+            GXPosition3f32(dbg->size, 0.0f, dbg->size);
+            GXTexCoord2f32(1.0f, 0.0f);
+            GXPosition3f32(dbg->size, 0.0f, -dbg->size);
+            GXTexCoord2f32(1.0f, 1.0f);
+            GXPosition3f32(-dbg->size, 0.0f, -dbg->size);
+            GXTexCoord2f32(0.0f, 1.0f);
+        }
+    }
+}
+
+void fn_1_2654(void)
+{
+    lbl_1_bss_30 = 0.27240694f;
+    lbl_1_bss_34 = 100.0f;
+}
