@@ -26,10 +26,8 @@ static inline void M701_VecFree(M701_VECTOR *vec)
 void MgActorColNormalSet(MGACTOR *actorP, HuVecF *normal);
 
 /* Functions of later files. */
-s32 fn_1_8914(M701_WORLD *world, s32 slot);
 void fn_1_DA44(void *score, s32 playerNo, s32 no);
 u8 fn_1_D128(void *timer);
-M701_WORLD *fn_1_7D80(M701_WORLD *world);
 void *fn_1_C9E4(void *obj);
 void *fn_1_B564(void *obj, s32 no);
 void *fn_1_CFC0(void *obj);
@@ -2114,3 +2112,297 @@ void fn_1_7D78(void) { }
 
 void *lbl_1_data_2B8[16] = { NULL, NULL, fn_1_76FC, fn_1_77E4, fn_1_7894, fn_1_7C50, NULL, NULL, fn_1_7D68,
     fn_1_7D60, NULL, NULL, fn_1_7D78, fn_1_7D70, fn_1_7C54, fn_1_78D0 };
+
+/* ---- the world: players and notes (sixth file) ---- */
+
+extern void *lbl_1_data_31C[];
+M701_PTMF lbl_1_data_2F8 = { 0, -1, fn_1_8960 };
+M701_PTMF lbl_1_data_304 = { 0, -1, fn_1_895C };
+M701_PTMF lbl_1_data_310 = { 0, -1, fn_1_8A70 };
+
+M701_WORLD *fn_1_7D80(M701_WORLD *world)
+{
+    u8 *base;
+    fn_1_1B4D0(&world->listener, 5);
+    base = (u8 *)&world->recv;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_8 = (M701_WORLD *)base;
+    fn_1_16C14(&world->recv);
+    world->listener.vtbl = lbl_1_data_31C;
+    world->recv.vtbl = lbl_1_data_31C + 4;
+    M701_VecInit(&world->a);
+    M701_VecInit(&world->b);
+    fn_1_16D1C(&world->recv, 0);
+    fn_1_8168(world);
+    fn_1_83DC(world);
+    world->winner = 99;
+    world->winner = 0;
+    world->winCount = 0;
+    world->time = 0.0f;
+    world->done = 0;
+    M701_SETSTATE(world, lbl_1_data_2F8);
+    return world;
+}
+
+M701_VECTOR *fn_1_7EC4(M701_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M701_VecData(vec)) {
+            M701_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1216C(vec);
+        }
+    }
+    return vec;
+}
+
+M701_VECTOR *fn_1_7F58(M701_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M701_VecData(vec)) {
+            M701_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1216C(vec);
+        }
+    }
+    return vec;
+}
+
+M701_WORLD *fn_1_7FE4(M701_WORLD *world, s16 del)
+{
+    if (world) {
+        world->listener.vtbl = lbl_1_data_31C;
+        world->recv.vtbl = lbl_1_data_31C + 4;
+        if (&world->b && &world->b && &world->b && M701_VecData(&world->b)) {
+            M701_VecFree(&world->b);
+        }
+        if (&world->a && &world->a && &world->a && M701_VecData(&world->a)) {
+            M701_VecFree(&world->a);
+        }
+        fn_1_16C30(&world->recv, 0);
+        if (&world->recv) {
+            lbl_1_bss_8 = NULL;
+        }
+        fn_1_1B5AC(&world->listener, 0);
+        if (del > 0) {
+            fn_1_1216C(world);
+        }
+    }
+    return world;
+}
+
+void fn_1_8110(M701_WORLD *world)
+{
+    if (fn_1_11F24(&world->state)) {
+        M701_CALLPTMF1(world->state, world);
+    }
+    fn_1_8558(world);
+    fn_1_8644(world);
+}
+
+static inline void *M701_VecItem(M701_VECTOR *vec, s32 i)
+{
+    void **at = (void **)vec->data + i;
+    return *at;
+}
+
+void fn_1_8168(M701_WORLD *world)
+{
+    M701_VECTOR found;
+    s32 i;
+    M701_VecInit(&found);
+    fn_1_1C11C(1, &found);
+    for (i = 0; i < 4; i++) {
+        M701_WPLAYER *wp = &world->players[i];
+        M701_GPLAYER *gp = M701_VecItem(&found, i);
+        HuVecF pos = gp->pos;
+        wp->pos = pos;
+        wp->mask = 0;
+        wp->dist = 3000.0f;
+        wp->target = 0;
+        wp->unk18 = 0;
+        wp->done = gp->jumped;
+        wp->unk1A = 0;
+        {
+            u8 com = gp->com;
+            wp->com = com;
+        }
+        fn_1_3970(&world->a, M701_VecEnd(&world->a), 1, (u32 *)&gp);
+    }
+    if (found.data) {
+        fn_1_1216C(found.data);
+    }
+}
+
+M701_VECTOR *fn_1_82BC(M701_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M701_VecData(vec)) {
+            M701_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1216C(vec);
+        }
+    }
+    return vec;
+}
+
+M701_VECTOR *fn_1_8350(M701_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M701_VecData(vec)) {
+            M701_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1216C(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_83DC(M701_WORLD *world)
+{
+    M701_VECTOR found;
+    s32 i;
+    M701_VecInit(&found);
+    fn_1_1C11C(3, &found);
+    for (i = 0; i < 10; i++) {
+        M701_NOTE *note = &world->notes[i];
+        M701_STAR *star = M701_VecItem(&found, i);
+        HuVecF pos;
+        {
+            s32 no = star->no;
+            note->no = no;
+        }
+        pos = star->pos;
+        note->pos = pos;
+        note->prevPos = note->pos;
+        note->taken = 0;
+        note->onFloor = 0;
+        note->mask = star->mask;
+        note->dest.x = 0.0f;
+        note->dest.y = 0.0f;
+        note->dest.z = 0.0f;
+        fn_1_3970(&world->b, M701_VecEnd(&world->b), 1, (u32 *)&star);
+    }
+    if (found.data) {
+        fn_1_1216C(found.data);
+    }
+}
+
+void fn_1_8558(M701_WORLD *world)
+{
+    M701_VECTOR found;
+    s32 i;
+    M701_VecInit(&found);
+    fn_1_1C11C(1, &found);
+    for (i = 0; i < 4; i++) {
+        M701_WPLAYER *wp = &world->players[i];
+        M701_GPLAYER *gp = M701_VecItem(&found, i);
+        HuVecF pos = gp->pos;
+        wp->pos = pos;
+        wp->done = gp->jumped;
+        gp->jumped = 0;
+    }
+    if (found.data) {
+        fn_1_1216C(found.data);
+    }
+}
+
+void fn_1_8644(M701_WORLD *world)
+{
+    M701_VECTOR found;
+    s32 i;
+    M701_VecInit(&found);
+    fn_1_1C11C(3, &found);
+    for (i = 0; i < 10; i++) {
+        M701_STAR *star = M701_VecItem(&found, i);
+        M701_NOTE *note = &world->notes[i];
+        HuVecF pos;
+        HuVecF prev;
+        HuVecF floor;
+        note->no = star->no;
+        pos = star->pos;
+        note->pos = pos;
+        prev = star->prevPos;
+        note->prevPos = prev;
+        note->onFloor = star->onFloor;
+        floor = star->floor;
+        note->dest = floor;
+        if (sqrtf(PSVECSquareDistance(&note->pos, &note->prevPos)) >= 1000.0) {
+            note->taken = 0;
+        }
+    }
+    if (found.data) {
+        fn_1_1216C(found.data);
+    }
+}
+
+s32 fn_1_8914(M701_WORLD *world, s32 slot)
+{
+    return *fn_1_8AEC(&world->a, slot);
+}
+
+void fn_1_8958(M701_WORLD *world) { }
+
+void fn_1_895C(M701_WORLD *world) { }
+
+void fn_1_8960(M701_WORLD *world)
+{
+    M701_VECTOR found;
+    s32 i;
+    M701_VecInit(&found);
+    fn_1_1C11C(1, &found);
+    for (i = 0; i < 4; i++) {
+        M701_WPLAYER *wp = &world->players[i];
+        void *gp = M701_VecItem(&found, i);
+        fn_1_3970(&world->a, M701_VecEnd(&world->a), 1, (u32 *)&gp);
+    }
+    M701_SETSTATE(world, lbl_1_data_304);
+    if (found.data) {
+        fn_1_1216C(found.data);
+    }
+}
+
+void fn_1_8A70(M701_WORLD *world)
+{
+    world->time += 0.016666666666666666;
+}
+
+void fn_1_8A90(M701_WORLD *world, M701_EVMSG *msg)
+{
+    switch (msg->p1) {
+        case 1:
+            break;
+        case 3:
+            M701_SETSTATE(world, lbl_1_data_310);
+            break;
+    }
+}
+
+s32 *fn_1_8AEC(M701_VECTOR *vec, u32 i)
+{
+    if (i >= vec->size) {
+        fprintf(M701_STDERR, "vector::at index out of range");
+        fn_800F6464();
+    }
+    return (s32 *)vec->data + i;
+}
+
+s32 lbl_1_bss_78;
+float lbl_1_bss_7C;
+
+void fn_1_8B64(void)
+{
+    lbl_1_bss_78 = fn_1_2680(30);
+    lbl_1_bss_7C = 0.27240694f;
+}
+
+void fn_1_8C08(void);
+void fn_1_8C10(void);
+
+void *lbl_1_data_31C[9] = { NULL, NULL, fn_1_7FE4, fn_1_8110, NULL, NULL, fn_1_8C10, fn_1_8C08, fn_1_8A90 };

@@ -423,7 +423,12 @@ typedef struct M701_PADIN_s {
 typedef struct M701_GPLAYER_s {
     u8 pad0[0x18];
     s32 playerNo; /* 0x18 */
-    u8 pad1C[0x40];
+    u8 pad1C[0x18];
+    u8 jumped; /* 0x34 */
+    u8 com; /* 0x35 */
+    u8 pad36[2];
+    HuVecF pos; /* 0x38 */
+    u8 pad44[0x18];
     MGPLAYER *actor; /* 0x5C */
 } M701_GPLAYER;
 
@@ -432,7 +437,8 @@ typedef struct M701_WPLAYER_s {
     HuVecF pos; /* 0x00 */
     s32 target; /* 0x0C: the note this player goes for */
     u32 mask; /* 0x10: notes this player already has */
-    u8 pad14[5];
+    float dist; /* 0x14 */
+    u8 unk18; /* 0x18 */
     u8 done; /* 0x19 */
     u8 unk1A; /* 0x1A */
     u8 com; /* 0x1B: a computer player (no rumble) */
@@ -441,10 +447,12 @@ typedef struct M701_WPLAYER_s {
 /* A note in the world. */
 typedef struct M701_NOTE_s {
     u8 taken; /* 0x00 */
-    u8 pad1[7];
+    u8 onFloor; /* 0x01 */
+    u8 pad2[2];
+    s32 no; /* 0x04 */
     u32 mask; /* 0x08 */
     HuVecF pos; /* 0x0C */
-    u8 pad18[0xC];
+    HuVecF prevPos; /* 0x18 */
     HuVecF dest; /* 0x24: where a computer player stands to take it */
 } M701_NOTE;
 
@@ -1135,4 +1143,23 @@ void fn_1_7D60(void);
 void fn_1_7D68(void);
 void fn_1_7D70(void);
 void fn_1_7D78(void);
+M701_WORLD *fn_1_7D80(M701_WORLD *world);
+M701_VECTOR *fn_1_7EC4(M701_VECTOR *vec, s16 del);
+M701_VECTOR *fn_1_7F58(M701_VECTOR *vec, s16 del);
+M701_WORLD *fn_1_7FE4(M701_WORLD *world, s16 del);
+void fn_1_8110(M701_WORLD *world);
+void fn_1_8168(M701_WORLD *world);
+M701_VECTOR *fn_1_82BC(M701_VECTOR *vec, s16 del);
+M701_VECTOR *fn_1_8350(M701_VECTOR *vec, s16 del);
+void fn_1_83DC(M701_WORLD *world);
+void fn_1_8558(M701_WORLD *world);
+void fn_1_8644(M701_WORLD *world);
+s32 fn_1_8914(M701_WORLD *world, s32 slot);
+void fn_1_8958(M701_WORLD *world);
+void fn_1_895C(M701_WORLD *world);
+void fn_1_8960(M701_WORLD *world);
+void fn_1_8A70(M701_WORLD *world);
+void fn_1_8A90(M701_WORLD *world, M701_EVMSG *msg);
+s32 *fn_1_8AEC(M701_VECTOR *vec, u32 i);
+void fn_1_8B64(void);
 #endif
