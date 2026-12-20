@@ -93,24 +93,24 @@ static inline HuVecF M724_BoxVel(M724_BOX *box)
 
 static inline s32 M724_TeamPlayerNoGet(M724_TEAM *team)
 {
-    return team->playerNo;
+    return team->w.playerNo;
 }
 
 static inline u8 M724_TeamWallF(M724_TEAM *team)
 {
-    u8 wallF = (team->wallSeg != -1) ? 1 : 0;
+    u8 wallF = (team->w.wall.seg != -1) ? 1 : 0;
 
     return wallF;
 }
 
 static inline u8 M724_TeamUnk66(M724_TEAM *team)
 {
-    return team->unk66;
+    return team->w.wallHitF;
 }
 
 static inline HuVecF M724_TeamPos(M724_TEAM *team)
 {
-    return team->pos;
+    return team->w.pos;
 }
 
 /* The colobj destructor, kept as a function. */

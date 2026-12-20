@@ -261,7 +261,7 @@ static inline void M724_SoloComDifSet(M724_SOLO *solo, s16 comDif)
 
 static inline void M724_TeamComDifSet(M724_TEAM *team, s16 comDif)
 {
-    team->comDif = comDif;
+    team->com.comDif = comDif;
 }
 
 /* Sets up the stage, the lights, the shadow, the players and the smoke. */
@@ -418,7 +418,7 @@ void fn_1_70C(M724_GAME *this)
 
 static inline s32 M724_TeamOutF(M724_TEAM *team)
 {
-    return team->outF;
+    return team->w.outF;
 }
 
 static inline s32 M724_TeamOutGet(M724_TEAM *team)
@@ -438,12 +438,12 @@ static inline s16 M724_SoloPlayerNo(M724_SOLO *solo)
 
 static inline s32 M724_TeamCharNo(M724_TEAM *team)
 {
-    return team->charNo;
+    return team->w.charNo;
 }
 
 static inline s32 M724_TeamPlayerNo(M724_TEAM *team)
 {
-    return team->playerNo;
+    return team->w.playerNo;
 }
 
 /* The game's sequence: intro, play until the team is out or time runs out, results. */

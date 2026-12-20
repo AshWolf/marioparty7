@@ -706,17 +706,17 @@ s16 fn_1_9E2C(M724_SOLO *this, HuVecF pos)
 
 static inline u8 M724_TeamOut(M724_TEAM *team)
 {
-    return team->outF;
+    return team->w.outF;
 }
 
 static inline MGPLAYER *M724_TeamMgPlayer(M724_TEAM *team)
 {
-    return team->mgPlayer;
+    return team->w.mgPlayer;
 }
 
 static inline HuVecF M724_TeamPosGet(M724_TEAM *team)
 {
-    return team->pos;
+    return team->w.pos;
 }
 
 /* Lists the team players who are in and stunned. */

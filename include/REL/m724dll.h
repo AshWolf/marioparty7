@@ -206,24 +206,72 @@ typedef struct M724_SOLO_s {
     M724_SOLOCOM com; // 0x70
 } M724_SOLO; // size 0xE8
 
+/* The body of a team player (size 0xD4), at 0x1C of M724_TEAM. */
+typedef struct M724_TEAMWORK_s {
+    MGPLAYER *mgPlayer; // 0x0
+    s32 playerNo; // 0x4
+    s32 teamNo; // 0x8, 0 to 2: which start spot and collision groups
+    s32 padNo; // 0xC
+    s32 charNo; // 0x10
+    u8 outF; // 0x14, 1 once knocked out of the room
+    u8 pad15;
+    s16 mdlId; // 0x16
+    s16 lightId; // 0x18
+    u8 pad1A[2];
+    HuVecF pos; // 0x1C
+    HuVecF prevPos; // 0x28
+    HuVecF vel; // 0x34, while flying out
+    float fallTime; // 0x40
+    u8 pad44[4];
+    u16 hitBits; // 0x48, what hit the player this frame (0x100 crate 1, 0x200 crate 2, 0xF0 other players)
+    u8 wallHitF; // 0x4A, pinned against the wall by another player
+    u8 pad4B;
+    s32 mode; // 0x4C
+    s32 time; // 0x50
+    float rotY; // 0x54
+    s32 motId[3]; // 0x58
+    u32 curMot; // 0x64
+    M724_WALLOBJ wall; // 0x68
+    M724_COLOBJ col; // 0x84
+} M724_TEAMWORK; // size 0xD4
+
+/* A team player's computer brain (size 0xF8), at 0xF0 of M724_TEAM. */
+typedef struct M724_TEAMCOM_s {
+    u8 comF; // 0x0
+    u8 pad1;
+    s16 comDif; // 0x2
+    float stkX; // 0x4
+    float stkY; // 0x8
+    u16 btnDown; // 0xC
+    u16 btn; // 0xE
+    float angle; // 0x10, the stick's angle, turned a little each frame
+    M724_PTMF think; // 0x14
+    u32 modeAttr; // 0x20
+    HuVecF target; // 0x24
+    s16 area; // 0x30
+    s16 spot; // 0x32
+    s32 wait; // 0x34
+    s16 action; // 0x38, 0 none, 1 dodge crate 1, 2 dodge crate 2, 3 help a player, 4 wander
+    u8 dirF; // 0x3A, circles the other way
+    u8 dirLockF; // 0x3B
+    u8 hitF; // 0x3C
+    u8 busyF; // 0x3D
+    s16 dirTime; // 0x3E
+    float radius; // 0x40
+    float angleOfs; // 0x44
+    M724_COLOBJ col1; // 0x48, sees crate 1 coming
+    M724_COLOBJ col2; // 0x98, sees crate 2 and the other players
+    u8 waitF[3]; // 0xE8
+    u8 padEB;
+    s32 waitTime[3]; // 0xEC
+} M724_TEAMCOM; // size 0xF8
+
 /* One of the three team players (size 0x1E8), sub5.c. */
 typedef struct M724_TEAM_s {
     M724_BASE base; // 0x0
-    u8 pad10[0xC];
-    MGPLAYER *mgPlayer; // 0x1C
-    s32 playerNo; // 0x20
-    u8 pad24[8];
-    s32 charNo; // 0x2C
-    u8 outF; // 0x30
-    u8 pad31[7];
-    HuVecF pos; // 0x38
-    u8 pad44[0x22];
-    u8 unk66; // 0x66
-    u8 pad67[0x1F];
-    s16 wallSeg; // 0x86
-    u8 pad88[0x6A];
-    s16 comDif; // 0xF2
-    u8 padF4[0xF4];
+    M724_PTMF state; // 0x10
+    M724_TEAMWORK w; // 0x1C
+    M724_TEAMCOM com; // 0xF0
 } M724_TEAM; // size 0x1E8
 
 
@@ -281,9 +329,6 @@ void *fn_1_3C8C(u32 size);
 void fn_1_3CBC(void *p);
 void fn_1_3CE4(void *p);
 void fn_1_3D0C(void);
-M724_TEAM *fn_1_A294(M724_TEAM *this, s32 playerNo, s32 teamNo);
-M724_TEAM *fn_1_A448(M724_TEAM *this, s16 del);
-void fn_1_B314(M724_TEAM *this);
 
 void fn_1_178(void);
 void fn_1_1C8(s16 mode, s16 time);
@@ -379,4 +424,35 @@ s32 fn_1_9E80(M724_SOLO *this, HuVecF *out);
 s32 fn_1_9F8C(M724_SOLO *this, HuVecF pos, float range, HuVecF *out);
 u8 fn_1_A0B8(M724_SOLO *this, M724_HAND *hand, M724_HAND *other);
 void fn_1_A258(void);
+M724_TEAM *fn_1_A294(M724_TEAM *this, s32 playerNo, s32 teamNo);
+M724_TEAMCOM *fn_1_A38C(M724_TEAMCOM *this, s16 del);
+M724_TEAMWORK *fn_1_A3F0(M724_TEAMWORK *this, s16 del);
+M724_TEAM *fn_1_A448(M724_TEAM *this, s16 del);
+void fn_1_A500(M724_TEAM *this);
+void fn_1_AB1C(M724_TEAM *this, u32 mot, u8 forceF, u8 noLoopF, float shift);
+s32 fn_1_ABD4(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+void fn_1_B314(M724_TEAM *this);
+void fn_1_B320(M724_TEAM *this);
+void fn_1_B368(M724_TEAM *this);
+void fn_1_B7D0(M724_TEAM *this);
+void fn_1_B8D0(M724_TEAM *this);
+void fn_1_BA7C(M724_TEAM *this);
+void fn_1_BA80(M724_TEAM *this);
+u8 fn_1_BEDC(M724_TEAM *this);
+void fn_1_C200(M724_TEAM *this);
+void fn_1_C424(M724_TEAM *this);
+s16 fn_1_C61C(M724_TEAM *this, HuVecF *pos);
+u8 fn_1_C670(M724_TEAM *this);
+u8 fn_1_C92C(M724_TEAM *this, HuVecF *center, u8 checkF);
+u8 fn_1_CD74(M724_TEAM *this, HuVecF *center);
+u8 fn_1_D568(M724_TEAM *this);
+u8 fn_1_D9E8(M724_TEAM *this);
+u8 fn_1_DB44(M724_TEAM *this);
+u8 fn_1_DCA0(M724_TEAM *this);
+void fn_1_DD58(M724_TEAM *this);
+void fn_1_DDA4(M724_TEAM *this);
+void fn_1_DE24(M724_TEAM *this);
+void fn_1_DF40(M724_TEAM *this);
+void fn_1_DFF0(M724_TEAM *this);
+void fn_1_E21C(void);
 #endif
