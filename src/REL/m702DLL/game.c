@@ -874,7 +874,7 @@ void *lbl_1_data_EC[] = { NULL, NULL, fn_1_2864, NULL, NULL, NULL, fn_1_2980, NU
 
 /* ---- game.cpp: the world, its factory and the minigame script ---- */
 
-void *fn_1_3358(void *obj);
+
 void fn_1_37EC(void);
 void *fn_1_96F8(void *obj);
 void fn_1_38CC(void);
@@ -1160,3 +1160,146 @@ void fn_1_3278(void)
 }
 
 void *lbl_1_data_128[] = { NULL, NULL, fn_1_2CDC, fn_1_2DA8, fn_1_2E34, fn_1_30F0, NULL, NULL, fn_1_3270, fn_1_3268, fn_1_2E68, NULL };
+
+/* ---- sinit for a file with no code of its own ---- */
+
+s32 lbl_1_bss_70;
+s32 lbl_1_bss_74;
+s32 lbl_1_bss_78;
+
+void fn_1_32D8(void)
+{
+    lbl_1_bss_70 = fn_1_75C(2);
+    lbl_1_bss_74 = fn_1_3254(3.5);
+    lbl_1_bss_78 = fn_1_3254(3.5);
+}
+
+/* ---- stage.cpp: the stage models ---- */
+
+void __construct_array(void *block, void *ctor, void *dtor, u32 size, u32 num);
+void __destroy_arr(void *block, void *dtor, u32 size, u32 num);
+
+extern void *lbl_1_data_158[];
+
+M702_STAGE *lbl_1_bss_40;
+s32 lbl_1_bss_80;
+float lbl_1_bss_84;
+float lbl_1_bss_88;
+float lbl_1_bss_8C;
+
+static void M702_ModelPtrReset(M702_MODEL **slot, M702_MODEL *model)
+{
+    M702_MODEL *old;
+
+    if (*slot != model) {
+        old = *slot;
+        if (old != NULL) {
+            if (old != NULL) {
+                fn_1_1CE78(old, -1);
+            }
+            fn_1_F4B0(old);
+        }
+        *slot = model;
+    }
+}
+
+M702_STAGE *fn_1_3358(M702_STAGE *stage)
+{
+    M702_MODEL *model;
+    float speed;
+    float frames;
+    s32 i;
+
+    lbl_1_bss_40 = stage;
+    fn_1_18D44(&stage->base, 2);
+    stage->base.vtbl = lbl_1_data_158;
+    __construct_array(stage->model, fn_1_3700, fn_1_3684, sizeof(M702_MODEL *), 3);
+    for (i = 0; i < 3; i++) {
+        model = fn_1_F3B0(sizeof(M702_MODEL));
+        if (model != NULL) {
+            model = fn_1_1CA14(model, 0x510000 + i);
+        }
+        M702_ModelPtrReset(&stage->model[i], model);
+    }
+    for (i = 0; i < 3; i++) {
+        fn_1_1D28C(stage->model[i], 2);
+        fn_1_1D254(stage->model[i], 1);
+    }
+    fn_1_1CEC0(stage->model[1], 0x40000001);
+    model = stage->model[0];
+    frames = lbl_1_bss_80 + fn_1_75C(20);
+    speed = fn_1_1DF80(model) / frames;
+    fn_1_1E01C(model, speed, 0);
+    fn_1_1D378(stage->model[2], 0);
+    return stage;
+}
+
+M702_STAGE *fn_1_35EC(M702_STAGE *stage, s16 del)
+{
+    if (stage != NULL) {
+        stage->base.vtbl = lbl_1_data_158;
+        __destroy_arr(stage->model, fn_1_3684, sizeof(M702_MODEL *), 3);
+        fn_1_18E20(&stage->base, 0);
+        if (stage != NULL) {
+            lbl_1_bss_40 = NULL;
+        }
+        if (del > 0) {
+            fn_1_F4B0(stage);
+        }
+    }
+    return stage;
+}
+
+void fn_1_3680(M702_STAGE *stage) { }
+
+M702_MODEL **fn_1_3684(M702_MODEL **slot, s16 del)
+{
+    M702_MODEL *model;
+
+    if (slot != NULL) {
+        model = *slot;
+        if (model != NULL) {
+            if (model != NULL) {
+                fn_1_1CE78(model, -1);
+            }
+            fn_1_F4B0(model);
+        }
+        if (del > 0) {
+            fn_1_F4B0(slot);
+        }
+    }
+    return slot;
+}
+
+M702_MODEL **fn_1_3700(M702_MODEL **slot)
+{
+    fn_1_372C(slot, NULL);
+    return slot;
+}
+
+M702_MODEL **fn_1_372C(M702_MODEL **slot, M702_MODEL *model)
+{
+    *slot = model;
+    return slot;
+}
+
+void *fn_1_3734(void *obj, s16 del)
+{
+    if (obj != NULL) {
+        lbl_1_bss_40 = NULL;
+        if (del > 0) {
+            fn_1_F4B0(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_3790(void)
+{
+    lbl_1_bss_80 = 3600;
+    lbl_1_bss_84 = 0.27240694f;
+    lbl_1_bss_88 = 500.0f;
+    lbl_1_bss_8C = 180.0f;
+}
+
+void *lbl_1_data_158[] = { NULL, NULL, fn_1_35EC, fn_1_3680 };

@@ -453,6 +453,13 @@ typedef struct M702_GAME_s {
     u32 pad36C; /* 0x36C */
 } M702_GAME;
 
+/* stage.cpp: the three stage models. */
+typedef struct M702_STAGE_s {
+    M702_LISTENER base; /* 0x00 */
+    M702_MODEL *model[3]; /* 0x10: auto_ptr<CModel>[3] */
+    u8 pad1C[0xC]; /* 0x1C */
+} M702_STAGE;
+
 typedef struct M702_OWNER_s {
     u32 pad; /* 0x00 */
     void *ptr; /* 0x04 */
@@ -1005,4 +1012,13 @@ double fn_1_3254(double sec);
 void fn_1_3268(M702_THREAD *thread);
 M702_GAME *fn_1_3270(M702_THREAD *thread, s16 del);
 void fn_1_3278(void);
+void fn_1_32D8(void);
+M702_STAGE *fn_1_3358(M702_STAGE *stage);
+M702_STAGE *fn_1_35EC(M702_STAGE *stage, s16 del);
+void fn_1_3680(M702_STAGE *stage);
+M702_MODEL **fn_1_3684(M702_MODEL **slot, s16 del);
+M702_MODEL **fn_1_3700(M702_MODEL **slot);
+M702_MODEL **fn_1_372C(M702_MODEL **slot, M702_MODEL *model);
+void *fn_1_3734(void *obj, s16 del);
+void fn_1_3790(void);
 #endif
