@@ -1165,6 +1165,14 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
+- Repair found Dec 20 (after m782): the old prototype clean-up script had also emptied about 20
+  m702 library functions written later in the same session (model wrappers and their
+  attribute init, the hooked model object, the player object, the pad check, vector frees and
+  the random wrappers). They compiled, so nothing caught it, and m782 copied them. Restored
+  from the asm in m702, m782 and the m701 port. Check new or ported C with
+  `python3 tools/callcnt.py <Rel> <file> [lo hi]`: it lists functions whose C calls something
+  fewer times than the asm (unrolled tree recursion also shows up; an empty body is the alarm).
+
 - Engine REL lessons from m782 (Dec 20):
   - m782 (two rows of five cards turn in front of each player; stop both rows on the same face
     to find the three pictures shown, first to find all three wins) is the second engine REL.
@@ -1356,8 +1364,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
   m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll, m704dll, m702DLL and m782DLL are all-C; leftovers in nonmatching_functions.md.
-  Next: m701DLL (smallest left per tools/rel_queue.py; an engine REL like m702 and m782, so start
-  by porting m782's lib.c, post.c and scorebox.c to it), then m784, m748 (shares 484 functions with m702)... Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  Next: m701DLL game.c (set up Dec 20: lib.c ported from m702 with the computer-pad class written,
+  post.c and scorebox.c from m782; the game code 0-DC50 is 13 files by its .ctors static inits), then m784, m748 (shares 484 functions with m702)... Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
