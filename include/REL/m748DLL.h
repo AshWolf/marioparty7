@@ -396,6 +396,28 @@ typedef struct M748_FIELD_s {
     u8 pad29E[2];
 } M748_FIELD;
 
+/* One player's view (0x44). */
+typedef struct M748_VIEW_s {
+    M748_CAMERA cam; /* 0x00 */
+    u8 pad24[0x1C];
+    u8 flag; /* 0x40 */
+    u8 pad41[3];
+} M748_VIEW;
+
+/* The split-screen cameras (0x168, lbl_1_bss_18). A listener in the list at lbl_1_bss_48C. */
+typedef struct M748_CAMS_s {
+    M748_LISTENER listener; /* 0x000 */
+    float w; /* 0x010: width of the top-left view */
+    float h; /* 0x014 */
+    u32 pad18;
+    M748_VIEW views[4]; /* 0x01C */
+    M748_CAMERA free; /* 0x12C: the debug camera */
+    s32 frame; /* 0x150 */
+    M748_PTMF state; /* 0x154 */
+    s32 unk160;
+    s32 target; /* 0x164 */
+} M748_CAMS;
+
 /* An item floating over the field (0x40, in the list at lbl_1_bss_C). */
 typedef struct M748_ITEM_s {
     M748_LINKNODE node; /* 0x00 */
@@ -889,4 +911,14 @@ void *fn_1_3AFC(void *obj, s16 del);
 M748_LISTENER *fn_1_3B58(M748_LISTENER *listener, s16 del);
 M748_LINKNODE *fn_1_3BC4(M748_LINKNODE *node, s16 del);
 void fn_1_3C1C(M748_LISTENER *listener);
+M748_CAMS *fn_1_3C20(M748_CAMS *cams);
+void fn_1_3E74(M748_CAMS *cams, s32 no, float x, float y, float w, float h);
+void fn_1_403C(M748_CAMS *cams, float w, float h);
+void fn_1_484C(M748_CAMS *cams, s32 no, HuVecF *target, HuVecF *pos);
+void fn_1_4914(M748_CAMS *cams, s32 no, HuVecF *target, HuVecF *pos);
+void fn_1_4A20(M748_CAMS *cams, s32 no, HuVecF *target, HuVecF *pos);
+void fn_1_4B2C(M748_CAMS *cams);
+void fn_1_4C68(M748_CAMS *cams);
+void fn_1_4DA4(M748_CAMS *cams);
+void fn_1_4E34(M748_CAMS *cams);
 #endif

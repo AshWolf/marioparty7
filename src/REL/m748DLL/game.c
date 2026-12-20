@@ -420,7 +420,6 @@ void fn_1_240D8(M748_TIMER *timer, s32 offType);
 void fn_1_2418C(M748_TIMER *timer);
 u8 fn_1_24224(M748_TIMER *timer);
 void *fn_1_7928(void *obj);
-void *fn_1_3C20(void *obj);
 void *fn_1_D56C(void *obj);
 void *fn_1_5DB0(void *obj);
 void *fn_1_8EB8(void *obj, s32 no);
@@ -1259,3 +1258,210 @@ M748_LINKNODE *fn_1_3BC4(M748_LINKNODE *node, s16 del)
 }
 
 void fn_1_3C1C(M748_LISTENER *listener) { }
+
+/* ---- the split-screen cameras ---- */
+
+extern void *lbl_1_data_F0[];
+extern M748_PTMF lbl_1_data_A8;
+extern M748_PTMF lbl_1_data_B4;
+extern M748_PTMF lbl_1_data_C0;
+void fn_1_9F14(s32 no, HuVecF *target, HuVecF *pos);
+const u32 lbl_1_rodata_1A8[4] = { 1, 2, 4, 8 };
+const HuVecF lbl_1_rodata_1B8 = { 0.0f, 2800.0f, 3000.0f };
+const HuVecF lbl_1_rodata_1C4 = { 0.0f, 1.0f, 0.0f };
+const HuVecF lbl_1_rodata_1D0 = { 0.0f, 0.0f, 200.0f };
+float lbl_1_bss_80[4];
+float lbl_1_bss_90;
+s8 lbl_1_bss_94;
+
+M748_CAMS *fn_1_3C20(M748_CAMS *cams)
+{
+    u8 *base;
+    s32 i;
+    s32 j;
+    M748_VIEW *view;
+
+    M748_ListenerInit(&cams->listener);
+    base = (u8 *)&cams->w;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_18 = base;
+    cams->listener.vtbl = lbl_1_data_F0;
+    cams->target = -1;
+    for (i = 0; i < 4; i++) {
+        view = &cams->views[i];
+        view->cam.pos.x = lbl_1_rodata_1B8.x;
+        view->cam.pos.y = lbl_1_rodata_1B8.y;
+        view->cam.pos.z = lbl_1_rodata_1B8.z;
+        view->cam.up.x = lbl_1_rodata_1C4.x;
+        view->cam.up.y = lbl_1_rodata_1C4.y;
+        view->cam.up.z = lbl_1_rodata_1C4.z;
+        view->cam.target.x = lbl_1_rodata_1D0.x;
+        view->cam.target.y = lbl_1_rodata_1D0.y;
+        view->cam.target.z = lbl_1_rodata_1D0.z;
+        view->flag = 0;
+        cams->frame = 0;
+        Hu3DCameraCreate(lbl_1_rodata_1A8[i]);
+        Hu3DCameraPerspectiveSet(lbl_1_rodata_1A8[i], 45.0f, 100.0f, 20000.0f, 1.2f);
+    }
+    fn_1_1173C(2);
+    for (j = 0; j < 4; j++) {
+        lbl_1_bss_80[j] = 1.0f;
+    }
+    fn_1_403C(cams, 640.0f, 480.0f);
+    cams->frame = 0;
+    M748_SETSTATE(cams, lbl_1_data_A8);
+    return cams;
+}
+
+static inline void M748_SetView(s32 no, float x, float y, float w, float h)
+{
+    if (x < 0.0f) {
+        x = 0.0f;
+    }
+    if (y < 0.0f) {
+        y = 0.0f;
+    }
+    if (x > 640.0f) {
+        x = 640.0f;
+    }
+    if (y > 480.0f) {
+        y = 480.0f;
+    }
+    if (w < 0.0f) {
+        w = 0.0f;
+    }
+    if (h < 0.0f) {
+        h = 0.0f;
+    }
+    if (w > 640.0f) {
+        w = 640.0f;
+    }
+    if (h > 480.0f) {
+        h = 480.0f;
+    }
+    fn_1_10FB8(lbl_1_rodata_1A8[no], x, x + w, y, y + h);
+}
+
+void fn_1_3E74(M748_CAMS *cams, s32 no, float x, float y, float w, float h)
+{
+    M748_SetView(no, x, y, w, h);
+}
+
+/* Splits the screen four ways at (w, h). */
+void fn_1_403C(M748_CAMS *cams, float w, float h)
+{
+    cams->w = w;
+    cams->h = h;
+    M748_SetView(0, 0.0f, 0.0f, w - 1.0f, h - 1.0f);
+    M748_SetView(1, w + 1.0f, 0.0f, 639.0f - w, h - 1.0f);
+    M748_SetView(2, 0.0f, h + 1.0f, w - 1.0f, 479.0f - h);
+    M748_SetView(3, w + 1.0f, h + 1.0f, 639.0f - w, 479.0f - h);
+}
+
+/* Eases target and pos a tenth and a twentieth of the way toward the view's own. */
+static inline void M748_Ease(M748_VIEW *view, HuVecF *target, HuVecF *pos)
+{
+    PSVECSubtract(target, &view->cam.target, target);
+    PSVECScale(target, target, 0.1f);
+    PSVECAdd(target, &view->cam.target, target);
+    PSVECSubtract(pos, &view->cam.pos, pos);
+    PSVECScale(pos, pos, 0.05f);
+    PSVECAdd(pos, &view->cam.pos, pos);
+}
+
+void fn_1_484C(M748_CAMS *cams, s32 no, HuVecF *target, HuVecF *pos)
+{
+    M748_VIEW *view = &cams->views[no];
+    M748_Ease(view, target, pos);
+}
+
+static inline void M748_Follow(M748_CAMS *cams, s32 no, HuVecF *target, HuVecF *pos)
+{
+    fn_1_9F14(no, target, pos);
+    M748_Ease(&cams->views[no], target, pos);
+}
+
+void fn_1_4914(M748_CAMS *cams, s32 no, HuVecF *target, HuVecF *pos)
+{
+    HuVecF t;
+    HuVecF p;
+    M748_Follow(cams, no, &t, &p);
+    target->x = t.x;
+    target->y = t.y;
+    target->z = t.z;
+    pos->x = p.x;
+    pos->y = p.y;
+    pos->z = p.z;
+}
+
+void fn_1_4A20(M748_CAMS *cams, s32 no, HuVecF *target, HuVecF *pos)
+{
+    HuVecF t;
+    HuVecF p;
+    M748_Follow(cams, no, &t, &p);
+    target->x = t.x;
+    target->y = t.y;
+    target->z = t.z;
+    pos->x = p.x;
+    pos->y = p.y;
+    pos->z = p.z;
+}
+
+static inline void M748_FollowAll(M748_CAMS *cams)
+{
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        M748_VIEW *view = &cams->views[i];
+        HuVecF t;
+        HuVecF p;
+        M748_Follow(cams, i, &t, &p);
+        view->cam.target.x = t.x;
+        view->cam.target.y = t.y;
+        view->cam.target.z = t.z;
+        view->cam.pos.x = p.x;
+        view->cam.pos.y = p.y;
+        view->cam.pos.z = p.z;
+        fn_1_1427C(&view->cam, lbl_1_rodata_1A8[i]);
+    }
+}
+
+void fn_1_4B2C(M748_CAMS *cams)
+{
+    M748_FollowAll(cams);
+}
+
+void fn_1_4C68(M748_CAMS *cams)
+{
+    M748_FollowAll(cams);
+}
+
+/* The debug camera, on the Z button. */
+void fn_1_4DA4(M748_CAMS *cams)
+{
+    ((void (*)(M748_CAMERA *, s32))fn_1_1693C)(&cams->free, 0);
+    if (HuPadBtnDown[0] & PAD_TRIGGER_Z) {
+        M748_SETSTATE(cams, lbl_1_data_B4);
+        fn_1_1427C(&cams->free, 1);
+    }
+}
+
+/* The opening: the four views grow from the corner over a second. */
+void fn_1_4E34(M748_CAMS *cams)
+{
+    float t;
+
+    if (lbl_1_bss_94 == 0) {
+        lbl_1_bss_90 = fn_1_1CC8(1.0f);
+        lbl_1_bss_94 = 1;
+    }
+    t = cams->frame++;
+    if (t > lbl_1_bss_90) {
+        t = lbl_1_bss_90;
+        M748_SETSTATE(cams, lbl_1_data_C0);
+        cams->listener.eventId &= ~1;
+    }
+    fn_1_403C(cams, 640.0f - 320.0f * t / lbl_1_bss_90, 480.0f - 240.0f * t / lbl_1_bss_90);
+    M748_FollowAll(cams);
+}
