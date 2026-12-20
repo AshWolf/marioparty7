@@ -312,10 +312,22 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   main ones (m754 BD18 matched by adding `p` after `i, j, camBit, mask`).
 - `/ 2.0f` vs `* 0.5f`, `cell = prevCell = 3` (stores prevCell first), and `ret = f(); Copy(&dst,
   &ret)` through a pointer inline all came up again in m754.
+- Not every REL with the "Sequence Manager Example ObjectSetup" string is C++: m733 has no
+  `new`, vtables or PTMFs and is a plain C file of globals. Check for `{0, -1, fn}` data and an
+  allocator call before setting up the C++ scaffolding.
 - Also C++ (strings "vector length error", "new.cpp"), sharing about 550 library
   functions: m701, m702, m782, m784.
 
 ## Compiler quirks / matching tricks
+
+- `==`/`!=` float compares come out with the operands swapped: `x != 0.0f` loads the
+  constant into f1 first, `0.0f != x` loads x first. Write the opposite order to what the asm
+  shows (m733: fixed several functions). `<`, `>`, `<=`, `>=` keep source order.
+- A double constant that is two floats added in double precision (m733 0.6750000268220901 =
+  0.6f + 0.075f) is written `((double)0.6f + (double)0.075f)`; `0.6f + 0.075f` folds to float.
+- Functions that are one body with constant array indices (m733 8F18/9974/A3B8, runner 0/1/2)
+  come from a macro or copy-paste; write the body once as a template and expand it with a
+  throwaway script so each copy keeps constant offsets (an inline with an index param does not).
 
 - m774 lessons (Dec 13): (1) the filtered-asm F pattern hides `lwz r0/r1x, X(r1)`, so a
   call arg or loop bound that seems to come from an "uninitialized" r0/r18 is really a stack
@@ -1166,8 +1178,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll and m754dll (C++ RELs) are all-C; leftovers in nonmatching_functions.md.
-  Next C++ RELs: smallest first per tools/rel_queue.py (m733dll, then m747dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll and m733dll are all-C; leftovers in nonmatching_functions.md.
+  Next: smallest first per tools/rel_queue.py (m747dll, m750dll, m713dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;

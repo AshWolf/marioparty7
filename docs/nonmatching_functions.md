@@ -37,6 +37,21 @@ runs). Note anything about behaviour that should be tested in game.
 | m729dll | main | fn_1_2B10 | 0x1CC | 99.09 | Register swap only (two locals swapped); declaration permutations did not help |
 | m729dll | main | fn_1_427C | 0x1B8 | 99.05 | Register swap only (two locals swapped); declaration permutations did not help |
 | m729dll | main | fn_1_51E0 | 0x1B8 | 99.05 | Register swap only (two locals swapped); declaration permutations did not help |
+| m733dll | main | fn_1_228C | 0x3F78 | 99.41 | main game loop; register and stack only, same calls and constants |
+| m733dll | main | fn_1_3E4 | 0x1850 | 92.97 | stage setup; this function mixes r3-r7 temps the C does not reproduce; logic checked against asm. Needs an in-game test |
+| m733dll | main | fn_1_63E4 | 0xD40 | 99.15 | stack slots of the sqrtf temps only |
+| m733dll | main | fn_1_7124 | 0x334 | 99.95 | frame 0x10 bigger in the target (an unused local) |
+| m733dll | main | fn_1_7458 | 0x108C | 99.02 | register and stack only |
+| m733dll | main | fn_1_84E4 | 0x63C | 97.83 | register and stack only |
+| m733dll | main | fn_1_8B20 | 0x298 | 89.94 | debug camera (pad 1 moves it); constant load order. Needs an in-game test |
+| m733dll | main | fn_1_8DB8 | 0x160 | 99.32 | one conversion |
+| m733dll | main | fn_1_8F18 | 0xA5C | 95.09 | runner 0 control (one template for 8F18/9974/A3B8); float register and stack slots |
+| m733dll | main | fn_1_9974 | 0xA44 | 95.00 | runner 1, same template as fn_1_8F18 |
+| m733dll | main | fn_1_A3B8 | 0xA44 | 95.00 | runner 2, same template as fn_1_8F18 |
+| m733dll | main | fn_1_ADFC | 0x718 | 99.08 | fabs spills under FPR pressure differ |
+| m733dll | main | fn_1_C138 | 0x104 | 89.54 | pan expression constant order. Needs an in-game test |
+| m733dll | main | fn_1_C3EC | 0x138 | 99.62 | stack slots only |
+| m733dll | main | fn_1_C524 | 0x540 | 95.03 | COM path pick; register and stack only |
 | m734dll | game | fn_1_2114 | 0x10D4 | 98.62 |  |
 | m734dll | game | fn_1_31E8 | 0x21F4 | 85.22 | Scenery scroller written from asm. tools/logicchk.py: same 87 calls in the same order, same float constants and data symbols; only folded index offsets differ. Still needs an in-game test (scenery placement as the teams move). |
 | m736dll | main | fn_1_40E0 | 0xE68 | 99.97 |  |

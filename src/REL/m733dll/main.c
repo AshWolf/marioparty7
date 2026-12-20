@@ -1640,11 +1640,11 @@ void fn_1_8B20(OMOBJ *obj)
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        Center.x = Center.x + 25.0 * (((HuPadBtn[0] & 2) != 0) - ((HuPadBtn[0] & 1) != 0));
-        Center.y = Center.y + 25.0 * (((HuPadBtn[0] & 8) != 0) - ((HuPadBtn[0] & 4) != 0));
-        CZoom = CZoom - HuPadStkX[0] * 0.5;
-        CRot.y = CRot.y + HuPadSubStkX[0] * 0.03125;
-        CRot.x = CRot.x + HuPadSubStkY[0] / -32.0;
+        Center.x += 25.0 * (((HuPadBtn[0] & 2) != 0) - ((HuPadBtn[0] & 1) != 0));
+        Center.y += 25.0 * (((HuPadBtn[0] & 8) != 0) - ((HuPadBtn[0] & 4) != 0));
+        CZoom -= HuPadStkX[0] * 0.5;
+        CRot.y += HuPadSubStkX[0] * 0.03125;
+        CRot.x += HuPadSubStkY[0] / -32.0;
     }
     fontcolor = 15;
     Hu3DCameraPosGet(1, &pos, &up, &target);
@@ -2104,7 +2104,7 @@ void fn_1_C138(s32 seNo, HuVecF *pos)
     HuVecF dir;
     HuVecF local;
     float pan;
-    s16 vol = 127;
+    s32 vol = 127;
     s32 camNo = 1;
 
     Hu3DCameraPosGet(camNo, &camPos, &camUp, &camTarget);
