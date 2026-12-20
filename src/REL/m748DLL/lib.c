@@ -1461,7 +1461,7 @@ float fn_1_145EC(M748_CAMERA *cam, M748_FITVIEW *view, M748_FITTARGET *target)
     targets.cap = 0;
     targets.size = 0;
     targets.data = NULL;
-    fn_1_1270(&targets, 1, &target);
+    fn_1_15664(&targets, 1, &target);
     M748_CamFitInit(&fit);
     fn_1_14848(&fit, cam, view, &targets);
     dist = fit.dist;
@@ -1522,7 +1522,7 @@ s32 fn_1_148D8(M748_CAMFIT *fit, M748_CAMERA *cam, M748_VECTOR *targets)
     fn_1_16460(&fit->pts);
     fit->rad.size = 0;
     fn_1_1623C(&fit->pts, num);
-    fn_1_A56C(&fit->rad, num);
+    fn_1_15B14(&fit->rad, num);
     for (i = 0; i < num; i++) {
         M748_FITTARGET *target = ((M748_FITTARGET **)targets->data)[i];
         float radius = target->radius;
@@ -3988,7 +3988,7 @@ M748_MGCORE *fn_1_1F308(M748_MGCORE *core)
     core->vtbl = lbl_1_data_520;
     core->timer = 0;
     core->retVal = 1;
-    fn_1_21C58();
+    fn_1_23774();
     for (i = 0; i < 8; i++) {
         core->players[i] = -1;
     }
@@ -4216,7 +4216,7 @@ void fn_1_1FCA4(M748_THREAD *thread)
     WipeColorSet(0, 0, 0);
     WipeCreate(2, 0, 60);
     while (WipeCheckEnd()) {
-        fn_1_21E2C(thread, 0);
+        fn_1_23948(thread, 0);
     }
 }
 
@@ -4225,7 +4225,7 @@ void fn_1_1FD04(M748_THREAD *thread)
     WipeColorSet(0, 0, 0);
     WipeCreate(1, 5, 60);
     while (WipeCheckEnd()) {
-        fn_1_21E2C(thread, 0);
+        fn_1_23948(thread, 0);
     }
 }
 
@@ -4246,9 +4246,9 @@ s32 lbl_1_bss_4A0;
 
 void fn_1_1FDC0(void)
 {
-    lbl_1_bss_498 = fn_1_75C(2);
-    lbl_1_bss_49C = fn_1_3254(3.5);
-    lbl_1_bss_4A0 = fn_1_3254(3.5);
+    lbl_1_bss_498 = fn_1_12E4(2);
+    lbl_1_bss_49C = fn_1_1368(3.5);
+    lbl_1_bss_4A0 = fn_1_1368(3.5);
 }
 
 void fn_1_1FE40(M748_MGCORE *core) { }
@@ -4529,7 +4529,7 @@ void fn_1_20B2C(M748_MODEL *model, M748_VECTOR *out, char *exclude)
     names.cap = 0;
     names.size = 0;
     names.data = NULL;
-    fn_1_1270(&names, 1, &exclude);
+    fn_1_15664(&names, 1, &exclude);
     fn_1_20CE4(model, out, &names);
     if (names.data) {
         fn_1_1371C(names.data);
