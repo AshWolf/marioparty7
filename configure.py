@@ -1282,6 +1282,11 @@ config.libs = [
         "m750dll",  # Minigame m750
         objects=[
             Object(NonMatching, "REL/m750dll/main.c"),
+            Object(NonMatching, "REL/m750dll/sub1.c"),
+            Object(NonMatching, "REL/m750dll/sub2.c"),
+            Object(NonMatching, "REL/m750dll/sub3.c"),
+            Object(NonMatching, "REL/m750dll/sub4.c"),
+            Object(Matching, "REL/m750dll/sub5.c"),
             Object(
                 Matching,
                 "REL/m750dll/runtime.c",

@@ -1,0 +1,318 @@
+#ifndef M750DLL_H
+#define M750DLL_H
+
+/*
+ * m750 (a card game) was written in C++ (same framework as m712, m747 and m754). This port keeps it in C so that each
+ * function keeps its fn_1_XXXX name: every method takes its object as an explicit first
+ * argument, vtables and member-function pointers are plain data, `new T(...)` is
+ * fn_1_4DF8(sizeof) followed by the constructor, and `delete p` is the deleting destructor
+ * called as dtor(p, 1).
+ */
+
+#include "string.h"
+#include "dolphin.h"
+#include "humath.h"
+#include "game/audio.h"
+#include "game/data.h"
+#include "game/flag.h"
+#include "game/frand.h"
+#include "game/gamemes.h"
+#include "game/gamework.h"
+#include "game/hsfex.h"
+#include "game/hu3d.h"
+#include "game/memory.h"
+#include "game/object.h"
+#include "game/mg/actman.h"
+#include "game/mg/score.h"
+#include "game/mg/seqman.h"
+#include "game/mg/timer.h"
+
+/* A virtual table: two words of RTTI data, then the virtual functions. */
+typedef struct M750_VTBL_s {
+    void *rtti; // 0x0
+    void *rtti2; // 0x4
+    void *func[1]; // 0x8, slot 0 is the per-frame update
+} M750_VTBL;
+
+/* A pointer to member function as MWCC lays it out. vtblOfs -1 means not virtual. */
+typedef struct M750_PTMF_s {
+    s32 thisOfs; // 0x0
+    s32 vtblOfs; // 0x4
+    void *func; // 0x8
+} M750_PTMF;
+
+/* Base class of every scene object: owns one OMOBJ and frees its models. */
+typedef struct M750_BASE_s {
+    OMOBJ *obj; // 0x0
+    M750_VTBL *vtbl; // 0x4
+    s16 prio; // 0x8
+    u16 mdlNum; // 0xA
+    u16 mtnNum; // 0xC
+    u8 padE[2];
+} M750_BASE; // size 0x10
+
+/* Base class of a draw hook: a hook model whose hookData points back at the object. */
+typedef struct M750_HOOK_s {
+    M750_VTBL *vtbl; // 0x0, slot 0 draws (this, mtx)
+    HU3D_MODEL *model; // 0x4
+    s16 mdlId; // 0x8
+    u8 padA[2];
+} M750_HOOK; // size 0xC
+
+/* The stage model table in .rodata (one entry per stage model). */
+typedef struct M750_STAGEMDL_s {
+    u32 dataNum; // 0x0
+    s32 layer; // 0x4, -1 keeps the default
+    u8 shadowMapF; // 0x8
+    u8 shadowF; // 0x9
+    u8 padA[2];
+    u32 attr; // 0xC
+    HuVecF pos; // 0x10
+    HuVecF rot; // 0x1C
+    char **objList; // 0x28, shadow map objects (NULL: the whole model)
+} M750_STAGEMDL; // size 0x2C
+
+/* A stage motion in .rodata: loaded onto stage model mdlNo, and played if setF. */
+typedef struct M750_STAGEMOT_s {
+    u32 dataNum; // 0x0
+    s16 mdlNo; // 0x4
+    u8 setF; // 0x6
+    u8 pad7;
+} M750_STAGEMOT; // size 0x8
+
+/* One camera's motion, quake, sway and move state (one camera). */
+typedef struct M750_CAM_s {
+    s16 mdlId[16]; // 0x0, camera model per loaded motion
+    s16 motNo; // 0x20, playing motion (-1 none)
+    u8 motF; // 0x22
+    u8 pad23;
+    s16 mode; // 0x24, 0 free, 1 quake, 2 sway, 3 move
+    u8 pad26[2];
+    s32 quakeTime; // 0x28
+    float quakePower; // 0x2C
+    float quakeSpeed; // 0x30
+    float quakeScale; // 0x34
+    float swayAngle; // 0x38
+    u8 stopF; // 0x3C
+    u8 pad3D[3];
+    HuVecF pos; // 0x40
+    HuVecF target; // 0x4C
+    HuVecF posVel; // 0x58
+    HuVecF targetVel; // 0x64
+    HuVecF basePos; // 0x70
+    HuVecF baseTarget; // 0x7C
+} M750_CAM; // size 0x88
+
+typedef struct M750_CAMWORK_s {
+    s16 motId[16]; // 0x0
+    s16 motNum; // 0x20
+    u8 pad22[2];
+    M750_CAM cam[1]; // 0x24
+    u8 padAC[4];
+} M750_CAMWORK; // size 0xB0
+
+/* The game object: deals the turns, keeps the score and runs the camera. */
+typedef struct M750_GAME_s {
+    M750_BASE base; // 0x0
+    ANIMDATA *anim[3]; // 0x10
+    s16 bgmNo; // 0x1C
+    s16 round; // 0x1E, 0 to 2
+    s16 score[4]; // 0x20, per player
+    s16 order[4]; // 0x28, turn order of the round
+    s16 orderNo; // 0x30, index into order
+    s16 turn; // 0x32, player whose turn it is
+    s16 prevTurn; // 0x34, 4 is the middle of the table
+    u8 winF[4]; // 0x36
+    u8 pad3A[2];
+    s32 state; // 0x3C
+    s32 time; // 0x40
+    s32 time2; // 0x44
+    s32 unk48; // 0x48
+    u8 endF; // 0x4C
+    u8 startF; // 0x4D
+    u8 pad4E[2];
+} M750_GAME; // size 0x50
+
+/* A player (0x9C), fn_1_7D90. */
+typedef struct M750_PLAYERA_s {
+    s16 playerNo; // 0x1C
+    s16 seatNo; // 0x1E
+    s16 charNo; // 0x20
+    u8 pad22[0x10];
+    s16 unk32; // 0x32
+    u8 pad34[0x40];
+} M750_PLAYERA; // 0x1C..0x74
+
+typedef struct M750_PLAYERB_s {
+    u8 comF; // 0x74
+    u8 pad75;
+    s16 comDif; // 0x76
+    u8 pad78[0x24];
+} M750_PLAYERB; // 0x74..0x9C
+
+typedef struct M750_PLAYER_s {
+    M750_BASE base; // 0x0
+    M750_PTMF state; // 0x10
+    M750_PLAYERA a; // 0x1C
+    M750_PLAYERB b; // 0x74
+} M750_PLAYER; // size 0x9C
+
+/* The card deck (fn_1_9630). */
+typedef struct M750_DECK_s {
+    M750_BASE base; // 0x0
+    u8 pad10[0x1C];
+} M750_DECK; // size 0x2C
+
+/* The card table (fn_1_A6F0): the cards in play and the score of the turn. */
+typedef struct M750_TABLE_s {
+    M750_BASE base; // 0x0
+    M750_PTMF state; // 0x10
+    s16 mode; // 0x1C
+    u8 pad1E[0x62];
+    s32 score; // 0x80
+    u8 pad84[0x68C];
+} M750_TABLE; // size 0x710
+
+/* The hand that turns the cards over (fn_1_E89C). */
+typedef struct M750_HAND_s {
+    M750_BASE base; // 0x0
+    u8 pad10[0x3C];
+} M750_HAND; // size 0x4C
+
+/* One player's line on the result board. */
+typedef struct M750_RESULTLINE_s {
+    u8 pad0[0x18];
+    s32 score; // 0x18
+    s32 num; // 0x1C
+} M750_RESULTLINE; // size 0x20
+
+/* The result board (fn_1_9CC8). */
+typedef struct M750_RESULT_s {
+    M750_BASE base; // 0x0
+    M750_PTMF state; // 0x10
+    M750_RESULTLINE player[4]; // 0x1C
+} M750_RESULT; // size 0x9C
+
+/* The score display (fn_1_EF3C). */
+typedef struct M750_SCORE_s {
+    M750_BASE base; // 0x0
+    u8 pad10[0x14];
+} M750_SCORE; // size 0x24
+
+typedef struct M750_WORK_s {
+    OMOBJMAN *objman; // 0x0
+    MGTIMER *timer; // 0x4
+    M750_GAME *game; // 0x8
+    M750_PLAYER *player[4]; // 0xC
+    M750_DECK *deck; // 0x1C
+    M750_TABLE *table; // 0x20
+    M750_HAND *hand; // 0x24
+    M750_RESULT *result; // 0x28
+    M750_SCORE *score; // 0x2C
+} M750_WORK; // size 0x30
+
+extern M750_WORK lbl_1_bss_0;
+extern float lbl_1_bss_30[2];
+extern M750_CAMWORK lbl_1_bss_38;
+extern float lbl_1_bss_E8;
+extern M750_VTBL lbl_1_data_88;
+extern M750_VTBL lbl_1_data_94;
+extern u32 lbl_1_data_A0[4];
+extern float lbl_1_data_B0[2];
+
+/* Defined in other files. */
+M750_PLAYER *fn_1_7D90(M750_PLAYER *this, s16 playerNo, s16 seatNo);
+M750_PLAYER *fn_1_7E4C(M750_PLAYER *this, s16 del);
+void fn_1_8380(M750_PLAYER *this);
+M750_DECK *fn_1_9630(M750_DECK *this, s16 mdlId, s16 *mtnId);
+M750_DECK *fn_1_96EC(M750_DECK *this, s16 del);
+M750_RESULT *fn_1_9CC8(M750_RESULT *this);
+M750_RESULT *fn_1_9D2C(M750_RESULT *this, s16 del);
+M750_TABLE *fn_1_A6F0(M750_TABLE *this, s16 *mdlId);
+M750_TABLE *fn_1_A794(M750_TABLE *this, s16 del);
+void fn_1_B384(M750_TABLE *this, s16 playerNo);
+void fn_1_B4CC(M750_TABLE *this);
+void fn_1_B528(M750_TABLE *this);
+void fn_1_B97C(M750_TABLE *this);
+void fn_1_B9C8(M750_TABLE *this, s16 from, s16 to);
+M750_HAND *fn_1_E89C(M750_HAND *this, s16 mdlId);
+M750_HAND *fn_1_E910(M750_HAND *this, s16 del);
+void fn_1_EB2C(M750_HAND *this);
+M750_SCORE *fn_1_EF3C(M750_SCORE *this);
+M750_SCORE *fn_1_EFA0(M750_SCORE *this, s16 del);
+
+void fn_1_180(void);
+void fn_1_1C4(s16 mode, s16 time);
+void fn_1_1E4(s16 mode, s16 time);
+void fn_1_1E8(s16 mode, s16 time);
+void fn_1_1EC(s16 mode, s16 time);
+void fn_1_1F0(s16 mode, s16 time);
+void fn_1_1F4(s16 mode, s16 time);
+void fn_1_1F8(s16 mode, s16 time);
+void fn_1_1FC(s16 mode, s16 time);
+void fn_1_200(s16 mode, s16 time);
+M750_BASE *fn_1_2FC(M750_BASE *this, s16 prio, u16 mdlNum, u16 mtnNum);
+M750_BASE *fn_1_3B4(M750_BASE *this, s16 del);
+void fn_1_460(OMOBJ *obj);
+M750_HOOK *fn_1_4A8(M750_HOOK *this, s16 layer);
+M750_HOOK *fn_1_534(M750_HOOK *this, s16 del);
+void fn_1_594(HU3D_MODEL *model, Mtx *mtx);
+M750_GAME *fn_1_5E4(M750_GAME *this);
+M750_GAME *fn_1_6C8(M750_GAME *this, s16 del);
+void fn_1_7D8(M750_GAME *this);
+void fn_1_FD4(M750_GAME *this);
+void fn_1_18A0(M750_GAME *this);
+void fn_1_1B70(M750_GAME *this);
+void fn_1_1BE4(M750_GAME *this);
+void fn_1_1CD8(M750_GAME *this);
+void fn_1_23FC(M750_GAME *this);
+float fn_1_2588(float start, float end, s32 time, s32 maxTime);
+float fn_1_25EC(float start, float end, s32 time, s32 maxTime);
+float fn_1_2668(float start, float end, s32 time, s32 maxTime);
+float fn_1_26EC(float start, float mid, float end, float t);
+float fn_1_2750(float pos, float *speed);
+HuVecF fn_1_27A4(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_29C0(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_2C24(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_2EA0(HuVecF start, HuVecF mid, HuVecF end, float t);
+void fn_1_3114(HuVecF *in, HuVecF *out);
+void fn_1_32C4(float *angle);
+void fn_1_3364(HuVecF *angle);
+float fn_1_353C(float x, float z);
+void fn_1_3670(float *x, float *z, float max);
+void fn_1_3818(s32 *x, s32 *z, float max);
+void fn_1_3A68(float *x, float *z, float max, float speed);
+void fn_1_3C44(HuVecF *pos, s32 cameraBit);
+void fn_1_3EDC(s16 mdlId, float r, float g, float b);
+void fn_1_3FA8(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit);
+void fn_1_44A4(s32 seNo, HuVecF *pos, s32 vol, float panMin, float panMax, s32 cameraBit);
+void fn_1_4904(s32 seId, HuVecF *pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit);
+void *fn_1_4DF8(u32 size);
+void *fn_1_4E28(u32 size);
+void fn_1_4E58(void *p);
+void fn_1_4E80(void *p);
+void fn_1_4EA8(void);
+void fn_1_4EE4(void);
+void fn_1_5244(s32 camNo);
+void fn_1_53DC(void);
+void fn_1_5484(s32 camNo);
+void fn_1_5504(s32 dataNum);
+void fn_1_5614(s16 no, s32 camNo);
+void fn_1_56BC(s16 no, s32 camNo);
+void fn_1_5764(s32 camNo);
+u8 fn_1_57D0(s32 camNo);
+void fn_1_5858(s32 time, float power, s32 camNo);
+void fn_1_5968(s32 camNo);
+void fn_1_5C08(s32 camNo);
+void fn_1_5CB4(s32 camNo);
+void fn_1_5E98(s32 camNo);
+void fn_1_5F8C(HuVecF posVel, HuVecF targetVel, s32 camNo);
+void fn_1_5FF4(s32 camNo);
+inline void fn_1_61D8(s32 camNo);
+void fn_1_663C(s32 camNo);
+inline HuVecF fn_1_6DF0(HuVecF pos, HuVecF target);
+void fn_1_6EAC(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_7384(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_74F8(OMOBJ *obj);
+void fn_1_7538(s32 camNo);
+#endif

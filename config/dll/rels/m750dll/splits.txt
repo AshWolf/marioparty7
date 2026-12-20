@@ -10,11 +10,34 @@ REL/executor.c:
 	.text       start:0x00000000 end:0x000000A0
 
 REL/m750dll/main.c:
-	.text       start:0x000000A0 end:0x0000FD94
-	.ctors      start:0x00000000 end:0x00000008
-	.rodata     start:0x00000000 end:0x00000B50
-	.data       start:0x00000000 end:0x0000074C
+	.text       start:0x000000A0 end:0x00004EE4
+	.ctors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000000 end:0x000005B0
+	.data       start:0x00000000 end:0x000000B8
 	.bss        start:0x00000000 end:0x000000EC
+
+REL/m750dll/sub1.c:
+	.text       start:0x00004EE4 end:0x00007D90
+	.rodata     start:0x000005B0 end:0x000006D0
+
+REL/m750dll/sub2.c:
+	.text       start:0x00007D90 end:0x00009630
+	.ctors      start:0x00000004 end:0x00000008
+	.rodata     start:0x000006D0 end:0x00000878
+	.data       start:0x000000B8 end:0x000001E0
+
+REL/m750dll/sub3.c:
+	.text       start:0x00009630 end:0x0000A6F0
+	.rodata     start:0x00000878 end:0x000008D0
+	.data       start:0x000001E0 end:0x000005A4
+
+REL/m750dll/sub4.c:
+	.text       start:0x0000A6F0 end:0x0000FC4C
+	.rodata     start:0x000008D0 end:0x00000B50
+	.data       start:0x000005A4 end:0x0000074C
+
+REL/m750dll/sub5.c:
+	.text       start:0x0000FC4C end:0x0000FD94
 
 REL/m750dll/runtime.c:
 	.text       start:0x0000FD94 end:0x000107D8
