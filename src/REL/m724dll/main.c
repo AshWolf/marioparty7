@@ -251,12 +251,12 @@ static inline M724_COLMAN *M724_ColmanCtor(M724_COLMAN *this)
 
 static inline void M724_SoloComOn(M724_SOLO *solo)
 {
-    solo->comF = TRUE;
+    solo->com.comF = TRUE;
 }
 
 static inline void M724_SoloComDifSet(M724_SOLO *solo, s16 comDif)
 {
-    solo->comDif = comDif;
+    solo->com.comDif = comDif;
 }
 
 static inline void M724_TeamComDifSet(M724_TEAM *team, s16 comDif)
