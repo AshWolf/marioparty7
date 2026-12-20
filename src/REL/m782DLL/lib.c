@@ -4532,8 +4532,11 @@ u8 lbl_1_bss_99;
 static inline void M782_ModelAttrInit(M782_MODEL *model)
 {
     if (lbl_1_bss_98) {
+        fn_1_1D1FC(model, 0x4000);
     }
     if (lbl_1_bss_99) {
+        fn_1_1D1FC(model, 0x40000040);
+        fn_1_1D1FC(model, 0x40000001);
     }
 }
 
@@ -4553,11 +4556,13 @@ M782_MODEL *fn_1_1CCB4(M782_MODEL *model, void *data)
 M782_MODEL *fn_1_1CD50(M782_MODEL *model, u32 dataNum)
 {
     model->id = -1;
+    fn_1_1CD94(model, dataNum);
     return model;
 }
 
 void fn_1_1CD94(M782_MODEL *model, u32 dataNum)
 {
+    fn_1_1D1B4(model, Hu3DModelCreate(HuDataSelHeapReadNum(dataNum, 0x10000000, 2)));
     M782_ModelAttrInit(model);
 }
 
@@ -4797,7 +4802,9 @@ void fn_1_1D920(M782_MODEL *model, M782_VECTOR *out, char *exclude)
     names.size = 0;
     names.data = NULL;
     fn_1_110D4(&names, 1, &exclude);
+    fn_1_1DAD8(model, out, &names);
     if (names.data) {
+        fn_1_F210(names.data);
     }
 }
 
@@ -4805,8 +4812,10 @@ M782_VECTOR *fn_1_1D9B8(M782_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec && vec->data) {
+            fn_1_F210(vec->data);
         }
         if (del > 0) {
+            fn_1_F210(vec);
         }
     }
     return vec;
@@ -4816,8 +4825,10 @@ M782_VECTOR *fn_1_1DA4C(M782_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec->data) {
+            fn_1_F210(vec->data);
         }
         if (del > 0) {
+            fn_1_F210(vec);
         }
     }
     return vec;
@@ -5226,13 +5237,17 @@ float fn_1_1F720(M782_MT *mt)
 
 M782_PLAYER *fn_1_1F8F0(M782_PLAYER *player, s32 playerNo, s32 type)
 {
+    fn_1_1F9B0(player, playerNo);
+    fn_1_11C18(&player->chr, GwPlayerConf[playerNo].charNo, type);
     return player;
 }
 
 M782_PLAYER *fn_1_1F958(M782_PLAYER *player, s16 del)
 {
     if (player) {
+        fn_1_11DB4(&player->chr, 0);
         if (del > 0) {
+            fn_1_F210(player);
         }
     }
     return player;
@@ -5329,14 +5344,17 @@ BOOL fn_1_1FB70(void)
     pads.cap = 0;
     pads.size = 0;
     pads.data = NULL;
+    fn_1_20948(&pads, 4, (u16 *)&lbl_1_data_13B2);
     pads.size = 0;
     for (i = 0; i < 4; i++) {
         if (GwPlayerConf[i].type == 0) {
+            fn_1_20A44(&pads, (s16 *)pads.data + pads.size, 1, &GwPlayerConf[i].padNo);
         }
     }
     num = pads.size;
     if (num <= 0) {
         if (pads.data) {
+            fn_1_F210(pads.data);
         }
         return TRUE;
     }
@@ -5349,6 +5367,7 @@ BOOL fn_1_1FB70(void)
     }
     result = (num == count);
     if (pads.data) {
+        fn_1_F210(pads.data);
     }
     return result;
 }
@@ -5357,8 +5376,10 @@ M782_VECTOR *fn_1_1FD28(M782_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec && vec->data) {
+            fn_1_F210(vec->data);
         }
         if (del > 0) {
+            fn_1_F210(vec);
         }
     }
     return vec;
@@ -5368,8 +5389,10 @@ M782_VECTOR *fn_1_1FDBC(M782_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec->data) {
+            fn_1_F210(vec->data);
         }
         if (del > 0) {
+            fn_1_F210(vec);
         }
     }
     return vec;
@@ -5473,8 +5496,10 @@ M782_VECTOR *fn_1_208C4(M782_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec->data) {
+            fn_1_F210(vec->data);
         }
         if (del > 0) {
+            fn_1_F210(vec);
         }
     }
     return vec;
@@ -5514,10 +5539,12 @@ M782_MT lbl_1_bss_A0;
 
 void fn_1_20DF4(u32 seed)
 {
+    fn_1_1E8F0(&lbl_1_bss_A0, seed);
 }
 
 s32 fn_1_20E24(void)
 {
+    return fn_1_1ECB4(&lbl_1_bss_A0);
 }
 
 /* [0, max) */
@@ -5535,10 +5562,12 @@ s32 fn_1_20E4C(s32 max)
 
 float fn_1_20EA8(void)
 {
+    return fn_1_1F720(&lbl_1_bss_A0);
 }
 
 float fn_1_20ED0(float max)
 {
+    return max * fn_1_1F3A8(&lbl_1_bss_A0);
 }
 
 float fn_1_20F08(float min, float max)
@@ -5548,4 +5577,5 @@ float fn_1_20F08(float min, float max)
 
 void fn_1_20F58(void)
 {
+    fn_1_1E8F0(&lbl_1_bss_A0, 5489);
 }

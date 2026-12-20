@@ -3706,7 +3706,9 @@ void fn_1_1B2D4(void *alloc) { }
 /* A model drawn by a hook function: vtbl[3](self, mtx) draws it. */
 M702_HOOKOBJ *fn_1_1B2D8(M702_HOOKOBJ *obj)
 {
+    fn_1_1CAF8(&obj->model, fn_1_1B3A0);
     obj->vtbl = lbl_1_data_12E8;
+    fn_1_1D400(&obj->model, obj);
     return obj;
 }
 
@@ -3715,8 +3717,10 @@ M702_HOOKOBJ *fn_1_1B32C(M702_HOOKOBJ *obj, s16 del)
     if (obj) {
         obj->vtbl = lbl_1_data_12E8;
         if (obj && obj) {
+            fn_1_1CE78(&obj->model, -1);
         }
         if (del > 0) {
+            fn_1_F4B0(obj);
         }
     }
     return obj;
@@ -4162,8 +4166,11 @@ u8 lbl_1_bss_131;
 static inline void M702_ModelAttrInit(M702_MODEL *model)
 {
     if (lbl_1_bss_130) {
+        fn_1_1CEC0(model, 0x4000);
     }
     if (lbl_1_bss_131) {
+        fn_1_1CEC0(model, 0x40000040);
+        fn_1_1CEC0(model, 0x40000001);
     }
 }
 
@@ -4183,11 +4190,13 @@ M702_MODEL *fn_1_1C978(M702_MODEL *model, void *data)
 M702_MODEL *fn_1_1CA14(M702_MODEL *model, u32 dataNum)
 {
     model->id = -1;
+    fn_1_1CA58(model, dataNum);
     return model;
 }
 
 void fn_1_1CA58(M702_MODEL *model, u32 dataNum)
 {
+    fn_1_1CE78(model, Hu3DModelCreate(HuDataSelHeapReadNum(dataNum, 0x10000000, 2)));
     M702_ModelAttrInit(model);
 }
 
@@ -4427,7 +4436,9 @@ void fn_1_1D5E4(M702_MODEL *model, M702_VECTOR *out, char *exclude)
     names.size = 0;
     names.data = NULL;
     fn_1_1270(&names, 1, &exclude);
+    fn_1_1D79C(model, out, &names);
     if (names.data) {
+        fn_1_F4B0(names.data);
     }
 }
 
@@ -4435,8 +4446,10 @@ M702_VECTOR *fn_1_1D67C(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec && vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -4446,8 +4459,10 @@ M702_VECTOR *fn_1_1D710(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -4856,13 +4871,17 @@ float fn_1_1F3E4(M702_MT *mt)
 
 M702_PLAYER *fn_1_1F5B4(M702_PLAYER *player, s32 playerNo, s32 type)
 {
+    fn_1_1F674(player, playerNo);
+    fn_1_123E8(&player->chr, GwPlayerConf[playerNo].charNo, type);
     return player;
 }
 
 M702_PLAYER *fn_1_1F61C(M702_PLAYER *player, s16 del)
 {
     if (player) {
+        fn_1_125E4(&player->chr, 0);
         if (del > 0) {
+            fn_1_F4B0(player);
         }
     }
     return player;
@@ -4959,14 +4978,17 @@ BOOL fn_1_1F834(void)
     pads.cap = 0;
     pads.size = 0;
     pads.data = NULL;
+    fn_1_2060C(&pads, 4, (u16 *)&lbl_1_data_1362);
     pads.size = 0;
     for (i = 0; i < 4; i++) {
         if (GwPlayerConf[i].type == 0) {
+            fn_1_20708(&pads, (s16 *)pads.data + pads.size, 1, &GwPlayerConf[i].padNo);
         }
     }
     num = pads.size;
     if (num <= 0) {
         if (pads.data) {
+            fn_1_F4B0(pads.data);
         }
         return TRUE;
     }
@@ -4979,6 +5001,7 @@ BOOL fn_1_1F834(void)
     }
     result = (num == count);
     if (pads.data) {
+        fn_1_F4B0(pads.data);
     }
     return result;
 }
@@ -4987,8 +5010,10 @@ M702_VECTOR *fn_1_1F9EC(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec && vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -4998,8 +5023,10 @@ M702_VECTOR *fn_1_1FA80(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -5103,8 +5130,10 @@ M702_VECTOR *fn_1_20588(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -5144,10 +5173,12 @@ M702_MT lbl_1_bss_138;
 
 void fn_1_20AB8(u32 seed)
 {
+    fn_1_1E5B4(&lbl_1_bss_138, seed);
 }
 
 s32 fn_1_20AE8(void)
 {
+    return fn_1_1E978(&lbl_1_bss_138);
 }
 
 /* [0, max) */
@@ -5165,10 +5196,12 @@ s32 fn_1_20B10(s32 max)
 
 float fn_1_20B6C(void)
 {
+    return fn_1_1F3E4(&lbl_1_bss_138);
 }
 
 float fn_1_20B94(float max)
 {
+    return max * fn_1_1F06C(&lbl_1_bss_138);
 }
 
 float fn_1_20BCC(float min, float max)
@@ -5178,4 +5211,5 @@ float fn_1_20BCC(float min, float max)
 
 void fn_1_20C1C(void)
 {
+    fn_1_1E5B4(&lbl_1_bss_138, 5489);
 }
