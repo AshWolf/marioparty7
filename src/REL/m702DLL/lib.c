@@ -1443,3 +1443,223 @@ void fn_1_11090(M702_CAMFIT *fit, M702_CAMERA *cam)
     PSMTXMultVecSR(fit->view, &cam->target, &cam->target);
     PSMTXMultVecSR(fit->view, &cam->pos, &cam->pos);
 }
+
+void fn_1_11158(M702_FITVIEW *view)
+{
+    view->w = 576.0f;
+    view->h = 480.0f;
+    view->left = 16.0f;
+    view->right = 16.0f;
+    view->top = 40.0f;
+    view->bottom = 40.0f;
+    view->fov = 0.7853982f;
+    view->alignX = 0.5f;
+    view->alignY = 0.5f;
+}
+
+/* Applies the view's fov and aspect to a Hu3D camera. */
+void fn_1_111EC(M702_FITVIEW *view, u16 bit)
+{
+    float fov;
+    float near;
+    float far;
+    Hu3DCameraPerspectiveGet(bit, &fov, &near, &far);
+    Hu3DCameraPerspectiveSet(bit, 57.29578f * view->fov, near, far, view->w / view->h);
+}
+
+/* Reads the fov of a Hu3D camera into the view (in radians). */
+void fn_1_11264(M702_FITVIEW *view, u16 bit)
+{
+    float tmp;
+    Hu3DCameraPerspectiveGet(bit, &view->fov, &tmp, &tmp);
+    view->fov = 0.017453292f * view->fov;
+}
+
+M702_VECTOR *fn_1_112BC(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec) {
+            fn_1_11BE8(vec, 0);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_VECTOR *fn_1_1131C(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        fn_1_11BE8(vec, 0);
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+/* Generic std::vector<POD> helpers: the target instantiates one copy of each per type. */
+static inline void M702_VectorGrow(M702_VECTOR *vec, u32 newCap, u32 elemSize)
+{
+    u8 *data = fn_1_F3B0(newCap * elemSize);
+    if (data == NULL) {
+        fprintf(M702_STDERR, "Memory allocation failure");
+        fn_800F6464();
+    }
+    if (vec->size) {
+        memcpy(data, vec->data, vec->size * elemSize);
+    }
+    if (vec->data) {
+        fn_1_F4B0(vec->data);
+    }
+    vec->data = data;
+    vec->cap = newCap;
+}
+
+static inline void M702_VectorReserve(M702_VECTOR *vec, u32 num, u32 elemSize, u32 maxNum)
+{
+    if (num > vec->cap) {
+        if (num > maxNum) {
+            fprintf(M702_STDERR, "vector::reserve length error\n");
+            fn_800F6464();
+        }
+        M702_VectorGrow(vec, num, elemSize);
+    }
+}
+
+/* insert(pos, num, value) */
+static inline void M702_VectorInsert(M702_VECTOR *vec, void *pos, u32 num, void *value, u32 elemSize, u32 maxNum)
+{
+    u32 index;
+    u32 i;
+    u8 *at;
+    if (num == 0) {
+        return;
+    }
+    if (num > maxNum || vec->size > maxNum - num) {
+        fprintf(M702_STDERR, "vector::insert length error\n");
+        fn_800F6464();
+    }
+    index = ((u8 *)pos - (u8 *)vec->data) / elemSize;
+    if (vec->size + num > vec->cap) {
+        u32 newCap = vec->cap ? vec->cap : 1;
+        while (vec->size + num > newCap) {
+            if (newCap < maxNum / 2) {
+                newCap *= 2;
+            }
+            else {
+                newCap = maxNum;
+            }
+        }
+        M702_VectorGrow(vec, newCap, elemSize);
+    }
+    at = (u8 *)vec->data + index * elemSize;
+    memmove(at + num * elemSize, at, (vec->size - index) * elemSize);
+    for (i = 0; i < num; i++) {
+        memcpy(at + i * elemSize, value, elemSize);
+    }
+    vec->size += num;
+}
+
+void fn_1_11374(M702_VECTOR *vec, HuVecF *pos, s32 num, HuVecF *value)
+{
+    M702_VectorInsert(vec, pos, num, value, sizeof(HuVecF), 0x15555555);
+}
+
+void fn_1_11968(M702_VECTOR *vec, u32 num)
+{
+    M702_VectorReserve(vec, num, sizeof(HuVecF), 0x15555555);
+}
+
+void fn_1_11B8C(M702_VECTOR *vec)
+{
+    vec->size = 0;
+}
+
+void *fn_1_11BE8(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        vec->size = 0;
+        if (vec->data) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+/* ---- camera_ut1.cpp ---- */
+
+static inline void M702_CamFromQuat(M702_CAMERA *cam, HuVecF *pos, Quaternion *rot)
+{
+    Mtx m;
+    PSMTXQuat(m, rot);
+    cam->up.x = m[0][1];
+    cam->up.y = m[1][1];
+    cam->up.z = m[2][1];
+    cam->pos.x = pos->x;
+    cam->pos.y = pos->y;
+    cam->pos.z = pos->z;
+    cam->target.x = pos->x - m[0][2];
+    cam->target.y = pos->y - m[1][2];
+    cam->target.z = pos->z - m[2][2];
+}
+
+void fn_1_11C8C(M702_CAMERA *cam, M702_CAMQUAT *src)
+{
+    M702_CamFromQuat(cam, &src->pos, &src->rot);
+}
+
+void fn_1_11D2C(M702_CAMERA *cam, M702_CAMQUAT *dst)
+{
+    Mtx m;
+    fn_1_FD48(cam, m);
+    dst->pos.x = cam->pos.x;
+    dst->pos.y = cam->pos.y;
+    dst->pos.z = cam->pos.z;
+    C_QUATMtx(&dst->rot, m);
+}
+
+/* Blends two cameras given as position and orientation. */
+void fn_1_11D90(M702_CAMERA *cam, M702_CAMQUAT *a, M702_CAMQUAT *b, float t)
+{
+    Quaternion rot;
+    HuVecF va;
+    HuVecF vb;
+    HuVecF pos;
+    C_QUATSlerp(&a->rot, &b->rot, &rot, t);
+    PSVECScale(&a->pos, &va, 1.0f - t);
+    PSVECScale(&b->pos, &vb, t);
+    PSVECAdd(&va, &vb, &pos);
+    M702_CamFromQuat(cam, &pos, &rot);
+}
+
+/* Blends two look-at cameras. */
+void fn_1_11EA0(M702_CAMERA *cam, M702_CAMERA *a, M702_CAMERA *b, float t)
+{
+    Mtx m;
+    M702_CAMQUAT qa;
+    M702_CAMQUAT qb;
+    Quaternion rot;
+    HuVecF va;
+    HuVecF vb;
+    HuVecF pos;
+    fn_1_FD48(a, m);
+    qa.pos.x = a->pos.x;
+    qa.pos.y = a->pos.y;
+    qa.pos.z = a->pos.z;
+    C_QUATMtx(&qa.rot, m);
+    fn_1_FD48(b, m);
+    qb.pos.x = b->pos.x;
+    qb.pos.y = b->pos.y;
+    qb.pos.z = b->pos.z;
+    C_QUATMtx(&qb.rot, m);
+    C_QUATSlerp(&qa.rot, &qb.rot, &rot, t);
+    PSVECScale(&qa.pos, &va, 1.0f - t);
+    PSVECScale(&qb.pos, &vb, t);
+    PSVECAdd(&va, &vb, &pos);
+    M702_CamFromQuat(cam, &pos, &rot);
+}

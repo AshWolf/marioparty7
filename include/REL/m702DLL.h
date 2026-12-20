@@ -141,6 +141,12 @@ typedef struct M702_CAMFIT_s {
     float halfH; /* 0x74 */
 } M702_CAMFIT;
 
+/* camera_ut1.cpp: a camera as position and orientation. */
+typedef struct M702_CAMQUAT_s {
+    HuVecF pos; /* 0x00 */
+    Quaternion rot; /* 0x0C */
+} M702_CAMQUAT;
+
 /* __register_global_object chain entry. */
 typedef struct M702_DTORLINK_s {
     struct M702_DTORLINK_s *next;
