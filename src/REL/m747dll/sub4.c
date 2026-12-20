@@ -70,6 +70,18 @@ static inline void M747_VecCopyP(HuVecF *dst, HuVecF *src)
     dst->z = p->z;
 }
 
+static inline void M747_PosInit(M747_BALL *this, HuVecF *src)
+{
+    M747_VecCopyP(&this->a.pos, src);
+}
+
+static inline void M747_VecCopyS(HuVecF *dst, HuVecF *src)
+{
+    HuVecF *p = src;
+
+    *dst = *p;
+}
+
 M747_BALL *fn_1_C238(M747_BALL *this, s16 no, s16 *mdl, HuVecF *pos)
 {
     s32 i;
@@ -85,7 +97,7 @@ M747_BALL *fn_1_C238(M747_BALL *this, s16 no, s16 *mdl, HuVecF *pos)
     this->a.prevPos.x = pos->x;
     this->a.prevPos.y = pos->y;
     this->a.prevPos.z = pos->z;
-    M747_VecCopyP(&this->a.pos, &this->a.prevPos);
+    M747_PosInit(this, &this->a.prevPos);
     fn_1_C47C(this);
     return this;
 }
@@ -228,14 +240,23 @@ void fn_1_C7F8(M747_BALL *this)
     Hu3DModelMtxSet(this->a.mdlId[0], &mtx);
 }
 
+const HuVecF lbl_1_rodata_8D4 = { 0.0f, -50.0f, 0.0f };
+const HuVecF lbl_1_rodata_8E0 = { 0.0f, -1.0f, 0.0f };
+
 /* Moves and rolls the ball and slows it down. */
 void fn_1_C838(M747_BALL *this)
 {
     HuVecF actorPos;
     HuVecF mdlPos;
     HuVecF move;
+    Quaternion quat;
+    HuVecF axis;
+    HuVecF down;
+    HuVecF norm;
+    HuVecF rotAxis;
     HuVecF dir;
     float dist;
+    float angle;
     float speed;
 
     MgActorPosGet(this->a.actor, &actorPos);
@@ -252,15 +273,10 @@ void fn_1_C838(M747_BALL *this)
     move.y = 0.0f;
     dist = PSVECMag(&move);
     if (dist > 0.0f) {
-        HuVecF axis = { 0.0f, -50.0f, 0.0f };
-        HuVecF down = { 0.0f, -1.0f, 0.0f };
-        Quaternion quat;
-        HuVecF norm;
-        HuVecF rotAxis;
-        float angle;
-
+        axis = lbl_1_rodata_8D4;
         axis.x = move.x;
         axis.z = move.z;
+        down = lbl_1_rodata_8E0;
         angle = M_PI * (2.0 * (dist / 314.1592653589793));
         PSVECNormalize(&axis, &norm);
         PSVECCrossProduct(&norm, &down, &rotAxis);
@@ -291,8 +307,14 @@ static inline void M747_BallMove(M747_BALL *this)
     HuVecF actorPos;
     HuVecF mdlPos;
     HuVecF move;
+    Quaternion quat;
+    HuVecF axis;
+    HuVecF down;
+    HuVecF norm;
+    HuVecF rotAxis;
     HuVecF dir;
     float dist;
+    float angle;
     float speed;
 
     MgActorPosGet(this->a.actor, &actorPos);
@@ -309,15 +331,10 @@ static inline void M747_BallMove(M747_BALL *this)
     move.y = 0.0f;
     dist = PSVECMag(&move);
     if (dist > 0.0f) {
-        HuVecF axis = { 0.0f, -50.0f, 0.0f };
-        HuVecF down = { 0.0f, -1.0f, 0.0f };
-        Quaternion quat;
-        HuVecF norm;
-        HuVecF rotAxis;
-        float angle;
-
+        axis = lbl_1_rodata_8D4;
         axis.x = move.x;
         axis.z = move.z;
+        down = lbl_1_rodata_8E0;
         angle = M_PI * (2.0 * (dist / 314.1592653589793));
         PSVECNormalize(&axis, &norm);
         PSVECCrossProduct(&norm, &down, &rotAxis);
@@ -506,6 +523,8 @@ void fn_1_DA8C(M747_BALL *this)
     HuVecF norm;
     HuVecF back;
     HuVecF out;
+    HuVecF effPos2;
+    HuVecF effRot2;
     float speed;
     s32 no;
 
@@ -549,15 +568,15 @@ void fn_1_DA8C(M747_BALL *this)
                 fn_1_26F4(&tmp, &out);
                 PSVECScale(&out, &this->a.vel, speed);
                 if (PSVECMag(&this->a.vel) >= 5.0f) {
-                    effPos.x = 5.0f * -norm.x;
-                    effPos.y = 0.0f;
-                    effPos.z = 5.0f * -norm.z;
-                    effRot.x = 0.0f;
-                    effRot.y = 57.29578f * M747_Atan2f(this->a.wall.push.x, this->a.wall.push.z);
-                    effRot.z = 0.0f;
-                    PSVECAdd(&effPos, &this->a.pos, &effPos);
-                    CharEffectHitCreate(1, &effPos, &effRot);
-                    fn_1_34BC(0x666, effPos, 104.0f, 127.0f, 48.0f, 80.0f, 1);
+                    effPos2.x = 5.0f * -norm.x;
+                    effPos2.y = 0.0f;
+                    effPos2.z = 5.0f * -norm.z;
+                    effRot2.x = 0.0f;
+                    effRot2.y = 57.29578f * M747_Atan2f(this->a.wall.push.x, this->a.wall.push.z);
+                    effRot2.z = 0.0f;
+                    PSVECAdd(&effPos2, &this->a.pos, &effPos2);
+                    CharEffectHitCreate(1, &effPos2, &effRot2);
+                    fn_1_34BC(0x666, effPos2, 104.0f, 127.0f, 48.0f, 80.0f, 1);
                 }
                 break;
         }
@@ -602,10 +621,10 @@ void fn_1_DF08(M747_BALL *this, s32 no)
 
     pos = this->a.pos;
     tmp1 = M747_BallPosGet(lbl_1_bss_0.ball[no]);
-    M747_VecCopyP(&otherPos, &tmp1);
+    M747_VecCopyS(&otherPos, &tmp1);
     vel = this->a.vel;
     tmp2 = M747_BallPrevVelGet(lbl_1_bss_0.ball[no]);
-    M747_VecCopyP(&otherVel, &tmp2);
+    M747_VecCopyS(&otherVel, &tmp2);
     speed = PSVECMag(&vel);
     otherSpeed = PSVECMag(&otherVel);
     PSVECSubtract(&otherPos, &pos, &toOther);
@@ -697,7 +716,7 @@ void fn_1_E61C(M747_BALL *this, s32 no)
 
     pos = this->a.pos;
     tmp = M747_PlayerPrevPosGet(lbl_1_bss_0.player[no]);
-    M747_VecCopyP(&playerPos, &tmp);
+    M747_VecCopyS(&playerPos, &tmp);
     vel = this->a.vel;
     speed = PSVECMag(&vel);
     if (0.0f != speed) {
@@ -751,7 +770,7 @@ static inline void M747_BallPlayerHit(M747_BALL *this, s32 no)
 
     pos = this->a.pos;
     tmp = M747_PlayerPrevPosGet(lbl_1_bss_0.player[no]);
-    M747_VecCopyP(&playerPos, &tmp);
+    M747_VecCopyS(&playerPos, &tmp);
     vel = this->a.vel;
     speed = PSVECMag(&vel);
     if (0.0f != speed) {
