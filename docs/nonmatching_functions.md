@@ -78,6 +78,27 @@ runs). Note anything about behaviour that should be tested in game.
 | m747dll | sub4 | fn_1_DF08 | 0x714 | 96.75 | every float register in use: target spills inline returns to the stack in other slots; logic checked against asm |
 | m747dll | sub4 | fn_1_E61C | 0x3C0 | 97.67 | float register spills on other slots only |
 | m747dll | sub4 | fn_1_E9DC | 0x468 | 99.54 | float register spills on other slots only |
+| m750dll | main | fn_1_460 | 0x48 | 99.17 | C++ virtual call: the target loads the vtable through r3 (same as m747 fn_1_3EC) |
+| m750dll | main | fn_1_594 | 0x50 | 99.25 | C++ virtual call form, as fn_1_460 |
+| m750dll | main | fn_1_FD4 | 0x8CC | 97.82 | Game loop; registers run out (table inlines spill) and one s16 store gets an extsh |
+| m750dll | sub1 | fn_1_5968 | 0x2A0 | 99.93 | Camera quake temps: stack slot order only |
+| m750dll | sub1 | fn_1_7538 | 0x858 | 99.97 | Camera quake temps (inlined fn_1_5968): stack slot order only |
+| m750dll | sub2 | fn_1_7D90 | 0xBC | 95.64 | C++ ctor re-extends its s16 params (extsh) before storing |
+| m750dll | sub2 | fn_1_8474 | 0x48 | 49.11 | PTMF call written as C; target calls __ptmf_scall (fn_1_FD20). Needs an in-game test |
+| m750dll | sub3 | fn_1_9894 | 0x48 | 49.11 | PTMF call written as C; target calls __ptmf_scall (fn_1_FD20). Needs an in-game test |
+| m750dll | sub4 | fn_1_A438 | 0x48 | 49.11 | PTMF call written as C; target calls __ptmf_scall (fn_1_FD20). Needs an in-game test |
+| m750dll | sub5 | fn_1_A828 | 0x5DC | 99.02 | Shuffle and first deal: register/stack order |
+| m750dll | sub5 | fn_1_AE04 | 0x580 | 98.53 | Deal layouts: register order |
+| m750dll | sub5 | fn_1_B528 | 0x448 | 98.62 | Hand inline arg order |
+| m750dll | sub5 | fn_1_BA5C | 0x280 | 95.97 | Card lift: matrix build inline stack order |
+| m750dll | sub5 | fn_1_BCDC | 0x368 | 93.78 | Card to camera: temps and branch layout. Needs an in-game test |
+| m750dll | sub5 | fn_1_C180 | 0x180 | 96.46 | PTMF call written as C (fn_1_FD20), rest matches. Needs an in-game test |
+| m750dll | sub5 | fn_1_C300 | 0x984 | 94.00 | Deal animation: register spills. Needs an in-game test |
+| m750dll | sub5 | fn_1_CC84 | 0x56C | 99.97 | One fmuls operand order |
+| m750dll | sub5 | fn_1_D1F4 | 0xA44 | 91.11 | Pick state with three inlined card lifts: spills. Needs an in-game test |
+| m750dll | sub5 | fn_1_DC38 | 0x6B0 | 94.52 | Card reveal: temps and spills. Needs an in-game test |
+| m750dll | sub5 | fn_1_EA1C | 0x110 | 99.41 | Hand show: vector copy chain registers |
+| m750dll | sub5 | fn_1_EC10 | 0x48 | 49.11 | PTMF call written as C; target calls __ptmf_scall (fn_1_FD20). Needs an in-game test |
 | m754dll | main | fn_1_1498 | 0x9AC | 99.91 | lerp temps on other stack slots only |
 | m754dll | main | fn_1_41C | 0x48 | 99.17 | C++ virtual call through r3 (lwz r12,4(r3)) written as a C call; same logic |
 | m754dll | main | fn_1_550 | 0x50 | 99.25 | C++ virtual call through r3 written as a C call; same logic |

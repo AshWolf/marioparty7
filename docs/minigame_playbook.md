@@ -1165,6 +1165,25 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
+- C++ REL lessons from m750 (Dec 20):
+  - File ends: the .ctors only mark files with a static initializer. Also look for a second
+    `0.0f` (or other) float literal in .rodata (each file pools its own) and for .data padding
+    to an 8-byte boundary after a vtable (m750 deck/result/table/sparkle files). Strings used
+    by a later file's pointer table belong to that later file.
+  - A non-static `inline` function is only emitted when it is called before its body; when the
+    target has the function AND an inlined copy (m750 fn_1_8290, fn_1_BA5C, fn_1_C044), write the
+    function normally and a `static inline` twin for the caller that inlines it.
+  - An inline called with expression arguments (`Get(lbl_1_bss_0.game, tbl[seat])`) gives the
+    param registers and the return-value `mr` that a plain local assignment does not (7EC4).
+  - Inline getters spill their params and return temps to the stack when a big function runs
+    out of registers (r17 reached): that is the same inline, not a different one (FD4, D1F4).
+  - `if (data->scale)` (float truthiness) loads the field first; `!= 0.0f` loads 0.0 first.
+  - A pointer-chain vector copy `addi rA; mr rB,rA; mr rC,rB` matched with an inline holding
+    `HuVecF *p; HuVecF *b; HuVecF *a = src; b = a; p = b;` (5E98, EA1C).
+  - A by-value struct arg passed on as a pointer (`fn(&pos)`) points to an inline
+    `static inline void Set(HuVecF pos) { fn(..., &pos); }` (sound, hand and sparkle calls).
+  - `0.0f + (x * 1.0f) / 640.0f` with every constant loaded means an inline whose params are
+    those constants (fn_1_3FA8's M750_ScreenRatio), not a literal expression.
 - C++ REL lessons from m747 (Dec 20):
   - Twins: m754's main lib (1B68..3224, alloc 40F4..41A4), sub1 camera and sub2 collision port
     with libmatch+libport; check the struct sizes (m747's COLOBJ is 0x50 with s16 flags,
@@ -1197,8 +1216,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll, m733dll and m747dll are all-C; leftovers in nonmatching_functions.md.
-  Next: smallest first per tools/rel_queue.py (m750dll, m713dll, m724dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll, m747dll and m750dll are all-C; leftovers in nonmatching_functions.md.
+  Next: smallest first per tools/rel_queue.py (m713dll, m724dll, m717dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
