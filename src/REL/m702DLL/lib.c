@@ -3692,8 +3692,6 @@ s32 lbl_1_bss_124;
 
 void *lbl_1_data_12F8[6] = { NULL, NULL, fn_1_1BE44, NULL, fn_1_1C8F8, NULL };
 
-void fn_1_21C58(void);
-void fn_1_21E2C(void *thread, s32 arg);
 
 #define M702_GW_MGNO (*(u16 *)((u8 *)&GwSystem + 0x40))
 
@@ -3924,7 +3922,7 @@ void fn_1_1C734(void)
 void fn_1_1C758(void) { }
 
 /* Fades out to black and waits on the thread. */
-void fn_1_1C75C(void *thread)
+void fn_1_1C75C(M702_THREAD *thread)
 {
     WipeColorSet(0, 0, 0);
     WipeCreate(2, 0, 60);
@@ -3933,7 +3931,7 @@ void fn_1_1C75C(void *thread)
     }
 }
 
-void fn_1_1C7BC(void *thread)
+void fn_1_1C7BC(M702_THREAD *thread)
 {
     WipeColorSet(0, 0, 0);
     WipeCreate(1, 5, 60);
