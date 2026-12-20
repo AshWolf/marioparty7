@@ -994,6 +994,24 @@ typedef struct M782_DOOR_s {
     M782_EVDISPATCH disp; /* 0x60 */
 } M782_DOOR;
 
+/* A player's station: their model, a second model, two doors, a score box and the pick sprites. */
+typedef struct M782_STATION_s {
+    M782_LISTENER listener; /* 0x00 */
+    M782_MODEL model; /* 0x10 */
+    s32 playerNo; /* 0x14 */
+    s32 unk18; /* 0x18 */
+    s32 cheers; /* 0x1C */
+    u8 cheering; /* 0x20 */
+    M782_MODEL *sub; /* 0x24 */
+    M782_DOOR *door0; /* 0x28 */
+    M782_DOOR *door1; /* 0x2C */
+    M782_SCOREBOX *score; /* 0x30 */
+    s16 grp; /* 0x34 */
+    M782_PTMF state; /* 0x38 */
+    M782_EVDISPATCH disp0; /* 0x44 */
+    M782_EVDISPATCH disp1; /* 0x4C */
+} M782_STATION;
+
 typedef struct M782_GAME_s {
     M782_MGCORE core; /* 0x000 */
     M782_THREAD thread; /* 0x030 */
@@ -1101,4 +1119,13 @@ void fn_1_452C(M782_DOOR *door, M782_EVMSG *msg);
 void fn_1_4570(M782_DOOR *door, M782_EVMSG *msg);
 void fn_1_45F8(M782_DOOR *door, s32 swing);
 void fn_1_4634(M782_DOOR *door);
+M782_STATION *fn_1_46D8(M782_STATION *station, u32 dataNum, s32 playerNo);
+void fn_1_4BD8(M782_STATION *station, s32 *picks);
+M782_STATION *fn_1_4ED0(M782_STATION *station, s16 del);
+void fn_1_4FB4(M782_STATION *station);
+void fn_1_5110(M782_STATION *station);
+void fn_1_5114(M782_STATION *station, M782_EVMSG *msg);
+void fn_1_51A0(M782_STATION *station, M782_EVMSG *msg);
+void fn_1_5228(M782_STATION *station, s32 which);
+void fn_1_5384(M782_STATION *station, s32 i);
 #endif

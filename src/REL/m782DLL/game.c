@@ -425,7 +425,6 @@ extern void *lbl_1_data_B0[];
 extern void *lbl_1_data_C0[];
 
 void *fn_1_5400(void *obj);
-void *fn_1_46D8(void *player, u32 dataNum, s32 no);
 void *fn_1_7B00(void *card, s32 no, s32 value);
 void fn_1_8F00(s32 *deck);
 u8 fn_1_71A0(void *stage);
@@ -568,7 +567,7 @@ void fn_1_16E8(M782_FACTORY *factory)
     for (i = 0; i < 4; i++) {
         player = fn_1_F110(0x54);
         if (player) {
-            player = fn_1_46D8(player, dataNum[i], i);
+            player = (M782_GPLAYER *)fn_1_46D8((M782_STATION *)player, dataNum[i], i);
         }
         factory->players[i] = player;
         if (i == 0) {
@@ -1374,6 +1373,8 @@ ANIMDATA *fn_1_3B10(s32 dataNum)
 }
 
 void fn_1_7580(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
+void fn_1_7630(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
+extern void *lbl_1_data_2DC[];
 extern void *lbl_1_data_2EC[];
 
 static inline void M782_DoorBind(M782_EVDISPATCH *disp, M782_PTMF *ptmf, void *obj, s32 key)
@@ -1604,7 +1605,7 @@ void fn_1_45F8(M782_DOOR *door, s32 swing)
     fn_1_4634(door);
 }
 
-void fn_1_4634(M782_DOOR *door)
+static inline void M782_DoorSound(M782_DOOR *door)
 {
     if (door->kind == 0 || door->kind == 2) {
         if (door->side == 0) {
@@ -1620,4 +1621,248 @@ void fn_1_4634(M782_DOOR *door)
     else {
         HuAudFXPlay(lbl_1_rodata_180[6]);
     }
+}
+
+void fn_1_4634(M782_DOOR *door)
+{
+    M782_DoorSound(door);
+}
+
+typedef struct M782_BOXPOS_s {
+    s32 v[4][2];
+} M782_BOXPOS;
+
+typedef struct M782_PICKFILES_s {
+    s32 v[2][5];
+} M782_PICKFILES;
+
+static inline void M782_BoxReset(M782_SCOREBOX **slot, M782_SCOREBOX *box)
+{
+    if (*slot != box) {
+        M782_SCOREBOX *old = *slot;
+        if (old) {
+            ((M782_SCOREBOX *(*)(M782_SCOREBOX *, s16))old->vtbl[2])(old, 1);
+        }
+        *slot = box;
+    }
+}
+
+static inline void M782_StationBind(M782_EVDISPATCH *disp, M782_PTMF *ptmf, void *obj, s32 key)
+{
+    M782_BOUND bound;
+
+    bound.ptmf = *ptmf;
+    bound.obj = obj;
+    fn_1_7630(disp, &bound, key);
+}
+
+M782_PTMF lbl_1_data_23C = { 0, -1, fn_1_5114 };
+M782_PTMF lbl_1_data_248 = { 0, -1, fn_1_51A0 };
+M782_PTMF lbl_1_data_254 = { 0, -1, fn_1_5110 };
+
+const HuVecF lbl_1_rodata_1D8 = { 110.0f, 10.0f, -45.0f };
+const s32 lbl_1_rodata_1E4[4][2] = { { 0, 221 }, { 640, 221 }, { 0, 480 }, { 640, 480 } };
+
+M782_STATION *fn_1_46D8(M782_STATION *station, u32 dataNum, s32 playerNo)
+{
+    M782_PTMF ptmf;
+    M782_MODEL *sub;
+    M782_DOOR *door;
+    HuVecF pos;
+    s32 boxPos[4][2];
+    M782_SCOREBOX *box;
+
+    fn_1_1918C(&station->listener, 0);
+    fn_1_1CD50(&station->model, dataNum);
+    station->listener.vtbl = lbl_1_data_2DC;
+    station->playerNo = playerNo;
+    station->unk18 = 0;
+    station->cheers = 0;
+    station->score = NULL;
+    fn_1_184BC(&station->disp0, 0);
+    fn_1_184BC(&station->disp1, 1);
+    ptmf = lbl_1_data_23C;
+    M782_StationBind(&station->disp0, &ptmf, station, 2);
+    ptmf = lbl_1_data_248;
+    M782_StationBind(&station->disp1, &ptmf, station, 2);
+    fn_1_1D590(&station->model, 2);
+    fn_1_1DD7C(&station->model);
+    fn_1_1D5C8(&station->model, lbl_1_rodata_148[playerNo]);
+    fn_1_1D1FC(&station->model, 0x40000001);
+    sub = fn_1_F110(sizeof(M782_MODEL));
+    if (sub) {
+        sub = fn_1_1CD50(sub, lbl_1_rodata_150[playerNo]);
+    }
+    station->sub = sub;
+    fn_1_1D5C8(station->sub, lbl_1_rodata_148[playerNo]);
+    fn_1_1D590(station->sub, 2);
+    fn_1_1D1FC(station->sub, 0x40000001);
+    fn_1_1E0B0(&station->model, 0.0f);
+    fn_1_1E0B0(station->sub, 0.0f);
+    station->cheering = 0;
+    pos = lbl_1_rodata_1D8;
+    door = fn_1_F110(sizeof(M782_DOOR));
+    if (door) {
+        door = fn_1_3B54(door, lbl_1_rodata_160[playerNo * 2], station->playerNo, 0, &pos);
+    }
+    station->door0 = door;
+    pos.x = -110.0f;
+    pos.y = 10.0f;
+    pos.z = -45.0f;
+    door = fn_1_F110(sizeof(M782_DOOR));
+    if (door) {
+        door = fn_1_3B54(door, lbl_1_rodata_160[playerNo * 2 + 1], station->playerNo, 1, &pos);
+    }
+    station->door1 = door;
+    *(M782_BOXPOS *)boxPos = *(M782_BOXPOS *)lbl_1_rodata_1E4;
+    box = fn_1_F110(sizeof(M782_SCOREBOX));
+    if (box) {
+        box = fn_1_219C8(box, 96, 32);
+    }
+    M782_BoxReset(&station->score, box);
+    fn_1_21EB4(station->score, boxPos[station->playerNo][0], boxPos[station->playerNo][1]);
+    fn_1_2226C(station->score, station->playerNo);
+    fn_1_222AC(station->score, 0.0f);
+    {
+        M782_PTMF next = lbl_1_data_254;
+        station->state = next;
+    }
+    return station;
+}
+
+const s32 lbl_1_rodata_210[2][5] = {
+    { 0xA00014, 0xA00015, 0xA00016, 0xA00017, 0xA00018 },
+    { 0xA00019, 0xA0001A, 0xA0001B, 0xA0001C, 0xA0001D },
+};
+
+/* Makes the sprites of the three picks: each pick has an unlit and a lit sprite. */
+void fn_1_4BD8(M782_STATION *station, s32 *picks)
+{
+    s32 files[2][5];
+    ANIMDATA *lit[3];
+    ANIMDATA *unlit[3];
+    s32 i;
+    s32 j;
+
+    *(M782_PICKFILES *)files = *(M782_PICKFILES *)lbl_1_rodata_210;
+    station->grp = HuSprGrpCreate(6);
+    for (i = 0; i < 3; i++) {
+        unlit[i] = HuSprAnimRead(HuDataSelHeapReadNum(files[0][picks[i]], 0x10000000, 2));
+        lit[i] = HuSprAnimRead(HuDataSelHeapReadNum(files[1][picks[i]], 0x10000000, 2));
+        HuSprGrpMemberSet(station->grp, i, HuSprCreate(unlit[i], 90, 0));
+        HuSprScaleSet(station->grp, i, 0.5f, 0.5f);
+        HuSprPosSet(station->grp, i, 32.0f * (0.5f + i), 0.0f);
+        HuSprGrpMemberSet(station->grp, i + 3, HuSprCreate(lit[i], 91, 0));
+        HuSprScaleSet(station->grp, i + 3, 0.5f, 0.5f);
+        HuSprPosSet(station->grp, i + 3, 32.0f * (0.5f + i), 0.0f);
+    }
+    HuSprGrpPosSet(station->grp, fn_1_21D20(station->score), fn_1_21D18(station->score));
+    for (j = 0; j < 6; j++) {
+        HuSprAttrSet(station->grp, j, 1);
+        HuSprAttrSet(station->grp, j, 4);
+    }
+}
+
+M782_STATION *fn_1_4ED0(M782_STATION *station, s16 del)
+{
+    if (station) {
+        station->listener.vtbl = lbl_1_data_2DC;
+        HuSprGrpKill(station->grp);
+        fn_1_18550(&station->disp1, -1);
+        fn_1_18550(&station->disp0, -1);
+        if (&station->score) {
+            M782_SCOREBOX *box = station->score;
+            if (box) {
+                ((M782_SCOREBOX *(*)(M782_SCOREBOX *, s16))box->vtbl[2])(box, 1);
+            }
+        }
+        if (&station->model && &station->model) {
+            fn_1_1D1B4(&station->model, -1);
+        }
+        fn_1_19268(&station->listener, 0);
+        if (del > 0) {
+            fn_1_F210(station);
+        }
+    }
+    return station;
+}
+
+void fn_1_4FB4(M782_STATION *station)
+{
+    if (fn_1_EFC8(&station->state)) {
+        M782_CALLPTMF1(station->state, station);
+    }
+    if (!station->cheering) {
+        if (fn_1_1E1D0(&station->model) > 34.0f) {
+            fn_1_1E0B0(&station->model, 0.0f);
+            fn_1_1E0B0(station->sub, 0.0f);
+        }
+        if (fn_1_1E1D0(station->sub) > 34.0f) {
+            fn_1_1E0B0(station->sub, 0.0f);
+        }
+    }
+    else if (fn_1_1E1D0(&station->model) > 64.0f) {
+        station->cheers++;
+        if (station->cheers < 3) {
+            fn_1_1E0B0(&station->model, 40.0f);
+            fn_1_1E0B0(station->sub, 40.0f);
+        }
+        else {
+            fn_1_1E0B0(&station->model, 0.0f);
+            fn_1_1E0B0(station->sub, 0.0f);
+            station->cheering = 0;
+        }
+    }
+}
+
+void fn_1_5110(M782_STATION *station) { }
+
+/* Shows the score box and the three lit pick sprites. */
+void fn_1_5114(M782_STATION *station, M782_EVMSG *msg)
+{
+    s32 i;
+
+    fn_1_222AC(station->score, 1.0f);
+    for (i = 0; i < 3; i++) {
+        HuSprAttrReset(station->grp, i + 3, 1);
+        HuSprAttrReset(station->grp, i + 3, 4);
+    }
+}
+
+/* Starts the cheer when the message names this player. */
+void fn_1_51A0(M782_STATION *station, M782_EVMSG *msg)
+{
+    s32 playerNo = *(s32 *)msg->p2;
+
+    if (playerNo == station->playerNo) {
+        station->cheers = 0;
+        fn_1_1E0B0(&station->model, 40.0f);
+        fn_1_1E0B0(station->sub, 40.0f);
+        station->cheering = 1;
+    }
+}
+
+static inline void M782_DoorOpen(M782_DOOR *door)
+{
+    door->swing = 1;
+    M782_DoorSound(door);
+}
+
+void fn_1_5228(M782_STATION *station, s32 which)
+{
+    if (which == 0) {
+        M782_DoorOpen(station->door0);
+    }
+    else {
+        M782_DoorOpen(station->door1);
+    }
+}
+
+/* Swaps pick i from its lit sprite to its unlit one. */
+void fn_1_5384(M782_STATION *station, s32 i)
+{
+    HuSprAttrReset(station->grp, i, 1);
+    HuSprAttrReset(station->grp, i, 4);
+    HuSprAttrSet(station->grp, i + 3, 1);
+    HuSprAttrSet(station->grp, i + 3, 4);
 }
