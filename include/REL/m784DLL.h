@@ -396,9 +396,10 @@ typedef struct M784_PTMF_s {
 /* A player's entry in the world (0x28). */
 typedef struct M784_WPLAYER_s {
     HuVecF pos; /* 0x00 */
-    u8 padC[0x10];
+    HuVecF rot; /* 0x0C */
+    s32 unk18; /* 0x18 */
     s32 animNo; /* 0x1C: the picture under the player */
-    u8 pad20[4];
+    s32 unk20; /* 0x20 */
     u8 inside; /* 0x24: standing on a spot */
     u8 out; /* 0x25: the player's side is out */
     u8 pad26[2];
@@ -409,24 +410,28 @@ typedef struct M784_SPOT_s {
     HuVecF pos; /* 0x00 */
     s32 value; /* 0x0C */
     s32 open; /* 0x10 */
-    u8 pad14[8];
+    s32 unk14; /* 0x14 */
+    u32 mask; /* 0x18 */
     s32 animNo; /* 0x1C */
-    u8 pad20;
+    u8 unk20; /* 0x20 */
     u8 lit; /* 0x21 */
     u8 pad22[2];
 } M784_SPOT;
 
 /* The world (lbl_1_bss_10). */
 typedef struct M784_WORLD_s {
-    u8 pad0[0x20];
+    M784_LISTENER listener; /* 0x000 */
+    M784_EVRECV recv; /* 0x010 */
+    M784_VECTOR a; /* 0x014 */
     M784_WPLAYER players[8]; /* 0x020: two per side */
-    u32 pad160;
+    s32 frame; /* 0x160 */
     s32 phase; /* 0x164: 8 once the results are shown */
     s32 sideLeft[4]; /* 0x168 */
-    s32 sideDone[4]; /* 0x178 */
-    u8 pad188[0x10];
+    s32 sideRemain[4]; /* 0x178: spots still to fill */
+    s32 unk188[4]; /* 0x188 */
     s32 outCount; /* 0x198 */
     M784_SPOT spots[4][6]; /* 0x19C */
+    M784_PTMF state; /* 0x4FC */
 } M784_WORLD;
 
 /* The second world object (lbl_1_bss_28): the four player stage models at 0x18. */
@@ -1122,4 +1127,22 @@ void fn_1_6010(void);
 void fn_1_6018(void);
 void fn_1_6020(void);
 void fn_1_6028(void);
+s32 fn_1_6030(s32 max);
+M784_WORLD *fn_1_6058(M784_WORLD *world);
+M784_VECTOR *fn_1_61B4(M784_VECTOR *vec, s16 del);
+M784_VECTOR *fn_1_6248(M784_VECTOR *vec, s16 del);
+M784_WORLD *fn_1_62D4(M784_WORLD *world, s16 del);
+void fn_1_63CC(M784_WORLD *world);
+void fn_1_6408(M784_WORLD *world);
+M784_VECTOR *fn_1_6544(M784_VECTOR *vec, s16 del);
+M784_VECTOR *fn_1_65D8(M784_VECTOR *vec, s16 del);
+void fn_1_6664(M784_WORLD *world);
+void fn_1_6A60(M784_WORLD *world);
+s32 fn_1_6B74(M784_WORLD *world, u32 i);
+void fn_1_6BB8(M784_WORLD *world);
+void fn_1_6BBC(M784_WORLD *world);
+void fn_1_6BC0(M784_WORLD *world);
+void fn_1_6BC4(M784_WORLD *world, M784_EVMSG *msg);
+u32 *fn_1_6C50(M784_VECTOR *vec, u32 i);
+void fn_1_6CC8(void);
 #endif

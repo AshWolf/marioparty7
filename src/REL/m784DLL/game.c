@@ -33,7 +33,6 @@ M784_WORLD *lbl_1_bss_10;
 /* Functions of later files. */
 void *fn_1_706C(void *obj);
 void *fn_1_81EC(void *obj, s32 no);
-void *fn_1_6058(void *obj);
 void *fn_1_A154(void *obj, s32 no);
 void *fn_1_B798(void *obj);
 
@@ -1829,7 +1828,7 @@ u8 fn_1_5B74(M784_GAME *game)
     vec->size = 0;
     vec->data = NULL;
     for (i = 0; i < 4; i++) {
-        if (world->sideDone[i] == 0) {
+        if (world->sideRemain[i] == 0) {
             fn_1_4B94(&sides, (u32 *)sides.data + sides.size, 1, (u32 *)&i);
             count++;
             found = 1;
@@ -1970,3 +1969,360 @@ void fn_1_6028(void) { }
 
 void *lbl_1_data_230[16] = { NULL, NULL, fn_1_577C, fn_1_5864, fn_1_58EC, fn_1_5EB0, NULL, NULL, fn_1_6018,
     fn_1_6010, NULL, NULL, fn_1_6028, fn_1_6020, fn_1_5EB4, fn_1_5924 };
+
+/* ---- the world: players, the boards and their spots (seventh file) ---- */
+
+extern void *lbl_1_data_304[];
+extern M784_PTMF lbl_1_data_2F8;
+extern const u32 lbl_1_rodata_6C8[6];
+
+HuVecF lbl_1_data_2A8[6] = { { -50.0f, 0.0f, 750.0f }, { 50.0f, 0.0f, 650.0f }, { -50.0f, 0.0f, 150.0f },
+    { 50.0f, 0.0f, 50.0f }, { -50.0f, 0.0f, -300.0f }, { 50.0f, 0.0f, -350.0f } };
+float lbl_1_data_2F0[2] = { -50.0f, 50.0f };
+float lbl_1_bss_78;
+float lbl_1_bss_7C;
+
+s32 fn_1_6030(s32 max)
+{
+    return fn_1_22C28(max);
+}
+
+static inline void M784_VecClear(M784_VECTOR *vec)
+{
+    M784_VECTOR *v = vec;
+    v->cap = 0;
+    v->size = 0;
+    v->data = NULL;
+}
+
+M784_WORLD *fn_1_6058(M784_WORLD *world)
+{
+    u8 *base;
+    s32 i;
+
+    fn_1_1AE5C(&world->listener, 6);
+    base = (u8 *)&world->recv;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_10 = (M784_WORLD *)base;
+    fn_1_165A0(&world->recv);
+    world->listener.vtbl = lbl_1_data_304;
+    world->recv.vtbl = lbl_1_data_304 + 4;
+    {
+        M784_VECTOR *a = &world->a;
+        M784_VecClear(a);
+    }
+    fn_1_166A8(&world->recv, 0);
+    world->frame = 0;
+    world->phase = 0;
+    world->outCount = 0;
+    fn_1_6408(world);
+    fn_1_6664(world);
+    M784_SETSTATE(world, lbl_1_data_2F8);
+    for (i = 0; i < 4; i++) {
+        world->unk188[i] = 0;
+        world->sideRemain[i] = world->sideLeft[i] = 6;
+        world->sideLeft[i] = 6;
+    }
+    return world;
+}
+
+M784_VECTOR *fn_1_61B4(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_VECTOR *fn_1_6248(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_WORLD *fn_1_62D4(M784_WORLD *world, s16 del)
+{
+    if (world) {
+        world->listener.vtbl = lbl_1_data_304;
+        world->recv.vtbl = lbl_1_data_304 + 4;
+        if (&world->a && &world->a && &world->a && M784_VecData(&world->a)) {
+            M784_VecFree(&world->a);
+        }
+        fn_1_165BC(&world->recv, 0);
+        if (&world->recv) {
+            lbl_1_bss_10 = NULL;
+        }
+        fn_1_1AF38(&world->listener, 0);
+        if (del > 0) {
+            fn_1_1139C(world);
+        }
+    }
+    return world;
+}
+
+void fn_1_63CC(M784_WORLD *world)
+{
+    fn_1_6A60(world);
+    world->frame++;
+}
+
+typedef struct M784_ACTOR_s {
+    u8 pad0[0x34];
+    s32 unk34; /* 0x34 */
+    s32 unk38; /* 0x38 */
+    u8 pad3C[0xC];
+    HuVecF pos; /* 0x48 */
+    u8 pad54[0xC];
+    HuVecF rot; /* 0x60 */
+} M784_ACTOR;
+
+static inline M784_ACTOR **M784_ActorAt(M784_VECTOR *vec, s32 i)
+{
+    M784_ACTOR **p = (M784_ACTOR **)vec->data + i;
+    return p;
+}
+
+void fn_1_6408(M784_WORLD *world)
+{
+    M784_VECTOR found;
+    s32 i;
+
+    M784_VecClear(&found);
+    fn_1_1BAA8(1, &found);
+    for (i = 0; i < 8; i++) {
+        M784_WPLAYER *wp = &world->players[i];
+        M784_ACTOR *actor = *M784_ActorAt(&found, i);
+        {
+            HuVecF pos = actor->pos;
+            wp->pos.x = pos.x;
+            wp->pos.y = pos.y;
+            wp->pos.z = pos.z;
+        }
+        {
+            HuVecF rot = actor->rot;
+            wp->rot.x = rot.x;
+            wp->rot.y = rot.y;
+            wp->rot.z = rot.z;
+        }
+        wp->rot.y = wp->pos.y;
+        wp->unk18 = actor->unk34;
+        wp->animNo = 0;
+        wp->unk20 = actor->unk38;
+        wp->out = 0;
+        wp->inside = 0;
+    }
+    if (found.data) {
+        fn_1_1139C(found.data);
+    }
+}
+
+M784_VECTOR *fn_1_6544(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_VECTOR *fn_1_65D8(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+static inline M784_VECTOR *M784_GetCache(void)
+{
+    M784_VECTOR *cache = lbl_1_bss_48;
+    return cache;
+}
+
+static inline s32 M784_RandIdx(s32 n)
+{
+    s32 k = fn_1_22C28(n);
+    return k;
+}
+
+/* Lays out each board's six spots, giving each a picture in a shuffled order. */
+void fn_1_6664(M784_WORLD *world)
+{
+    M784_VECTOR order;
+    s32 i;
+    M784_VECTOR *cache;
+    float offs[6] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f };
+    s32 side;
+    s32 j;
+    s32 k;
+    u32 *end;
+    u32 *begin;
+    u32 *swap;
+    u32 tmp;
+    s32 n;
+    HuVecF pos;
+    HuVecF top;
+
+    M784_VecClear(&order);
+    for (i = 0; i < 6; i++) {
+        fn_1_4B94(&order, (u32 *)order.data + order.size, 1, (u32 *)&i);
+    }
+    cache = M784_GetCache();
+    for (side = 0; side < 4; side++) {
+        end = (u32 *)order.data + order.size;
+        begin = (u32 *)order.data;
+        n = end - begin;
+        if (n > 1) {
+            end--;
+            for (; begin < end; begin++, n--) {
+                swap = begin + M784_RandIdx(n);
+                tmp = *begin;
+                *begin = *swap;
+                *swap = tmp;
+            }
+        }
+        for (j = 0; j < 6; j++) {
+            if (side == 0) {
+                offs[j] = fn_1_22CE4(-100.0f, 100.0f);
+            }
+            pos = lbl_1_data_2A8[j];
+            pos.z += offs[j];
+            world->spots[side][j].value = j;
+            world->spots[side][j].unk14 = world->spots[side][j].open = 0;
+            world->spots[side][j].open = 0;
+            world->spots[side][j].pos.x = pos.x;
+            world->spots[side][j].pos.y = pos.y;
+            world->spots[side][j].pos.z = pos.z;
+            world->spots[side][j].mask = lbl_1_rodata_6C8[*fn_1_6C50(&order, j)];
+            world->spots[side][j].animNo = *fn_1_6C50(&order, j);
+            world->spots[side][j].unk20 = 0;
+            world->spots[side][j].lit = 0;
+            top = world->spots[side][j].pos;
+            top.y += 100.0f;
+            for (k = 0; k < 6; k++) {
+                fn_1_4890(cache, &top, 4, 2, 4, j % 2, side, j);
+            }
+        }
+    }
+    if (order.data) {
+        fn_1_1139C(order.data);
+    }
+}
+
+/* Follows the players' actors each frame. */
+void fn_1_6A60(M784_WORLD *world)
+{
+    M784_VECTOR found;
+    s32 i;
+
+    M784_VecClear(&found);
+    fn_1_1BAA8(1, &found);
+    for (i = 0; i < 8; i++) {
+        M784_WPLAYER *wp = &world->players[i];
+        M784_ACTOR *actor = *M784_ActorAt(&found, i);
+        {
+            HuVecF pos = actor->pos;
+            wp->pos.x = pos.x;
+            wp->pos.y = pos.y;
+            wp->pos.z = pos.z;
+        }
+        {
+            HuVecF rot = actor->rot;
+            wp->rot.x = rot.x;
+            wp->rot.y = rot.y;
+            wp->rot.z = rot.z;
+        }
+        wp->rot.y = wp->pos.y;
+    }
+    if (found.data) {
+        fn_1_1139C(found.data);
+    }
+}
+
+s32 fn_1_6B74(M784_WORLD *world, u32 i)
+{
+    return *fn_1_6C50(&world->a, i);
+}
+
+void fn_1_6BB8(M784_WORLD *world) { }
+
+void fn_1_6BBC(M784_WORLD *world) { }
+
+void fn_1_6BC0(M784_WORLD *world) { }
+
+void fn_1_6BC4(M784_WORLD *world, M784_EVMSG *msg)
+{
+    s32 i;
+    s32 j;
+
+    switch (msg->p1) {
+        case 0:
+            for (i = 0; i < 6; i++) {
+                for (j = 0; j < 4; j++) {
+                    world->spots[j][i].unk14 = 10;
+                    world->spots[j][i].open = 10;
+                }
+            }
+            break;
+        case 1:
+            break;
+    }
+}
+
+u32 *fn_1_6C50(M784_VECTOR *vec, u32 i)
+{
+    if (i >= vec->size) {
+        fprintf(M784_STDERR, "vector::at index out of range");
+        fn_800F6464();
+    }
+    return (u32 *)vec->data + i;
+}
+
+void fn_1_6CC8(void)
+{
+    lbl_1_bss_78 = 0.27240694f;
+    lbl_1_bss_7C = 100.0f;
+    lbl_1_data_2A8[0].x = -50.0f;
+    lbl_1_data_2A8[0].y = 0.0f;
+    lbl_1_data_2A8[0].z = 750.0f;
+    lbl_1_data_2A8[1].x = 50.0f;
+    lbl_1_data_2A8[1].y = 0.0f;
+    lbl_1_data_2A8[1].z = 650.0f;
+    lbl_1_data_2A8[2].x = -50.0f;
+    lbl_1_data_2A8[2].y = 0.0f;
+    lbl_1_data_2A8[2].z = 150.0f;
+    lbl_1_data_2A8[3].x = 50.0f;
+    lbl_1_data_2A8[3].y = 0.0f;
+    lbl_1_data_2A8[3].z = 50.0f;
+    lbl_1_data_2A8[4].x = -50.0f;
+    lbl_1_data_2A8[4].y = 0.0f;
+    lbl_1_data_2A8[4].z = -300.0f;
+    lbl_1_data_2A8[5].x = 50.0f;
+    lbl_1_data_2A8[5].y = 0.0f;
+    lbl_1_data_2A8[5].z = -350.0f;
+    lbl_1_data_2F0[0] = -50.0f;
+    lbl_1_data_2F0[1] = 50.0f;
+}
