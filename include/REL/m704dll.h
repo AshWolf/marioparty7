@@ -25,6 +25,7 @@
 #include "game/hu3d.h"
 #include "game/mic.h"
 #include "game/window.h"
+#include "game/wipe.h"
 #include "game/memory.h"
 #include "game/object.h"
 #include "game/sprite.h"
@@ -114,13 +115,130 @@ typedef struct M704_HOOKMDL_s {
     M704_VTBL *vtbl; // 0x8
 } M704_HOOKMDL; // size 0xC
 
+/* A stage model to load (size 0x20). */
+typedef struct M704_STAGEMDL_s {
+    u32 dataNum; // 0x0
+    s32 layer; // 0x4
+    u8 shadowMapF; // 0x8
+    u8 shadowF; // 0x9
+    u8 padA[2];
+    u32 attr; // 0xC
+    HuVecF pos; // 0x10
+    char **shadowObj; // 0x1C
+} M704_STAGEMDL;
+
+/* A motion to load onto a stage model (size 0x8). */
+typedef struct M704_STAGEMOT_s {
+    u32 dataNum; // 0x0
+    s16 mdlNo; // 0x4
+    u8 setF; // 0x6
+    u8 pad7;
+} M704_STAGEMOT;
+
+/* One screen rectangle: x, y, width and height. */
+typedef struct M704_RECT_s {
+    float x;
+    float y;
+    float w;
+    float h;
+} M704_RECT;
+
+/* One player's part of the split screen: where its scissor and viewport start and where they
+   end up (size 0x40). */
+typedef struct M704_VIEW_s {
+    M704_RECT scissor; // 0x0
+    M704_RECT view; // 0x10
+    M704_RECT scissorEnd; // 0x20
+    M704_RECT viewEnd; // 0x30
+} M704_VIEW;
+
+/* The game object (size 0x364). */
+typedef struct M704_GAME_s {
+    M704_BASE base; // 0x0
+    ANIMDATA *anim[2]; // 0x10
+    HU3D_MODELID colMdl[256]; // 0x18, the models handed to the collision map
+    s16 laneMdl[2][16]; // 0x218
+    s16 mdl258[16]; // 0x258
+    s16 part0Mdl[16]; // 0x278
+    s16 part1Mdl[8]; // 0x298
+    s16 part2Mdl[24]; // 0x2A8
+    s16 part0Mdl2[16]; // 0x2D8, the see-through copies of the parts
+    s16 part1Mdl2[8]; // 0x2F8
+    s16 part2Mdl2[24]; // 0x308
+    s16 goalMdl[2]; // 0x338
+    s16 bgmNo; // 0x33C
+    u8 multiF; // 0x33E, every player has a timer of their own
+    u8 doneF[4]; // 0x33F
+    u8 pad343;
+    s16 winner; // 0x344
+    u8 pad346[2];
+    s32 record; // 0x348
+    u8 recordF; // 0x34C
+    u8 timeUpF; // 0x34D
+    u8 pad34E[2];
+    s32 mode; // 0x350
+    s32 time; // 0x354
+    u8 pad358[8];
+    u8 introDoneF; // 0x360
+    u8 endF; // 0x361
+    u8 viewF; // 0x362
+    u8 pad363;
+} M704_GAME;
+
+/* A player (sub3.c, size 0x18C). */
+typedef struct M704_PLAYER_s {
+    u8 pad0[0x3C];
+    s32 charNo; // 0x3C
+    u8 pad40[0xC6];
+    s16 comDif; // 0x106
+    u8 pad108[0x84];
+} M704_PLAYER;
+
+/* sub4.c (size 0x26C). */
+typedef struct M704_OBJ38_s {
+    u8 pad0[0x98];
+    u8 goalF; // 0x98
+    u8 pad99[0x1D3];
+} M704_OBJ38;
+
+typedef struct M704_OBJ48_s M704_OBJ48;
+typedef struct M704_OBJ58_s M704_OBJ58;
+typedef struct M704_OBJ68_s M704_OBJ68;
+
 typedef struct M704_WORK_s {
     OMOBJMAN *objman; // 0x0
     MGTIMER *timer; // 0x4
-    u8 pad8[0x68];
+    MGTIMER *recTimer; // 0x8
+    MGTIMER *timers[4]; // 0xC, one per player in the multi-timer mode
+    HUSPR_GROUPID scoreBox[4]; // 0x1C
+    M704_GAME *game; // 0x24
+    M704_PLAYER *player[4]; // 0x28
+    M704_OBJ38 *obj38[4]; // 0x38
+    M704_OBJ48 *obj48[4]; // 0x48
+    M704_OBJ58 *obj58[4]; // 0x58
+    M704_OBJ68 *obj68; // 0x68
+    u8 pad6C[4];
 } M704_WORK; // size 0x70
 
 extern M704_WORK lbl_1_bss_0;
+
+
+/* Defined in files not yet in C. */
+void fn_1_4858(void);
+void fn_1_4D50(void);
+void fn_1_4E78(s32 seNo);
+void fn_1_4F88(s32 a, s32 b);
+M704_PLAYER *fn_1_7380(M704_PLAYER *this, s32 no, s32 team);
+M704_PLAYER *fn_1_74A4(M704_PLAYER *this, s16 del);
+void fn_1_7D60(M704_PLAYER *this);
+M704_OBJ38 *fn_1_EA70(M704_OBJ38 *this, s16 no, s16 *mdl);
+M704_OBJ38 *fn_1_EB44(M704_OBJ38 *this, s16 del);
+M704_OBJ58 *fn_1_102E4(M704_OBJ58 *this, s16 no, s16 *mdl);
+M704_OBJ58 *fn_1_10398(M704_OBJ58 *this, s16 del);
+M704_OBJ48 *fn_1_11098(M704_OBJ48 *this, s16 no, s16 *mdl);
+M704_OBJ48 *fn_1_1114C(M704_OBJ48 *this, s16 del);
+M704_OBJ68 *fn_1_12B30(M704_OBJ68 *this);
+M704_OBJ68 *fn_1_12B94(M704_OBJ68 *this, s16 del);
 
 /* Prototypes (tools/addprotos.py appends here). */
 
@@ -167,4 +285,34 @@ asm void fn_1_1A0CC(void);
 asm void fn_1_1A100(void);
 asm void fn_1_1A128(void);
 asm void *fn_1_1A150(register s32 offset, register void *src, register void *dst);
+void fn_1_198(void);
+void fn_1_1DC(void);
+void fn_1_37C(s16 mode, s16 time);
+void fn_1_39C(s16 mode, s16 time);
+void fn_1_3A0(s16 mode, s16 time);
+void fn_1_3A4(s16 mode, s16 time);
+void fn_1_3A8(s16 mode, s16 time);
+void fn_1_3AC(s16 mode, s16 time);
+void fn_1_3B0(s16 mode, s16 time);
+void fn_1_3B4(s16 mode, s16 time);
+void fn_1_3B8(s16 mode, s16 time);
+void fn_1_3E0(s16 mode, s16 time);
+s32 fn_1_4A0(s32 no);
+M704_BASE *fn_1_4F8(M704_BASE *this, s16 prio, u16 mdlNum, u16 mtnNum);
+M704_BASE *fn_1_5B0(M704_BASE *this, s16 del);
+void fn_1_65C(OMOBJ *obj);
+M704_GAME *fn_1_6A4(M704_GAME *this);
+M704_GAME *fn_1_788(M704_GAME *this, s16 del);
+void fn_1_990(M704_GAME *this);
+void fn_1_1540(M704_GAME *this);
+void fn_1_1BB8(M704_GAME *this);
+void fn_1_1DCC(M704_GAME *this);
+void fn_1_1EC0(M704_GAME *this);
+void fn_1_1F44(M704_GAME *this);
+s16 fn_1_2094(M704_GAME *this, s32 kind, s32 no);
+s16 fn_1_2100(M704_GAME *this, s32 kind, s32 no);
+void fn_1_216C(M704_GAME *this);
+void fn_1_23D8(M704_GAME *this);
+void fn_1_2594(M704_GAME *this);
+void fn_1_276C(M704_GAME *this, float *x, float *y, float *w, float *h);
 #endif
