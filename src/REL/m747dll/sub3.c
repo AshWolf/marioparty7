@@ -282,12 +282,12 @@ static inline void M747_PadSet(M747_PLAYER *this)
 
 static inline HuVecF M747_BallPosGet(M747_BALL *ball)
 {
-    return ball->pos;
+    return ball->a.pos;
 }
 
 static inline HuVecF M747_BallVelGet(M747_BALL *ball)
 {
-    return ball->vel;
+    return ball->a.vel;
 }
 
 static inline void M747_VecCopy(HuVecF *dst, HuVecF *src)
@@ -959,7 +959,7 @@ void fn_1_B22C(M747_PLAYER *this)
 
 static inline BOOL M747_BallHeldCheck(M747_BALL *ball)
 {
-    return (ball->unkD2 != -1) ? TRUE : FALSE;
+    return (ball->a.wall.seg != -1) ? TRUE : FALSE;
 }
 
 /* Decides whether the computer kicks now. */

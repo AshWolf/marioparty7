@@ -364,12 +364,12 @@ void fn_1_604(M747_GAME *this)
 
 static inline HuVecF M747_BallPosGet(M747_BALL *ball)
 {
-    return ball->pos;
+    return ball->a.pos;
 }
 
 static inline HuVecF M747_BallVelGet(M747_BALL *ball)
 {
-    return ball->vel;
+    return ball->a.vel;
 }
 
 static inline void M747_VecCopy(HuVecF *dst, HuVecF *src)

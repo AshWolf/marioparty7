@@ -257,17 +257,37 @@ typedef struct M747_PLAYER_s {
     M747_PLAYERB b; // 0x130
 } M747_PLAYER; // size 0x168
 
+/* A ball's own state (0x1C..0xEC of M747_BALL). */
+typedef struct M747_BALLA_s {
+    MGACTOR *actor; // 0x1C
+    s16 no; // 0x20
+    s16 mdl[1]; // 0x22, the model linked for display and for the actor
+    s16 mdlId[2]; // 0x24, display model and actor model
+    s16 mode; // 0x28
+    u8 pad2A[2];
+    HuVecF pos; // 0x2C
+    HuVecF prevPos; // 0x38
+    HuVecF vel; // 0x44
+    HuVecF prevVel; // 0x50
+    u8 pad5C[4];
+    Quaternion quat; // 0x60
+    u8 pad70[4];
+    s16 unk74; // 0x74
+    u8 unk76; // 0x76
+    u8 fallF; // 0x77
+    s16 colNo; // 0x78
+    u8 pad7A[2];
+    M747_COLOBJ col; // 0x7C
+    s16 wallNo; // 0xCC
+    u8 padCE[2];
+    M747_WALLOBJ wall; // 0xD0
+} M747_BALLA; // size 0xD0
+
 /* One of the eight balls on the court (size 0xEC), made by fn_1_C238. */
 typedef struct M747_BALL_s {
     M747_BASE base; // 0x0
     M747_PTMF state; // 0x10
-    u8 pad1C[0x10];
-    HuVecF pos; // 0x2C
-    u8 pad38[0xC];
-    HuVecF vel; // 0x44
-    u8 pad50[0x82];
-    s16 unkD2; // 0xD2
-    u8 padD4[0x18];
+    M747_BALLA a; // 0x1C
 } M747_BALL; // size 0xEC
 
 typedef struct M747_WORK_s {
@@ -285,6 +305,7 @@ extern M747_CAMWORK lbl_1_bss_48;
 extern float lbl_1_bss_E0;
 extern M747_VTBL lbl_1_data_E4;
 extern M747_VTBL lbl_1_data_1D4;
+extern M747_VTBL lbl_1_data_24C;
 extern u32 lbl_1_data_F0[4];
 extern float lbl_1_data_100[2];
 
@@ -304,12 +325,6 @@ s16 fn_1_7B54(M747_WALL *this, M747_WALLOBJ *obj);
 void fn_1_7BB4(M747_WALL *this, s16 no);
 void fn_1_7BE8(M747_WALL *this);
 void fn_1_7CBC(M747_WALL *this, s32 objNo, s32 segNo);
-/* Defined in the files not yet written in C (sub4). */
-M747_BALL *fn_1_C238(M747_BALL *this, s16 no, s16 *mdlId, HuVecF *pos);
-M747_BALL *fn_1_C388(M747_BALL *this, s16 del);
-void fn_1_C7F8(M747_BALL *this);
-M747_COLOBJ fn_1_C1B8(M747_BALL *this);
-void fn_1_C70C(M747_BALL *this, HuVecF pos, HuVecF vel);
 s32 fn_1_EE44(void *ptmf);
 void fn_1_41E0(void);
 void fn_1_4540(s32 camNo);
@@ -408,4 +423,23 @@ void fn_1_BCA0(MGPLAYER *player);
 void fn_1_BDFC(MGPLAYER *player);
 void fn_1_BF6C(MGPLAYER *player);
 void fn_1_C130(void);
+M747_COLOBJ *fn_1_C16C(M747_COLOBJ *this, s16 del);
+M747_COLOBJ fn_1_C1B8(M747_BALL *this);
+M747_BALL *fn_1_C238(M747_BALL *this, s16 no, s16 *mdl, HuVecF *pos);
+M747_BALLA *fn_1_C330(M747_BALLA *this, s16 del);
+M747_BALL *fn_1_C388(M747_BALL *this, s16 del);
+void fn_1_C47C(M747_BALL *this);
+void fn_1_C70C(M747_BALL *this, HuVecF pos, HuVecF vel);
+void fn_1_C7F8(M747_BALL *this);
+void fn_1_C838(M747_BALL *this);
+void fn_1_CAC8(M747_BALL *this);
+void fn_1_CB30(M747_BALL *this);
+void fn_1_CF08(M747_BALL *this);
+void fn_1_D1EC(M747_BALL *this);
+void fn_1_D70C(M747_BALL *this);
+void fn_1_DA88(M747_BALL *this);
+void fn_1_DA8C(M747_BALL *this);
+void fn_1_DF08(M747_BALL *this, s32 no);
+void fn_1_E61C(M747_BALL *this, s32 no);
+void fn_1_E9DC(M747_BALL *this);
 #endif
