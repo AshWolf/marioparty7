@@ -147,6 +147,62 @@ typedef struct M702_CAMQUAT_s {
     Quaternion rot; /* 0x0C */
 } M702_CAMQUAT;
 
+/* event.cpp: CEventBroadcaster. Listeners subscribe per channel (std::map<s32,
+ * std::set<listener *>>); messages are sent now or queued with a delay in a min-heap. */
+typedef struct M702_SET_s {
+    u32 size; /* 0x00 */
+    M702_TREENODE *root; /* 0x04: the header node's left */
+    M702_TREENODE *leftmost; /* 0x08 */
+} M702_SET;
+
+typedef struct M702_CHNODE_s {
+    struct M702_CHNODE_s *left; /* 0x00 */
+    struct M702_CHNODE_s *right; /* 0x04 */
+    u32 parentColor; /* 0x08 */
+    s32 ch; /* 0x0C */
+    M702_SET set; /* 0x10 */
+} M702_CHNODE;
+
+typedef struct M702_EVMSG_s {
+    s32 ch; /* 0x00 */
+    s32 p1; /* 0x04 */
+    s32 p2; /* 0x08 */
+} M702_EVMSG;
+
+typedef struct M702_EVENT_s {
+    s32 ch; /* 0x00 */
+    s32 p1; /* 0x04 */
+    s32 p2; /* 0x08 */
+    float time; /* 0x0C */
+} M702_EVENT;
+
+typedef struct M702_EVQUEUE_s {
+    M702_VECTOR events; /* 0x00: M702_EVENT */
+    u8 comp; /* 0x0C */
+} M702_EVQUEUE;
+
+typedef struct M702_BROADCASTER_s {
+    M702_TREE channels; /* 0x00 */
+    M702_EVQUEUE queue; /* 0x10 */
+    s32 frame; /* 0x20 */
+    float time; /* 0x24 */
+} M702_BROADCASTER;
+
+/* An event receiver: vtbl[3] is OnEvent(self, msg). */
+typedef struct M702_EVRECV_s {
+    void **vtbl;
+} M702_EVRECV;
+
+typedef struct M702_EVFUNC_s {
+    u8 (*func)(M702_EVRECV *recv, M702_EVMSG *msg);
+    M702_EVMSG *msg;
+} M702_EVFUNC;
+
+typedef struct M702_INSRESULT_s {
+    void *node;
+    u8 inserted;
+} M702_INSRESULT;
+
 /* linknode.cpp: intrusive list node. */
 typedef struct M702_LINKNODE_s {
     struct M702_LINKNODE_s *prev; /* 0x00 */
