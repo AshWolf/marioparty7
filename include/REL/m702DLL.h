@@ -43,4 +43,59 @@ typedef struct M702_VOLINFO_s {
     float distNear; /* 0x0C */
 } M702_VOLINFO;
 
+/* MSL runtime pieces the engine calls. */
+typedef struct M702_FILE_s {
+    u8 data[0x50];
+} M702_FILE;
+extern M702_FILE __files[];
+#define M702_STDERR (&__files[2])
+int fprintf(M702_FILE *file, const char *fmt, ...);
+void __msl_assertion_failed(const char *cond, const char *file, int line);
+void fn_800F6464(void); /* abort */
+void HuSprTexLoad(ANIMDATA *anim, s16 bmpNo, s16 texMapId, s32 wrapS, s32 wrapT, s32 filter);
+
+/* std::map<u32, ANIMDATA *> (Metrowerks __tree): the parent pointer keeps the colour in
+ * bit 0 (set = red). */
+typedef struct M702_TREENODE_s {
+    struct M702_TREENODE_s *left; /* 0x00 */
+    struct M702_TREENODE_s *right; /* 0x04 */
+    u32 parentColor; /* 0x08 */
+    u32 key; /* 0x0C */
+    void *value; /* 0x10 */
+} M702_TREENODE;
+
+typedef struct M702_TREE_s {
+    u32 size; /* 0x00 */
+    M702_TREENODE *root; /* 0x04: the header node's left */
+    u8 comp; /* 0x08: std::less, empty */
+    M702_TREENODE *leftmost; /* 0x0C */
+} M702_TREE;
+
+typedef struct M702_TREEPAIR_s {
+    u32 key;
+    void *value;
+} M702_TREEPAIR;
+
+/* heap.cpp: first-fit allocator in 32-byte blocks. */
+typedef struct M702_MEMBLOCK_s {
+    struct M702_MEMBLOCK_s *next; /* 0x00 */
+    struct M702_MEMBLOCK_s *prev; /* 0x04 */
+    struct M702_MEMBLOCK_s *freeNext; /* 0x08 */
+    s32 size; /* 0x0C: negative while in use */
+    u8 pad[0x10];
+} M702_MEMBLOCK;
+
+typedef struct M702_MEMMAN_s {
+    M702_MEMBLOCK *freeList; /* 0x00 */
+    M702_MEMBLOCK *first; /* 0x04 */
+    s32 freeNum; /* 0x08 */
+} M702_MEMMAN;
+
+/* __register_global_object chain entry. */
+typedef struct M702_DTORLINK_s {
+    struct M702_DTORLINK_s *next;
+    void (*dtor)(void *obj, s32 del);
+    void *obj;
+} M702_DTORLINK;
+
 #endif
