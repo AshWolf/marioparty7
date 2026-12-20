@@ -20,6 +20,7 @@
 #include "game/flag.h"
 #include "game/gamemes.h"
 #include "game/mg/actman.h"
+#include "game/mg/timer.h"
 #include "game/mgdata.h"
 #include "game/frand.h"
 #include "game/gamework.h"
@@ -261,6 +262,36 @@ typedef struct M702_SPHERE_s {
     HuVecF pos; /* 0x00 */
     float radius; /* 0x0C */
 } M702_SPHERE;
+
+/* The SDK semaphore (no Dolphin header here declares it). */
+typedef struct M702_OSSEM_s {
+    s32 count;
+    OSThreadQueue queue;
+} OSSemaphore;
+void OSInitSemaphore(OSSemaphore *sem, s32 count);
+s32 OSWaitSemaphore(OSSemaphore *sem);
+s32 OSSignalSemaphore(OSSemaphore *sem);
+
+/* thread.cpp: an OS thread with its own stack, filled with 0xDEADBABE to measure use. */
+typedef struct M702_OSTHREAD_s {
+    OSThread thread; /* 0x000 */
+    u32 *stack; /* 0x318: allocated here, or NULL */
+} M702_OSTHREAD;
+
+/* thread.cpp: CThread, a coroutine. vtbl[3](self, value) is the thread body. Resume runs it
+ * until it yields; both pass a value across. */
+typedef struct M702_THREAD_s {
+    void **vtbl; /* 0x000 */
+    u32 pad4; /* 0x004 */
+    M702_OSTHREAD os; /* 0x008 */
+    OSSemaphore sem; /* 0x328 */
+    s32 value; /* 0x334 */
+} M702_THREAD;
+
+/* timer.cpp: a minigame timer. */
+typedef struct M702_TIMER_s {
+    MGTIMER *timer; /* 0x00 */
+} M702_TIMER;
 
 /* minigame_core.cpp: a Hu3D model handle. */
 typedef struct M702_MODEL_s {
@@ -761,4 +792,34 @@ void fn_1_20C1C(void);
 BOOL fn_1_2168C(M702_SPHERE *a, M702_SPHERE *b);
 BOOL fn_1_21734(M702_SPHERE *a, M702_SPHERE *b, float ratio, float push);
 BOOL fn_1_21904(float *t, HuVecF *a0, M702_SPHERE *a1, HuVecF *b0, M702_SPHERE *b1);
+void fn_1_21C58(void);
+s32 fn_1_21C5C(void);
+M702_THREAD *fn_1_21C80(M702_THREAD *th, u32 stackSize);
+M702_THREAD *fn_1_21CFC(M702_THREAD *th, s16 del);
+u8 fn_1_21D60(M702_THREAD *th);
+s32 fn_1_21DA8(M702_THREAD *th, s32 value);
+s32 fn_1_21E2C(M702_THREAD *th, s32 value);
+void *fn_1_21E8C(void *arg);
+M702_OSTHREAD *fn_1_21EE8(M702_OSTHREAD *th, void *(*func)(void *), void *arg, u32 stackSize, s32 prio, u16 attr);
+M702_OSTHREAD *fn_1_21F70(M702_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 stackSize, s32 prio, u16 attr);
+void fn_1_21FEC(M702_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 words, s32 prio, u16 attr);
+M702_OSTHREAD *fn_1_220B0(M702_OSTHREAD *th, s16 del);
+u32 fn_1_221C8(M702_OSTHREAD *th);
+BOOL fn_1_22268(u32 *stack, s32 mode);
+void fn_1_222DC(u32 *stack, u32 words);
+M702_TIMER *fn_1_22328(M702_TIMER *timer, s32 type);
+M702_TIMER *fn_1_223C0(M702_TIMER *timer, s16 del);
+void fn_1_22414(M702_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
+s32 fn_1_2245C(M702_TIMER *timer);
+void fn_1_2248C(M702_TIMER *timer, float x, float y);
+void fn_1_224CC(M702_TIMER *timer, s32 x, s32 y);
+void fn_1_2257C(M702_TIMER *timer, float *x, float *y);
+void fn_1_225BC(M702_TIMER *timer, s32 offType);
+void fn_1_22640(M702_TIMER *timer);
+void fn_1_22670(M702_TIMER *timer);
+void fn_1_2269C(M702_TIMER *timer);
+void fn_1_226CC(M702_TIMER *timer);
+u8 fn_1_22708(M702_TIMER *timer);
+void fn_1_22748(M702_TIMER *timer, s32 recordTime);
+void fn_1_22794(M702_TIMER *timer, u8 r, u8 g, u8 b);
 #endif
