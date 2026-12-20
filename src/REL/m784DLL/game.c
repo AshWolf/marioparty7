@@ -759,3 +759,515 @@ void fn_1_2654(void)
     lbl_1_bss_30 = 0.27240694f;
     lbl_1_bss_34 = 100.0f;
 }
+
+void fn_1_2690(void);
+
+#ifdef __MWERKS__
+asm void fn_1_2688(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_2180
+}
+
+asm void fn_1_2690(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_20D8
+}
+#else
+void fn_1_2688(void) { }
+void fn_1_2690(void) { }
+#endif
+
+void *lbl_1_data_110[10] = { NULL, NULL, fn_1_20D8, fn_1_217C, NULL, NULL, fn_1_2690, fn_1_2688, fn_1_2180, NULL };
+
+/* ---- confetti and sparkles (fourth file) ---- */
+
+float lbl_1_bss_38;
+float lbl_1_bss_3C;
+
+extern void *lbl_1_data_180[];
+extern void *lbl_1_data_198[];
+extern void *lbl_1_data_1B0[];
+extern void *lbl_1_data_1DC[];
+float lbl_1_data_138[3] = { 0.0f, 0.0f, 0.0f };
+M784_PTMF lbl_1_data_144 = { 0, -1, fn_1_44F8 };
+M784_PTMF lbl_1_data_150 = { 0, -1, fn_1_44F8 };
+M784_PTMF lbl_1_data_15C = { 0, -1, fn_1_358C };
+M784_PTMF lbl_1_data_168 = { 0, -1, fn_1_2824 };
+M784_PTMF lbl_1_data_174 = { 0, -1, fn_1_2824 };
+
+const u32 lbl_1_rodata_418[4] = { 1, 2, 4, 8 };
+const GXColor lbl_1_rodata_470[4] = { { 0x88, 0x88, 0xFF, 0x32 }, { 0xAA, 0xAA, 0xFF, 0x32 }, { 0xCC, 0xCC, 0xFF, 0x32 },
+    { 0xFF, 0xFF, 0xFF, 0x32 } };
+const GXColor lbl_1_rodata_480[4] = { { 0x44, 0x44, 0xFF, 0x00 }, { 0x66, 0x66, 0xFF, 0x00 }, { 0x88, 0x88, 0xFF, 0x00 },
+    { 0xAA, 0xAA, 0xFF, 0x00 } };
+const GXColor lbl_1_rodata_4D0[4] = { { 0x22, 0x22, 0xFF, 0x24 }, { 0x44, 0x44, 0xFF, 0x24 }, { 0x66, 0x66, 0xFF, 0x24 },
+    { 0x88, 0x88, 0xFF, 0x24 } };
+const GXColor lbl_1_rodata_4EC[4] = { { 0xFF, 0xFF, 0x22, 0xAA }, { 0xFF, 0xFF, 0x44, 0xAA }, { 0xFF, 0xFF, 0x66, 0xAA },
+    { 0xFF, 0xFF, 0x88, 0xAA } };
+const GXColor lbl_1_rodata_514 = { 0xFF, 0xFF, 0x44, 0x00 };
+
+static inline void M784_PartInit(M784_PART *obj, ANIMDATA *anim, HuVecF *pos, s16 max)
+{
+    s16 model;
+    fn_1_1AE5C(&obj->listener, 9);
+    obj->listener.vtbl = lbl_1_data_1DC;
+    obj->done = 0;
+    model = Hu3DParticleCreate(anim, max);
+    obj->part = Hu3DData[model].hookData;
+    obj->part->work = obj;
+    Hu3DParticleBlendModeSet(model, 1);
+    Hu3DModelLayerSet(model, 4);
+    Hu3DModelCameraSet(model, 1);
+    Hu3DModelPosSet(model, pos->x, pos->y, pos->z);
+    obj->model = model;
+    obj->pos.x = pos->x;
+    obj->pos.y = pos->y;
+    obj->pos.z = pos->z;
+    obj->time = 0.0f;
+    obj->frame = 0;
+}
+
+static inline void M784_PartFini(M784_PART *obj)
+{
+    obj->listener.vtbl = lbl_1_data_1DC;
+    obj->part->work = NULL;
+    Hu3DModelKill(obj->model);
+    fn_1_1AF38(&obj->listener, 0);
+}
+
+M784_PART *fn_1_2698(M784_PART *obj, ANIMDATA *anim, HuVecF *pos, s16 max)
+{
+    M784_PartInit(obj, anim, pos, max);
+    return obj;
+}
+
+M784_PART *fn_1_27AC(M784_PART *obj, s16 del)
+{
+    if (obj) {
+        M784_PartFini(obj);
+        if (del > 0) {
+            fn_1_1139C(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_2824(M784_PART *obj) { }
+
+void fn_1_2828(M784_PART *obj) { }
+
+static inline void M784_VecSet(HuVecF *v, float x, float y, float z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
+/* Throws one piece of confetti up from the spot again. */
+static inline void M784_ConfettiThrow(M784_CONFETTI *obj, HU3D_PARTICLE_DATA *data)
+{
+    if (obj->dir == 0) {
+        M784_VecSet(&data->vel, data->accel.x * fn_1_22CE4(-1.5f, -2.0f), fn_1_22CE4(0.5f, 1.0f), fn_1_22CE4(-0.2f, 0.2f));
+    }
+    else {
+        M784_VecSet(&data->vel, data->accel.x * fn_1_22CE4(1.5f, 2.0f), fn_1_22CE4(0.5f, 1.0f), fn_1_22CE4(-0.2f, 0.2f));
+    }
+    M784_VecSet(&data->pos, fn_1_22CE4(-10.0f, 10.0f), fn_1_22CE4(-10.0f, 10.0f), fn_1_22CE4(-10.0f, 10.0f));
+    if (obj->kind == 0) {
+        data->scale = lbl_1_data_138[fn_1_22C00() % 3];
+        data->color = lbl_1_rodata_470[fn_1_22C00() % 4];
+    }
+    else {
+        data->scale = 30.000002f;
+        data->color = lbl_1_rodata_480[fn_1_22C00() % 4];
+    }
+}
+
+M784_CONFETTI *fn_1_282C(M784_CONFETTI *obj, ANIMDATA *anim, HuVecF *pos, s16 max, s32 layer, s32 dir, s32 side, s32 spot,
+    s32 kind)
+{
+    HuVecF at = *pos;
+    s16 model;
+    HU3D_PARTICLE_DATA *data;
+    HU3D_PARTICLE_DATA *end;
+    s32 i;
+    M784_PartInit(&obj->base, anim, &at, max);
+    fn_1_165A0(&obj->recv);
+    obj->base.listener.vtbl = lbl_1_data_1B0;
+    obj->recv.vtbl = lbl_1_data_1B0 + 6;
+    obj->timer = 0;
+    obj->dir = dir;
+    fn_1_166A8(&obj->recv, 0);
+    model = obj->base.model;
+    obj->base.part = Hu3DData[model].hookData;
+    obj->base.part->work = obj;
+    Hu3DParticleHookSet(model, fn_1_2FCC);
+    Hu3DParticleBlendModeSet(model, 1);
+    Hu3DModelAttrSet(model, 1);
+    Hu3DModelLayerSet(model, layer);
+    Hu3DModelPosSet(model, pos->x, pos->y, pos->z);
+    obj->base.pos.x = pos->x;
+    obj->base.pos.y = pos->y;
+    obj->base.pos.z = pos->z;
+    obj->spot = spot;
+    obj->side = side;
+    obj->kind = kind;
+    Hu3DModelCameraSet(model, lbl_1_rodata_418[side]);
+    data = obj->base.part->data;
+    end = obj->base.part->data + obj->base.part->maxCnt;
+    for (i = 0; data != end; data++, i++) {
+        fn_1_2B24(obj, data, model, i, obj->dir);
+    }
+    obj->base.unk1C.x = 0.0f;
+    obj->base.unk1C.y = 0.0f;
+    obj->base.unk1C.z = 0.0f;
+    M784_SETSTATE(obj, lbl_1_data_144);
+    return obj;
+}
+
+void fn_1_2B24(M784_CONFETTI *obj, HU3D_PARTICLE_DATA *data, s16 model, s32 no, s32 dir)
+{
+    M784_WORLD *world = lbl_1_bss_10;
+    M784_SPOT *spot = &world->spots[obj->side][obj->spot];
+    Hu3DModelAttrReset(model, 1);
+    data->time = 0;
+    data->parManId = 0;
+    data->accel.x = spot->open * 0.25f;
+    M784_ConfettiThrow(obj, data);
+}
+
+M784_CONFETTI *fn_1_2EDC(M784_CONFETTI *obj, s16 del)
+{
+    if (obj) {
+        obj->base.listener.vtbl = lbl_1_data_1B0;
+        obj->recv.vtbl = lbl_1_data_1B0 + 6;
+        fn_1_165BC(&obj->recv, 0);
+        if (obj) {
+            M784_PartFini(&obj->base);
+        }
+        if (del > 0) {
+            fn_1_1139C(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_2F84(M784_CONFETTI *obj)
+{
+    if (fn_1_11154(&obj->state)) {
+        M784_CALLPTMF1(obj->state, obj);
+    }
+}
+
+/* The particle hook: hands the frame to the effect object's draw entry (vtable slot 5). */
+void fn_1_2FCC(HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx)
+{
+    M784_PART *obj = part->work;
+    ((void (*)(M784_PART *, HU3D_MODEL *, HU3D_PARTICLE *, float (*)[4]))obj->listener.vtbl[5])(obj, model, part, mtx);
+}
+
+/* Moves the confetti; pieces that fall below the floor are thrown again. */
+void fn_1_3028(M784_CONFETTI *obj, HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx)
+{
+    GXColor colors[4];
+    M784_WORLD *world;
+    M784_SPOT *spot;
+    HU3D_PARTICLE_DATA *data;
+    HU3D_PARTICLE_DATA *end;
+    memcpy(colors, lbl_1_rodata_4D0, sizeof(colors));
+    world = lbl_1_bss_10;
+    spot = &world->spots[obj->side][obj->spot];
+    data = part->data;
+    end = part->data + part->maxCnt;
+    for (; data != end; data++) {
+        data->pos.x += 2.0f * data->vel.x;
+        data->pos.y += 10.0f * data->vel.y;
+        data->pos.z += 2.0f * data->vel.z;
+        data->accel.x = spot->open * 0.25f;
+        data->vel.y -= 0.1f;
+        if (data->color.a > 1) {
+            data->color.a--;
+        }
+        if (0.0f == data->accel.x) {
+            Hu3DModelAttrSet(obj->base.model, 1);
+        }
+        if (obj->kind == 0) {
+            data->scale += 6.0f;
+        }
+        else {
+            data->scale += 4.0f;
+        }
+        if (data->pos.y <= 0.0f) {
+            M784_ConfettiThrow(obj, data);
+        }
+    }
+    DCStoreRangeNoSync(part->data, part->maxCnt * sizeof(HU3D_PARTICLE_DATA));
+}
+
+void fn_1_358C(M784_CONFETTI *obj)
+{
+    u8 done = 0;
+    if (obj->timer > 0 && --obj->timer == 0) {
+        done = 1;
+    }
+    if (done) {
+        Hu3DModelAttrReset(obj->base.model, 1);
+        M784_SETSTATE(obj, lbl_1_data_150);
+    }
+}
+
+void fn_1_3638(M784_CONFETTI *obj) { }
+
+void fn_1_363C(M784_CONFETTI *obj, M784_EVMSG *msg)
+{
+    M784_WORLD *world = lbl_1_bss_10;
+    switch (msg->p1) {
+        case 0:
+            obj->timer = fn_1_1F40(1.5f);
+            M784_SETSTATE(obj, lbl_1_data_15C);
+            break;
+        case 2:
+        case 7:
+            break;
+    }
+}
+
+M784_GLOW *fn_1_3700(M784_GLOW *obj, ANIMDATA *anim, HuVecF *pos, s16 max, float scaleMax, s32 side, s32 spot)
+{
+    HuVecF at = *pos;
+    s16 model;
+    HU3D_PARTICLE_DATA *data;
+    HU3D_PARTICLE_DATA *end;
+    s32 i;
+    M784_PartInit(&obj->base, anim, &at, max);
+    obj->base.listener.vtbl = lbl_1_data_198;
+    model = obj->base.model;
+    obj->base.part = Hu3DData[model].hookData;
+    obj->base.part->work = obj;
+    obj->max = max;
+    obj->side = side;
+    obj->spot = spot;
+    Hu3DParticleHookSet(model, fn_1_3C70);
+    Hu3DParticleBlendModeSet(model, 1);
+    Hu3DModelCameraSet(model, lbl_1_rodata_418[side]);
+    Hu3DModelLayerSet(model, 4);
+    Hu3DModelAttrSet(model, 1);
+    Hu3DModelPosSet(model, pos->x, pos->y, pos->z);
+    Hu3DModelRotSet(model, 10.0f, 0.0f, 0.0f);
+    obj->base.time = 0.0f;
+    obj->base.frame = 0;
+    obj->pad40 = 0;
+    obj->scaleMax = scaleMax;
+    data = obj->base.part->data;
+    end = obj->base.part->data + obj->base.part->maxCnt;
+    for (i = 0; data != end; data++, i++) {
+        ((void (*)(M784_GLOW *, HU3D_PARTICLE_DATA *))obj->base.listener.vtbl[4])(obj, data);
+    }
+    M784_SETSTATE(obj, lbl_1_data_168);
+    return obj;
+}
+
+M784_GLOW *fn_1_39C0(M784_GLOW *obj, s16 del)
+{
+    if (obj) {
+        obj->base.listener.vtbl = lbl_1_data_198;
+        if (obj) {
+            M784_PartFini(&obj->base);
+        }
+        if (del > 0) {
+            fn_1_1139C(obj);
+        }
+    }
+    return obj;
+}
+
+/* Puts a sparkle somewhere over the spot with a random colour and size. */
+void fn_1_3A4C(M784_GLOW *obj, HU3D_PARTICLE_DATA *data)
+{
+    data->time = 0;
+    data->parManId = 0;
+    {
+        float z = fn_1_22CE4(-40.0f, 40.0f);
+        float x = fn_1_22CE4(-40.0f, 40.0f);
+        data->pos.x = x;
+        data->pos.y = 0.0f;
+        data->pos.z = z;
+    }
+    data->vel.x = 0.0f;
+    data->vel.y = 0.0f;
+    data->vel.z = 0.0f;
+    data->color = lbl_1_rodata_4EC[fn_1_22C00() % 4];
+    data->scale = fn_1_22CE4(5.0f, obj->scaleMax);
+    data->zRot = 0.017453292f * fn_1_22CAC(360.0f);
+}
+
+void fn_1_3BCC(M784_GLOW *obj)
+{
+    M784_WORLD *world = lbl_1_bss_10;
+    if (world->spots[obj->side][obj->spot].lit) {
+        Hu3DModelAttrReset(obj->base.model, 1);
+    }
+    if (fn_1_11154(&obj->state)) {
+        M784_CALLPTMF1(obj->state, obj);
+    }
+}
+
+void fn_1_3C70(HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx)
+{
+    M784_PART *obj = part->work;
+    ((void (*)(M784_PART *, HU3D_MODEL *, HU3D_PARTICLE *, float (*)[4]))obj->listener.vtbl[5])(obj, model, part, mtx);
+}
+
+/* Grows each sparkle to its size and shrinks it away, then starts it again. */
+void fn_1_3CCC(M784_GLOW *obj, HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx)
+{
+    HU3D_PARTICLE_DATA *data = part->data;
+    HU3D_PARTICLE_DATA *end = part->data + part->maxCnt;
+    for (; data != end; data++) {
+        if (data->time == 0) {
+            data->scale += 1.0f;
+            if (data->scale >= obj->scaleMax) {
+                data->time = 1;
+            }
+        }
+        if (data->time == 1) {
+            data->scale -= 1.0f;
+            if (data->scale <= 1.0f) {
+                ((void (*)(M784_GLOW *, HU3D_PARTICLE_DATA *))obj->base.listener.vtbl[4])(obj, data);
+            }
+        }
+    }
+    DCStoreRangeNoSync(part->data, part->maxCnt * sizeof(HU3D_PARTICLE_DATA));
+}
+
+M784_GLOW *fn_1_3DDC(M784_GLOW *obj, ANIMDATA *anim, HuVecF *pos, s16 max, s32 side)
+{
+    HuVecF at = *pos;
+    s16 model;
+    HU3D_PARTICLE_DATA *data;
+    HU3D_PARTICLE_DATA *end;
+    s32 i;
+    M784_PartInit(&obj->base, anim, &at, max);
+    obj->base.listener.vtbl = lbl_1_data_180;
+    model = obj->base.model;
+    obj->base.part = Hu3DData[model].hookData;
+    obj->base.part->work = obj;
+    obj->max = max;
+    obj->side = side;
+    Hu3DParticleHookSet(model, fn_1_42D0);
+    Hu3DParticleBlendModeSet(model, 1);
+    Hu3DModelCameraSet(model, lbl_1_rodata_418[side]);
+    Hu3DModelLayerSet(model, 4);
+    Hu3DModelPosSet(model, pos->x, pos->y, pos->z);
+    Hu3DModelRotSet(model, 10.0f, 0.0f, 0.0f);
+    obj->base.time = 0.0f;
+    obj->base.frame = 0;
+    obj->pad40 = 0;
+    obj->speed = 4.0f;
+    obj->scaleMax = 20.0f;
+    data = obj->base.part->data;
+    end = obj->base.part->data + obj->base.part->maxCnt;
+    for (i = 0; data != end; data++, i++) {
+        fn_1_411C(obj, data, i);
+    }
+    M784_SETSTATE(obj, lbl_1_data_174);
+    return obj;
+}
+
+M784_GLOW *fn_1_4090(M784_GLOW *obj, s16 del)
+{
+    if (obj) {
+        obj->base.listener.vtbl = lbl_1_data_180;
+        if (obj) {
+            M784_PartFini(&obj->base);
+        }
+        if (del > 0) {
+            fn_1_1139C(obj);
+        }
+    }
+    return obj;
+}
+
+/* Spaces the ring's sparkles evenly round the circle. */
+void fn_1_411C(M784_GLOW *obj, HU3D_PARTICLE_DATA *data, s32 no)
+{
+    data->time = 0;
+    data->parManId = (360 / obj->max) * no;
+    data->pos.x = 0.0f;
+    data->pos.y = 0.0f;
+    data->pos.z = 0.0f;
+    data->vel.x = 0.0f;
+    data->vel.y = 10.0f;
+    data->vel.z = 0.0f;
+    data->color = lbl_1_rodata_514;
+    data->scale = 20.0f;
+    data->zRot = 0.017453292f * fn_1_22CAC(360.0f);
+}
+
+void fn_1_424C(M784_GLOW *obj)
+{
+    if (fn_1_11154(&obj->state)) {
+        M784_CALLPTMF1(obj->state, obj);
+    }
+    if (obj->base.done) {
+        M784_GLOW *self = obj;
+        if (self) {
+            ((void *(*)(void *, s16))self->base.listener.vtbl[2])(self, 1);
+        }
+    }
+}
+
+void fn_1_42D0(HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx)
+{
+    M784_PART *obj = part->work;
+    ((void (*)(M784_PART *, HU3D_MODEL *, HU3D_PARTICLE *, float (*)[4]))obj->listener.vtbl[5])(obj, model, part, mtx);
+}
+
+/* Spreads the ring out and fades it in and out; marks the object done when it is gone. */
+void fn_1_432C(M784_GLOW *obj, HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx)
+{
+    HU3D_PARTICLE_DATA *data = part->data;
+    HU3D_PARTICLE_DATA *end = part->data + part->maxCnt;
+    for (; data != end; data++) {
+        switch (data->time) {
+            case 0:
+                data->color.a += 2;
+                if (data->color.a >= 0xAA) {
+                    data->time = 1;
+                }
+                break;
+            case 1:
+                data->color.a -= 2;
+                if (data->color.a <= 2) {
+                    obj->base.done = 1;
+                }
+                break;
+        }
+        data->pos.x += obj->speed * cos(3.141592653589793 * data->parManId / 180.0);
+        data->pos.z += obj->speed * sin(3.141592653589793 * data->parManId / 180.0);
+        data->pos.y += data->vel.y;
+        data->vel.y -= 0.5;
+    }
+    DCStoreRangeNoSync(part->data, part->maxCnt * sizeof(HU3D_PARTICLE_DATA));
+}
+
+void fn_1_44F8(M784_PART *obj) { }
+
+void fn_1_44FC(M784_PART *obj) { }
+
+void fn_1_4500(M784_PART *obj) { }
+
+void fn_1_4504(M784_PART *obj) { }
+
+void fn_1_4508(void)
+{
+    lbl_1_bss_38 = 0.27240694f;
+    lbl_1_bss_3C = 100.0f;
+    lbl_1_data_138[0] = 10.0f;
+    lbl_1_data_138[1] = 20.0f;
+    lbl_1_data_138[2] = 30.000002f;
+}

@@ -410,7 +410,9 @@ typedef struct M784_SPOT_s {
     s32 open; /* 0x10 */
     u8 pad14[8];
     s32 animNo; /* 0x1C */
-    u8 pad20[4];
+    u8 pad20;
+    u8 lit; /* 0x21 */
+    u8 pad22[2];
 } M784_SPOT;
 
 /* The world (lbl_1_bss_10). */
@@ -448,6 +450,48 @@ typedef struct M784_SPOTDBG_s {
     HuVecF pos[4][6]; /* 0x018 */
     float size; /* 0x138 */
 } M784_SPOTDBG;
+
+/* A particle effect object (a game object holding a particle model). */
+typedef struct M784_PART_s {
+    M784_LISTENER listener; /* 0x00 */
+    s16 model; /* 0x10 */
+    u8 pad12[6];
+    HU3D_PARTICLE *part; /* 0x18 */
+    HuVecF unk1C; /* 0x1C */
+    HuVecF pos; /* 0x28 */
+    u8 done; /* 0x34 */
+    u8 pad35[3];
+    float time; /* 0x38 */
+    s32 frame; /* 0x3C */
+} M784_PART;
+
+/* Confetti thrown over a spot (0x9C). */
+typedef struct M784_CONFETTI_s {
+    M784_PART base; /* 0x00 */
+    u8 pad40[0x34];
+    M784_EVRECV recv; /* 0x74 */
+    M784_PTMF state; /* 0x78 */
+    s32 timer; /* 0x84 */
+    u32 pad88;
+    s32 dir; /* 0x8C */
+    s32 spot; /* 0x90 */
+    s32 side; /* 0x94 */
+    s32 kind; /* 0x98 */
+} M784_CONFETTI;
+
+/* Sparkles over a lit spot, and a ring that bursts out (both 0x80). */
+typedef struct M784_GLOW_s {
+    M784_PART base; /* 0x00 */
+    u32 pad40;
+    s32 max; /* 0x44 */
+    s32 side; /* 0x48 */
+    s32 spot; /* 0x4C */
+    u8 pad50[0x14];
+    float scaleMax; /* 0x64 */
+    float speed; /* 0x68 */
+    u8 pad6C[8];
+    M784_PTMF state; /* 0x74 */
+} M784_GLOW;
 
 /* The sign over a player that shows the picture under them (0x78). */
 typedef struct M784_SIGN_s {
@@ -969,4 +1013,36 @@ M784_SPOTDBG *fn_1_20D8(M784_SPOTDBG *dbg, s16 del);
 void fn_1_217C(M784_SPOTDBG *dbg);
 void fn_1_2180(M784_SPOTDBG *dbg, Mtx *view);
 void fn_1_2654(void);
+void fn_1_2688(void);
+void fn_1_2690(void);
+M784_PART *fn_1_2698(M784_PART *obj, ANIMDATA *anim, HuVecF *pos, s16 max);
+M784_PART *fn_1_27AC(M784_PART *obj, s16 del);
+void fn_1_2824(M784_PART *obj);
+void fn_1_2828(M784_PART *obj);
+M784_CONFETTI *fn_1_282C(M784_CONFETTI *obj, ANIMDATA *anim, HuVecF *pos, s16 max, s32 layer, s32 dir, s32 side, s32 spot, s32 kind);
+void fn_1_2B24(M784_CONFETTI *obj, HU3D_PARTICLE_DATA *data, s16 model, s32 no, s32 dir);
+M784_CONFETTI *fn_1_2EDC(M784_CONFETTI *obj, s16 del);
+void fn_1_2F84(M784_CONFETTI *obj);
+void fn_1_2FCC(HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx);
+void fn_1_3028(M784_CONFETTI *obj, HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx);
+void fn_1_358C(M784_CONFETTI *obj);
+void fn_1_3638(M784_CONFETTI *obj);
+void fn_1_363C(M784_CONFETTI *obj, M784_EVMSG *msg);
+M784_GLOW *fn_1_3700(M784_GLOW *obj, ANIMDATA *anim, HuVecF *pos, s16 max, float scaleMax, s32 side, s32 spot);
+M784_GLOW *fn_1_39C0(M784_GLOW *obj, s16 del);
+void fn_1_3A4C(M784_GLOW *obj, HU3D_PARTICLE_DATA *data);
+void fn_1_3BCC(M784_GLOW *obj);
+void fn_1_3C70(HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx);
+void fn_1_3CCC(M784_GLOW *obj, HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx);
+M784_GLOW *fn_1_3DDC(M784_GLOW *obj, ANIMDATA *anim, HuVecF *pos, s16 max, s32 side);
+M784_GLOW *fn_1_4090(M784_GLOW *obj, s16 del);
+void fn_1_411C(M784_GLOW *obj, HU3D_PARTICLE_DATA *data, s32 no);
+void fn_1_424C(M784_GLOW *obj);
+void fn_1_42D0(HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx);
+void fn_1_432C(M784_GLOW *obj, HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx);
+void fn_1_44F8(M784_PART *obj);
+void fn_1_44FC(M784_PART *obj);
+void fn_1_4500(M784_PART *obj);
+void fn_1_4504(M784_PART *obj);
+void fn_1_4508(void);
 #endif
