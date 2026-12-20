@@ -148,7 +148,15 @@ typedef struct M747_COLOBJ_s {
     s16 checked; // 0xA
     HuVecF pos; // 0xC
     HuVecF end; // 0x18, end.x is the radius of a sphere or cylinder
-} M747_COLOBJ; // size 0x24
+    u8 pad24[0x2C];
+} M747_COLOBJ; // size 0x50
+
+/* The part of a collision body after its flags (copied as one block). */
+typedef struct M747_COLSHAPE_s {
+    HuVecF pos; // 0x0
+    HuVecF end; // 0xC
+    u8 pad18[0x2C];
+} M747_COLSHAPE; // size 0x44
 
 /* The collision manager (size 0x7C). */
 typedef struct M747_COLMAN_s {
@@ -184,20 +192,69 @@ typedef struct M747_WALL_s {
     u8 pad1CC[4];
 } M747_WALL; // size 0x1D0
 
+/* The player's own state (0x1C..0x130 of M747_PLAYER). */
+typedef struct M747_PLAYERA_s {
+    MGPLAYER *mgPlayer; // 0x1C
+    s32 playerNo; // 0x20
+    s32 camNo; // 0x24, team (0 left, 1 right)
+    s32 padNo; // 0x28
+    s32 charNo; // 0x2C
+    u8 pad30[4];
+    float stkX; // 0x34
+    float stkY; // 0x38
+    u16 btnDown; // 0x3C
+    u16 btn; // 0x3E
+    s16 mdlId; // 0x40
+    s16 hookMdl; // 0x42, the item held in the right hand
+    s16 lightId; // 0x44
+    u8 pad46[2];
+    s32 modeAttr; // 0x48
+    s32 mode; // 0x4C, MGPLAYER mode
+    HuVecF pos; // 0x50
+    HuVecF prevPos; // 0x5C
+    u8 pad68[0xC];
+    HuVecF smokePos; // 0x74
+    u8 pad80[4];
+    s16 state; // 0x84
+    u8 pad86[2];
+    s32 time; // 0x88
+    s32 time2; // 0x8C
+    u8 pad90[8];
+    float rotY; // 0x98
+    u8 pad9C[0xC];
+    float motSpeed; // 0xA8
+    u32 motId[5]; // 0xAC
+    u32 curMot; // 0xC0
+    M747_WALLOBJ wall; // 0xC4
+    M747_COLOBJ col; // 0xE0
+} M747_PLAYERA; // size 0x114
+
+/* The computer player's state (0x130..0x168 of M747_PLAYER). */
+typedef struct M747_PLAYERB_s {
+    u8 comF; // 0x130
+    u8 pad131;
+    s16 comDif; // 0x132
+    float stkX; // 0x134
+    float stkY; // 0x138
+    u16 btnDown; // 0x13C
+    u16 btn; // 0x13E
+    float angle; // 0x140
+    u8 targetF; // 0x144
+    u8 pad145[3];
+    s32 targetNo; // 0x148, ball to go for
+    HuVecF target; // 0x14C
+    float dist; // 0x158
+    float wait; // 0x15C
+    s32 num; // 0x160, balls on its own side
+    s32 timer; // 0x164
+} M747_PLAYERB; // size 0x38
+
 /* One per team (size 0x168), made by fn_1_8124. */
 typedef struct M747_PLAYER_s {
     M747_BASE base; // 0x0
     M747_PTMF state; // 0x10
-    MGPLAYER *mgPlayer; // 0x1C
-    s32 playerNo; // 0x20
-    s32 padNo; // 0x24
-    s32 camNo; // 0x28
-    s32 charNo; // 0x2C
-    u8 pad30[0x100];
-    u8 comF; // 0x130
-    u8 pad131;
-    s16 comDif; // 0x132
-    u8 pad134[0x34];
+    M747_PLAYERA a; // 0x1C
+    M747_PLAYERB b; // 0x130
 } M747_PLAYER; // size 0x168
 
 /* One of the eight balls on the court (size 0xEC), made by fn_1_C238. */
@@ -208,7 +265,9 @@ typedef struct M747_BALL_s {
     HuVecF pos; // 0x2C
     u8 pad38[0xC];
     HuVecF vel; // 0x44
-    u8 pad50[0x9C];
+    u8 pad50[0x82];
+    s16 unkD2; // 0xD2
+    u8 padD4[0x18];
 } M747_BALL; // size 0xEC
 
 typedef struct M747_WORK_s {
@@ -225,9 +284,52 @@ extern float lbl_1_bss_40[2];
 extern M747_CAMWORK lbl_1_bss_48;
 extern float lbl_1_bss_E0;
 extern M747_VTBL lbl_1_data_E4;
+extern M747_VTBL lbl_1_data_1D4;
 extern u32 lbl_1_data_F0[4];
 extern float lbl_1_data_100[2];
 
+u8 fn_1_6D08(M747_COLOBJ *a, M747_COLOBJ *b);
+u8 fn_1_6DE4(M747_COLOBJ *a, M747_COLOBJ *b);
+u8 fn_1_6EA0(M747_COLOBJ *a, M747_COLOBJ *b);
+u8 fn_1_6F48(HuVecF *pos, M747_COLOBJ *c);
+u8 fn_1_6FC4(M747_COLOBJ *a, M747_COLOBJ *b);
+M747_COLMAN *fn_1_73E4(M747_COLMAN *this);
+s16 fn_1_7420(M747_COLMAN *this, M747_COLOBJ *obj);
+void fn_1_7474(M747_COLMAN *this, s16 no);
+void fn_1_74A4(M747_COLMAN *this);
+M747_WALL *fn_1_793C(M747_WALL *this);
+M747_WALL *fn_1_7978(M747_WALL *this, s16 del);
+void fn_1_79C4(M747_WALL *this, HuVecF *pt, s32 num);
+s16 fn_1_7B54(M747_WALL *this, M747_WALLOBJ *obj);
+void fn_1_7BB4(M747_WALL *this, s16 no);
+void fn_1_7BE8(M747_WALL *this);
+void fn_1_7CBC(M747_WALL *this, s32 objNo, s32 segNo);
+/* Defined in the files not yet written in C (sub4). */
+M747_BALL *fn_1_C238(M747_BALL *this, s16 no, s16 *mdlId, HuVecF *pos);
+M747_BALL *fn_1_C388(M747_BALL *this, s16 del);
+void fn_1_C7F8(M747_BALL *this);
+M747_COLOBJ fn_1_C1B8(M747_BALL *this);
+void fn_1_C70C(M747_BALL *this, HuVecF pos, HuVecF vel);
+s32 fn_1_EE44(void *ptmf);
+void fn_1_41E0(void);
+void fn_1_4540(s32 camNo);
+void fn_1_46D8(void);
+void fn_1_4780(s32 camNo);
+void fn_1_4800(s32 dataNum);
+void fn_1_4910(s16 no, s32 camNo);
+void fn_1_49B8(s16 no, s32 camNo);
+void fn_1_4A60(s32 camNo);
+u8 fn_1_4ACC(s32 camNo);
+void fn_1_4B64(s32 time, float power, s32 camNo);
+void fn_1_4C74(s32 camNo);
+void fn_1_4F14(s32 camNo);
+void fn_1_4FC0(s32 camNo);
+void fn_1_51A4(HuVecF *pos, HuVecF *target, s32 camNo);
+inline void fn_1_5238(s32 camNo);
+inline HuVecF fn_1_569C(HuVecF pos, HuVecF target);
+void fn_1_5758(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_5CE0(OMOBJ *obj);
+void fn_1_5D20(s32 camNo);
 void fn_1_100(void);
 void fn_1_144(s16 mode, s16 time);
 void fn_1_164(s16 mode, s16 time);
@@ -266,54 +368,44 @@ void fn_1_2C50(float *x, float *z, float max);
 void fn_1_2DF8(s32 *x, s32 *z, float max);
 void fn_1_3048(float *x, float *z, float max, float speed);
 void fn_1_3224(HuVecF *pos, s32 cameraBit);
-void fn_1_34BC(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit);
-void fn_1_3850(s32 seNo, HuVecF *pos, s32 vol, float panMin, float panMax, s32 cameraBit);
-void fn_1_3B24(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit);
-float fn_1_3EC8(HuVecF *pos, s32 cameraBit);
+void fn_1_34BC(s32 seNo, HuVecF pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit);
+void fn_1_3850(s32 seNo, HuVecF pos, s32 vol, float panMin, float panMax, s32 cameraBit);
+void fn_1_3B24(s32 seNo, HuVecF pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit);
+float fn_1_3EC8(HuVecF pos, s32 cameraBit);
 void *fn_1_40F4(u32 size);
 void *fn_1_4124(u32 size);
 void fn_1_4154(void *p);
 void fn_1_417C(void *p);
 void fn_1_41A4(void);
-u8 fn_1_6D08(M747_COLOBJ *a, M747_COLOBJ *b);
-u8 fn_1_6DE4(M747_COLOBJ *a, M747_COLOBJ *b);
-u8 fn_1_6EA0(M747_COLOBJ *a, M747_COLOBJ *b);
-u8 fn_1_6F48(HuVecF *pos, M747_COLOBJ *c);
-u8 fn_1_6FC4(M747_COLOBJ *a, M747_COLOBJ *b);
-M747_COLMAN *fn_1_73E4(M747_COLMAN *this);
-s16 fn_1_7420(M747_COLMAN *this, M747_COLOBJ *obj);
-void fn_1_7474(M747_COLMAN *this, s16 no);
-void fn_1_74A4(M747_COLMAN *this);
-M747_WALL *fn_1_793C(M747_WALL *this);
-M747_WALL *fn_1_7978(M747_WALL *this, s16 del);
-void fn_1_79C4(M747_WALL *this, HuVecF *pt, s32 num);
-s16 fn_1_7B54(M747_WALL *this, M747_WALLOBJ *obj);
-void fn_1_7BB4(M747_WALL *this, s16 no);
-void fn_1_7BE8(M747_WALL *this);
-void fn_1_7CBC(M747_WALL *this, s32 objNo, s32 segNo);
-/* Defined in the files not yet written in C (sub3, sub4). */
-M747_PLAYER *fn_1_8124(M747_PLAYER *this, s32 no, s32 grpNo);
+M747_PLAYER *fn_1_8124(M747_PLAYER *this, s32 no, s32 camNo);
+M747_PLAYERA *fn_1_81F0(M747_PLAYERA *this, s16 del);
 M747_PLAYER *fn_1_8248(M747_PLAYER *this, s16 del);
-M747_BALL *fn_1_C238(M747_BALL *this, s16 no, s16 *mdlId, HuVecF *pos);
-M747_BALL *fn_1_C388(M747_BALL *this, s16 del);
-void fn_1_C7F8(M747_BALL *this);
-void fn_1_41E0(void);
-void fn_1_4540(s32 camNo);
-void fn_1_46D8(void);
-void fn_1_4780(s32 camNo);
-void fn_1_4800(s32 dataNum);
-void fn_1_4910(s16 no, s32 camNo);
-void fn_1_49B8(s16 no, s32 camNo);
-void fn_1_4A60(s32 camNo);
-u8 fn_1_4ACC(s32 camNo);
-void fn_1_4B64(s32 time, float power, s32 camNo);
-void fn_1_4C74(s32 camNo);
-void fn_1_4F14(s32 camNo);
-void fn_1_4FC0(s32 camNo);
-void fn_1_51A4(HuVecF *pos, HuVecF *target, s32 camNo);
-inline void fn_1_5238(s32 camNo);
-inline HuVecF fn_1_569C(HuVecF pos, HuVecF target);
-void fn_1_5758(HuVecF pos, HuVecF target, s32 camNo);
-void fn_1_5CE0(OMOBJ *obj);
-void fn_1_5D20(s32 camNo);
+void fn_1_82E0(M747_PLAYER *this);
+void fn_1_8788(M747_PLAYER *this, u32 motNo, u8 forceF, u8 noLoopF, float shift);
+void fn_1_8840(M747_PLAYER *this);
+void fn_1_88C8(M747_PLAYER *this);
+void fn_1_89B8(M747_PLAYER *this);
+void fn_1_8A68(M747_PLAYER *this);
+void fn_1_8E8C(M747_PLAYER *this);
+void fn_1_8FF4(M747_PLAYER *this);
+void fn_1_9190(M747_PLAYER *this);
+void fn_1_91D8(M747_PLAYER *this);
+void fn_1_9904(M747_PLAYER *this);
+void fn_1_9E28(M747_PLAYER *this);
+void fn_1_9E2C(M747_PLAYER *this);
+void fn_1_A17C(M747_PLAYER *this);
+void fn_1_A180(M747_PLAYER *this);
+s32 fn_1_AA08(void);
+void fn_1_AA10(M747_PLAYER *this);
+void fn_1_AAAC(M747_PLAYER *this);
+void fn_1_AFCC(M747_PLAYER *this);
+void fn_1_B000(M747_PLAYER *this);
+void fn_1_B22C(M747_PLAYER *this);
+void fn_1_B4E8(M747_PLAYER *this);
+void fn_1_BA8C(M747_PLAYER *this);
+void fn_1_BAB0(MGPLAYER *player);
+void fn_1_BCA0(MGPLAYER *player);
+void fn_1_BDFC(MGPLAYER *player);
+void fn_1_BF6C(MGPLAYER *player);
+void fn_1_C130(void);
 #endif

@@ -240,12 +240,12 @@ M747_GAME *fn_1_518(M747_GAME *this, s16 del)
 
 static inline void M747_PlayerComOn(M747_PLAYER *player)
 {
-    player->comF = TRUE;
+    player->b.comF = TRUE;
 }
 
 static inline void M747_PlayerComDifSet(M747_PLAYER *player, s16 comDif)
 {
-    player->comDif = comDif;
+    player->b.comDif = comDif;
 }
 
 void fn_1_604(M747_GAME *this)
@@ -388,12 +388,12 @@ static inline void M747_VecSet(HuVecF *dst, HuVecF src)
 
 static inline s32 M747_PlayerNoGet(M747_PLAYER *player)
 {
-    return player->playerNo;
+    return player->a.playerNo;
 }
 
 static inline s32 M747_PlayerCharNoGet(M747_PLAYER *player)
 {
-    return player->charNo;
+    return player->a.charNo;
 }
 
 static inline void M747_WinBonusSet(s32 playerNo)
@@ -1029,7 +1029,7 @@ void fn_1_3224(HuVecF *pos, s32 cameraBit)
 
 /* Plays a sound panned by where pos sits left or right of the camera, and louder the lower it
    shows on screen (from volMin at the top to volMax at the bottom). */
-void fn_1_34BC(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit)
+void fn_1_34BC(s32 seNo, HuVecF pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit)
 {
     Mtx mtx;
     HuVecF camPos;
@@ -1044,7 +1044,7 @@ void fn_1_34BC(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, 
 
     Hu3DCameraPosGet(cameraBit, &camPos, &camUp, &camTarget);
     camTarget.y = camPos.y;
-    PSVECSubtract(pos, &camPos, &dir);
+    PSVECSubtract(&pos, &camPos, &dir);
     dir.y = 0.0f;
     len = sqrtf(dir.x * dir.x + dir.z * dir.z);
     if (0.0f == len) {
@@ -1067,7 +1067,7 @@ void fn_1_34BC(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, 
     else if (pan > panMax) {
         pan = panMax;
     }
-    Hu3D3Dto2D(pos, cameraBit, &side);
+    Hu3D3Dto2D(&pos, cameraBit, &side);
     if (side.y < 0.0f) {
         side.y = 0.0f;
     }
@@ -1079,7 +1079,7 @@ void fn_1_34BC(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, 
 }
 
 /* Plays a sound at a set volume, panned like fn_1_34BC. */
-void fn_1_3850(s32 seNo, HuVecF *pos, s32 vol, float panMin, float panMax, s32 cameraBit)
+void fn_1_3850(s32 seNo, HuVecF pos, s32 vol, float panMin, float panMax, s32 cameraBit)
 {
     Mtx mtx;
     HuVecF camPos;
@@ -1093,7 +1093,7 @@ void fn_1_3850(s32 seNo, HuVecF *pos, s32 vol, float panMin, float panMax, s32 c
 
     Hu3DCameraPosGet(cameraBit, &camPos, &camUp, &camTarget);
     camTarget.y = camPos.y;
-    PSVECSubtract(pos, &camPos, &dir);
+    PSVECSubtract(&pos, &camPos, &dir);
     dir.y = 0.0f;
     len = sqrtf(dir.x * dir.x + dir.z * dir.z);
     if (0.0f == len) {
@@ -1120,7 +1120,7 @@ void fn_1_3850(s32 seNo, HuVecF *pos, s32 vol, float panMin, float panMax, s32 c
 }
 
 /* Re-pans and re-sets the volume of a playing sound the same way as fn_1_34BC. */
-void fn_1_3B24(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit)
+void fn_1_3B24(s32 seNo, HuVecF pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit)
 {
     Mtx mtx;
     HuVecF camPos;
@@ -1135,7 +1135,7 @@ void fn_1_3B24(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, 
 
     Hu3DCameraPosGet(cameraBit, &camPos, &camUp, &camTarget);
     camTarget.y = camPos.y;
-    PSVECSubtract(pos, &camPos, &dir);
+    PSVECSubtract(&pos, &camPos, &dir);
     dir.y = 0.0f;
     len = sqrtf(dir.x * dir.x + dir.z * dir.z);
     if (0.0f == len) {
@@ -1158,7 +1158,7 @@ void fn_1_3B24(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, 
     else if (pan > panMax) {
         pan = panMax;
     }
-    Hu3D3Dto2D(pos, cameraBit, &side);
+    Hu3D3Dto2D(&pos, cameraBit, &side);
     if (side.y < 0.0f) {
         side.y = 0.0f;
     }
@@ -1171,7 +1171,7 @@ void fn_1_3B24(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, 
 }
 
 /* Returns how far pos lies in front of the camera (cameraBit), on the ground plane. */
-float fn_1_3EC8(HuVecF *pos, s32 cameraBit)
+float fn_1_3EC8(HuVecF pos, s32 cameraBit)
 {
     Mtx mtx;
     HuVecF camPos;
@@ -1184,7 +1184,7 @@ float fn_1_3EC8(HuVecF *pos, s32 cameraBit)
 
     Hu3DCameraPosGet(cameraBit, &camPos, &camUp, &camTarget);
     camTarget.y = camPos.y;
-    PSVECSubtract(pos, &camPos, &dir);
+    PSVECSubtract(&pos, &camPos, &dir);
     dir.y = 0.0f;
     len = sqrtf(dir.x * dir.x + dir.z * dir.z);
     if (0.0f == len) {
