@@ -27,10 +27,9 @@ void MgActorColNormalSet(MGACTOR *actorP, HuVecF *normal);
 
 /* Functions of later files. */
 s32 fn_1_8914(M701_WORLD *world, s32 slot);
-HuVecF fn_1_6E6C(M701_STAR *star, HuVecF pos);
+void fn_1_DA44(void *score, s32 playerNo, s32 no);
 void *fn_1_C9E4(void *obj);
 void *fn_1_B564(void *obj, s32 no);
-void *fn_1_6F64(void *obj, s32 no, s32 kind, u32 mask);
 void *fn_1_CFC0(void *obj);
 void *fn_1_D224(void *obj);
 void *fn_1_9410(void *obj, s32 no, u32 dataNum);
@@ -901,6 +900,9 @@ void *lbl_1_data_16C[7] = { NULL, NULL, fn_1_279C, fn_1_34F0, fn_1_34EC, fn_1_34
 M701_VECTOR *lbl_1_bss_20;
 s32 lbl_1_bss_28;
 float lbl_1_bss_2C;
+void *lbl_1_bss_30;
+s32 lbl_1_bss_34;
+s32 lbl_1_bss_38;
 M701_STAGE *lbl_1_bss_3C;
 
 const u32 lbl_1_rodata_1B0[6] = { 0x50001B, 0x50001F, 0x50001D, 0x50001E, 0x50001C, 0x500020 };
@@ -1297,6 +1299,9 @@ void *fn_1_494C(void *obj, s16 del)
 
 extern void *lbl_1_data_270[];
 extern void *lbl_1_data_294[];
+void fn_1_75D0(void);
+void fn_1_75D8(void);
+void fn_1_75E0(void);
 M701_PTMF lbl_1_data_1F8 = { 0, -1, fn_1_5198 };
 M701_PTMF lbl_1_data_204 = { 0, -1, fn_1_5198 };
 M701_PTMF lbl_1_data_210 = { 0, -1, fn_1_55D8 };
@@ -1578,13 +1583,37 @@ const HuVecF lbl_1_rodata_3D4 = { 0.0f, 0.0f, 0.0f };
 const HuVecF lbl_1_rodata_3E0 = { 0.0f, 0.0f, 0.0f };
 const HuVecF lbl_1_rodata_3EC = { 0.0f, 0.0f, 0.0f };
 
-void fn_1_580C(M701_STAR *star)
+const HuVecF lbl_1_rodata_2B4[10] = {
+    { 540.0f, 700.0f, 0.0f }, { 520.0f, 1450.0f, -100.0f }, { 520.0f, 1800.0f, -220.0f },
+    { 480.0f, 2550.0f, -275.0f }, { 440.0f, 2900.0f, -355.0f }, { 380.0f, 3250.0f, -415.0f },
+    { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f },
+};
+const GXColor lbl_1_rodata_32C[5] = { { 0xCC, 0x00, 0x00, 0x88 }, { 0x66, 0x22, 0xCC, 0x88 },
+    { 0x00, 0xCC, 0x22, 0x88 }, { 0x00, 0xCC, 0xCC, 0x88 }, { 0xCC, 0xCC, 0x22, 0x88 } };
+const HuVecF lbl_1_rodata_44C = { 0.0f, 0.0f, 0.0f };
+const HuVecF lbl_1_rodata_458 = { 0.0f, 0.0f, 0.0f };
+const HuVecF lbl_1_rodata_464 = { 0.0f, 0.0f, 0.0f };
+const HuVecF lbl_1_rodata_470 = { 0.0f, 0.0f, 0.0f };
+
+static inline HuVecF M701_StarAim(M701_STAR *star)
+{
+    HuVecF out = lbl_1_rodata_458;
+    HuVecF vel = star->vel;
+    float h = 0.0f;
+    float t = 0.0f;
+    h = star->pos.y - 500.0f;
+    t = h / vel.y;
+    PSVECScale(&vel, &vel, t);
+    PSVECSubtract(&star->pos, &vel, &out);
+    return out;
+}
+
+static inline void M701_StarReset(M701_STAR *star)
 {
     HuVecF pos;
     HuVecF to;
     HuVecF dir;
     HuVecF from;
-    HuVecF found;
     pos = star->pos;
     to = lbl_1_rodata_3D4;
     dir = lbl_1_rodata_3E0;
@@ -1602,8 +1631,7 @@ void fn_1_580C(M701_STAR *star)
     }
     star->startY = star->pos.y;
     Hu3DModelPosSet(star->partModel, star->pos.x, star->pos.y, star->pos.z);
-    found = fn_1_6E6C(star, star->pos);
-    from = found;
+    from = fn_1_6E6C(star, star->pos);
     PSVECScale(&dir, &dir, 500.0f);
     PSVECAdd(&from, &dir, &to);
     star->showTime = fn_1_266C(1.0f);
@@ -1619,3 +1647,190 @@ void fn_1_580C(M701_STAR *star)
         star->floor.z = 0.0f;
     }
 }
+
+void fn_1_580C(M701_STAR *star)
+{
+    M701_StarReset(star);
+}
+
+void fn_1_5B68(M701_STAR *star, M701_EVMSG *msg)
+{
+    switch (msg->p1) {
+        case 0:
+            if (star->unk64 >= 6) {
+                M701_StarReset(star);
+                M701_SETSTATE(star, lbl_1_data_228);
+            }
+            else {
+                fn_1_1F684(star->model, 1);
+                M701_SETSTATE(star, lbl_1_data_234);
+            }
+            break;
+        case 1:
+            fn_1_1F64C(star->model, 1);
+            Hu3DModelAttrSet(star->partModel, 1);
+            M701_StarReset(star);
+            M701_SETSTATE(star, lbl_1_data_240);
+            break;
+        case 3:
+            star->showTime = fn_1_2658(star->unk64);
+            M701_SETSTATE(star, lbl_1_data_24C);
+            star->caught = 1;
+            break;
+        case 4:
+            fn_1_6A50(star);
+            fn_1_1F64C(star->model, 1);
+            M701_SETSTATE(star, lbl_1_data_258);
+            break;
+    }
+}
+
+u8 fn_1_63C0(M701_STAR *star)
+{
+    M701_WORLD *world = lbl_1_bss_8;
+    void *score = lbl_1_bss_30;
+    M701_VECTOR *cache = lbl_1_bss_20;
+    s32 i;
+    s32 k;
+    for (i = 0; i < 4; i++) {
+        float range = 60.000004f + star->unk48;
+        u32 all = 0x11111111;
+        M701_WPLAYER *wp = &world->players[i];
+        float dist = sqrtf(PSVECSquareDistance(&wp->pos, &star->pos));
+        if (dist <= range) {
+            for (k = 0; k < 3; k++) {
+                fn_1_383C(cache, &star->pos, 0x30, 7, k, 2.0 * (0.016666666666666666 * k), star->no, 1);
+            }
+            if (!(wp->mask & star->mask)) {
+                fn_1_F2DC(1, 0x4E8, &star->pos);
+                wp->mask |= star->mask;
+                if (!wp->com) {
+                    omVibrate(i, 30, 4, 4);
+                }
+            }
+            fn_1_DA44(score, i, star->no + 5);
+            M701_StarReset(star);
+            fn_1_1F64C(star->model, 1);
+            Hu3DModelAttrSet(star->partModel, 1);
+            M701_SETSTATE(star, lbl_1_data_264);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void fn_1_6A50(M701_STAR *star)
+{
+    M701_VECTOR *cache = lbl_1_bss_20;
+    fn_1_383C(cache, &star->pos, 0x30, 7, 2, 0.06666667f, star->no, 0);
+    M701_StarReset(star);
+}
+
+static inline float M701_FloorY(HuVecF *from, HuVecF *to)
+{
+    HuVecF hit = lbl_1_rodata_44C;
+    if (ColMapPolyGet(from, to, 0x11110000, &hit, NULL, NULL, NULL, NULL)) {
+        return hit.y += 50.0f;
+    }
+    return hit.y;
+}
+
+float fn_1_6DDC(M701_STAR *star, HuVecF *from, HuVecF *to)
+{
+    return M701_FloorY(from, to);
+}
+
+HuVecF fn_1_6E6C(M701_STAR *star, HuVecF pos)
+{
+    return M701_StarAim(star);
+}
+
+const u32 lbl_1_rodata_340[5] = { 0x500005, 0x500006, 0x500007, 0x500008, 0x500009 };
+
+M701_STAR *fn_1_6F64(M701_STAR *star, s32 no, s32 kind, u32 mask)
+{
+    HuVecF pos;
+    HuVecF to;
+    HuVecF dir;
+    HuVecF from;
+    fn_1_49F4(star, lbl_1_rodata_340[kind - 1], kind, mask);
+    star->listener.vtbl = lbl_1_data_270;
+    star->recv.vtbl = lbl_1_data_270 + 4;
+    star->unk64 = no;
+    pos = star->pos;
+    to = lbl_1_rodata_464;
+    dir = star->vel;
+    from = lbl_1_rodata_470;
+    fn_1_1F960(star->model, 0.6f);
+    star->pos.x = lbl_1_rodata_2B4[no].x;
+    star->pos.y = lbl_1_rodata_2B4[no].y;
+    star->pos.z = lbl_1_rodata_2B4[no].z;
+    if (0.0f != star->vel.x && 0.0f != star->vel.y && 0.0f != star->vel.z) {
+        PSVECNormalize(&star->vel, &dir);
+        to = star->vel;
+        dir = star->vel;
+    }
+    {
+        HuVecF p = star->pos;
+        from = M701_StarAim(star);
+    }
+    PSVECScale(&dir, &dir, 500.0f);
+    PSVECAdd(&from, &dir, &to);
+    {
+        HuVecF a = from;
+        HuVecF b = to;
+        star->floor.y = M701_FloorY(&a, &b);
+    }
+    star->part->data->color = lbl_1_rodata_32C[kind - 1];
+    return star;
+}
+
+M701_STAR *fn_1_739C(M701_STAR *star, s16 del)
+{
+    if (star) {
+        star->listener.vtbl = lbl_1_data_270;
+        star->recv.vtbl = lbl_1_data_270 + 4;
+        fn_1_502C(star, 0);
+        if (del > 0) {
+            fn_1_1216C(star);
+        }
+    }
+    return star;
+}
+
+M701_MODEL **fn_1_74C0(M701_MODEL **slot, s16 del)
+{
+    if (slot) {
+        M701_MODEL *model = *slot;
+        if (model) {
+            if (model) {
+                fn_1_1F604(model, -1);
+            }
+            fn_1_1216C(model);
+        }
+        if (del > 0) {
+            fn_1_1216C(slot);
+        }
+    }
+    return slot;
+}
+
+s32 lbl_1_bss_40;
+float lbl_1_bss_44;
+s32 lbl_1_bss_48;
+s32 lbl_1_bss_4C;
+s32 lbl_1_bss_50;
+float lbl_1_bss_54;
+
+void fn_1_753C(void)
+{
+    lbl_1_bss_40 = fn_1_2680(30);
+    lbl_1_bss_44 = 0.27240694f;
+    lbl_1_bss_48 = fn_1_2680(2);
+    lbl_1_bss_4C = 210;
+    lbl_1_bss_50 = 210;
+    lbl_1_bss_54 = 500.0f;
+}
+
+void *lbl_1_data_270[9] = { NULL, NULL, fn_1_739C, fn_1_512C, NULL, NULL, fn_1_75E0, fn_1_75D8, fn_1_5B68 };
+void *lbl_1_data_294[9] = { NULL, NULL, fn_1_502C, fn_1_512C, NULL, NULL, fn_1_75D0, fn_1_75D8, fn_1_5B68 };

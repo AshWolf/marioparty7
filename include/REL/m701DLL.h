@@ -434,7 +434,8 @@ typedef struct M701_WPLAYER_s {
     u32 mask; /* 0x10: notes this player already has */
     u8 pad14[5];
     u8 done; /* 0x19 */
-    u8 pad1A[2];
+    u8 unk1A; /* 0x1A */
+    u8 com; /* 0x1B: a computer player (no rumble) */
 } M701_WPLAYER;
 
 /* A note in the world. */
@@ -1085,4 +1086,13 @@ void fn_1_529C(M701_STAR *star);
 void fn_1_54C4(M701_STAR *star);
 void fn_1_55D8(M701_STAR *star);
 void fn_1_580C(M701_STAR *star);
+void fn_1_5B68(M701_STAR *star, M701_EVMSG *msg);
+u8 fn_1_63C0(M701_STAR *star);
+void fn_1_6A50(M701_STAR *star);
+float fn_1_6DDC(M701_STAR *star, HuVecF *from, HuVecF *to);
+HuVecF fn_1_6E6C(M701_STAR *star, HuVecF pos);
+M701_STAR *fn_1_6F64(M701_STAR *star, s32 no, s32 kind, u32 mask);
+M701_STAR *fn_1_739C(M701_STAR *star, s16 del);
+M701_MODEL **fn_1_74C0(M701_MODEL **slot, s16 del);
+void fn_1_753C(void);
 #endif
