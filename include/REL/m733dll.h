@@ -5,6 +5,10 @@
 #include "dolphin.h"
 #include "humath.h"
 #include "game/audio.h"
+#include "game/charman.h"
+#include "game/pad.h"
+#include "game/printfunc.h"
+#include "game/mg/colman.h"
 #include "game/data.h"
 #include "game/flag.h"
 #include "game/frand.h"
@@ -61,6 +65,22 @@ typedef struct M733_SUBWORK_s {
 } M733_SUBWORK;
 
 extern M733_SUBWORK lbl_1_bss_88;
+
+/* A player's motion list (lbl_1_bss_708, one per player). */
+typedef struct M733_PLAYERMOT_s {
+    s16 motId[6];
+} M733_PLAYERMOT;
+
+void fn_1_7458(OMOBJ *obj);
+void fn_1_84E4(void);
+void fn_1_8F18(void);
+void fn_1_9974(void);
+void fn_1_A3B8(void);
+s32 fn_1_C3EC(s32 no);
+s32 fn_1_C524(s32 no, s32 *nullNo, float *dist);
+void fn_1_C138(s32 seNo, HuVecF *pos);
+int fn_1_ADFC(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+void fn_1_B900(OMOBJ *obj);
 
 void fn_1_CA64(OMOBJMAN *om, s32 *mdlList, s32 num, s16 *typeTbl);
 void fn_1_CF38(OMOBJ *obj);
