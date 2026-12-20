@@ -233,14 +233,95 @@ typedef struct M723_SOLO_s {
     M723_SOLOCOM com; // 0x58
 } M723_SOLO;
 
-/* A team player's shot (sub7.c); placeholder until sub7 is written. */
-typedef struct M723_SHOT_s {
-    u8 pad0[0x26];
+/* A water-cannon shot (size 0xB0), sub7.c. */
+typedef struct M723_SHOTWORK_s {
+    s16 mdl; // 0x0 (0x1C in the shot)
+    s16 shadowMdl; // 0x1E
+    s16 splashMdl; // 0x20
+    s16 grpNo; // 0x22
+    s16 no; // 0x24
     u8 activeF; // 0x26
     u8 pad27;
     HuVecF land; // 0x28, where it comes down
     HuVecF pos; // 0x34
+    HuVecF oldPos; // 0x40
+    HuVecF vel; // 0x4C
+    float grav; // 0x58
+    u8 splashF; // 0x5C
+    u8 pad5D[3];
+    M723_COLOBJ col; // 0x60
+} M723_SHOTWORK; // size 0x94
+
+typedef struct M723_SHOT_s {
+    M723_BASE base; // 0x0
+    M723_PTMF state; // 0x10
+    M723_SHOTWORK w; // 0x1C
 } M723_SHOT;
+
+/* One stretch of the river banks. */
+typedef struct M723_BANKSEG_s {
+    s16 mdl[4]; // 0x0: two banks and their shadows
+    u8 activeF; // 0x8
+    u8 pad9[3];
+    float z; // 0xC
+} M723_BANKSEG; // size 0x10
+
+/* The river banks scrolling past (size 0x90), sub7.c. */
+typedef struct M723_BANK_s {
+    M723_BASE base; // 0x0
+    M723_PTMF state; // 0x10
+    s16 mdl[2]; // 0x1C
+    s16 bankMdl[8]; // 0x20
+    s16 shadowMdl[8]; // 0x30
+    u8 hideF; // 0x40
+    u8 pad41[3];
+    M723_BANKSEG seg[4]; // 0x44
+    s16 segNo; // 0x84
+    u8 pad86[2];
+    float speed; // 0x88
+    s16 mode; // 0x8C
+    u8 pad8E[2];
+} M723_BANK;
+
+/* A piece of scenery passing by. */
+typedef struct M723_SCENEOBJ_s {
+    s16 mdl[3]; // 0x0, -1 when unused
+    u8 activeF; // 0x6
+    u8 pad7;
+    float z; // 0x8
+    HuVecF pos; // 0xC
+} M723_SCENEOBJ; // size 0x18
+
+/* One entry of the scenery timetable. */
+typedef struct M723_SCENEENTRY_s {
+    u8 activeF; // 0x0
+    float start; // 0x4
+    float end; // 0x8
+    s16 type; // 0xC, 6 ends the table
+} M723_SCENEENTRY; // size 0x10
+
+/* The scenery along the river (size 0x434), sub7.c. */
+typedef struct M723_SCENE_s {
+    M723_BASE base; // 0x0
+    M723_PTMF state; // 0x10
+    s16 mdl[24]; // 0x1C
+    s16 link[8][3]; // 0x4C
+    s16 link2[8][3]; // 0x7C
+    s16 link3[8][3]; // 0xAC
+    s16 link4[8]; // 0xDC
+    s16 link5[8]; // 0xEC
+    s16 linkNo[5]; // 0xFC, next of each kind to use
+    s16 goalMdl[13]; // 0x106
+    s16 entryNo; // 0x120
+    u8 pad122[2];
+    float dist; // 0x124
+    float speed; // 0x128
+    s16 mode; // 0x12C
+    u8 pad12E[2];
+    M723_SCENEOBJ obj[32]; // 0x130
+    s16 objNo; // 0x430
+    u8 pad432[2];
+} M723_SCENE;
 
 /* A team player's water cannon (size 0x88), sub6.c. */
 typedef struct M723_SWIM_s {
@@ -389,9 +470,6 @@ M723_BASE *fn_1_3A0(M723_BASE *this, s16 prio, u16 mdlNum, u16 mtnNum);
 M723_BASE *fn_1_458(M723_BASE *this, s16 del);
 M723_HOOKMDL *fn_1_54C(M723_HOOKMDL *this, s16 layer);
 M723_HOOKMDL *fn_1_5E4(M723_HOOKMDL *this, s16 del);
-M723_SHOT *fn_1_11DCC(M723_SHOT *this, s16 grpNo, s16 no);
-M723_SHOT *fn_1_11EC4(M723_SHOT *this, s16 del);
-void fn_1_12180(M723_SHOT *this, HuVecF start, HuVecF target);
 
 /* Prototypes (tools/addprotos.py appends here). */
 
@@ -521,6 +599,37 @@ void fn_1_D51C(M723_TEAM *this);
 void fn_1_D8B8(M723_TEAM *this);
 void fn_1_D8EC(M723_TEAM *this);
 void fn_1_D910(void);
+void *fn_1_11D80(void *this, s16 del);
+M723_SHOT *fn_1_11DCC(M723_SHOT *this, s16 grpNo, s16 no);
+M723_SHOTWORK *fn_1_11E6C(M723_SHOTWORK *this, s16 del);
+M723_SHOT *fn_1_11EC4(M723_SHOT *this, s16 del);
+void fn_1_11F58(M723_SHOT *this);
+void fn_1_12180(M723_SHOT *this, HuVecF start, HuVecF target);
+void fn_1_12354(M723_SHOT *this);
+void fn_1_1270C(M723_SHOT *this);
+void fn_1_127BC(M723_SHOT *this);
+void fn_1_12AAC(M723_SHOT *this);
+M723_BANK *fn_1_12AB0(M723_BANK *this, s16 *mdl);
+M723_BANK *fn_1_12B54(M723_BANK *this, s16 del);
+void fn_1_12BF4(M723_BANK *this);
+void fn_1_12D74(M723_BANK *this, s32 no, float z);
+void fn_1_12F74(M723_BANK *this);
+void fn_1_132AC(M723_BANK *this);
+void fn_1_13378(M723_BANK *this);
+void fn_1_13444(M723_BANK *this);
+void fn_1_1348C(M723_BANK *this);
+void fn_1_135A4(M723_BANK *this);
+void fn_1_13618(M723_BANK *this);
+void fn_1_13750(M723_BANK *this);
+M723_SCENE *fn_1_13754(M723_SCENE *this, s16 *mdl);
+M723_SCENE *fn_1_137F8(M723_SCENE *this, s16 del);
+void fn_1_13934(M723_SCENE *this);
+void fn_1_13D44(M723_SCENE *this);
+void fn_1_13EF8(M723_SCENE *this, s32 type, float z);
+void fn_1_14364(M723_SCENE *this);
+void fn_1_14410(M723_SCENE *this);
+void fn_1_14458(M723_SCENE *this);
+void fn_1_144CC(M723_SCENE *this);
 M723_SWIM *fn_1_DA54(M723_SWIM *this, s16 grpNo, s16 *mdl, HuVecF *pos);
 M723_SWIM *fn_1_DB2C(M723_SWIM *this, s16 del);
 void fn_1_DBC8(M723_SWIM *this);

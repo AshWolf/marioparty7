@@ -80,12 +80,12 @@ static inline s16 M723_SoloPlayerNo(M723_SOLO *solo)
 
 static inline HuVecF M723_ShotPos(M723_SHOT *shot)
 {
-    return shot->pos;
+    return shot->w.pos;
 }
 
 static inline HuVecF M723_ShotLand(M723_SHOT *shot)
 {
-    return shot->land;
+    return shot->w.land;
 }
 
 static inline float M723_Atan2(float y, float x)
@@ -229,7 +229,7 @@ u8 fn_1_DFD0(M723_SWIM *this, HuVecF target)
     shot = NULL;
     no = this->shotNo;
     for (i = 0; i < 16; i++) {
-        if (!this->shot[no]->activeF) {
+        if (!this->shot[no]->w.activeF) {
             shot = this->shot[no];
             break;
         }
@@ -270,7 +270,7 @@ u8 fn_1_E244(M723_SWIM *this, HuVecF *pos)
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (this->shot[i]->activeF) {
+        if (this->shot[i]->w.activeF) {
             shotPos = M723_ShotPos(this->shot[i]);
             if (shotPos.x <= 2100.0f) {
                 *pos = M723_ShotLand(this->shot[i]);
