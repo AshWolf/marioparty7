@@ -849,20 +849,47 @@ float fn_1_2940(float speed)
     return (1.0 / 60.0) * perSec;
 }
 
+#ifdef __MWERKS__
+asm M702_EFFECT *fn_1_2980(M702_HOOKOBJ *hook, s16 del)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_2864
+}
+#else
 M702_EFFECT *fn_1_2980(M702_HOOKOBJ *hook, s16 del)
 {
     return fn_1_2864((M702_EFFECT *)((u8 *)hook - 0x10), del);
 }
+#endif
 
+#ifdef __MWERKS__
+asm void fn_1_2988(M702_HOOKOBJ *hook, Mtx view)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_2150
+}
+#else
 void fn_1_2988(M702_HOOKOBJ *hook, Mtx view)
 {
     fn_1_2150((M702_EFFECT *)((u8 *)hook - 0x10), view);
 }
+#endif
 
+#ifdef __MWERKS__
+asm M702_EFFECT *fn_1_2990(M702_HOOKOBJ *hook, s16 del)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_1C08
+}
+#else
 M702_EFFECT *fn_1_2990(M702_HOOKOBJ *hook, s16 del)
 {
     return fn_1_1C08((M702_EFFECT *)((u8 *)hook - 0x10), del);
 }
+#endif
 
 void *lbl_1_data_C8[] = { NULL, NULL, fn_1_1C08, fn_1_1F68, NULL, NULL, fn_1_2990, fn_1_2988, fn_1_2150 };
 void *lbl_1_data_EC[] = { NULL, NULL, fn_1_2864, NULL, NULL, NULL, fn_1_2980, NULL };
@@ -1127,17 +1154,35 @@ double fn_1_3254(double sec)
     return 60.0 * sec;
 }
 
+#ifdef __MWERKS__
+asm void fn_1_3268(M702_THREAD *thread)
+{
+    nofralloc
+    subi r3, r3, 0x30
+    b fn_1_2E68
+}
+#else
 void fn_1_3268(M702_THREAD *thread)
 {
     fn_1_2E68((M702_GAME *)((u8 *)thread - 0x30));
 }
+#endif
 
+#ifdef __MWERKS__
+asm M702_GAME *fn_1_3270(M702_THREAD *thread, s16 del)
+{
+    nofralloc
+    subi r3, r3, 0x30
+    b fn_1_2CDC
+}
+#else
 M702_GAME *fn_1_3270(M702_THREAD *thread, s16 del)
 {
     return fn_1_2CDC((M702_GAME *)((u8 *)thread - 0x30), del);
 }
+#endif
 
-void fn_1_3278(void)
+void ObjectSetup(void)
 {
     M702_GAME *game = fn_1_F3B0(sizeof(M702_GAME));
 
@@ -2083,15 +2128,33 @@ M702_VECTOR *fn_1_7060(M702_VECTOR *vec, s16 del)
     return vec;
 }
 
+#ifdef __MWERKS__
+asm void fn_1_70EC(M702_LISTENER *base)
+{
+    nofralloc
+    subi r3, r3, 0x18
+    b fn_1_418C
+}
+#else
 void fn_1_70EC(M702_LISTENER *base)
 {
     fn_1_418C((M702_GPLAYER *)((u8 *)base - 0x18));
 }
+#endif
 
+#ifdef __MWERKS__
+asm M702_GPLAYER *fn_1_70F4(M702_LISTENER *base, s16 del)
+{
+    nofralloc
+    subi r3, r3, 0x18
+    b fn_1_40D0
+}
+#else
 M702_GPLAYER *fn_1_70F4(M702_LISTENER *base, s16 del)
 {
     return fn_1_40D0((M702_GPLAYER *)((u8 *)base - 0x18), del);
 }
+#endif
 
 /* Calls func on every pair of elements (i < j). */
 void fn_1_70FC(M702_VECTOR *vec, M702_PAIRFUNC *func)
@@ -2963,25 +3026,61 @@ void fn_1_A6A0(void)
     lbl_1_bss_EC = lbl_1_bss_E0 - lbl_1_bss_E8;
 }
 
+#ifdef __MWERKS__
+asm void fn_1_A73C(M702_HOOKOBJ *hook, Mtx view)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_8C44
+}
+#else
 void fn_1_A73C(M702_HOOKOBJ *hook, Mtx view)
 {
     fn_1_8C44((M702_BUBBLES *)((u8 *)hook - 0x10), view);
 }
+#endif
 
+#ifdef __MWERKS__
+asm M702_BUBBLES *fn_1_A744(M702_HOOKOBJ *hook, s16 del)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_A200
+}
+#else
 M702_BUBBLES *fn_1_A744(M702_HOOKOBJ *hook, s16 del)
 {
     return fn_1_A200((M702_BUBBLES *)((u8 *)hook - 0x10), del);
 }
+#endif
 
+#ifdef __MWERKS__
+asm void fn_1_A74C(M702_HOOKOBJ *hook, Mtx view)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_9A14
+}
+#else
 void fn_1_A74C(M702_HOOKOBJ *hook, Mtx view)
 {
     fn_1_9A14((M702_WATER *)((u8 *)hook - 0x10), view);
 }
+#endif
 
+#ifdef __MWERKS__
+asm M702_WATER *fn_1_A754(M702_HOOKOBJ *hook, s16 del)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_98A0
+}
+#else
 M702_WATER *fn_1_A754(M702_HOOKOBJ *hook, s16 del)
 {
     return fn_1_98A0((M702_WATER *)((u8 *)hook - 0x10), del);
 }
+#endif
 
 M702_VECTOR *fn_1_A75C(M702_VECTOR *vec, s16 del)
 {

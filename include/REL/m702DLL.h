@@ -1063,7 +1063,6 @@ void fn_1_3180(void);
 double fn_1_3254(double sec);
 void fn_1_3268(M702_THREAD *thread);
 M702_GAME *fn_1_3270(M702_THREAD *thread, s16 del);
-void fn_1_3278(void);
 void fn_1_32D8(void);
 M702_STAGE *fn_1_3358(M702_STAGE *stage);
 M702_STAGE *fn_1_35EC(M702_STAGE *stage, s16 del);
