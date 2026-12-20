@@ -459,6 +459,42 @@ typedef struct M748_PIE_s {
     float alpha; /* 0x18 */
 } M748_PIE;
 
+/* One of the four players on the field. */
+typedef struct M748_RACER_s {
+    M748_LINKNODE node; /* 0x00 */
+    M748_PTMF state; /* 0x08 */
+    s32 no; /* 0x14: player number */
+    s32 charNo; /* 0x18 */
+    s32 padNo; /* 0x1C: -1 for a computer player */
+    s32 unk20; /* 0x20 */
+    s32 dif; /* 0x24: computer difficulty */
+    float rotY; /* 0x28 */
+    float speed; /* 0x2C */
+    s32 unk30; /* 0x30 */
+    s32 unk34; /* 0x34 */
+    u8 pad38[0xC];
+    float unk44; /* 0x44 */
+    u8 jump; /* 0x48 */
+    u8 pad49[3];
+    HuVecF vel; /* 0x4C */
+    HuVecF pos; /* 0x58 */
+    HuVecF oldPos; /* 0x64 */
+    HuVecF move; /* 0x70 */
+    HuVecF unk7C; /* 0x7C */
+    M748_MODEL model; /* 0x88: the ride */
+    M748_MODEL chr; /* 0x8A: the character on it */
+    u8 winner; /* 0x8C */
+    u8 pad8D[3];
+    s32 score; /* 0x90 */
+    s32 unk94; /* 0x94 */
+    s32 unk98; /* 0x98 */
+    s32 target; /* 0x9C */
+    u8 padA0[0xC];
+    s32 unkAC; /* 0xAC */
+    s32 unkB0; /* 0xB0 */
+    M748_VECTOR path; /* 0xB4 */
+} M748_RACER;
+
 /* An item floating over the field (0x40, in the list at lbl_1_bss_C). */
 typedef struct M748_ITEM_s {
     M748_LINKNODE node; /* 0x00 */
@@ -1026,4 +1062,28 @@ void fn_1_836C(M748_PIE *pie, s32 ch);
 void fn_1_83D0(M748_PIE *pie);
 void fn_1_84D4(HUSPRITE *sp);
 void fn_1_8510(M748_PIE *pie);
+void fn_1_85F0(M748_PIE *pie, HuVecF *center, float share, u8 r, u8 g, u8 b, s32 alpha);
+void fn_1_87A0(M748_PIE *pie, s32 alpha);
+void fn_1_8AF8(M748_PIE *pie);
+void *fn_1_8C14(void *obj, s16 del);
+u8 fn_1_8C70(void);
+float fn_1_8C80(HuVecF *pos, s32 no);
+void fn_1_8E14(void);
+M748_RACER *fn_1_8EB8(M748_RACER *racer, s32 no);
+M748_VECTOR *fn_1_93A8(M748_VECTOR *vec, s16 del);
+M748_VECTOR *fn_1_943C(M748_VECTOR *vec, s16 del);
+void fn_1_94C8(M748_RACER *racer, s16 del);
+void fn_1_95CC(HuVecF *pos);
+void fn_1_965C(HuVecF *pos, float *rot);
+void fn_1_96FC(void);
+void fn_1_97A8(M748_RACER *racer);
+void fn_1_97C4(M748_RACER *racer);
+void fn_1_97F8(void);
+BOOL fn_1_9C50(void);
+void fn_1_9CF8(M748_RACER *racer);
+void fn_1_9D3C(M748_RACER *racer);
+void fn_1_9DE8(M748_RACER *racer);
+void fn_1_9E2C(M748_RACER *racer);
+void fn_1_9EAC(void);
+void fn_1_9F14(s32 no, HuVecF *pos, HuVecF *target);
 #endif

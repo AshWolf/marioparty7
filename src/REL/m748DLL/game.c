@@ -418,13 +418,6 @@ void fn_1_240D8(M748_TIMER *timer, s32 offType);
 void fn_1_2418C(M748_TIMER *timer);
 u8 fn_1_24224(M748_TIMER *timer);
 void *fn_1_D56C(void *obj);
-void *fn_1_8EB8(void *obj, s32 no);
-void fn_1_96FC(void);
-void fn_1_97F8(void);
-void fn_1_9EAC(void);
-u8 fn_1_9C50(void);
-u8 fn_1_8C70(void);
-void fn_1_8E14(void);
 
 extern void *lbl_1_data_18[];
 s32 lbl_1_bss_20;
@@ -941,7 +934,6 @@ void fn_1_1EAC(void)
 
 /* ---- the field and the items scattered over it (fifth file) ---- */
 
-void fn_1_95CC(HuVecF *out);
 
 extern M748_LINKNODE lbl_1_bss_48C;
 M748_FIELD *lbl_1_bss_38;
@@ -1257,7 +1249,6 @@ extern void *lbl_1_data_F0[];
 extern M748_PTMF lbl_1_data_A8;
 extern M748_PTMF lbl_1_data_B4;
 extern M748_PTMF lbl_1_data_C0;
-void fn_1_9F14(s32 no, HuVecF *target, HuVecF *pos);
 const u32 lbl_1_rodata_1A8[4] = { 1, 2, 4, 8 };
 const HuVecF lbl_1_rodata_1B8 = { 0.0f, 2800.0f, 3000.0f };
 const HuVecF lbl_1_rodata_1C4 = { 0.0f, 1.0f, 0.0f };
@@ -2489,7 +2480,6 @@ float lbl_1_bss_3E0;
 s8 lbl_1_bss_3E4;
 
 extern void *lbl_1_data_150[];
-void fn_1_965C(HuVecF *center, float *share);
 
 M748_PIE *fn_1_7CE8(M748_PIE *pie)
 {
@@ -2708,4 +2698,471 @@ void fn_1_8AF8(M748_PIE *pie)
     GXClearVtxDesc();
     GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
     GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+}
+
+/* ---- the four players ---- */
+
+s32 lbl_1_bss_2C;
+M748_RACER *lbl_1_bss_3F4;
+u8 lbl_1_bss_3F8;
+M748_LINKNODE lbl_1_bss_408;
+
+extern M748_PTMF lbl_1_data_168;
+extern M748_PTMF lbl_1_data_190;
+extern M748_PTMF lbl_1_data_19C;
+void fn_1_A1CC(M748_RACER *racer);
+void fn_1_BA34(M748_RACER *racer, HuVecF *dir);
+void fn_1_BBC4(M748_RACER *racer, HuVecF *dir);
+void fn_1_CC90(M748_RACER *racer);
+u8 fn_1_D0AC(M748_RACER *racer);
+void fn_1_D420(M748_LINKNODE *head, void (*func)(void *));
+void fn_1_D854(s32 obj, s32 no, s32 charNo);
+void fn_1_DB90(s32 obj, s32 no, s32 val);
+void fn_1_DBA0(s32 obj, s32 no);
+void fn_1_DBB4(s32 obj);
+
+void *fn_1_8C14(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_30 = NULL;
+        if (del > 0) {
+            fn_1_1371C(obj);
+        }
+    }
+    return obj;
+}
+
+u8 fn_1_8C70(void)
+{
+    return lbl_1_bss_3F8;
+}
+
+/* Each player starts on its own side of the field, facing the middle. */
+typedef struct M748_F4_s {
+    float v[4];
+} M748_F4;
+
+typedef struct M748_S4_s {
+    s32 v[4];
+} M748_S4;
+
+const M748_F4 lbl_1_rodata_508 = { 0.0f, 270.0f, 90.0f, 180.0f };
+
+static inline float M748_RacerStart(HuVecF *pos, s32 no)
+{
+    M748_F4 angles = lbl_1_rodata_508;
+    float dist = 10000.0f;
+    float angle = angles.v[no] - 45.0f;
+    float rad;
+    double z;
+    double x;
+
+    if (angle > 180.0) {
+        angle -= 360.0;
+    }
+    rad = 3.141592653589793 * angle / 180.0;
+    z = dist * sin(rad);
+    x = dist * -cos(rad);
+    pos->x = x;
+    pos->y = 2000.0f;
+    pos->z = z;
+    angle += 90.0f;
+    if (angle > 180.0) {
+        angle -= 360.0;
+    }
+    return angle;
+}
+
+float fn_1_8C80(HuVecF *pos, s32 no)
+{
+    return M748_RacerStart(pos, no);
+}
+
+void fn_1_8E14(void)
+{
+    u8 empty;
+
+    do {
+        fn_1_94C8((M748_RACER *)lbl_1_bss_408.next, 1);
+        empty = 0;
+        if (lbl_1_bss_408.prev == &lbl_1_bss_408 && lbl_1_bss_408.prev == lbl_1_bss_408.next) {
+            empty = 1;
+        }
+    } while (!empty);
+}
+
+const u32 lbl_1_rodata_540[4] = { 0x7E000E, 0x7E000F, 0x7E0011, 0x7E0010 };
+const u32 lbl_1_rodata_550[15] = { 0x7E0002, 0x7E0003, 0x7E0004, 0x7E0005, 0x7E0006, 0x7E0007, 0x7E0008,
+    0x7E0009, 0x7E000A, 0x7E000B, 0x7E000C, 0x7E000D, 0x7E000D, 0x7E000D, 0x7E000D };
+
+M748_RACER *fn_1_8EB8(M748_RACER *racer, s32 no)
+{
+    M748_VECTOR *path;
+    s32 padNo;
+
+    fn_1_1E610(&racer->node);
+    racer->unk30 = 0;
+    racer->unk34 = 0;
+    racer->unk44 = 0.0f;
+    racer->jump = 0;
+    racer->unk7C.x = 0.0f;
+    racer->unk7C.y = 0.0f;
+    racer->unk7C.z = 0.0f;
+    fn_1_1FF5C(&racer->model, lbl_1_rodata_540[no]);
+    fn_1_1FF5C(&racer->chr, lbl_1_rodata_550[GwPlayerConf[no].charNo]);
+    racer->winner = 0;
+    racer->score = 0;
+    racer->unk94 = 0;
+    racer->unk98 = 0;
+    racer->target = -1;
+    racer->unkAC = 0;
+    racer->unkB0 = 0;
+    path = &racer->path;
+    path->cap = 0;
+    path->size = 0;
+    path->data = NULL;
+    fn_1_1E6D4(&racer->node, &lbl_1_bss_408);
+    racer->no = no;
+    racer->charNo = GwPlayerConf[no].charNo;
+    racer->dif = GwPlayerConf[no].comDif;
+    if (GwPlayerConf[no].type != 0) {
+        padNo = -1;
+    } else {
+        padNo = GwPlayerConf[no].padNo;
+    }
+    racer->padNo = padNo;
+    racer->rotY = M748_RacerStart(&racer->pos, racer->no);
+    racer->speed = 0.0f;
+    racer->move.x = 0.0f;
+    racer->move.y = 0.0f;
+    racer->move.z = 0.0f;
+    racer->vel.x = 0.0f;
+    racer->vel.y = 0.0f;
+    racer->vel.z = 0.0f;
+    fn_1_2079C(&racer->model, 2);
+    fn_1_207D4(&racer->model, 15);
+    fn_1_20528(&racer->model, &racer->pos);
+    fn_1_20408(&racer->model, 0x4000);
+    fn_1_20408(&racer->model, HU3D_MOTATTR_LOOP);
+    fn_1_20408(&racer->model, 0x40000040);
+    fn_1_2071C(&racer->model, 1.5f);
+    fn_1_2079C(&racer->chr, 1);
+    fn_1_207D4(&racer->chr, 15);
+    fn_1_20528(&racer->chr, &racer->pos);
+    fn_1_20408(&racer->chr, 0x4000);
+    fn_1_20408(&racer->chr, HU3D_MOTATTR_LOOP);
+    fn_1_20408(&racer->chr, 0x40000040);
+    fn_1_2071C(&racer->chr, 1.5f);
+    fn_1_D854(lbl_1_bss_2C, racer->no, racer->charNo);
+    fn_1_DB90(lbl_1_bss_2C, racer->no, 0);
+    fn_1_CC90(racer);
+    M748_SETSTATE(racer, lbl_1_data_168);
+    return racer;
+}
+
+M748_VECTOR *fn_1_93A8(M748_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec) {
+            if (vec) {
+                if (vec->data) {
+                    fn_1_1371C(vec->data);
+                }
+            }
+        }
+        if (del > 0) {
+            fn_1_1371C(vec);
+        }
+    }
+    return vec;
+}
+
+M748_VECTOR *fn_1_943C(M748_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec) {
+            if (vec->data) {
+                fn_1_1371C(vec->data);
+            }
+        }
+        if (del > 0) {
+            fn_1_1371C(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_94C8(M748_RACER *racer, s16 del)
+{
+    if (racer) {
+        if (&racer->path) {
+            if (&racer->path) {
+                if (&racer->path) {
+                    if (racer->path.data) {
+                        fn_1_1371C(racer->path.data);
+                    }
+                }
+            }
+        }
+        if (&racer->chr) {
+            if (&racer->chr) {
+                fn_1_203C0(&racer->chr, -1);
+            }
+        }
+        if (&racer->model) {
+            if (&racer->model) {
+                fn_1_203C0(&racer->model, -1);
+            }
+        }
+        if (racer) {
+            fn_1_1E61C(&racer->node, 0);
+        }
+        if (del > 0) {
+            fn_1_1371C(racer);
+        }
+    }
+}
+
+void fn_1_95CC(HuVecF *pos)
+{
+    M748_LINKNODE *head = &lbl_1_bss_408;
+    M748_RACER *racer = (M748_RACER *)lbl_1_bss_408.prev;
+    s32 i;
+
+    for (i = 0; (M748_LINKNODE *)racer != head; i++) {
+        pos[i].x = racer->pos.x;
+        pos[i].y = racer->pos.y;
+        pos[i].z = racer->pos.z;
+        racer = (M748_RACER *)racer->node.prev;
+    }
+}
+
+void fn_1_965C(HuVecF *pos, float *rot)
+{
+    M748_LINKNODE *head = &lbl_1_bss_408;
+    M748_RACER *racer = (M748_RACER *)lbl_1_bss_408.prev;
+    s32 no;
+    s32 i;
+
+    for (i = 0; (M748_LINKNODE *)racer != head; i++) {
+        no = racer->no;
+        pos[no].x = racer->pos.x;
+        pos[no].y = racer->pos.y;
+        pos[no].z = racer->pos.z;
+        rot[no] = racer->rotY;
+        racer = (M748_RACER *)racer->node.prev;
+    }
+}
+
+/* Moves every player, then puts the first one at the back of the list. */
+void fn_1_96FC(void)
+{
+    M748_LINKNODE *first;
+
+    fn_1_D420(&lbl_1_bss_408, (void (*)(void *))fn_1_97A8);
+    fn_1_D420(&lbl_1_bss_408, (void (*)(void *))fn_1_A1CC);
+    fn_1_D420(&lbl_1_bss_408, (void (*)(void *))fn_1_97C4);
+    first = lbl_1_bss_408.prev;
+    if (first != &lbl_1_bss_408) {
+        fn_1_1E680(first);
+        fn_1_1E6D4(first, &lbl_1_bss_408);
+    }
+}
+
+void fn_1_97A8(M748_RACER *racer)
+{
+    racer->oldPos.x = racer->pos.x;
+    racer->oldPos.y = racer->pos.y;
+    racer->oldPos.z = racer->pos.z;
+}
+
+void fn_1_97C4(M748_RACER *racer)
+{
+    racer->move.x = racer->pos.x - racer->oldPos.x;
+    racer->move.y = racer->pos.y - racer->oldPos.y;
+    racer->move.z = racer->pos.z - racer->oldPos.z;
+}
+
+const M748_S4 lbl_1_rodata_594 = { 0, 1, 2, 3 };
+
+/* Ranks the players by score and records the result for the board. */
+void fn_1_97F8(void)
+{
+    M748_RACER *racers[4];
+    s32 scores[4];
+    M748_S4 ord = lbl_1_rodata_594;
+    s32 *order = ord.v;
+    M748_LINKNODE *head = &lbl_1_bss_408;
+    M748_RACER *racer = (M748_RACER *)lbl_1_bss_408.prev;
+    s32 tmp;
+    s32 no;
+    s32 rank;
+    s32 ties;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    lbl_1_bss_3F4 = NULL;
+    for (i = 0; (M748_LINKNODE *)racer != head; i++) {
+        racers[i] = racer;
+        scores[i] = racer->score;
+        racer = (M748_RACER *)racer->node.prev;
+    }
+    for (j = 0; j < 3; j++) {
+        for (k = 0; k < 3; k++) {
+            if (scores[k] < scores[k + 1]) {
+                tmp = scores[k];
+                scores[k] = scores[k + 1];
+                scores[k + 1] = tmp;
+                tmp = order[k];
+                order[k] = order[k + 1];
+                order[k + 1] = tmp;
+            }
+        }
+    }
+    if (!_CheckFlag(0x30002)) {
+        ties = 1;
+        for (i = 1; i < 4; i++) {
+            if (scores[0] == scores[i]) {
+                ties++;
+            }
+        }
+        lbl_1_bss_3F8 = 0;
+        if (ties == 4 && scores[0] == 0) {
+            lbl_1_bss_3F8 = 1;
+            for (i = 0; i < 4; i++) {
+                no = racers[order[i]]->no;
+                if (!_CheckFlag(0x10010)) {
+                    GwPlayer[no].unk32 = 3;
+                }
+            }
+            return;
+        }
+        if (ties == 1) {
+            lbl_1_bss_3F4 = racers[order[0]];
+        }
+        fn_1_DBB4(lbl_1_bss_2C);
+        for (i = 0; i < ties; i++) {
+            racers[order[i]]->winner = 1;
+            fn_1_1F7A0(racers[order[i]]->no);
+            fn_1_DBA0(lbl_1_bss_2C, racers[order[i]]->no);
+        }
+    } else {
+        for (i = 0; i < 4; i++) {
+            /* Mario Party 7 keeps a 32-bit score at 0x34 of the player record. */
+            *(s32 *)&GwPlayer[racers[order[i]]->no].capsuleUseNum = scores[i];
+        }
+    }
+    rank = 0;
+    for (i = 0; i < 4; i++) {
+        no = racers[order[i]]->no;
+        if (!_CheckFlag(0x10010)) {
+            GwPlayer[no].unk32 = rank;
+        }
+        printf("player %d rank %d test %d\n", racers[order[i]]->no, rank, scores[i]);
+        if (i < 3 && scores[i] != scores[i + 1]) {
+            rank++;
+        }
+    }
+}
+
+/* Sets every player to the end state; returns TRUE when nobody won. */
+BOOL fn_1_9C50(void)
+{
+    M748_LINKNODE *head = &lbl_1_bss_408;
+    M748_RACER *racer = (M748_RACER *)lbl_1_bss_408.prev;
+    s16 chars[4];
+    BOOL none = TRUE;
+    s32 i = 0;
+
+    while ((M748_LINKNODE *)racer != head) {
+        chars[i++] = racer->charNo;
+        if (racer->winner) {
+            fn_1_9CF8(racer);
+            none = FALSE;
+        } else {
+            fn_1_9DE8(racer);
+        }
+        racer = (M748_RACER *)racer->node.prev;
+    }
+    return none;
+}
+
+void fn_1_9CF8(M748_RACER *racer)
+{
+    M748_SETSTATE(racer, lbl_1_data_190);
+}
+
+/* The winner's celebration: hop up and down. */
+void fn_1_9D3C(M748_RACER *racer)
+{
+    HuVecF dir;
+
+    dir.x = 0.0f;
+    dir.y = 0.0f;
+    dir.z = 0.0f;
+    if (racer->jump) {
+        fn_1_BA34(racer, &dir);
+    } else {
+        dir.x = 0.3f;
+        dir.y = 1.0f;
+        fn_1_BBC4(racer, &dir);
+    }
+    racer->jump = fn_1_D0AC(racer);
+}
+
+void fn_1_9DE8(M748_RACER *racer)
+{
+    M748_SETSTATE(racer, lbl_1_data_19C);
+}
+
+/* The losers sink below the field. */
+void fn_1_9E2C(M748_RACER *racer)
+{
+    if (racer->pos.y > 1600.0f) {
+        racer->pos.y -= 400.0f / fn_1_1CC8(1.0f);
+    } else {
+        racer->pos.y = 1600.0f;
+    }
+}
+
+void fn_1_9EAC(void)
+{
+    if (lbl_1_bss_3F4) {
+        fn_1_5AE0((M748_CAMS *)lbl_1_bss_18, lbl_1_bss_3F4->no);
+    }
+}
+
+const HuVecF lbl_1_rodata_5B4 = { 300.0f, 0.0f, 800.0f };
+const HuVecF lbl_1_rodata_5C0 = { 1200.0f, 1500.0f, 2200.0f };
+const HuVecF lbl_1_rodata_5CC = { 0.0f, 500.0f, 200.0f };
+const HuVecF lbl_1_rodata_5D8 = { 0.0f, 2800.0f, -2000.0f };
+
+/* The camera position and target behind a player (further back for the winner). */
+void fn_1_9F14(s32 no, HuVecF *pos, HuVecF *target)
+{
+    M748_LINKNODE *head = &lbl_1_bss_408;
+    M748_RACER *racer = (M748_RACER *)lbl_1_bss_408.prev;
+    Mtx rot;
+
+    while ((M748_LINKNODE *)racer != head) {
+        PSMTXRotRad(rot, 'y', 0.017453292f * racer->rotY);
+        if (racer->no == no) {
+            if (racer->winner) {
+                PSMTXMultVec(rot, &lbl_1_rodata_5B4, pos);
+                PSMTXMultVec(rot, &lbl_1_rodata_5C0, target);
+            } else {
+                PSMTXMultVec(rot, &lbl_1_rodata_5CC, pos);
+                PSMTXMultVec(rot, &lbl_1_rodata_5D8, target);
+            }
+            pos->x += racer->pos.x;
+            pos->y += racer->pos.y;
+            pos->z += racer->pos.z;
+            target->x += racer->pos.x;
+            target->y += racer->pos.y;
+            target->z += racer->pos.z;
+            return;
+        }
+        racer = (M748_RACER *)racer->node.prev;
+    }
 }
