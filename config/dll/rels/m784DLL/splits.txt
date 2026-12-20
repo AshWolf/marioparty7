@@ -5,3 +5,30 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m784DLL/game.c:
+	.text       start:0x00000000 end:0x0000BC50
+	.ctors      start:0x00000000 end:0x00000034
+	.rodata     start:0x00000000 end:0x00000B50
+	.data       start:0x00000000 end:0x00000650
+	.bss        start:0x00000000 end:0x000000D8
+
+REL/m784DLL/lib.c:
+	.text       start:0x0000BC50 end:0x00022D60
+	.ctors      start:0x00000034 end:0x0000003C
+	.rodata     start:0x00000B50 end:0x00001048
+	.data       start:0x00000650 end:0x00001648
+	.bss        start:0x000000D8 end:0x00000AD0
+
+REL/m784DLL/runtime.c:
+	.text       start:0x00022D60 end:0x000237A4
+	.rodata     start:0x00001048 end:0x00001060
+
+REL/executor_c.c:
+	.text       start:0x000237A4 end:0x000237F8
+
+REL/m784DLL/post.c:
+	.text       start:0x000237F8 end:0x00023F18
+	.rodata     start:0x00001060 end:0x00001120
+	.data       start:0x00001648 end:0x000016C9
+	.bss        start:0x00000AD0 end:0x00000AD1
