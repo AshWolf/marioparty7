@@ -24,6 +24,34 @@ runs). Note anything about behaviour that should be tested in game.
 | m712dll | sub3 | fn_1_751C | 0x650 | 99.49 | logicchk clean (winner value goes through a stack slot in the target). The target keeps winner in r17 and stores it once to 0x8; ours adds a copy at 0xA. return game->winner directly and an s32 local were worse |
 | m712dll | sub4 | fn_1_8C6C | 0x78 | 71.83 | Needs an in-game test; PTMF call written in C instead of fn_1_954C |
 | m712dll | sub4 | fn_1_8CE4 | 0x2C0 | 93.27 | Needs an in-game test; logicchk clean apart from PTMF calls written in C instead of fn_1_954C |
+| m713dll | main | fn_1_180 | 0x19C | 98.98 | Near match; small register or order difference |
+| m713dll | main | fn_1_1B00 | 0x614 | 93.59 | Game state function; instruction order and register differences. Needs an in-game test |
+| m713dll | main | fn_1_2114 | 0x640 | 87.80 | Result and ranking code; order and register differences. Needs an in-game test |
+| m713dll | main | fn_1_588 | 0xA0 | 99.62 | C++ virtual call: the target loads the vtable through r3 |
+| m713dll | main | fn_1_6F4 | 0x13D0 | 88.00 | Big game loop with many inlines; registers and order differ. Needs an in-game test |
+| m713dll | sub1 | fn_1_29B4 | 0xD0 | 99.71 | C++ virtual call in the player ctor |
+| m713dll | sub1 | fn_1_2B70 | 0x620 | 99.49 | Player setup; small register differences |
+| m713dll | sub1 | fn_1_3284 | 0x48 | 49.11 | PTMF call written as C; target calls __ptmf_scall (fn_1_FE14). Needs an in-game test |
+| m713dll | sub1 | fn_1_38EC | 0x500 | 98.60 | Player movement; register and order differences |
+| m713dll | sub1 | fn_1_43C4 | 0x438 | 96.23 | Computer player aim; register and order differences |
+| m713dll | sub1 | fn_1_47FC | 0x4D8 | 90.15 | Computer player decisions; order differences. Needs an in-game test |
+| m713dll | sub1 | fn_1_4E58 | 0x304 | 99.32 | Near match; register differences |
+| m713dll | sub1 | fn_1_515C | 0x458 | 93.85 | Computer player chase; order differences. Needs an in-game test |
+| m713dll | sub1 | fn_1_55B4 | 0x144 | 88.56 | Computer player input; order differences. Needs an in-game test |
+| m713dll | sub1 | fn_1_56F8 | 0x3F4 | 93.62 | Jump and landing; order differences. Needs an in-game test |
+| m713dll | sub1 | fn_1_5DAC | 0x22C | 88.68 | Hit reaction; order differences. Needs an in-game test |
+| m713dll | sub2 | fn_1_6258 | 0x198 | 99.85 | C++ virtual call in the chimney ctor |
+| m713dll | sub2 | fn_1_6994 | 0xD8 | 93.70 | PTMF call written as C; target calls __ptmf_scall (fn_1_FE14). Needs an in-game test |
+| m713dll | sub2 | fn_1_7498 | 0x9C | 99.62 | C++ virtual call form |
+| m713dll | sub2 | fn_1_75B8 | 0x2B8 | 98.85 | Ball setup; small differences |
+| m713dll | sub2 | fn_1_78F0 | 0x15C | 96.09 | Ball update; PTMF call written as C |
+| m713dll | sub2 | fn_1_7EF4 | 0xD6C | 98.00 | Ball movement; register and order differences |
+| m713dll | sub5 | fn_1_C2EC | 0xDD4 | 98.56 | Camera update; register differences |
+| m713dll | sub6 | fn_1_E034 | 0xB4 | 99.67 | C++ virtual call in the smoke ring ctor |
+| m713dll | sub6 | fn_1_E178 | 0x364 | 98.16 | Smoke ring color copy gets extra clrlwi per byte; otherwise matches |
+| m713dll | sub6 | fn_1_E65C | 0x120 | 95.28 | PTMF call written as C; target calls __ptmf_scall (fn_1_FE14) |
+| m713dll | sub6 | fn_1_F284 | 0xB4 | 99.67 | C++ virtual call in the bar ctor |
+| m713dll | sub6 | fn_1_FBA0 | 0x78 | 88.67 | PTMF call written as C; target calls __ptmf_scall (fn_1_FE14). Needs an in-game test |
 | m715dll | main | fn_1_164 | 0x410 | 95.22 |  |
 | m715dll | main | fn_1_6D8 | 0x3D8 | 94.93 | logicchk.py clean (same 23 calls). Needs an in-game test. |
 | m719Dll | main | fn_1_68F8 | 0x31C | 99.92 |  |

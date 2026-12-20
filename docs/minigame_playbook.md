@@ -1165,6 +1165,26 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
+- C++ REL lessons from m713 (Dec 20):
+  - m713 is m712's framework (MgSeq, object list in lbl_1_bss_0, vtable at the END of each
+    class): sub3 is m712 sub1 (math and sound), sub5 is m712 sub2 (camera), sub4 is m747 sub2
+    (alloc and collision), sub7 is m750's ptmf asm. Port those with libmatch+libport first.
+  - `x / 2` gave the target's `(100 * s)` then `* 0.5` order where `* 0.5f` loaded 0.5 first
+    (m713 F5E4, ECC4).
+  - A switch with one jumptable entry per case needs every case written out, even when the
+    bodies repeat (F5E4: 8 cases, three distinct bodies).
+  - Two loops over the same array that keep their pointers in different registers need two
+    pointer locals (particle hook DE08); `if (x <= 0.0f) continue;` gave cror + beq.
+  - A HuVecF array member stored as `addi base; addi +4` (not folded to one offset) matched
+    as `((float *)&arr[i][j])[1]` (E178, ECC4).
+  - Matrix stack slots follow declaration order in reverse (last declared gets the lowest
+    slot); a constant kept in f31 across a call is a float local (`back = 720.0f`).
+  - `default:` written first in the source when the target's default body comes right
+    after the compare chain (E7CC).
+  - GX enums in this SDK: GX_TEVREG0 = 1, GX_CC_C0 = 2, GX_CA_A0 = 1; GXSetZMode's 1 is
+    GX_LESS. Check the li values rather than guessing names.
+  - Still open: a byte-wise GXColor copy from rodata with an lis per byte and no clrlwi (E178);
+    `const u8[4]` and field-by-field GXColor both add clrlwi.
 - C++ REL lessons from m750 (Dec 20):
   - File ends: the .ctors only mark files with a static initializer. Also look for a second
     `0.0f` (or other) float literal in .rodata (each file pools its own) and for .data padding
@@ -1216,8 +1236,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll, m733dll, m747dll and m750dll are all-C; leftovers in nonmatching_functions.md.
-  Next: smallest first per tools/rel_queue.py (m713dll, m724dll, m717dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll, m747dll, m750dll and m713dll are all-C; leftovers in nonmatching_functions.md.
+  Next: smallest first per tools/rel_queue.py (m724dll, m717dll, m723dll, m704dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
