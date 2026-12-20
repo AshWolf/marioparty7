@@ -30,6 +30,13 @@ float lbl_1_bss_8;
 float lbl_1_bss_C;
 M784_WORLD *lbl_1_bss_10;
 
+/* Functions of later files. */
+void *fn_1_706C(void *obj);
+void *fn_1_81EC(void *obj, s32 no);
+void *fn_1_6058(void *obj);
+void *fn_1_A154(void *obj, s32 no);
+void *fn_1_B798(void *obj);
+
 extern void *lbl_1_data_30[];
 extern void *lbl_1_data_68[];
 M784_PTMF lbl_1_data_0 = { 0, -1, fn_1_1290 };
@@ -1270,4 +1277,353 @@ void fn_1_4508(void)
     lbl_1_data_138[0] = 10.0f;
     lbl_1_data_138[1] = 20.0f;
     lbl_1_data_138[2] = 30.000002f;
+}
+
+void fn_1_458C(void);
+
+#ifdef __MWERKS__
+asm void fn_1_4584(void)
+{
+    nofralloc
+    subi r3, r3, 0x74
+    b fn_1_363C
+}
+
+asm void fn_1_458C(void)
+{
+    nofralloc
+    subi r3, r3, 0x74
+    b fn_1_2EDC
+}
+#else
+void fn_1_4584(void) { }
+void fn_1_458C(void) { }
+#endif
+
+void *lbl_1_data_180[6] = { NULL, NULL, fn_1_4090, fn_1_424C, fn_1_44FC, fn_1_432C };
+void *lbl_1_data_198[6] = { NULL, NULL, fn_1_39C0, fn_1_3BCC, fn_1_3A4C, fn_1_3CCC };
+void *lbl_1_data_1B0[11] = { NULL, NULL, fn_1_2EDC, fn_1_2F84, fn_1_44FC, fn_1_3028, NULL, NULL, fn_1_458C, fn_1_4584,
+    fn_1_363C };
+void *lbl_1_data_1DC[7] = { NULL, NULL, fn_1_27AC, fn_1_4500, fn_1_44FC, fn_1_4504, NULL };
+
+/* ---- the sprite cache, the stage and the object set-up (fifth file) ---- */
+
+M784_VECTOR *lbl_1_bss_48;
+float lbl_1_bss_50;
+float lbl_1_bss_54;
+M784_STAGE *lbl_1_bss_5C;
+
+const u32 lbl_1_rodata_540[3] = { 0xA20011, 0xA20012, 0xA20014 };
+
+static inline void M784_VecInit(M784_VECTOR *vec)
+{
+    vec->cap = 0;
+    vec->size = 0;
+    vec->data = NULL;
+}
+
+static inline u32 *M784_VecEnd(M784_VECTOR *vec)
+{
+    u32 **p = (u32 **)&vec->data;
+    return *p + vec->size;
+}
+
+ANIMDATA *fn_1_4594(u32 dataNum)
+{
+    ANIMDATA *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+    HuSprAnimLock(anim);
+    return anim;
+}
+
+M784_VECTOR *fn_1_45E0(M784_VECTOR *cache)
+{
+    s32 i;
+    lbl_1_bss_48 = cache;
+    M784_VecInit(cache);
+    for (i = 0; i < 3; i++) {
+        u32 dataNum = lbl_1_rodata_540[i];
+        ANIMDATA *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+        HuSprAnimLock(anim);
+        {
+            ANIMDATA *item = anim;
+            fn_1_4B94(cache, M784_VecEnd(cache), 1, (u32 *)&item);
+        }
+    }
+    return cache;
+}
+
+M784_VECTOR *fn_1_46BC(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_VECTOR *fn_1_4750(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_VECTOR *fn_1_47DC(M784_VECTOR *cache, s16 del)
+{
+    if (cache) {
+        if (cache && cache && cache && M784_VecData(cache)) {
+            M784_VecFree(cache);
+        }
+        if (cache) {
+            lbl_1_bss_48 = NULL;
+        }
+        if (del > 0) {
+            fn_1_1139C(cache);
+        }
+    }
+    return cache;
+}
+
+static inline ANIMDATA *M784_CacheAnim(M784_VECTOR *cache, s32 i)
+{
+    ANIMDATA **anims = (ANIMDATA **)cache->data;
+    ANIMDATA **at = &anims[i];
+    return *at;
+}
+
+/* Throws the two kinds of confetti over a spot. */
+void fn_1_4890(M784_VECTOR *cache, HuVecF *pos, s32 max0, s32 max1, s32 layer, s32 dir, s32 side, s32 spot)
+{
+    M784_CONFETTI *a = fn_1_1129C(0xD4);
+    M784_CONFETTI *b;
+    if (a) {
+        HuVecF at = *pos;
+        a = fn_1_282C(a, M784_CacheAnim(cache, 0), &at, max0, layer, dir, side, spot, 0);
+    }
+    b = fn_1_1129C(0xD4);
+    if (b) {
+        HuVecF at = *pos;
+        b = fn_1_282C(b, M784_CacheAnim(cache, 1), &at, max1, layer, dir, side, spot, 1);
+    }
+}
+
+void fn_1_49C0(M784_VECTOR *cache, HuVecF *pos, s32 max, float scaleMax, s32 side, s32 spot)
+{
+    M784_GLOW *obj = fn_1_1129C(0x80);
+    if (obj) {
+        HuVecF at = *pos;
+        obj = fn_1_3700(obj, M784_CacheAnim(cache, 2), &at, max, scaleMax, side, spot);
+    }
+}
+
+void fn_1_4A6C(M784_VECTOR *cache, HuVecF *pos, s32 max, float scale, s32 side)
+{
+    M784_GLOW *obj = fn_1_1129C(0x80);
+    if (obj) {
+        HuVecF at = *pos;
+        obj = fn_1_3DDC(obj, M784_CacheAnim(cache, 2), &at, max, side);
+    }
+}
+
+M784_VECTOR *fn_1_4B10(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_4B94(M784_VECTOR *vec, u32 *pos, s32 num, u32 *value)
+{
+    M784_VectorInsert(vec, pos, num, value, sizeof(u32), 0x3FFFFFFF);
+}
+
+void *fn_1_4F4C(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_48 = NULL;
+        if (del > 0) {
+            fn_1_1139C(obj);
+        }
+    }
+    return obj;
+}
+
+ANIMDATA *fn_1_4FA8(u32 dataNum)
+{
+    ANIMDATA *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+    return anim;
+}
+
+M784_STAGE *fn_1_4FEC(M784_STAGE *stage)
+{
+    lbl_1_bss_5C = stage;
+    M784_VecInit(&stage->a);
+    M784_VecInit(&stage->models);
+    return stage;
+}
+
+M784_VECTOR *fn_1_5064(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_VECTOR *fn_1_50F8(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_VECTOR *fn_1_5184(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_VECTOR *fn_1_5218(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_STAGE *fn_1_52A4(M784_STAGE *stage, s16 del)
+{
+    if (stage) {
+        if (&stage->models && &stage->models && &stage->models && M784_VecData(&stage->models)) {
+            M784_VecFree(&stage->models);
+        }
+        if (stage && stage && stage && M784_VecData(&stage->a)) {
+            M784_VecFree(&stage->a);
+        }
+        if (stage) {
+            lbl_1_bss_5C = NULL;
+        }
+        if (del > 0) {
+            fn_1_1139C(stage);
+        }
+    }
+    return stage;
+}
+
+void fn_1_538C(M784_STAGE *stage)
+{
+    M784_CAMDIR *dir = fn_1_1129C(sizeof(M784_CAMDIR));
+    if (dir) {
+        dir = fn_1_136C(dir);
+    }
+}
+
+void fn_1_53D0(M784_STAGE *stage)
+{
+    void *obj = fn_1_1129C(0x670);
+    if (obj) {
+        obj = fn_1_706C(obj);
+    }
+}
+
+void fn_1_5414(M784_STAGE *stage)
+{
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        void *obj = fn_1_1129C(0x88);
+        if (obj) {
+            obj = fn_1_81EC(obj, i);
+        }
+    }
+}
+
+void fn_1_5478(M784_STAGE *stage)
+{
+    M784_VECTOR *cache = fn_1_1129C(sizeof(M784_VECTOR));
+    if (cache) {
+        cache = fn_1_45E0(cache);
+    }
+}
+
+void fn_1_54BC(M784_STAGE *stage)
+{
+    void *obj = fn_1_1129C(0x508);
+    if (obj) {
+        obj = fn_1_6058(obj);
+    }
+}
+
+void fn_1_5500(M784_STAGE *stage)
+{
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        void *obj = fn_1_1129C(0x2C);
+        if (obj) {
+            obj = fn_1_A154(obj, i);
+        }
+    }
+}
+
+void fn_1_5564(M784_STAGE *stage)
+{
+    void *obj = fn_1_1129C(0x2C);
+    if (obj) {
+        obj = fn_1_B798(obj);
+    }
+}
+
+void *fn_1_55A8(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_5C = NULL;
+        if (del > 0) {
+            fn_1_1139C(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_5604(void)
+{
+    lbl_1_bss_50 = 0.27240694f;
+    lbl_1_bss_54 = 100.0f;
 }

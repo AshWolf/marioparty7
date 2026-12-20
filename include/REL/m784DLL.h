@@ -493,6 +493,12 @@ typedef struct M784_GLOW_s {
     M784_PTMF state; /* 0x74 */
 } M784_GLOW;
 
+/* The stage: a vector at 0 and the stage models at 0xC (lbl_1_bss_5C). */
+typedef struct M784_STAGE_s {
+    M784_VECTOR a; /* 0x00 */
+    M784_VECTOR models; /* 0x0C */
+} M784_STAGE;
+
 /* The sign over a player that shows the picture under them (0x78). */
 typedef struct M784_SIGN_s {
     M784_LISTENER listener; /* 0x00 */
@@ -1045,4 +1051,33 @@ void fn_1_44FC(M784_PART *obj);
 void fn_1_4500(M784_PART *obj);
 void fn_1_4504(M784_PART *obj);
 void fn_1_4508(void);
+void fn_1_4584(void);
+void fn_1_458C(void);
+ANIMDATA *fn_1_4594(u32 dataNum);
+M784_VECTOR *fn_1_45E0(M784_VECTOR *cache);
+M784_VECTOR *fn_1_46BC(M784_VECTOR *vec, s16 del);
+M784_VECTOR *fn_1_4750(M784_VECTOR *vec, s16 del);
+M784_VECTOR *fn_1_47DC(M784_VECTOR *cache, s16 del);
+void fn_1_4890(M784_VECTOR *cache, HuVecF *pos, s32 max0, s32 max1, s32 layer, s32 dir, s32 side, s32 spot);
+void fn_1_49C0(M784_VECTOR *cache, HuVecF *pos, s32 max, float scaleMax, s32 side, s32 spot);
+void fn_1_4A6C(M784_VECTOR *cache, HuVecF *pos, s32 max, float scale, s32 side);
+M784_VECTOR *fn_1_4B10(M784_VECTOR *vec, s16 del);
+void fn_1_4B94(M784_VECTOR *vec, u32 *pos, s32 num, u32 *value);
+void *fn_1_4F4C(void *obj, s16 del);
+ANIMDATA *fn_1_4FA8(u32 dataNum);
+M784_STAGE *fn_1_4FEC(M784_STAGE *stage);
+M784_VECTOR *fn_1_5064(M784_VECTOR *vec, s16 del);
+M784_VECTOR *fn_1_50F8(M784_VECTOR *vec, s16 del);
+M784_VECTOR *fn_1_5184(M784_VECTOR *vec, s16 del);
+M784_VECTOR *fn_1_5218(M784_VECTOR *vec, s16 del);
+M784_STAGE *fn_1_52A4(M784_STAGE *stage, s16 del);
+void fn_1_538C(M784_STAGE *stage);
+void fn_1_53D0(M784_STAGE *stage);
+void fn_1_5414(M784_STAGE *stage);
+void fn_1_5478(M784_STAGE *stage);
+void fn_1_54BC(M784_STAGE *stage);
+void fn_1_5500(M784_STAGE *stage);
+void fn_1_5564(M784_STAGE *stage);
+void *fn_1_55A8(void *obj, s16 del);
+void fn_1_5604(void);
 #endif
