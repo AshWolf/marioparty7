@@ -417,10 +417,8 @@ void fn_1_23F30(M748_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
 void fn_1_240D8(M748_TIMER *timer, s32 offType);
 void fn_1_2418C(M748_TIMER *timer);
 u8 fn_1_24224(M748_TIMER *timer);
-void *fn_1_7928(void *obj);
 void *fn_1_D56C(void *obj);
 void *fn_1_8EB8(void *obj, s32 no);
-void *fn_1_75F0(void *obj);
 void *fn_1_7CE8(void *obj);
 void fn_1_96FC(void);
 void fn_1_97F8(void);
@@ -2276,3 +2274,209 @@ M748_LINKNODE *fn_1_755C(M748_LINKNODE *node, s16 del)
     }
     return node;
 }
+
+/* ---- part 6: the flyer spawner, the backdrop and the rest of the game ---- */
+
+M748_SPAWNER *lbl_1_bss_34;
+M748_BACKDROP *lbl_1_bss_3C;
+
+extern void *lbl_1_data_120[];
+extern void *lbl_1_data_138[];
+
+s32 fn_1_75B4(void)
+{
+    return fn_1_22B54(fn_1_1CC8(1.5f));
+}
+
+M748_SPAWNER *fn_1_75F0(M748_SPAWNER *spawner)
+{
+    u8 *base;
+
+    M748_ListenerInit(&spawner->listener);
+    base = (u8 *)&spawner->model;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_34 = (M748_SPAWNER *)base;
+    spawner->listener.vtbl = lbl_1_data_120;
+    fn_1_1FF5C(&spawner->model, 0x7E0017);
+    fn_1_20408(&spawner->model, 1);
+    spawner->timer = fn_1_22B54(fn_1_1CC8(1.5f));
+    return spawner;
+}
+
+M748_SPAWNER *fn_1_76C4(M748_SPAWNER *spawner, s16 del)
+{
+    if (spawner) {
+        spawner->listener.vtbl = lbl_1_data_120;
+        fn_1_16F8();
+        if (&spawner->model) {
+            if (&spawner->model) {
+                fn_1_203C0(&spawner->model, -1);
+            }
+        }
+        if (&spawner->model) {
+            lbl_1_bss_34 = NULL;
+        }
+        if (spawner) {
+            spawner->listener.vtbl = lbl_1_data_94;
+            if (spawner) {
+                fn_1_1E61C(&spawner->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_1371C(spawner);
+        }
+    }
+    return spawner;
+}
+
+void fn_1_7788(M748_SPAWNER *spawner)
+{
+    M748_FLYER *fly;
+
+    if (fn_1_1F248() == 2) {
+        if (++spawner->timer > fn_1_1CC8(2.0f)) {
+            spawner->timer = fn_1_22B54(fn_1_1CC8(1.5f));
+            fly = fn_1_1361C(sizeof(M748_FLYER));
+            if (fly) {
+                fly = fn_1_149C(fly, &spawner->model);
+            }
+            fn_1_17E4();
+        }
+    }
+}
+
+void fn_1_7864(M748_SPAWNER *spawner, s32 ch)
+{
+    spawner->listener.eventId &= ~(1 << ch);
+    switch (ch) {
+        case 0:
+        case 1:
+        case 2:
+        case 4:
+            break;
+        case 3:
+            fn_1_1BFC();
+            break;
+    }
+}
+
+void *fn_1_78CC(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_34 = NULL;
+        if (del > 0) {
+            fn_1_1371C(obj);
+        }
+    }
+    return obj;
+}
+
+
+M748_BACKDROP *fn_1_7928(M748_BACKDROP *back)
+{
+    u8 *base;
+
+    M748_ListenerInit(&back->listener);
+    base = (u8 *)&back->model;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_3C = (M748_BACKDROP *)base;
+    back->listener.vtbl = lbl_1_data_138;
+    fn_1_1FF5C(&back->model, 0x7E0000);
+    fn_1_1FF5C(&back->anim, 0x7E0001);
+    Hu3DModelLightInfoSet(back->model.id, 1);
+    fn_1_2079C(&back->model, 0);
+    fn_1_20408(&back->model, HU3D_MOTATTR_LOOP);
+    fn_1_20408(&back->model, 0x40000040);
+    fn_1_20408(&back->model, 0x4000);
+    fn_1_207D4(&back->model, 15);
+    fn_1_2079C(&back->anim, 0);
+    fn_1_20408(&back->anim, 0x4000);
+    fn_1_207D4(&back->anim, 15);
+    fn_1_7B40(back);
+    return back;
+}
+
+M748_BACKDROP *fn_1_7A5C(M748_BACKDROP *back, s16 del)
+{
+    if (back) {
+        back->listener.vtbl = lbl_1_data_138;
+        if (&back->anim) {
+            if (&back->anim) {
+                fn_1_203C0(&back->anim, -1);
+            }
+        }
+        if (&back->model) {
+            if (&back->model) {
+                fn_1_203C0(&back->model, -1);
+            }
+        }
+        if (&back->model) {
+            lbl_1_bss_3C = NULL;
+        }
+        if (back) {
+            back->listener.vtbl = lbl_1_data_94;
+            if (back) {
+                fn_1_1E61C(&back->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_1371C(back);
+        }
+    }
+    return back;
+}
+
+void fn_1_7B40(M748_BACKDROP *back)
+{
+    fn_1_20440(&back->anim, 0x40000002);
+    fn_1_20440(&back->anim, HU3D_MOTATTR_LOOP);
+    fn_1_20440(&back->anim, 0x40000040);
+    fn_1_212BC(&back->anim, 0.0f);
+    back->playing = 1;
+}
+
+void fn_1_7BB4(M748_BACKDROP *back)
+{
+    if (back->playing) {
+        if (fn_1_2170C(&back->anim)) {
+            back->playing = 0;
+        }
+    } else if ((fn_1_22B2C() & 0x7F) == 0) {
+        fn_1_20440(&back->anim, 0x40000002);
+        fn_1_20440(&back->anim, HU3D_MOTATTR_LOOP);
+        fn_1_20440(&back->anim, 0x40000040);
+        fn_1_212BC(&back->anim, 0.0f);
+        back->playing = 1;
+    }
+}
+
+void fn_1_7C64(M748_BACKDROP *back, s32 ch)
+{
+    back->listener.eventId &= ~(1 << ch);
+    switch (ch) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            break;
+    }
+}
+
+void *fn_1_7C8C(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_3C = NULL;
+        if (del > 0) {
+            fn_1_1371C(obj);
+        }
+    }
+    return obj;
+}
+
+void *lbl_1_data_120[6] = { NULL, NULL, fn_1_76C4, fn_1_7864, fn_1_7788, NULL };
+void *lbl_1_data_138[6] = { NULL, NULL, fn_1_7A5C, fn_1_7C64, fn_1_7BB4, NULL };

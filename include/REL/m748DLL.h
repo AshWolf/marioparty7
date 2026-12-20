@@ -432,6 +432,23 @@ typedef struct M748_EFFECT_s {
     s32 unkC; /* 0x0C */
 } M748_EFFECT;
 
+/* Sends a flyer off every 1.5 to 2 seconds. */
+typedef struct M748_SPAWNER_s {
+    M748_LISTENER listener; /* 0x00 */
+    M748_MODEL model; /* 0x10 */
+    u8 pad12[2];
+    s32 timer; /* 0x14 */
+} M748_SPAWNER;
+
+/* The backdrop: two models, the second one animated now and then. */
+typedef struct M748_BACKDROP_s {
+    M748_LISTENER listener; /* 0x00 */
+    M748_MODEL model; /* 0x10 */
+    M748_MODEL anim; /* 0x12 */
+    u8 playing; /* 0x14 */
+    u8 pad15[3];
+} M748_BACKDROP;
+
 /* An item floating over the field (0x40, in the list at lbl_1_bss_C). */
 typedef struct M748_ITEM_s {
     M748_LINKNODE node; /* 0x00 */
@@ -981,4 +998,16 @@ void fn_1_73FC(void);
 M748_LINKNODE *fn_1_74AC(M748_LINKNODE *node, s16 del);
 M748_LINKNODE *fn_1_7504(M748_LINKNODE *node, s16 del);
 M748_LINKNODE *fn_1_755C(M748_LINKNODE *node, s16 del);
+s32 fn_1_75B4(void);
+M748_SPAWNER *fn_1_75F0(M748_SPAWNER *spawner);
+M748_SPAWNER *fn_1_76C4(M748_SPAWNER *spawner, s16 del);
+void fn_1_7788(M748_SPAWNER *spawner);
+void fn_1_7864(M748_SPAWNER *spawner, s32 ch);
+void *fn_1_78CC(void *obj, s16 del);
+M748_BACKDROP *fn_1_7928(M748_BACKDROP *back);
+M748_BACKDROP *fn_1_7A5C(M748_BACKDROP *back, s16 del);
+void fn_1_7B40(M748_BACKDROP *back);
+void fn_1_7BB4(M748_BACKDROP *back);
+void fn_1_7C64(M748_BACKDROP *back, s32 ch);
+void *fn_1_7C8C(void *obj, s16 del);
 #endif
