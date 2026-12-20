@@ -18,6 +18,9 @@
 #include "game/charman.h"
 #include "game/data.h"
 #include "game/flag.h"
+#include "game/gamemes.h"
+#include "game/mg/actman.h"
+#include "game/mgdata.h"
 #include "game/frand.h"
 #include "game/gamework.h"
 #include "game/hsfex.h"
@@ -222,6 +225,16 @@ typedef struct M702_GOBJMAN_s {
     M702_TREE pre; /* 0x10: map<s32, void (*)(void)> */
     M702_TREE post; /* 0x20: map<s32, void (*)(void)> */
 } M702_GOBJMAN;
+
+/* minigame_core.cpp: the minigame's main object (lbl_1_bss_68). vtbl[3] sets up the
+ * minigame with its object manager, vtbl[4] updates it, vtbl[5] runs as it exits. */
+typedef struct M702_MGCORE_s {
+    void **vtbl; /* 0x00 */
+    s32 players[8]; /* 0x04 */
+    s32 retVal; /* 0x24 */
+    s32 gmesId; /* 0x28 */
+    s32 timer; /* 0x2C */
+} M702_MGCORE;
 
 /* minigame_core.cpp: a Hu3D model handle. */
 typedef struct M702_MODEL_s {

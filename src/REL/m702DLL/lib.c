@@ -2045,6 +2045,36 @@ void fn_1_135A4(M702_VECTOR *vec)
     vec->size = 0;
 }
 
+/* ---- debug.cpp ---- */
+
+void fn_1_13600(void) { }
+
+void fn_1_13604(void) { }
+
+typedef struct M702_DEBUGCAM_s {
+    M702_CAMERA cam; /* 0x00 */
+    u8 flag7 : 1; /* 0x24 */
+    u8 flag6 : 1;
+    u8 flag5 : 1;
+} M702_DEBUGCAM;
+
+M702_DEBUGCAM *fn_1_13608(M702_DEBUGCAM *dbg)
+{
+    dbg->flag7 = 0;
+    dbg->flag6 = 0;
+    dbg->flag5 = 1;
+    fn_1_FE58(&dbg->cam);
+    return dbg;
+}
+
+void fn_1_1366C(void) { }
+
+M702_CAMERA *fn_1_13670(M702_CAMERA *dst, M702_CAMERA *src)
+{
+    *dst = *src;
+    return dst;
+}
+
 /* ---- event.cpp: CEventBroadcaster and its std::map / std::set / priority_queue code ---- */
 
 M702_BROADCASTER *lbl_1_bss_118;
@@ -3950,4 +3980,281 @@ M702_LINKNODE *fn_1_1BD14(u8 (*comp)(M702_LINKNODE *, M702_LINKNODE *), M702_LIN
         tail->next = a;
     }
     return head.next;
+}
+
+/* ---- minigame_core.cpp ---- */
+
+M702_MGCORE *lbl_1_bss_68;
+u8 lbl_1_bss_12C;
+u8 lbl_1_bss_12D;
+s32 lbl_1_bss_124;
+
+extern void *lbl_1_data_12F8[];
+
+void fn_1_21C58(void);
+void fn_1_21E2C(void *thread, s32 arg);
+void fn_1_1C04C(OMOBJ *obj);
+u8 fn_1_1C0F0(M702_MGCORE *core);
+void fn_1_1C15C(OMOBJ *obj);
+void fn_1_1C708(void);
+
+#define M702_GW_MGNO (*(u16 *)((u8 *)&GwSystem + 0x40))
+
+M702_MGCORE *fn_1_1BDC0(M702_MGCORE *core)
+{
+    s32 i;
+    lbl_1_bss_68 = core;
+    core->vtbl = lbl_1_data_12F8;
+    core->timer = 0;
+    core->retVal = 1;
+    fn_1_21C58();
+    for (i = 0; i < 8; i++) {
+        core->players[i] = -1;
+    }
+    return core;
+}
+
+/* On a minigame that is not a 1-player one, the players listed as winners get unk32 = 10. */
+M702_MGCORE *fn_1_1BE44(M702_MGCORE *core, s16 del)
+{
+    if (core) {
+        core->vtbl = lbl_1_data_12F8;
+        if (MgDataTbl[M702_GW_MGNO].type != 3) {
+            M702_MGCORE *cur = lbl_1_bss_68;
+            s32 i;
+            for (i = 0; i < 8; i++) {
+                s32 player = cur->players[i];
+                if (player >= 0 && !_CheckFlag(0x10010)) {
+                    GwPlayer[player].unk32 = 10;
+                }
+            }
+        }
+        if (core) {
+            lbl_1_bss_68 = NULL;
+        }
+        if (del > 0) {
+            fn_1_F4B0(core);
+        }
+    }
+    return core;
+}
+
+void fn_1_1BF4C(M702_MGCORE *core, s32 objMax, s32 prio)
+{
+    OMOBJMAN *objman = omInitObjMan(objMax, prio);
+    omGameSysInit(objman);
+    ((void (*)(M702_MGCORE *, OMOBJMAN *))core->vtbl[3])(core, objman);
+    omAddObjEx(objman, 0, 0, 0, -1, fn_1_1C04C);
+}
+
+void fn_1_1BFD0(M702_MGCORE *core)
+{
+    OMOBJMAN *objman = MgActorObjectSetup();
+    ((void (*)(M702_MGCORE *, OMOBJMAN *))core->vtbl[3])(core, objman);
+    omAddObjEx(objman, 0, 0, 0, -1, fn_1_1C04C);
+}
+
+/* Leave the music playing on exit. */
+void fn_1_1C038(void)
+{
+    lbl_1_bss_12D = 1;
+}
+
+void fn_1_1C04C(OMOBJ *obj)
+{
+    if (omSysExitReq && !WipeCheckEnd()) {
+        fn_1_1C708();
+        if (!lbl_1_bss_12D) {
+            HuAudFadeOut(1000);
+        }
+        obj->objFunc = fn_1_1C15C;
+    }
+    else {
+        fn_1_1C0F0(lbl_1_bss_68);
+    }
+}
+
+static inline u8 M702_CoreUpdate(M702_MGCORE *core)
+{
+    u8 done;
+    ((void (*)(M702_MGCORE *))core->vtbl[4])(core);
+    done = FALSE;
+    if (core->timer > 0 && --core->timer == 0) {
+        done = TRUE;
+    }
+    return done;
+}
+
+u8 fn_1_1C0F0(M702_MGCORE *core)
+{
+    return M702_CoreUpdate(core);
+}
+
+void fn_1_1C15C(OMOBJ *obj)
+{
+    M702_MGCORE *core = lbl_1_bss_68;
+    if (WipeCheckEnd()) {
+        M702_CoreUpdate(core);
+    }
+    else {
+        s32 ret;
+        ((void (*)(M702_MGCORE *))core->vtbl[5])(core);
+        if (core) {
+            ((void *(*)(M702_MGCORE *, s16))core->vtbl[2])(core, 1);
+        }
+        CharModelKill(-1);
+        if (!lbl_1_bss_12C) {
+            ret = 1;
+        }
+        else {
+            ret = core->retVal;
+        }
+        omOvlReturnEx(ret, 1);
+    }
+}
+
+/* Adds a winner. */
+void fn_1_1C258(s32 player)
+{
+    s32 *players = lbl_1_bss_68->players;
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        if (players[i] < 0) {
+            players[i] = player;
+            break;
+        }
+    }
+}
+
+BOOL fn_1_1C2CC(s32 player)
+{
+    s32 *players = lbl_1_bss_68->players;
+    s32 i;
+    for (i = 0; i < 8; i++) {
+        if (player == players[i]) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+void fn_1_1C340(void)
+{
+    M702_MGCORE *core = lbl_1_bss_68;
+    core->gmesId = GMesCreate(2, 0);
+}
+
+void fn_1_1C3A0(void)
+{
+    M702_MGCORE *core = lbl_1_bss_68;
+    core->gmesId = GMesCreate(2, 1);
+}
+
+BOOL fn_1_1C400(void)
+{
+    M702_MGCORE *core = lbl_1_bss_68;
+    BOOL done = FALSE;
+    if (!GMesStatGet(-1) && core->timer == 0) {
+        done = TRUE;
+    }
+    return done;
+}
+
+/* Shows the winners, sorted by team then by player. */
+void fn_1_1C47C(void)
+{
+    M702_MGCORE *core = lbl_1_bss_68;
+    s32 *players;
+    s32 num;
+    s32 i;
+    s32 j;
+    s32 charNo[8];
+    core->timer = lbl_1_bss_124;
+    players = core->players;
+    for (num = 0; num < 8; num++) {
+        if (players[num] < 0) {
+            break;
+        }
+        players[num] = players[num] | (GwPlayerConf[players[num]].grpNo << 16);
+    }
+    if (num == 0) {
+        GMesCreate(2, 2);
+        return;
+    }
+    for (i = 1; i < num; i++) {
+        for (j = i; j >= 1 && players[j - 1] > players[j]; j--) {
+            s32 tmp = players[j - 1];
+            players[j - 1] = players[j];
+            players[j] = tmp;
+        }
+    }
+    for (i = 0; i < num; i++) {
+        players[i] &= 0xFFFF;
+    }
+    for (i = 0; i < 8; i++) {
+        if (players[i] < 0) {
+            charNo[i] = -1;
+        }
+        else {
+            charNo[i] = GwPlayerConf[players[i]].charNo;
+        }
+    }
+    GMesCreate(4, 3, charNo[0], charNo[1], charNo[2], charNo[3], charNo[4], charNo[5], charNo[6], charNo[7]);
+}
+
+void fn_1_1C65C(s32 mes)
+{
+    if (!_CheckFlag(0x10010)) {
+        M702_MGCORE *core = lbl_1_bss_68;
+        core->gmesId = GMesCreate(14, mes);
+        HuAudJinglePlay(0x67);
+    }
+}
+
+void fn_1_1C6DC(void)
+{
+    WipeCreate(1, 5, 60);
+}
+
+void fn_1_1C708(void)
+{
+    WipeCreate(2, 0, 60);
+}
+
+void fn_1_1C734(void)
+{
+    lbl_1_bss_12C = 1;
+    omSysExitReq = 1;
+}
+
+void fn_1_1C758(void) { }
+
+/* Fades out to black and waits on the thread. */
+void fn_1_1C75C(void *thread)
+{
+    WipeColorSet(0, 0, 0);
+    WipeCreate(2, 0, 60);
+    while (WipeCheckEnd()) {
+        fn_1_21E2C(thread, 0);
+    }
+}
+
+void fn_1_1C7BC(void *thread)
+{
+    WipeColorSet(0, 0, 0);
+    WipeCreate(1, 5, 60);
+    while (WipeCheckEnd()) {
+        fn_1_21E2C(thread, 0);
+    }
+}
+
+void *fn_1_1C81C(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_68 = NULL;
+        if (del > 0) {
+            fn_1_F4B0(obj);
+        }
+    }
+    return obj;
 }
