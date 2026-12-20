@@ -1,3 +1,4 @@
+#include "REL/nomath.h"
 #include "REL/m754dll.h"
 
 /* The game object, the base classes and the shared math and sound helpers. */
@@ -8,7 +9,7 @@ const M754_VIEW *lbl_1_data_60[2] = { lbl_1_rodata_444, lbl_1_rodata_4C4 };
 
 M754_WORK lbl_1_bss_0;
 float lbl_1_bss_20[2];
-u8 lbl_1_bss_28[0x138];
+M754_CAMWORK lbl_1_bss_28;
 s32 lbl_1_bss_160;
 
 const M754_STAGEMDL lbl_1_rodata_18[18] = {

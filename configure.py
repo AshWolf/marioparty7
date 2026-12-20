@@ -1237,7 +1237,9 @@ config.libs = [
             Object(NonMatching, "REL/m754dll/main.c"),
             Object(NonMatching, "REL/m754dll/sub1.c"),
             Object(NonMatching, "REL/m754dll/sub2.c"),
-            Object(Matching, "REL/m754dll/sub3.c"),
+            Object(NonMatching, "REL/m754dll/sub3.c"),
+            Object(NonMatching, "REL/m754dll/sub4.c"),
+            Object(Matching, "REL/m754dll/sub5.c"),
             Object(
                 Matching,
                 "REL/m754dll/runtime.c",

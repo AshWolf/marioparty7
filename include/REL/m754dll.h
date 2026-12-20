@@ -9,7 +9,6 @@
  * called as dtor(p, 1).
  */
 
-#include "REL/nomath.h"
 #include "string.h"
 #include "dolphin.h"
 #include "humath.h"
@@ -120,6 +119,37 @@ typedef struct M754_PLAYER_s {
     u8 pad128[0x88];
 } M754_PLAYER; // size 0x1B0
 
+/* One camera's motion, quake, sway and move state (two cameras, one per team). */
+typedef struct M754_CAM_s {
+    s16 mdlId[16]; // 0x0, camera model per loaded motion
+    s16 motNo; // 0x20, playing motion (-1 none)
+    u8 motF; // 0x22
+    u8 pad23;
+    s16 mode; // 0x24, 0 free, 1 quake, 2 sway, 3 move
+    u8 pad26[2];
+    s32 quakeTime; // 0x28
+    float quakePower; // 0x2C
+    float quakeSpeed; // 0x30
+    float quakeScale; // 0x34
+    float swayAngle; // 0x38
+    u8 stopF; // 0x3C
+    u8 pad3D[3];
+    HuVecF pos; // 0x40
+    HuVecF target; // 0x4C
+    HuVecF posVel; // 0x58
+    HuVecF targetVel; // 0x64
+    HuVecF basePos; // 0x70
+    HuVecF baseTarget; // 0x7C
+} M754_CAM; // size 0x88
+
+typedef struct M754_CAMWORK_s {
+    s16 motId[16]; // 0x0
+    s16 motNum; // 0x20
+    u8 pad22[2];
+    M754_CAM cam[2]; // 0x24
+    u8 pad134[4];
+} M754_CAMWORK; // size 0x138
+
 typedef struct M754_WORK_s {
     OMOBJMAN *objman; // 0x0
     MGTIMER *timer; // 0x4
@@ -131,6 +161,7 @@ typedef struct M754_WORK_s {
 
 extern M754_WORK lbl_1_bss_0;
 extern float lbl_1_bss_20[2];
+extern M754_CAMWORK lbl_1_bss_28;
 extern float lbl_1_data_B8[2];
 extern M754_VTBL lbl_1_data_90;
 extern M754_VTBL lbl_1_data_9C;
@@ -186,9 +217,6 @@ extern const M754_VIEW lbl_1_rodata_444[2];
 extern const M754_VIEW lbl_1_rodata_4C4[2];
 
 /* sub1.c / sub2.c */
-void fn_1_3884(void);
-void fn_1_3D8C(void);
-void fn_1_5D50(HuVecF pos, HuVecF target, s32 cameraNo);
 void *fn_1_6E38(void *this);
 void fn_1_6EF8(void *this);
 M754_PLAYER *fn_1_7B68(M754_PLAYER *this, s32 no, s32 grpNo);
@@ -196,4 +224,27 @@ M754_PLAYER *fn_1_7D00(M754_PLAYER *this, s16 del);
 void *fn_1_AB8C(void *this, s16 *colMdl);
 void *fn_1_AD54(void *this, s16 del);
 
+void fn_1_3884(void);
+void fn_1_3BF4(s32 camNo);
+void fn_1_3D8C(void);
+void fn_1_3E34(s32 camNo);
+void fn_1_3EB4(s32 dataNum);
+void fn_1_3FC4(s16 no, s32 camNo);
+void fn_1_406C(s16 no, s32 camNo);
+void fn_1_4114(s32 camNo);
+u8 fn_1_4180(s32 camNo);
+void fn_1_4224(s32 time, float power, s32 camNo);
+inline void fn_1_4334(s32 camNo);
+void fn_1_45D4(s32 camNo);
+void fn_1_4680(s32 camNo);
+void fn_1_4864(s32 camNo);
+void fn_1_4958(HuVecF *posVel, HuVecF *targetVel, s32 camNo);
+void fn_1_49C0(s32 camNo);
+inline void fn_1_4BA4(s32 camNo);
+void fn_1_5008(s32 camNo);
+inline HuVecF fn_1_57BC(HuVecF pos, HuVecF target);
+void fn_1_5878(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_5D50(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_5EC4(OMOBJ *obj);
+void fn_1_5F04(s32 camNo);
 #endif
