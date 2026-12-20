@@ -26,11 +26,6 @@ static inline void M701_VecFree(M701_VECTOR *vec)
 void MgActorColNormalSet(MGACTOR *actorP, HuVecF *normal);
 
 /* Functions of later files. */
-double fn_1_2658(double sec);
-float fn_1_266C(float sec);
-s32 fn_1_2680(s32 sec);
-void fn_1_2688(M701_EVRECV *recv, M701_EVMSG *msg);
-M701_COMCTRL *fn_1_2690(M701_EVRECV *recv, s16 del);
 s32 fn_1_8914(M701_WORLD *world, s32 slot);
 
 /* ---- controllers (first file) ---- */
@@ -544,3 +539,350 @@ void fn_1_2540(void)
 void *lbl_1_data_F4[10] = { NULL, NULL, fn_1_21D4, fn_1_71C, fn_1_232C, NULL, NULL, fn_1_2690, fn_1_2688, fn_1_2130 };
 void *lbl_1_data_11C[5] = { NULL, NULL, fn_1_2330, fn_1_10C, fn_1_232C };
 void *lbl_1_data_130[6] = { NULL, NULL, fn_1_22C8, NULL, fn_1_232C, NULL };
+
+/* ---- particle effects (second file) ---- */
+
+s32 lbl_1_bss_18;
+float lbl_1_bss_1C;
+
+double fn_1_2658(double sec)
+{
+    return 60.0 * sec;
+}
+
+float fn_1_266C(float sec)
+{
+    return 60.0f * sec;
+}
+
+s32 fn_1_2680(s32 sec)
+{
+    return sec * 60;
+}
+
+#ifdef __MWERKS__
+asm void fn_1_2688(M701_EVRECV *recv, M701_EVMSG *msg)
+{
+    nofralloc
+    subi r3, r3, 0x48
+    b fn_1_2130
+}
+#else
+void fn_1_2688(M701_EVRECV *recv, M701_EVMSG *msg)
+{
+    fn_1_2130((M701_EVRECV *)((u8 *)recv - 0x48), msg);
+}
+#endif
+
+#ifdef __MWERKS__
+asm M701_COMCTRL *fn_1_2690(M701_EVRECV *recv, s16 del)
+{
+    nofralloc
+    subi r3, r3, 0x48
+    b fn_1_21D4
+}
+#else
+M701_COMCTRL *fn_1_2690(M701_EVRECV *recv, s16 del)
+{
+    return fn_1_21D4((M701_COMCTRL *)((u8 *)recv - 0x48), del);
+}
+#endif
+
+extern void *lbl_1_data_154[];
+extern void *lbl_1_data_16C[];
+
+static inline void M701_EffectInit(M701_EFFECT *effect, ANIMDATA *anim, HuVecF *pos, s16 max)
+{
+    s16 model;
+
+    fn_1_1B4D0(&effect->listener, 0);
+    effect->listener.vtbl = lbl_1_data_16C;
+    effect->unk28 = 0;
+    model = Hu3DParticleCreate(anim, max);
+    effect->part = Hu3DData[model].hookData;
+    effect->part->work = effect;
+    Hu3DParticleBlendModeSet(model, 1);
+    Hu3DModelLayerSet(model, 4);
+    Hu3DModelCameraSet(model, 1);
+    Hu3DModelPosSet(model, pos->x, pos->y, pos->z);
+    effect->model = model;
+    effect->unk2C = 0.0f;
+    effect->unk30 = 0;
+    effect->frame = 0;
+}
+
+M701_EFFECT *fn_1_2698(M701_EFFECT *effect, ANIMDATA *anim, HuVecF *pos, s16 max)
+{
+    M701_EffectInit(effect, anim, pos, max);
+    return effect;
+}
+
+M701_EFFECT *fn_1_279C(M701_EFFECT *effect, s16 del)
+{
+    if (effect) {
+        effect->listener.vtbl = lbl_1_data_16C;
+        effect->part->work = NULL;
+        Hu3DModelKill(effect->model);
+        fn_1_1B5AC(&effect->listener, 0);
+        if (del > 0) {
+            fn_1_1216C(effect);
+        }
+    }
+    return effect;
+}
+
+void fn_1_2814(M701_SPARKLE *sparkle) { }
+
+void fn_1_2818(M701_SPARKLE *sparkle) { }
+
+M701_PTMF lbl_1_data_148 = { 0, -1, fn_1_2814 };
+
+M701_SPARKLE *fn_1_281C(M701_SPARKLE *sparkle, ANIMDATA *anim, HuVecF *pos, s16 max, s32 layer, s32 unk7C, float life, s32 color, s32 kind)
+{
+    s16 model;
+    HU3D_PARTICLE_DATA *data;
+    HU3D_PARTICLE_DATA *end;
+    s32 i;
+    float unused;
+
+    M701_EffectInit(&sparkle->base, anim, pos, max);
+    sparkle->base.listener.vtbl = lbl_1_data_154;
+    sparkle->time = 0.0f;
+    sparkle->life = life;
+    sparkle->unk7C = unk7C;
+    sparkle->left = max;
+    sparkle->color = color;
+    sparkle->kind = kind;
+    sparkle->done = 0;
+    model = sparkle->base.model;
+    sparkle->base.part = Hu3DData[model].hookData;
+    sparkle->base.part->work = sparkle;
+    Hu3DParticleHookSet(model, fn_1_2FFC);
+    Hu3DParticleBlendModeSet(model, 1);
+    Hu3DModelAttrSet(model, 1);
+    Hu3DModelLayerSet(model, layer);
+    Hu3DModelPosSet(model, pos->x, pos->y, pos->z);
+    unused = fn_1_21E54(0.0f, 360.0f);
+    Hu3DModelCameraSet(model, 1);
+    data = sparkle->base.part->data;
+    end = sparkle->base.part->data + sparkle->base.part->maxCnt;
+    for (i = 0; data != end; data++, i++) {
+        fn_1_2AF4(sparkle, data, model, i, sparkle->color);
+    }
+    sparkle->base.unk1C.x = 0.0f;
+    sparkle->base.unk1C.y = 0.0f;
+    sparkle->base.unk1C.z = 0.0f;
+    sparkle->base.unk2C = 0.0f;
+    sparkle->base.unk30 = 0;
+    sparkle->base.frame = 0;
+    M701_SETSTATE(sparkle, lbl_1_data_148);
+    return sparkle;
+}
+
+/* Colors by note color: the first four bytes for the inner ring, the last four for the outer one. */
+const u8 lbl_1_rodata_128[5][8] = {
+    { 0xCC, 0x00, 0x00, 0x16, 0xCC, 0x00, 0x00, 0x08 },
+    { 0x00, 0x22, 0xCC, 0x16, 0x00, 0x22, 0xCC, 0x08 },
+    { 0x00, 0xCC, 0x22, 0x16, 0x00, 0xCC, 0x22, 0x08 },
+    { 0x00, 0xCC, 0xCC, 0x16, 0x00, 0xCC, 0xCC, 0x08 },
+    { 0xCC, 0xCC, 0x22, 0x16, 0xCC, 0xCC, 0x88, 0x08 },
+};
+const u8 lbl_1_rodata_150[4] = { 0xFF, 0xFF, 0xFF, 0x16 };
+
+
+/* Sets up particle i: the first 36 make an inner ring, the other 12 an outer one.
+   accel.x is the radius, accel.y the angle in degrees, vel.z 1 once it has finished. */
+void fn_1_2AF4(M701_SPARKLE *sparkle, HU3D_PARTICLE_DATA *data, s16 model, s32 i, s32 color)
+{
+    u8 idx = i;
+
+    Hu3DModelAttrReset(model, 1);
+    data->time = idx;
+    data->parManId = 0;
+    if (data->time <= 35) {
+        data->accel.y = idx * 10;
+        data->accel.x = 20.0f;
+        data->pos.x = data->accel.x * cos(3.141592653589793 * data->accel.y / 180.0);
+        data->pos.y = 0.0f;
+        data->pos.z = data->accel.x * sin(3.141592653589793 * data->accel.y / 180.0);
+        if (sparkle->kind == 0) {
+            data->color.r = lbl_1_rodata_128[color - 1][0];
+            data->color.g = lbl_1_rodata_128[color - 1][1];
+            data->color.b = lbl_1_rodata_128[color - 1][2];
+            data->color.a = lbl_1_rodata_128[color - 1][3];
+        }
+        else {
+            data->color.r = lbl_1_rodata_150[0];
+            data->color.g = lbl_1_rodata_150[1];
+            data->color.b = lbl_1_rodata_150[2];
+            data->color.a = lbl_1_rodata_150[3];
+        }
+        data->scale = 50.0f;
+        data->zRot = 0.0f;
+    }
+    else {
+        data->vel.x = 68.0f;
+        data->vel.y = 0.0f;
+        data->accel.x = 10.0f;
+        data->accel.y = (idx - 36) * 30;
+        data->pos.x = data->accel.x * cos(3.141592653589793 * data->accel.y / 180.0);
+        data->pos.y = 0.0f;
+        data->pos.z = data->accel.x * sin(3.141592653589793 * data->accel.y / 180.0);
+        data->color.r = lbl_1_rodata_128[color - 1][4];
+        data->color.g = lbl_1_rodata_128[color - 1][5];
+        data->color.b = lbl_1_rodata_128[color - 1][6];
+        data->color.a = lbl_1_rodata_128[color - 1][7];
+        data->scale = 50.0f;
+    }
+    data->vel.z = 0.0f;
+    idx++;
+    if (idx >= 48) {
+        idx = 0;
+    }
+}
+
+M701_SPARKLE *fn_1_2EA0(M701_SPARKLE *sparkle, s16 del)
+{
+    if (sparkle) {
+        sparkle->base.listener.vtbl = lbl_1_data_154;
+        if (sparkle) {
+            sparkle->base.listener.vtbl = lbl_1_data_16C;
+            sparkle->base.part->work = NULL;
+            Hu3DModelKill(sparkle->base.model);
+            fn_1_1B5AC(&sparkle->base.listener, 0);
+        }
+        if (del > 0) {
+            fn_1_1216C(sparkle);
+        }
+    }
+    return sparkle;
+}
+
+void fn_1_2F2C(M701_SPARKLE *sparkle)
+{
+    if (fn_1_11F24(&sparkle->state)) {
+        M701_CALLPTMF1(sparkle->state, sparkle);
+    }
+    if (sparkle->left == 0) {
+        M701_SPARKLE *self = sparkle;
+        if (self) {
+            ((M701_SPARKLE *(*)(M701_SPARKLE *, s16))self->base.listener.vtbl[2])(self, 1);
+        }
+    }
+    sparkle->base.frame++;
+    sparkle->time = sparkle->time + 1.0 / 60.0;
+    if (!(sparkle->life > sparkle->time)) {
+        sparkle->done = TRUE;
+        Hu3DModelAttrReset(sparkle->base.model, 1);
+    }
+}
+
+void fn_1_2FFC(HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx)
+{
+    M701_SPARKLE *sparkle = part->work;
+    ((void (*)(M701_SPARKLE *, HU3D_MODEL *, HU3D_PARTICLE *, Mtx))sparkle->base.listener.vtbl[5])(sparkle, model, part, mtx);
+}
+
+void fn_1_3058(M701_SPARKLE *sparkle, HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx)
+{
+    HU3D_PARTICLE_DATA *data = part->data;
+    HU3D_PARTICLE_DATA *end = part->data + part->maxCnt;
+
+    if (sparkle->done == TRUE) {
+        for (; data != end; data++) {
+            if (data->time <= 35) {
+                fn_1_3104(sparkle, data);
+            }
+            else {
+                fn_1_32AC(sparkle, data);
+            }
+        }
+    }
+    DCStoreRangeNoSync(part->data, part->maxCnt * sizeof(HU3D_PARTICLE_DATA));
+}
+
+/* Inner ring: spreads to its radius and fades. */
+void fn_1_3104(M701_SPARKLE *sparkle, HU3D_PARTICLE_DATA *data)
+{
+    float max = 0.0f;
+    float step = 0.0f;
+
+    if (1.0f == data->vel.z) {
+        return;
+    }
+    if (sparkle->kind == 0) {
+        max = 100.0f;
+        step = 5.0f;
+    }
+    else {
+        max = 200.0f;
+        step = 10.0f;
+    }
+    if (data->color.a >= 1) {
+        data->color.a--;
+    }
+    if (data->accel.x <= max) {
+        data->accel.x += step;
+    }
+    else if (0.0f == data->vel.z) {
+        data->color.a = 0;
+        data->vel.z = 1.0f;
+        sparkle->left--;
+    }
+    data->pos.x = data->accel.x * cos(3.141592653589793 * data->accel.y / 180.0);
+    data->pos.z = data->accel.x * sin(3.141592653589793 * data->accel.y / 180.0);
+}
+
+/* Outer ring: fades in to vel.x, then out, pulsing in size as it spreads. */
+void fn_1_32AC(M701_SPARKLE *sparkle, HU3D_PARTICLE_DATA *data)
+{
+    if (1.0f == data->vel.z) {
+        return;
+    }
+    if (0.0f == data->vel.y) {
+        data->color.a += 8;
+        if ((float)data->color.a >= data->vel.x) {
+            data->vel.y = 1.0f;
+        }
+    }
+    else if (1.0f == data->vel.y) {
+        data->color.a -= 2;
+        if (data->color.a <= 2) {
+            data->vel.z = 1.0f;
+            data->color.a = 0;
+            sparkle->left--;
+        }
+    }
+    if (data->accel.x <= 400.0f) {
+        data->accel.x += 5.0f;
+    }
+    if (data->parManId == 0) {
+        data->scale += 20.0f;
+        if (data->scale >= 100.0f) {
+            data->parManId = 1;
+        }
+    }
+    if (data->parManId == 1) {
+        data->scale -= 20.0f;
+        if (data->scale <= 50.0f) {
+            data->parManId = 0;
+        }
+    }
+    data->pos.x = data->accel.x * cos(3.141592653589793 * data->accel.y / 180.0);
+    data->pos.z = data->accel.x * sin(3.141592653589793 * data->accel.y / 180.0);
+}
+
+void fn_1_34EC(M701_EFFECT *effect) { }
+
+void fn_1_34F0(M701_EFFECT *effect) { }
+
+void fn_1_34F4(M701_EFFECT *effect) { }
+
+void fn_1_34F8(void)
+{
+    lbl_1_bss_18 = fn_1_2680(30);
+    lbl_1_bss_1C = 0.27240694f;
+}
+
+void *lbl_1_data_154[6] = { NULL, NULL, fn_1_2EA0, fn_1_2F2C, fn_1_34EC, fn_1_3058 };
+void *lbl_1_data_16C[7] = { NULL, NULL, fn_1_279C, fn_1_34F0, fn_1_34EC, fn_1_34F4, NULL };

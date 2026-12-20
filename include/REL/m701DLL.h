@@ -451,6 +451,33 @@ typedef struct M701_WORLD_s {
 } M701_WORLD;
 
 /* Controller base: the pad reading, the player and a computer pad. */
+/* A particle effect object (a game object holding a particle model). */
+typedef struct M701_EFFECT_s {
+    M701_LISTENER listener; /* 0x00 */
+    s16 model; /* 0x10 */
+    u8 pad12[6];
+    HU3D_PARTICLE *part; /* 0x18 */
+    HuVecF unk1C; /* 0x1C */
+    u8 unk28; /* 0x28 */
+    float unk2C; /* 0x2C */
+    s32 unk30; /* 0x30 */
+    s32 frame; /* 0x34 */
+} M701_EFFECT;
+
+/* A ring of sparkles that spreads out when a note is played. */
+typedef struct M701_SPARKLE_s {
+    M701_EFFECT base; /* 0x00 */
+    u8 pad38[0x30];
+    M701_PTMF state; /* 0x68 */
+    float time; /* 0x74 */
+    float life; /* 0x78 */
+    s32 unk7C; /* 0x7C */
+    s32 left; /* 0x80: sparkles still moving */
+    s32 color; /* 0x84 */
+    s32 kind; /* 0x88 */
+    u8 done; /* 0x8C */
+} M701_SPARKLE;
+
 typedef struct M701_CTRL_s {
     void **vtbl; /* 0x00 */
     M701_PADIN in; /* 0x04 */
@@ -964,4 +991,25 @@ M701_LIST *fn_1_23A8(M701_LIST *list, s16 del);
 void fn_1_2430(M701_LNODE **result, M701_LIST *list, M701_LNODE **first, M701_LNODE **last);
 void fn_1_250C(M701_LIST *list);
 void fn_1_2540(void);
+double fn_1_2658(double sec);
+float fn_1_266C(float sec);
+s32 fn_1_2680(s32 sec);
+void fn_1_2688(M701_EVRECV *recv, M701_EVMSG *msg);
+M701_COMCTRL *fn_1_2690(M701_EVRECV *recv, s16 del);
+M701_EFFECT *fn_1_2698(M701_EFFECT *effect, ANIMDATA *anim, HuVecF *pos, s16 max);
+M701_EFFECT *fn_1_279C(M701_EFFECT *effect, s16 del);
+void fn_1_2814(M701_SPARKLE *sparkle);
+void fn_1_2818(M701_SPARKLE *sparkle);
+M701_SPARKLE *fn_1_281C(M701_SPARKLE *sparkle, ANIMDATA *anim, HuVecF *pos, s16 max, s32 layer, s32 unk7C, float life, s32 color, s32 kind);
+void fn_1_2AF4(M701_SPARKLE *sparkle, HU3D_PARTICLE_DATA *data, s16 model, s32 i, s32 color);
+M701_SPARKLE *fn_1_2EA0(M701_SPARKLE *sparkle, s16 del);
+void fn_1_2F2C(M701_SPARKLE *sparkle);
+void fn_1_2FFC(HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx);
+void fn_1_3058(M701_SPARKLE *sparkle, HU3D_MODEL *model, HU3D_PARTICLE *part, Mtx mtx);
+void fn_1_3104(M701_SPARKLE *sparkle, HU3D_PARTICLE_DATA *data);
+void fn_1_32AC(M701_SPARKLE *sparkle, HU3D_PARTICLE_DATA *data);
+void fn_1_34EC(M701_EFFECT *effect);
+void fn_1_34F0(M701_EFFECT *effect);
+void fn_1_34F4(M701_EFFECT *effect);
+void fn_1_34F8(void);
 #endif
