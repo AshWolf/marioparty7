@@ -248,6 +248,11 @@ M754_GAME *fn_1_684(M754_GAME *this, s16 del)
     return this;
 }
 
+static inline void M754_PlayerComOn(M754_PLAYER *player)
+{
+    player->comF = TRUE;
+}
+
 static inline void M754_PlayerComDifSet(M754_PLAYER *player, s32 comDif)
 {
     player->comDif = comDif;
@@ -264,15 +269,12 @@ void fn_1_7B0(M754_GAME *this)
     HuVecF pos;
     HuVecF up;
     HuVecF target;
-    s16 colMdl[7] = { 0 };
-    s32 order[2] = { 0, 1 };
-    s32 teamOrder[2];
     s32 i;
     s32 j;
     s32 k;
     s32 no;
     s32 grpNo;
-    s32 mdlId;
+    s16 mdlId;
     s32 n;
     s32 m;
     s32 r;
@@ -322,48 +324,78 @@ void fn_1_7B0(M754_GAME *this)
         p = fn_1_6E38(p);
     }
     lbl_1_bss_0.unkC = p;
-    colMdl[0] = this->base.obj->mdlId[4];
-    colMdl[1] = this->base.obj->mdlId[7];
-    colMdl[2] = this->base.obj->mdlId[9];
-    colMdl[3] = this->base.obj->mdlId[6];
-    colMdl[4] = this->base.obj->mdlId[5];
-    colMdl[5] = this->base.obj->mdlId[8];
-    colMdl[6] = this->base.obj->mdlId[10];
-    q = fn_1_3798(0x11C4);
-    if (q) {
-        q = fn_1_AB8C(q, colMdl);
-    }
-    lbl_1_bss_0.unk18 = q;
-    n = 2;
-    for (m = 0; m < 2; m++) {
-        r = frand() % n;
-        teamOrder[m] = order[r];
-        for (l = r; l < n - 1; l++) {
-            order[l] = order[l + 1];
+    {
+        s16 colMdl[7] = { 0 };
+
+
+        colMdl[0] = this->base.obj->mdlId[4];
+        colMdl[1] = this->base.obj->mdlId[7];
+        colMdl[2] = this->base.obj->mdlId[9];
+        colMdl[3] = this->base.obj->mdlId[6];
+        colMdl[4] = this->base.obj->mdlId[5];
+        colMdl[5] = this->base.obj->mdlId[8];
+        colMdl[6] = this->base.obj->mdlId[10];
+        q = fn_1_3798(0x11C4);
+        if (q) {
+            q = fn_1_AB8C(q, colMdl);
         }
-        n--;
-    }
-    for (no = 0; no < 4; no++) {
-        grpNo = GwPlayerConf[no].grpNo;
-        if (grpNo >= 0 && grpNo < 2 && lbl_1_bss_0.player[grpNo] == NULL) {
-            player = fn_1_3798(sizeof(M754_PLAYER));
-            if (player) {
-                player = fn_1_7B68(player, no, grpNo);
+        lbl_1_bss_0.unk18 = q;
+        {
+            s32 order[2] = { 0, 1 };
+            s32 teamOrder[2];
+
+            n = 2;
+            for (m = 0; m < 2; m++, n--) {
+                r = frand() % n;
+                teamOrder[m] = order[r];
+                for (l = r; l < n - 1; l++) {
+                    order[l] = order[l + 1];
+                }
             }
-            lbl_1_bss_0.player[grpNo] = player;
-            if (GwPlayerConf[no].type != 0) {
-                lbl_1_bss_0.player[grpNo]->comF = TRUE;
-                M754_PlayerComDifSet(lbl_1_bss_0.player[grpNo], GwPlayerConf[no].comDif);
-                M754_PlayerSlotSet(lbl_1_bss_0.player[grpNo], teamOrder[grpNo]);
+            for (no = 0; no < 4; no++) {
+                grpNo = GwPlayerConf[no].grpNo;
+                if (grpNo >= 0 && grpNo < 2 && !lbl_1_bss_0.player[grpNo]) {
+                    player = fn_1_3798(sizeof(M754_PLAYER));
+                    if (player) {
+                        player = fn_1_7B68(player, no, grpNo);
+                    }
+                    lbl_1_bss_0.player[grpNo] = player;
+                    if (GwPlayerConf[no].type != 0) {
+                        M754_PlayerComOn(lbl_1_bss_0.player[grpNo]);
+                        M754_PlayerComDifSet(lbl_1_bss_0.player[grpNo], GwPlayerConf[no].comDif);
+                        M754_PlayerSlotSet(lbl_1_bss_0.player[grpNo], teamOrder[grpNo]);
+                    }
+                }
             }
+            this->startF = TRUE;
         }
     }
-    this->startF = TRUE;
 }
 
 static inline HuVecF M754_PlayerPosGet(M754_PLAYER *player)
 {
     return player->pos;
+}
+
+static inline void M754_VecSet(HuVecF *dst, HuVecF src)
+{
+    dst->x = src.x;
+    dst->y = src.y;
+    dst->z = src.z;
+}
+
+static inline void M754_VecCopy(HuVecF *dst, HuVecF *src)
+{
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+}
+
+static inline void M754_WinBonusSet(s32 playerNo)
+{
+    if (!_CheckFlag(0x10010)) {
+        GwPlayer[playerNo].unk32 = 10;
+    }
 }
 
 static inline s32 M754_PlayerNoGet(M754_PLAYER *player)
@@ -380,11 +412,12 @@ void fn_1_D04(M754_GAME *this)
 {
     s16 goal[2];
     HuVecF pos;
+    HuVecF tmp;
     s16 num;
     s32 i;
     s32 frame;
-    s32 frame2;
     s16 winner;
+    s32 frame2;
     M754_PLAYER *player;
     M754_PLAYER *winPlayer;
 
@@ -412,7 +445,8 @@ void fn_1_D04(M754_GAME *this)
             num = 0;
             for (i = 0; i < 2; i++) {
                 player = lbl_1_bss_0.player[i];
-                pos = M754_PlayerPosGet(player);
+                tmp = M754_PlayerPosGet(player);
+                M754_VecCopy(&pos, &tmp);
                 if (pos.z > 2000.0f) {
                     goal[num++] = i;
                 }
@@ -445,7 +479,7 @@ void fn_1_D04(M754_GAME *this)
                 winner = -1;
                 if (this->winner != -1) {
                     winPlayer = lbl_1_bss_0.player[this->winner];
-                    GWMgCoinBonusSet(M754_PlayerNoGet(winPlayer), 10);
+                    M754_WinBonusSet(M754_PlayerNoGet(winPlayer));
                     winner = M754_PlayerCharNoGet(winPlayer);
                 }
                 if (lbl_1_bss_0.timer && this->timerF && lbl_1_bss_0.timer->stopF == FALSE) {
@@ -465,6 +499,8 @@ void fn_1_D04(M754_GAME *this)
             else if (frame2 >= 60) {
                 MgSeqModeNext();
             }
+            break;
+        case 9:
             break;
     }
     MgActorExec();
@@ -488,11 +524,11 @@ void fn_1_10B4(M754_GAME *this)
             Hu3DModelLayerSet(this->base.obj->mdlId[i], lbl_1_rodata_18[i].layer);
         }
         if (lbl_1_rodata_18[i].shadowMapF) {
-            if (lbl_1_rodata_18[i].objList == NULL) {
+            if (!lbl_1_rodata_18[i].objList) {
                 Hu3DModelShadowMapSet(this->base.obj->mdlId[i]);
             }
             else {
-                for (j = 0; lbl_1_rodata_18[i].objList[j] != NULL; j++) {
+                for (j = 0; lbl_1_rodata_18[i].objList[j]; j++) {
                     Hu3DModelShadowMapObjSet(this->base.obj->mdlId[i], lbl_1_rodata_18[i].objList[j]);
                 }
             }
@@ -548,6 +584,11 @@ void fn_1_1498(M754_GAME *this)
     HuVecF camUp;
     HuVecF pos2;
     HuVecF target2;
+    HuVecF tmp1;
+    HuVecF tmp2;
+    HuVecF tmp3;
+    HuVecF tmp4;
+    HuVecF tmp5;
     s32 frame;
     s32 i;
     s32 j;
@@ -578,10 +619,13 @@ void fn_1_1498(M754_GAME *this)
                         break;
                     case 1:
                         frame -= 90;
-                        pos = fn_1_2060(lbl_1_rodata_334[0], lbl_1_rodata_334[2], frame, 180);
-                        target = fn_1_2060(lbl_1_rodata_334[1], lbl_1_rodata_334[3], frame, 180);
+                        tmp1 = fn_1_2060(lbl_1_rodata_334[0], lbl_1_rodata_334[2], frame, 180);
+                        M754_VecCopy(&pos, &tmp1);
+                        tmp2 = fn_1_2060(lbl_1_rodata_334[1], lbl_1_rodata_334[3], frame, 180);
+                        M754_VecCopy(&target, &tmp2);
                         if (frame >= 90) {
-                            shadowPos = fn_1_2060(lbl_1_rodata_334[8], lbl_1_rodata_334[10], frame, 180);
+                            tmp3 = fn_1_2060(lbl_1_rodata_334[8], lbl_1_rodata_334[10], frame, 180);
+                            M754_VecCopy(&shadowPos, &tmp3);
                             shadowUp.x = 0.0f;
                             shadowUp.y = 1.0f;
                             shadowUp.z = 0.0f;
@@ -652,8 +696,10 @@ void fn_1_1498(M754_GAME *this)
                     case 1:
                         this->camTime++;
                         time = this->camTime;
-                        pos2 = fn_1_2060(this->camPos, lbl_1_rodata_334[6], time, 60);
-                        target2 = fn_1_2060(this->camTarget, lbl_1_rodata_334[7], time, 60);
+                        tmp4 = fn_1_2060(this->camPos, lbl_1_rodata_334[6], time, 60);
+                        M754_VecCopy(&pos2, &tmp4);
+                        tmp5 = fn_1_2060(this->camTarget, lbl_1_rodata_334[7], time, 60);
+                        M754_VecCopy(&target2, &tmp5);
                         fn_1_5D50(pos2, target2, this->winner);
                         for (k = 0; k < 2; k++) {
                             bit2 = 1 << k;
@@ -883,7 +929,7 @@ void fn_1_3324(float *x, float *z, float max, float speed)
 
     fz = *z;
     fx = *x;
-    len = sqrtf(fx * fx + fz * fz);
+    len = M754_Len2D(fx, fz);
     clamp = len;
     if (0.0f != clamp) {
         if (clamp > max) {

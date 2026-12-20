@@ -191,7 +191,7 @@ void fn_1_3D8C(void);
 void fn_1_5D50(HuVecF pos, HuVecF target, s32 cameraNo);
 void *fn_1_6E38(void *this);
 void fn_1_6EF8(void *this);
-M754_PLAYER *fn_1_7B68(M754_PLAYER *this, s16 no, s16 grpNo);
+M754_PLAYER *fn_1_7B68(M754_PLAYER *this, s32 no, s32 grpNo);
 M754_PLAYER *fn_1_7D00(M754_PLAYER *this, s16 del);
 void *fn_1_AB8C(void *this, s16 *colMdl);
 void *fn_1_AD54(void *this, s16 del);
