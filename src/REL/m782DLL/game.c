@@ -1,6 +1,19 @@
 #include "REL/m782DLL.h"
 #include "REL/m782DLL_vec.h"
 
+static inline void *M782_VecData(M782_VECTOR *vec)
+{
+    void **p = &vec->data;
+    return *p;
+}
+
+static inline void M782_VecFree(M782_VECTOR *vec)
+{
+    void **p = &vec->data;
+    void *data = *p;
+    fn_1_F210(data);
+}
+
 /* ---- controllers.cpp: the pad and the computer ---- */
 
 void *lbl_1_bss_0; /* the stage */
@@ -392,3 +405,493 @@ void *lbl_1_data_70[4] = { NULL, NULL, fn_1_DC, fn_1_148 };
 void *lbl_1_data_80[4] = { NULL, NULL, fn_1_14, NULL };
 void *lbl_1_data_90[4] = { NULL, NULL, fn_1_117C, fn_1_11E8 };
 void *lbl_1_data_A0[4] = { NULL, NULL, fn_1_1124, NULL };
+
+/* ---- game.cpp: the factory and the minigame script ---- */
+
+extern void *lbl_1_data_B0[];
+extern void *lbl_1_data_C0[];
+
+void *fn_1_3060(void *obj);
+void *fn_1_2344(void *obj);
+void *fn_1_5400(void *obj);
+void *fn_1_46D8(void *player, u32 dataNum, s32 no);
+void *fn_1_7B00(void *card, s32 no, s32 value);
+void fn_1_8F00(s32 *deck);
+u8 fn_1_71A0(void *stage);
+
+M782_FACTORY *lbl_1_bss_8;
+s32 lbl_1_bss_10;
+s32 lbl_1_bss_14;
+s32 lbl_1_bss_18;
+float lbl_1_bss_1C;
+s8 lbl_1_bss_20;
+
+static const u32 lbl_1_rodata_48[4] = { 0xA00000, 0xA00001, 0xA00002, 0xA00003 };
+static const HuVecF lbl_1_rodata_58 = { 0.0f, 4500.0f, 2000.0f };
+static const HuVecF lbl_1_rodata_64 = { 0.0f, 0.0f, 0.0f };
+static const GXColor lbl_1_rodata_70 = { 0xFF, 0xFF, 0xFF, 0xFF };
+
+M782_FACTORY *fn_1_1234(M782_FACTORY *factory)
+{
+    s32 num;
+    s32 i;
+
+    lbl_1_bss_8 = factory;
+    fn_1_13C58(&factory->base);
+    factory->base.vtbl = lbl_1_data_B0;
+    factory->anims.cap = 0;
+    factory->anims.size = 0;
+    factory->anims.data = NULL;
+    factory->models.cap = 0;
+    factory->models.size = 0;
+    factory->models.data = NULL;
+    num = factory->models.size;
+    for (i = 0; i < num; i++) {
+        fn_1_1D1FC(((M782_MODEL **)factory->models.data)[i], 1);
+    }
+    fn_1_13D60(&factory->base, 0);
+    fn_1_13D60(&factory->base, 2);
+    return factory;
+}
+
+M782_VECTOR *fn_1_131C(M782_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M782_VecData(vec)) {
+            M782_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_F210(vec);
+        }
+    }
+    return vec;
+}
+
+M782_VECTOR *fn_1_13B0(M782_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M782_VecData(vec)) {
+            M782_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_F210(vec);
+        }
+    }
+    return vec;
+}
+
+M782_VECTOR *fn_1_143C(M782_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M782_VecData(vec)) {
+            M782_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_F210(vec);
+        }
+    }
+    return vec;
+}
+
+M782_VECTOR *fn_1_14D0(M782_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M782_VecData(vec)) {
+            M782_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_F210(vec);
+        }
+    }
+    return vec;
+}
+
+M782_FACTORY *fn_1_155C(M782_FACTORY *factory, s16 del)
+{
+    void (*kill)(ANIMDATA *);
+    ANIMDATA **it;
+    ANIMDATA **end;
+
+    if (factory) {
+        factory->base.vtbl = lbl_1_data_B0;
+        kill = HuSprAnimKill;
+        end = (ANIMDATA **)factory->anims.data + factory->anims.size;
+        for (it = (ANIMDATA **)factory->anims.data; it != end; it++) {
+            kill(*it);
+        }
+        fn_1_1AFC(&factory->models);
+        if (&factory->models && &factory->models && &factory->models && M782_VecData(&factory->models)) {
+            M782_VecFree(&factory->models);
+        }
+        if (&factory->anims && &factory->anims && &factory->anims && M782_VecData(&factory->anims)) {
+            M782_VecFree(&factory->anims);
+        }
+        fn_1_13C74(&factory->base, 0);
+        if (factory) {
+            lbl_1_bss_8 = NULL;
+        }
+        if (del > 0) {
+            fn_1_F210(factory);
+        }
+    }
+    return factory;
+}
+
+/* The four players and their shadows. */
+void fn_1_16E8(M782_FACTORY *factory)
+{
+    u32 dataNum[4];
+    HuVecF pos;
+    HuVecF target;
+    HuVecF dir;
+    HuVecF shadowPos;
+    HuVecF up;
+    GXColor color;
+    M782_GPLAYER *player;
+    s32 i;
+
+    dataNum[0] = lbl_1_rodata_48[0];
+    dataNum[1] = lbl_1_rodata_48[1];
+    dataNum[2] = lbl_1_rodata_48[2];
+    dataNum[3] = lbl_1_rodata_48[3];
+    for (i = 0; i < 4; i++) {
+        player = fn_1_F110(0x54);
+        if (player) {
+            player = fn_1_46D8(player, dataNum[i], i);
+        }
+        factory->players[i] = player;
+        if (i == 0) {
+            fn_1_1D6B4((M782_MODEL *)&factory->players[i]->player, 0);
+        }
+    }
+    Hu3DBGColorSet(0, 0, 0);
+    pos = lbl_1_rodata_58;
+    target = lbl_1_rodata_64;
+    color = lbl_1_rodata_70;
+    PSVECSubtract(&target, &pos, &dir);
+    PSVECNormalize(&dir, &dir);
+    Hu3DShadowMultiCreate(30.0f, 1000.0f, 8000.0f, 15);
+    PSVECScale(&dir, &shadowPos, -2000.0f);
+    PSVECAdd(&shadowPos, &target, &shadowPos);
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    Hu3DShadowMultiPosSet(&shadowPos, &up, &target, 15);
+    Hu3DShadowMultiColSet(0, 0, 0x40, 15);
+    Hu3DShadowMultiTPLvlSet(0.3f, 15);
+    Hu3DShadowMultiSizeSet(0x80, 15);
+}
+
+/* The eight cards, dealt from a shuffled deck. */
+void fn_1_1918(M782_FACTORY *factory)
+{
+    s32 deck[8];
+    void *card;
+    s32 i;
+
+    fn_1_8F00(deck);
+    for (i = 0; i < 8; i++) {
+        card = fn_1_F110(0x78);
+        if (card) {
+            card = fn_1_7B00(card, i, deck[i]);
+        }
+    }
+}
+
+void fn_1_1990(M782_FACTORY *factory) { }
+
+void fn_1_1994(M782_FACTORY *factory) { }
+
+void fn_1_1998(M782_FACTORY *factory) { }
+
+void fn_1_199C(M782_FACTORY *factory, M782_EVMSG *msg)
+{
+    switch (msg->ch) {
+        case 0:
+            fn_1_1A14(factory, msg);
+            break;
+        case 2:
+            fn_1_1A18(factory, msg);
+            break;
+    }
+}
+
+void fn_1_1A14(M782_FACTORY *factory, M782_EVMSG *msg) { }
+
+void fn_1_1A18(M782_FACTORY *factory, M782_EVMSG *msg) { }
+
+M782_VECTOR *fn_1_1A1C(M782_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (M782_VecData(vec)) {
+            M782_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_F210(vec);
+        }
+    }
+    return vec;
+}
+
+void *fn_1_1AA0(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_8 = NULL;
+        if (del > 0) {
+            fn_1_F210(obj);
+        }
+    }
+    return obj;
+}
+
+/* Deletes the models. */
+void fn_1_1AFC(M782_VECTOR *vec)
+{
+    M782_MODEL **it = (M782_MODEL **)vec->data;
+    M782_MODEL **end = (M782_MODEL **)vec->data + vec->size;
+    M782_MODEL *model;
+
+    while (it != end) {
+        model = *it++;
+        if (model) {
+            if (model) {
+                fn_1_1D1B4(model, -1);
+            }
+            fn_1_F210(model);
+        }
+    }
+    vec->size = 0;
+}
+
+M782_GAME *fn_1_1B98(M782_GAME *game)
+{
+    M782_TIMER *timer;
+    M782_WORLD *world;
+
+    fn_1_1C0FC(&game->core);
+    fn_1_223EC(&game->thread, 0x10000);
+    game->core.vtbl = lbl_1_data_C0;
+    game->thread.vtbl = lbl_1_data_C0 + 6;
+    game->timeUp = FALSE;
+    game->won = FALSE;
+    timer = fn_1_F110(sizeof(M782_TIMER));
+    if (timer) {
+        timer = fn_1_22A94(timer, 0);
+    }
+    game->timer = timer;
+    world = fn_1_F110(sizeof(M782_WORLD));
+    if (world) {
+        fn_1_1352C(&world->events);
+        fn_1_192D4(&world->man);
+        fn_1_1234(&world->factory);
+    }
+    game->world = world;
+    fn_1_20DF4(OSGetTick());
+    fn_1_9F44(1, 0x30, 0x50, 1.2f);
+    return game;
+}
+
+M782_GAME *fn_1_1C9C(M782_GAME *game, s16 del)
+{
+    M782_WORLD *world;
+
+    if (game) {
+        game->core.vtbl = lbl_1_data_C0;
+        game->thread.vtbl = lbl_1_data_C0 + 6;
+        if (&game->world) {
+            world = game->world;
+            if (world) {
+                fn_1_155C(&world->factory, -1);
+                fn_1_193E4(&world->man, -1);
+                fn_1_13600(&world->events, -1);
+                fn_1_F210(world);
+            }
+        }
+        if (&game->timer) {
+            fn_1_22B2C(game->timer, 1);
+        }
+        fn_1_22468(&game->thread, 0);
+        fn_1_1C180(&game->core, 0);
+        if (del > 0) {
+            fn_1_F210(game);
+        }
+    }
+    return game;
+}
+
+void fn_1_1D80(M782_GAME *game)
+{
+    M782_FACTORY *factory = lbl_1_bss_8;
+    void *obj;
+
+    fn_1_16E8(factory);
+    fn_1_1918(factory);
+    fn_1_1990(factory);
+    fn_1_1994(factory);
+    fn_1_1998(factory);
+    obj = fn_1_F110(0x154);
+    if (obj) {
+        obj = fn_1_3060(obj);
+    }
+    obj = fn_1_F110(0x28);
+    if (obj) {
+        obj = fn_1_2344(obj);
+    }
+    obj = fn_1_F110(0x308);
+    if (obj) {
+        obj = fn_1_5400(obj);
+    }
+}
+
+void fn_1_1E48(M782_GAME *game)
+{
+    fn_1_22514(&game->thread, 0);
+    fn_1_13704();
+    fn_1_19898();
+}
+
+/* The script: event 0 with p1 0..4 marks each stage of the game. */
+void fn_1_1E80(M782_GAME *game)
+{
+    s32 stream;
+    s32 i;
+
+    fn_1_1CA18();
+    fn_1_14078(0, 0, 0.0f);
+    for (i = 0; i < 240; i++) {
+        fn_1_22598(&game->thread, 0);
+    }
+    stream = HuAudBGMPlay(0x35);
+    fn_1_1C67C();
+    fn_1_14078(0, 1, 0.0f);
+    while (!fn_1_1C73C()) {
+        fn_1_22598(&game->thread, 0);
+    }
+    fn_1_14078(0, 2, 0.0f);
+    fn_1_22B80(game->timer, 1800, 0, 0);
+    while (!fn_1_2070(game)) {
+        fn_1_22598(&game->thread, 0);
+    }
+    HuAudSStreamFadeOut(stream, 1000);
+    fn_1_14078(0, 3, 0.0f);
+    if (game->timeUp) {
+        fn_1_22DDC(game->timer);
+    }
+    fn_1_1C6DC();
+    for (i = 0; i < 120.0; i++) {
+        fn_1_22598(&game->thread, 0);
+    }
+    HuAudJinglePlay(game->won ? 0x68 : 0x6A);
+    fn_1_14078(0, 4, 0.0f);
+    fn_1_1C7B8();
+    for (i = 0; i < 240; i++) {
+        fn_1_22598(&game->thread, 0);
+    }
+    fn_1_1CA70();
+    while (TRUE) {
+        fn_1_22598(&game->thread, -1);
+    }
+}
+
+/* TRUE when the game is over: time up, or the stage says someone won. */
+u8 fn_1_2070(M782_GAME *game)
+{
+    if (!lbl_1_bss_20) {
+        lbl_1_bss_1C = 0.0f;
+        lbl_1_bss_20 = 1;
+    }
+    lbl_1_bss_1C += 1.0 / 60.0;
+    if (!game->timeUp && lbl_1_bss_1C >= 270.0f) {
+        fn_1_22D28(game->timer, 1);
+        game->timeUp = TRUE;
+    }
+    if (fn_1_22E74(game->timer)) {
+        return TRUE;
+    }
+    if (fn_1_71A0(lbl_1_bss_0)) {
+        game->won = TRUE;
+        return TRUE;
+    }
+    return FALSE;
+}
+
+void fn_1_21B0(M782_GAME *game) { }
+
+M782_WORLD **fn_1_21B4(M782_WORLD **owner, s16 del)
+{
+    M782_WORLD *world;
+
+    if (owner) {
+        world = *owner;
+        if (world) {
+            fn_1_155C(&world->factory, -1);
+            fn_1_193E4(&world->man, -1);
+            fn_1_13600(&world->events, -1);
+            fn_1_F210(world);
+        }
+        if (del > 0) {
+            fn_1_F210(owner);
+        }
+    }
+    return owner;
+}
+
+M782_TIMER **fn_1_2240(M782_TIMER **owner, s16 del)
+{
+    if (owner) {
+        fn_1_22B2C(*owner, 1);
+        if (del > 0) {
+            fn_1_F210(owner);
+        }
+    }
+    return owner;
+}
+
+void fn_1_2298(void)
+{
+    lbl_1_bss_10 = fn_1_232C(2);
+    lbl_1_bss_14 = fn_1_2318(3.5);
+    lbl_1_bss_18 = fn_1_2318(3.5);
+}
+
+void *lbl_1_data_B0[4] = { NULL, NULL, fn_1_155C, fn_1_199C };
+
+double fn_1_2318(double sec)
+{
+    return 60.0 * sec;
+}
+
+s32 fn_1_232C(s32 sec)
+{
+    return sec * 60;
+}
+
+#ifdef __MWERKS__
+asm void fn_1_2334(M782_THREAD *thread)
+{
+    nofralloc
+    subi r3, r3, 0x30
+    b fn_1_1E80
+}
+#else
+void fn_1_2334(M782_THREAD *thread)
+{
+    fn_1_1E80((M782_GAME *)((u8 *)thread - 0x30));
+}
+#endif
+
+#ifdef __MWERKS__
+asm M782_GAME *fn_1_233C(M782_THREAD *thread, s16 del)
+{
+    nofralloc
+    subi r3, r3, 0x30
+    b fn_1_1C9C
+}
+#else
+M782_GAME *fn_1_233C(M782_THREAD *thread, s16 del)
+{
+    return fn_1_1C9C((M782_GAME *)((u8 *)thread - 0x30), del);
+}
+#endif
+
+void *lbl_1_data_C0[12] = { NULL, NULL, fn_1_1C9C, fn_1_1D80, fn_1_1E48, fn_1_21B0, NULL, NULL, fn_1_233C, fn_1_2334, fn_1_1E80, NULL };

@@ -1,6 +1,19 @@
 #include "REL/m702DLL.h"
 #include "REL/m702DLL_vec.h"
 
+static inline void *M702_VecData(M702_VECTOR *vec)
+{
+    void **p = &vec->data;
+    return *p;
+}
+
+static inline void M702_VecFree(M702_VECTOR *vec)
+{
+    void **p = &vec->data;
+    void *data = *p;
+    fn_1_F4B0(data);
+}
+
 /* Forward declarations of game functions defined later in this file. */
 
 /* ---- camera (static init fn_1_6E4) ---- */
@@ -310,8 +323,8 @@ void fn_1_A68(M702_CTRL *ctrl)
 M702_VECTOR *fn_1_C30(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec && vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -323,8 +336,8 @@ M702_VECTOR *fn_1_C30(M702_VECTOR *vec, s16 del)
 M702_VECTOR *fn_1_CC4(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -394,8 +407,8 @@ void fn_1_11E8(M702_CTRL *ctrl) { }
 M702_VECTOR *fn_1_11EC(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec->data) {
-            fn_1_F4B0(vec->data);
+        if (M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -1614,8 +1627,8 @@ void fn_1_41CC(void)
 M702_VECTOR *fn_1_428C(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec && vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -1627,8 +1640,8 @@ M702_VECTOR *fn_1_428C(M702_VECTOR *vec, s16 del)
 M702_VECTOR *fn_1_4320(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -2031,8 +2044,8 @@ M702_VECTOR *fn_1_6A0C(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         vec->size = 0;
-        if (vec->data) {
-            fn_1_F4B0(vec->data);
+        if (M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -2105,8 +2118,8 @@ s32 fn_1_6F74(s32 perSec)
 M702_VECTOR *fn_1_6FCC(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec && vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -2118,8 +2131,8 @@ M702_VECTOR *fn_1_6FCC(M702_VECTOR *vec, s16 del)
 M702_VECTOR *fn_1_7060(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -2434,8 +2447,8 @@ M702_BUBBLES *fn_1_79E8(M702_BUBBLES *obj)
 M702_VECTOR *fn_1_7FAC(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec && vec && vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && vec && vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -2447,8 +2460,8 @@ M702_VECTOR *fn_1_7FAC(M702_VECTOR *vec, s16 del)
 M702_VECTOR *fn_1_8048(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec && vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -2460,8 +2473,8 @@ M702_VECTOR *fn_1_8048(M702_VECTOR *vec, s16 del)
 M702_VECTOR *fn_1_80DC(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -2789,8 +2802,8 @@ M702_WATER *fn_1_98A0(M702_WATER *water, s16 del)
     if (water) {
         water->base.vtbl = lbl_1_data_354;
         water->hook.vtbl = lbl_1_data_354 + 4;
-        if (&water->screen && &water->screen && &water->screen && water->screen.buf.data) {
-            fn_1_F4B0(water->screen.buf.data);
+        if (&water->screen && &water->screen && &water->screen && M702_VecData(&water->screen.buf)) {
+            M702_VecFree(&water->screen.buf);
         }
         if (water) {
             water->base.vtbl = lbl_1_data_EC;
@@ -2944,19 +2957,19 @@ M702_BUBBLES *fn_1_A200(M702_BUBBLES *obj, s16 del)
     if (obj) {
         obj->base.vtbl = lbl_1_data_378;
         obj->hook.vtbl = lbl_1_data_378 + 4;
-        if (&obj->alpha && &obj->alpha && &obj->alpha && &obj->alpha && obj->alpha.buf.data) {
-            fn_1_F4B0(obj->alpha.buf.data);
+        if (&obj->alpha && &obj->alpha && &obj->alpha && &obj->alpha && M702_VecData(&obj->alpha.buf)) {
+            M702_VecFree(&obj->alpha.buf);
         }
-        if (&obj->color && &obj->color && &obj->color && &obj->color && obj->color.buf.data) {
-            fn_1_F4B0(obj->color.buf.data);
+        if (&obj->color && &obj->color && &obj->color && &obj->color && M702_VecData(&obj->color.buf)) {
+            M702_VecFree(&obj->color.buf);
         }
         if (&obj->bubbles) {
             for (it = (M702_BUBBLE **)obj->bubbles.data; it != (M702_BUBBLE **)obj->bubbles.data + obj->bubbles.size;) {
                 fn_1_F4B0(*it++);
             }
             obj->bubbles.size = 0;
-            if (&obj->bubbles && &obj->bubbles && &obj->bubbles && obj->bubbles.data) {
-                fn_1_F4B0(obj->bubbles.data);
+            if (&obj->bubbles && &obj->bubbles && &obj->bubbles && M702_VecData(&obj->bubbles)) {
+                M702_VecFree(&obj->bubbles);
             }
         }
         if (obj) {
@@ -2975,8 +2988,8 @@ M702_BUBBLES *fn_1_A200(M702_BUBBLES *obj, s16 del)
 M702_VECTOR *fn_1_A3F0(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec->data) {
-            fn_1_F4B0(vec->data);
+        if (M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -3091,8 +3104,8 @@ M702_VECTOR *fn_1_A75C(M702_VECTOR *vec, s16 del)
             fn_1_F4B0(*it++);
         }
         vec->size = 0;
-        if (vec && vec && vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && vec && vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -3104,8 +3117,8 @@ M702_VECTOR *fn_1_A75C(M702_VECTOR *vec, s16 del)
 M702_VECTOR *fn_1_A830(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec && vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -3117,8 +3130,8 @@ M702_VECTOR *fn_1_A830(M702_VECTOR *vec, s16 del)
 M702_VECTOR *fn_1_A8C4(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
-        if (vec && vec->data) {
-            fn_1_F4B0(vec->data);
+        if (vec && M702_VecData(vec)) {
+            M702_VecFree(vec);
         }
         if (del > 0) {
             fn_1_F4B0(vec);

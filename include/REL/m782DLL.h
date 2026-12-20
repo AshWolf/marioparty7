@@ -935,6 +935,31 @@ typedef struct M782_COMCTRL_s {
     M782_EVDISPATCH disp1; /* 0x5C */
 } M782_COMCTRL;
 
+/* game.cpp: builds the players, shadows, cards and stage; owns their sprites and models. */
+typedef struct M782_FACTORY_s {
+    M782_EVRECV base; /* 0x00 */
+    struct M782_GPLAYER_s *players[4]; /* 0x04 */
+    M782_VECTOR anims; /* 0x14: vector<ANIMDATA *> */
+    M782_VECTOR models; /* 0x20: vector<M782_MODEL *> */
+} M782_FACTORY;
+
+typedef struct M782_WORLD_s {
+    u32 events; /* 0x00: owns the event broadcaster */
+    M782_GOBJMAN man; /* 0x04 */
+    M782_FACTORY factory; /* 0x34 */
+} M782_WORLD;
+
+/* The minigame: a core with a thread that runs its script. */
+typedef struct M782_GAME_s {
+    M782_MGCORE core; /* 0x000 */
+    M782_THREAD thread; /* 0x030 */
+    u8 timeUp; /* 0x368 */
+    u8 won; /* 0x369 */
+    M782_TIMER *timer; /* 0x36C */
+    M782_WORLD *world; /* 0x370 */
+    u32 pad374; /* 0x374 */
+} M782_GAME;
+
 M782_CTRL *fn_1_0(M782_CTRL *ctrl, M782_GPLAYER *player);
 M782_CTRL *fn_1_14(M782_CTRL *ctrl, s16 del);
 void fn_1_6C(M782_CTRL *ctrl);
@@ -957,4 +982,35 @@ void fn_1_1074(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
 M782_PTMFHANDLER *fn_1_1124(M782_PTMFHANDLER *handler, s16 del);
 M782_PTMFHANDLER *fn_1_117C(M782_PTMFHANDLER *handler, s16 del);
 void fn_1_11E8(M782_PTMFHANDLER *handler, M782_EVMSG *msg);
+M782_FACTORY *fn_1_1234(M782_FACTORY *factory);
+M782_VECTOR *fn_1_131C(M782_VECTOR *vec, s16 del);
+M782_VECTOR *fn_1_13B0(M782_VECTOR *vec, s16 del);
+M782_VECTOR *fn_1_143C(M782_VECTOR *vec, s16 del);
+M782_VECTOR *fn_1_14D0(M782_VECTOR *vec, s16 del);
+M782_FACTORY *fn_1_155C(M782_FACTORY *factory, s16 del);
+void fn_1_16E8(M782_FACTORY *factory);
+void fn_1_1918(M782_FACTORY *factory);
+void fn_1_1990(M782_FACTORY *factory);
+void fn_1_1994(M782_FACTORY *factory);
+void fn_1_1998(M782_FACTORY *factory);
+void fn_1_199C(M782_FACTORY *factory, M782_EVMSG *msg);
+void fn_1_1A14(M782_FACTORY *factory, M782_EVMSG *msg);
+void fn_1_1A18(M782_FACTORY *factory, M782_EVMSG *msg);
+M782_VECTOR *fn_1_1A1C(M782_VECTOR *vec, s16 del);
+void *fn_1_1AA0(void *obj, s16 del);
+void fn_1_1AFC(M782_VECTOR *vec);
+M782_GAME *fn_1_1B98(M782_GAME *game);
+M782_GAME *fn_1_1C9C(M782_GAME *game, s16 del);
+void fn_1_1D80(M782_GAME *game);
+void fn_1_1E48(M782_GAME *game);
+void fn_1_1E80(M782_GAME *game);
+u8 fn_1_2070(M782_GAME *game);
+void fn_1_21B0(M782_GAME *game);
+M782_WORLD **fn_1_21B4(M782_WORLD **owner, s16 del);
+M782_TIMER **fn_1_2240(M782_TIMER **owner, s16 del);
+void fn_1_2298(void);
+double fn_1_2318(double sec);
+s32 fn_1_232C(s32 sec);
+void fn_1_2334(M782_THREAD *thread);
+M782_GAME *fn_1_233C(M782_THREAD *thread, s16 del);
 #endif
