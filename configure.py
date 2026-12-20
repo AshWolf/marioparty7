@@ -1422,7 +1422,7 @@ config.libs = [
                 source="Runtime.PPCEABI.H/runtime.c",
                 mw_version=config.linker_version,
             ),
-            Object(NonMatching, "REL/m782DLL/math.c"),
+            Object(NonMatching, "REL/m782DLL/scorebox.c"),
             Object(NonMatching, "REL/m782DLL/post.c"),
         ],
     ),

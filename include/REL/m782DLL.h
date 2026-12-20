@@ -851,4 +851,36 @@ float fn_1_20EA8(void);
 float fn_1_20ED0(float max);
 float fn_1_20F08(float min, float max);
 void fn_1_20F58(void);
+/* scorebox.cpp (not in m702): a score box sprite group that stays inside its bounds. */
+typedef struct M782_SCOREBOX_s {
+    void **vtbl; /* 0x00 */
+    s16 gid; /* 0x04 */
+    s32 chars; /* 0x08: number of character icons */
+    s32 w; /* 0x0C */
+    s32 h; /* 0x10 */
+    s32 xmin; /* 0x14: -1 for no bound */
+    s32 xmax; /* 0x18 */
+    s32 ymin; /* 0x1C */
+    s32 ymax; /* 0x20 */
+    float x; /* 0x24 */
+    float y; /* 0x28 */
+} M782_SCOREBOX;
+
+M782_SCOREBOX *fn_1_219C8(M782_SCOREBOX *box, s32 w, s32 h);
+M782_SCOREBOX *fn_1_21A84(M782_SCOREBOX *box, s32 w, s32 unused, s32 charNo);
+M782_SCOREBOX *fn_1_21B38(M782_SCOREBOX *box, s32 w, s32 unused, u8 *charTbl, s32 num);
+void fn_1_21C1C(M782_SCOREBOX *box);
+M782_SCOREBOX *fn_1_21CB4(M782_SCOREBOX *box, s16 del);
+float fn_1_21D18(M782_SCOREBOX *box);
+float fn_1_21D20(M782_SCOREBOX *box);
+float fn_1_21DEC(M782_SCOREBOX *box);
+s32 fn_1_21E44(M782_SCOREBOX *box);
+void fn_1_21EB4(M782_SCOREBOX *box, float x, float y);
+void fn_1_22108(M782_SCOREBOX *box, s32 x0, s32 x1, s32 y0, s32 y1);
+void fn_1_22170(M782_SCOREBOX *box, s32 x);
+void fn_1_221AC(M782_SCOREBOX *box, s32 x);
+void fn_1_221EC(M782_SCOREBOX *box, s32 y);
+void fn_1_2222C(M782_SCOREBOX *box, s32 y);
+void fn_1_2226C(M782_SCOREBOX *box, s32 charNo);
+void fn_1_222AC(M782_SCOREBOX *box, float tpLvl);
 #endif
