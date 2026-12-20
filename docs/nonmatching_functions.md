@@ -6,6 +6,104 @@ runs). Note anything about behaviour that should be tested in game.
 
 | REL | File | Function | Size | Fuzzy % | Notes |
 |---|---|---|---|---|---|
+| m701DLL | game | fn_1_0 | 0x70 | 99.46 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_10C | 0x288 | 60.69 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_1158 | 0x6D4 | 81.93 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_182C | 0x620 | 79.88 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_1E4C | 0x2E4 | 74.51 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2144 | 0x90 | 77.39 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_21D4 | 0xF4 | 83.89 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_23A8 | 0x88 | 61.56 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2430 | 0xDC | 71.55 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_250C | 0x34 | 76.08 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2698 | 0x104 | 91.31 |  Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_281C | 0x2D8 | 92.05 |  Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2AF4 | 0x3AC | 94.89 |  Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2F2C | 0xD0 | 82.19 |  Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2FFC | 0x5C | 98.26 |  Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_358C | 0xDC | 88.80 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_383C | 0xB0 | 88.41 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_394 | 0x260 | 91.20 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_3970 | 0x3B8 | 36.07 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_3DC8 | 0x78 | 63.03 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_41AC | 0x420 | 89.23 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_480C | 0xF8 | 89.69 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_49F4 | 0x518 | 84.39 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_512C | 0x6C | 71.41 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_519C | 0x100 | 91.84 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_529C | 0x228 | 89.78 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_54C4 | 0x114 | 95.42 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_55D8 | 0x234 | 90.00 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_580C | 0x35C | 91.60 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_5B68 | 0x858 | 91.78 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_5F4 | 0x98 | 65.61 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_63C0 | 0x690 | 85.40 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_68C | 0x90 | 63.69 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_6A50 | 0x38C | 89.79 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_6DDC | 0x90 | 85.58 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_6E6C | 0xF8 | 93.08 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_6F64 | 0x438 | 76.25 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_70 | 0x9C | 85.46 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_71C | 0x4C | 72.37 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_739C | 0x124 | 36.04 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_75E8 | 0x114 | 85.71 |  Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_76FC | 0xE8 | 99.93 |  Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_77E4 | 0xB0 | 85.75 |  Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_78D0 | 0x2AC | 81.08 |  Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_794 | 0xC8 | 83.98 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_7B7C | 0xD4 | 74.74 |  Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_7D80 | 0x144 | 87.04 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8110 | 0x58 | 91.82 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8168 | 0x154 | 76.96 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_83DC | 0x17C | 68.05 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8558 | 0xEC | 69.22 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8644 | 0x2D0 | 67.52 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8914 | 0x44 | 80.76 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8960 | 0x110 | 88.34 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8A90 | 0x5C | 86.48 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8AEC | 0x78 | 88.73 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8CF4 | 0x38 | 56.36 |  Model object, ObjectSetup and floor model. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8E8 | 0x458 | 85.78 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_9038 | 0x1A4 | 96.50 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_91DC | 0xF0 | 80.68 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_92DC | 0x48 | 66.06 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_9324 | 0x34 | 74.23 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_9410 | 0x308 | 77.61 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_9718 | 0x118 | 99.93 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_9834 | 0x194 | 91.87 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_99C8 | 0x27C | 72.97 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_9C44 | 0x310 | 95.84 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_9F54 | 0x280 | 85.54 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_A1D4 | 0x118 | 99.93 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_A2EC | 0x1C4 | 82.61 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_A4B0 | 0x294 | 91.22 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_A744 | 0x330 | 78.28 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_AA74 | 0x118 | 99.93 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_AB8C | 0x2FC | 90.04 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_AE88 | 0x168 | 99.89 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_AFF0 | 0x358 | 93.13 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_B3CC | 0xE4 | 99.91 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_B564 | 0x400 | 97.76 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_B964 | 0x10C | 98.28 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_BB3C | 0x74 | 63.24 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_BC24 | 0x68 | 64.27 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_BC8C | 0x140 | 88.24 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_BDCC | 0x3B4 | 90.26 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_C180 | 0xEC | 98.56 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_C26C | 0x74 | 89.28 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_C484 | 0x78 | 88.73 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_C4FC | 0x3B0 | 37.31 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_C958 | 0x7C | 96.29 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_CB94 | 0x44 | 89.41 |  Camera. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_CC20 | 0xD4 | 79.62 |  Camera. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_CD6C | 0x180 | 94.92 |  Camera. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_D184 | 0xA0 | 97.50 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_D224 | 0x4A0 | 70.40 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_D40 | 0x418 | 80.56 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_D6C4 | 0x84 | 96.52 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_D824 | 0x16C | 93.35 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_DA44 | 0x8C | 90.34 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_DBD4 | 0x7C | 96.29 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. |
 | m701DLL | lib | fn_1_10064 | 0x1A0 | 13.70 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m701DLL | lib | fn_1_10204 | 0x198 | 12.01 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m701DLL | lib | fn_1_1039C | 0x44C | 1.02 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
@@ -241,7 +339,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m701DLL | lib | fn_1_1EEE8 | 0x60 | 88.67 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m701DLL | lib | fn_1_1EF48 | 0x60 | 88.67 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m701DLL | lib | fn_1_1EFA8 | 0x5C | 87.57 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
-| m701DLL | lib | fn_1_1F004 | 0x80 | 79.56 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m701DLL | lib | fn_1_1F088 | 0x7C | 96.13 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. |
 | m701DLL | lib | fn_1_1F104 | 0x9C | 87.79 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m701DLL | lib | fn_1_1F1A0 | 0x44 | 82.00 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |

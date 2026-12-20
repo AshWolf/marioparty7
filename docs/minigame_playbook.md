@@ -1173,6 +1173,23 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   `python3 tools/callcnt.py <Rel> <file> [lo hi]`: it lists functions whose C calls something
   fewer times than the asm (unrolled tree recursion also shows up; an empty body is the alarm).
 
+- Engine REL lessons from m701 (Dec 20):
+  - m701 (stars fall on a music stage; walk or jump onto the xylophone bars, drums and piano
+    keys while catching the five coloured notes; first to all five wins) is the third engine
+    REL. Setup took the m702 library through tools/libmatch + libport and dropped the 59
+    functions m701 does not have; the computer pad class (12578-12E1C) was new and written from
+    asm. scorebox.c and post.c came from m782.
+  - The game code (0-DC50) is 13 files split at the .ctors static inits; each ends with a
+    sinit that sets `lbl_1_bss_N = fn_1_2680(30); lbl_1_bss_N+4 = 0.27240694f;`.
+  - Classes with several bases keep one vtable array; the second and third vtable pointers
+    are `tbl + 4` and `tbl + 8` (or + 6 and + 10 for the minigame object), and each has asm
+    thunks `subi r3, r3, ofs; b fn` that match.
+  - An inlined base constructor (for example the instrument base fn_1_9038, inlined into the
+    bar, drum and piano constructors) is a `static inline` helper called from all of them.
+  - Write fabs as `x < 0.0f ? -x : x` (fneg/fmr), sqrt as MSL sqrtf (the frsqrte loop).
+  - Struct returns: `HuVecF fn(STAR *, HuVecF)` gets the hidden return pointer in r3.
+  - Whole game file all-C in about 1.5 hours (244 functions, 146 match on the first pass).
+
 - Engine REL lessons from m782 (Dec 20):
   - m782 (two rows of five cards turn in front of each player; stop both rows on the same face
     to find the three pictures shown, first to find all three wins) is the second engine REL.
@@ -1363,9 +1380,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll, m704dll, m702DLL and m782DLL are all-C; leftovers in nonmatching_functions.md.
-  Next: m701DLL game.c (set up Dec 20: lib.c ported from m702 with the computer-pad class written,
-  post.c and scorebox.c from m782; the game code 0-DC50 is 13 files by its .ctors static inits), then m784, m748 (shares 484 functions with m702)... Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll, m704dll, m702DLL, m782DLL and m701DLL are all-C; leftovers in nonmatching_functions.md.
+  Next: m784, m748 (shares 484 functions with m702)... Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
