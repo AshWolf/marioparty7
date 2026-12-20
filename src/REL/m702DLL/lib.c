@@ -287,6 +287,7 @@ static inline M702_TREE *M702_AnimCacheCreate(void)
             u8 comp;
             u8 alloc;
             lbl_1_bss_100 = tree;
+            fn_1_E888(tree, &comp, &alloc);
         }
     }
     return tree;
@@ -295,6 +296,7 @@ static inline M702_TREE *M702_AnimCacheCreate(void)
 static inline void M702_TreeClear(M702_TREE *tree)
 {
     if (tree && tree->root) {
+        fn_1_E41C(tree, tree->root);
     }
 }
 
@@ -303,6 +305,7 @@ static inline ANIMDATA *M702_AnimCacheGet(u32 dataNum)
     M702_TREE *tree = lbl_1_bss_100;
     M702_TREENODE *it;
     ANIMDATA *anim;
+    fn_1_E310(&it, tree, &dataNum);
     if (it != M702_TREE_END(tree)) {
         return it->value;
     }
@@ -322,6 +325,7 @@ M702_TREE *fn_1_DB5C(M702_TREE *tree, s16 del)
     if (tree) {
         M702_TreeClear(tree);
         if (del > 0) {
+            fn_1_F4B0(tree);
         }
     }
     return tree;
@@ -335,6 +339,7 @@ void fn_1_DBE0(void)
         if (tree) {
             lbl_1_bss_100 = NULL;
         }
+        fn_1_F4B0(tree);
     }
 }
 
@@ -356,6 +361,7 @@ void fn_1_DDBC(void)
         if (tree) {
             lbl_1_bss_100 = NULL;
         }
+        fn_1_F4B0(tree);
     }
 }
 
@@ -393,6 +399,7 @@ M702_TREE *fn_1_E16C(M702_TREE *tree, s16 del)
     if (tree) {
         M702_TreeClear(tree);
         if (del > 0) {
+            fn_1_F4B0(tree);
         }
     }
     return tree;
@@ -459,10 +466,13 @@ void fn_1_F08C(void *alloc, void *pair);
 void fn_1_E41C(M702_TREE *tree, M702_TREENODE *node)
 {
     if (node->left) {
+        fn_1_E41C(tree, node->left);
     }
     if (node->right) {
+        fn_1_E41C(tree, node->right);
     }
     fn_1_F08C(fn_1_E884(tree), &node->key);
+    fn_1_F064(fn_1_E87C(tree), node, 1);
 }
 
 void *fn_1_E87C(M702_TREE *tree)
@@ -510,6 +520,7 @@ M702_TREENODE *fn_1_E8C8(M702_TREE *tree, M702_TREENODE *parent, u8 left, u8 lef
         parent->right = node;
     }
     tree->size++;
+    fn_1_EA30(node, tree->root);
     if (leftmost) {
         tree->leftmost = node;
     }
@@ -535,9 +546,11 @@ void fn_1_EA30(M702_TREENODE *x, M702_TREENODE *root)
             else {
                 if (x == parent->right) {
                     x = parent;
+                    fn_1_EF38(x, &root);
                 }
                 M702_TREE_PARENT(x)->parentColor &= ~1;
                 M702_TREE_PARENT(M702_TREE_PARENT(x))->parentColor |= 1;
+                fn_1_EE70(M702_TREE_PARENT(M702_TREE_PARENT(x)), &root);
             }
         }
         else {
@@ -551,9 +564,11 @@ void fn_1_EA30(M702_TREENODE *x, M702_TREENODE *root)
             else {
                 if (x == parent->left) {
                     x = parent;
+                    fn_1_EE70(x, &root);
                 }
                 M702_TREE_PARENT(x)->parentColor &= ~1;
                 M702_TREE_PARENT(M702_TREE_PARENT(x))->parentColor |= 1;
+                fn_1_EF38(M702_TREE_PARENT(M702_TREE_PARENT(x)), &root);
             }
         }
     }
@@ -609,6 +624,7 @@ M702_TREE *fn_1_F000(M702_TREE *tree, s16 del)
     if (tree) {
         lbl_1_bss_100 = NULL;
         if (del > 0) {
+            fn_1_F4B0(tree);
         }
     }
     return tree;
@@ -620,6 +636,7 @@ void fn_1_F060(M702_TREE *tree) { }
 
 void fn_1_F064(void *alloc, M702_TREENODE *node, s32 num)
 {
+    fn_1_F4B0(node);
 }
 
 void fn_1_F08C(void *alloc, void *pair) { }
@@ -816,6 +833,7 @@ void *fn_1_F3B0(u32 size)
 {
     void *ptr;
     if (lbl_1_bss_108 == NULL) {
+        fn_1_F114();
     }
     ptr = fn_1_F7FC(lbl_1_bss_108, size);
     if (!ptr) {
@@ -828,6 +846,7 @@ void *fn_1_F430(u32 size)
 {
     void *ptr;
     if (lbl_1_bss_108 == NULL) {
+        fn_1_F114();
     }
     ptr = fn_1_F7FC(lbl_1_bss_108, size);
     if (!ptr) {
@@ -841,6 +860,7 @@ void fn_1_F4B0(void *ptr)
     if (!lbl_1_bss_108) {
         __msl_assertion_failed("g_memman != NULL", "new.cpp", 38);
     }
+    fn_1_F65C(lbl_1_bss_108, ptr);
 }
 
 void fn_1_F514(void *ptr)
@@ -848,6 +868,7 @@ void fn_1_F514(void *ptr)
     if (!lbl_1_bss_108) {
         __msl_assertion_failed("g_memman != NULL", "new.cpp", 38);
     }
+    fn_1_F65C(lbl_1_bss_108, ptr);
 }
 
 /* ---- heap.cpp: the block allocator ---- */
@@ -881,6 +902,7 @@ void *fn_1_F578(M702_MEMMAN *man, M702_MEMBLOCK *block, s32 size)
 M702_MEMMAN *fn_1_F60C(void *buf, s32 size)
 {
     M702_MEMMAN *man = buf;
+    fn_1_F784(man, man + 1, size - sizeof(M702_MEMMAN));
     return man;
 }
 
@@ -901,12 +923,14 @@ void fn_1_F65C(M702_MEMMAN *man, void *ptr)
         block->size += next->size;
         block->next = next->next;
         next->next->prev = block;
+        fn_1_F740(man, next);
     }
     prev = block->prev;
     if (prev->size > 0 && prev < block) {
         prev->size += block->size;
         prev->next = block->next;
         prev->next->prev = prev;
+        fn_1_F740(man, block);
     }
 }
 
@@ -935,6 +959,7 @@ void fn_1_F784(M702_MEMMAN *man, void *start, s32 size)
 void *fn_1_F7FC(M702_MEMMAN *man, u32 size)
 {
     size = ((size + 31) & ~31) + sizeof(M702_MEMBLOCK);
+    return fn_1_F578(man, fn_1_F864(man, size), size);
 }
 
 /* First fit: removes and returns the first free block of at least size bytes. */
@@ -965,6 +990,7 @@ void fn_1_F8BC(M702_CAMERA *cam, float pitch, float yaw)
     Mtx pitchMtx;
     Mtx yawMtx;
 
+    fn_1_FCA0(cam, &right, &up, &back);
     PSMTXRotAxisRad(pitchMtx, &right, 0.017453292f * pitch);
     PSMTXRotRad(yawMtx, 'Y', 0.017453292f * yaw);
     PSMTXConcat(pitchMtx, yawMtx, rot);
@@ -983,6 +1009,7 @@ void fn_1_F980(M702_CAMERA *cam, float pitch)
     float xx, zz;
     float len;
 
+    fn_1_FCA0(cam, &right, &up, &back);
     pitch = 0.017453292f * pitch;
     xx = back.x * back.x;
     zz = back.z * back.z;
@@ -1010,6 +1037,7 @@ void fn_1_FC44(M702_CAMERA *cam)
     HuVecF right;
     HuVecF up;
     HuVecF back;
+    fn_1_FCA0(cam, &right, &up, &back);
     right.y = 0.0f;
     PSVECCrossProduct(&back, &right, &cam->up);
 }
@@ -1044,6 +1072,7 @@ void fn_1_FD9C(M702_CAMERA *cam, HuVecF *ofs)
     C_MTXLookAt(m, &cam->pos, &cam->up, &cam->target);
     PSMTXInverse(m, m);
     PSMTXMultVecSR(m, ofs, &world);
+    fn_1_FE04(cam, &world);
 }
 
 void fn_1_FE04(M702_CAMERA *cam, HuVecF *ofs)
@@ -1124,7 +1153,9 @@ static inline void M702_CamFitInit(M702_CAMFIT *fit)
 static inline void M702_CamFitKill(M702_CAMFIT *fit)
 {
     if (fit->rad.data) {
+        fn_1_F4B0(fit->rad.data);
     }
+    fn_1_11BE8(&fit->pts, 0);
 }
 
 /* Moves cam so that every target sphere fits in the view; returns the distance. */
@@ -1133,6 +1164,7 @@ float fn_1_100C8(M702_CAMERA *cam, M702_FITVIEW *view, M702_VECTOR *targets)
     M702_CAMFIT fit;
     float dist;
     M702_CamFitInit(&fit);
+    fn_1_105DC(&fit, cam, view, targets);
     dist = fit.dist;
     M702_CamFitKill(&fit);
     return dist;
@@ -1142,10 +1174,13 @@ M702_CAMFIT *fn_1_10194(M702_CAMFIT *fit, s16 del)
 {
     if (fit) {
         if (&fit->rad && &fit->rad && &fit->rad && fit->rad.data) {
+            fn_1_F4B0(fit->rad.data);
         }
         if (&fit->pts && &fit->pts) {
+            fn_1_11BE8(&fit->pts, 0);
         }
         if (del > 0) {
+            fn_1_F4B0(fit);
         }
     }
     return fit;
@@ -1155,8 +1190,10 @@ M702_VECTOR *fn_1_10260(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec && vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -1166,8 +1203,10 @@ M702_VECTOR *fn_1_102F4(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -1184,9 +1223,11 @@ float fn_1_10380(M702_CAMERA *cam, M702_FITVIEW *view, M702_FITTARGET *target)
     targets.data = NULL;
     fn_1_1270(&targets, 1, &target);
     M702_CamFitInit(&fit);
+    fn_1_105DC(&fit, cam, view, &targets);
     dist = fit.dist;
     M702_CamFitKill(&fit);
     if (targets.data) {
+        fn_1_F4B0(targets.data);
     }
     return dist;
 }
@@ -1195,8 +1236,10 @@ M702_VECTOR *fn_1_104BC(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec && vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -1206,8 +1249,10 @@ M702_VECTOR *fn_1_10550(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec && vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -1217,6 +1262,11 @@ M702_VECTOR *fn_1_10550(M702_VECTOR *vec, s16 del)
 void fn_1_105DC(M702_CAMFIT *fit, M702_CAMERA *cam, M702_FITVIEW *view, M702_VECTOR *targets)
 {
     if (fn_1_1066C(fit, cam, targets) > 0) {
+        fn_1_10834(fit, view);
+        fn_1_109D4(fit);
+        fn_1_10CAC(fit);
+        fn_1_10D80(fit, view);
+        fn_1_11090(fit, cam);
     }
 }
 
@@ -1229,12 +1279,15 @@ s32 fn_1_1066C(M702_CAMFIT *fit, M702_CAMERA *cam, M702_VECTOR *targets)
         return 0;
     }
     C_MTXLookAt(fit->view, &cam->pos, &cam->up, &cam->target);
+    fn_1_11B8C(&fit->pts);
     fit->rad.size = 0;
+    fn_1_11968(&fit->pts, num);
     fn_1_A56C(&fit->rad, num);
     for (i = 0; i < num; i++) {
         M702_FITTARGET *target = ((M702_FITTARGET **)targets->data)[i];
         float radius = target->radius;
         if (!(radius <= 0.0f)) {
+            fn_1_11374(&fit->pts, (HuVecF *)fit->pts.data + fit->pts.size, 1, &target->pos);
             fn_1_1368(&fit->rad, (u32 *)fit->rad.data + fit->rad.size, 1, (u32 *)&radius);
         }
     }
@@ -1393,8 +1446,10 @@ M702_VECTOR *fn_1_112BC(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec) {
+            fn_1_11BE8(vec, 0);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -1403,7 +1458,9 @@ M702_VECTOR *fn_1_112BC(M702_VECTOR *vec, s16 del)
 M702_VECTOR *fn_1_1131C(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
+        fn_1_11BE8(vec, 0);
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -1429,8 +1486,10 @@ void *fn_1_11BE8(M702_VECTOR *vec, s16 del)
     if (vec) {
         vec->size = 0;
         if (vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -1461,6 +1520,7 @@ void fn_1_11C8C(M702_CAMERA *cam, M702_CAMQUAT *src)
 void fn_1_11D2C(M702_CAMERA *cam, M702_CAMQUAT *dst)
 {
     Mtx m;
+    fn_1_FD48(cam, m);
     dst->pos.x = cam->pos.x;
     dst->pos.y = cam->pos.y;
     dst->pos.z = cam->pos.z;
@@ -1491,10 +1551,12 @@ void fn_1_11EA0(M702_CAMERA *cam, M702_CAMERA *a, M702_CAMERA *b, float t)
     HuVecF va;
     HuVecF vb;
     HuVecF pos;
+    fn_1_FD48(a, m);
     qa.pos.x = a->pos.x;
     qa.pos.y = a->pos.y;
     qa.pos.z = a->pos.z;
     C_QUATMtx(&qa.rot, m);
+    fn_1_FD48(b, m);
     qb.pos.x = b->pos.x;
     qb.pos.y = b->pos.y;
     qb.pos.z = b->pos.z;
@@ -1551,9 +1613,12 @@ void *lbl_1_data_5A8[8] = { NULL, NULL, NULL, NULL, fn_1_12388, fn_1_12380, fn_1
 M702_CAMMOTION *fn_1_12010(M702_CAMMOTION *cam, u32 dataNum, u16 camBit)
 {
     cam->model.id = -1;
+    fn_1_18D44(&cam->listener, 1002);
     cam->vtbl = lbl_1_data_5A8;
     cam->listener.vtbl = &lbl_1_data_5A8[2];
     cam->motion = Hu3DMotionCreate(HuDataSelHeapReadNum(dataNum, 0x10000000, HEAP_MODEL));
+    fn_1_12138(cam, camBit);
+    fn_1_1CEC0(&cam->model, 0x40000002);
     return cam;
 }
 
@@ -1563,9 +1628,12 @@ M702_CAMMOTION *fn_1_120A8(M702_CAMMOTION *cam, s16 del)
         cam->vtbl = lbl_1_data_5A8;
         cam->listener.vtbl = &lbl_1_data_5A8[2];
         Hu3DMotionKill(cam->motion);
+        fn_1_18E20(&cam->listener, 0);
         if (cam) {
+            fn_1_1CE78(&cam->model, -1);
         }
         if (del > 0) {
+            fn_1_F4B0(cam);
         }
     }
     return cam;
@@ -1573,7 +1641,10 @@ M702_CAMMOTION *fn_1_120A8(M702_CAMMOTION *cam, s16 del)
 
 void fn_1_12138(M702_CAMMOTION *cam, u16 camBit)
 {
+    fn_1_1CE78(&cam->model, Hu3DModelCameraCreate(cam->motion, camBit));
     Hu3DCameraMotionStart(cam->model.id, camBit);
+    fn_1_1D254(&cam->model, 0);
+    fn_1_1E01C(&cam->model, 1.0f, 1);
 }
 
 void fn_1_121C4(M702_CAMMOTION *cam, u16 camBit)
@@ -1610,21 +1681,26 @@ float fn_1_122A8(M702_CAMMOTION *cam)
 void fn_1_12320(M702_CAMMOTION *cam)
 {
     if (cam->model.id != -1 && fn_1_1E1C4(&cam->model)) {
+        fn_1_1CE78(&cam->model, -1);
     }
 }
 
 void fn_1_12380(M702_LISTENER *listener)
 {
+    fn_1_12320((M702_CAMMOTION *)((u8 *)listener - 4));
 }
 
 M702_CAMMOTION *fn_1_12388(M702_LISTENER *listener, s16 del)
 {
+    return fn_1_120A8((M702_CAMMOTION *)((u8 *)listener - 4), del);
 }
 
 M702_MODEL *fn_1_12390(M702_MODEL *model, s16 del)
 {
     if (model) {
+        fn_1_1CE78(model, -1);
         if (del > 0) {
+            fn_1_F4B0(model);
         }
     }
     return model;
@@ -1632,6 +1708,7 @@ M702_MODEL *fn_1_12390(M702_MODEL *model, s16 del)
 
 M702_CHARMODEL *fn_1_123E8(M702_CHARMODEL *chr, s32 charNo, s32 type)
 {
+    fn_1_1CC00(&chr->model, charNo, type);
     chr->charNo = charNo;
     chr->motions.cap = 0;
     chr->motions.size = 0;
@@ -1644,8 +1721,10 @@ M702_VECTOR *fn_1_12474(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
         if (vec) {
+            fn_1_13518(vec, 0);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -1654,7 +1733,9 @@ M702_VECTOR *fn_1_12474(M702_VECTOR *vec, s16 del)
 M702_VECTOR *fn_1_124D4(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
+        fn_1_13518(vec, 0);
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -1664,8 +1745,10 @@ M702_MODEL *fn_1_1252C(M702_MODEL *model, s16 del)
 {
     if (model) {
         if (model) {
+            fn_1_1CE78(model, -1);
         }
         if (del > 0) {
+            fn_1_F4B0(model);
         }
     }
     return model;
@@ -1687,12 +1770,16 @@ M702_CHARMODEL *fn_1_125E4(M702_CHARMODEL *chr, s16 del)
         M702_CHARMOTFUNC func;
         func.func = CharMotionKill;
         func.charNo = chr->charNo;
+        fn_1_12E68(chr->motions.data, (M702_CHARMOT *)chr->motions.data + chr->motions.size, &func);
         CharMotionDataClose(chr->charNo);
         if (&chr->motions && &chr->motions) {
+            fn_1_13518(&chr->motions, 0);
         }
         if (chr && chr) {
+            fn_1_1CE78(&chr->model, -1);
         }
         if (del > 0) {
+            fn_1_F4B0(chr);
         }
     }
     return chr;
@@ -1700,6 +1787,7 @@ M702_CHARMODEL *fn_1_125E4(M702_CHARMODEL *chr, s16 del)
 
 void fn_1_126F8(M702_CHARMODEL *chr, s16 id, s32 charNo)
 {
+    fn_1_1CE78(&chr->model, id);
     chr->charNo = charNo;
 }
 
@@ -1709,6 +1797,7 @@ static inline s16 M702_CharMotAdd(M702_CHARMODEL *chr, u32 dataNum)
     M702_CHARMOT entry;
     entry.dataNum = dataNum;
     entry.motId = motId;
+    fn_1_12EE0(&chr->motions, (M702_CHARMOT *)chr->motions.data + chr->motions.size, 1, &entry);
     CharMotionDataClose(chr->charNo);
     return motId;
 }
@@ -1740,6 +1829,8 @@ void fn_1_12884(M702_CHARMODEL *chr, u32 dataNum, u32 attr)
     motId = fn_1_12CD4(chr, dataNum);
     if (motId != cur) {
         CharMotionSet(chr->charNo, motId);
+        fn_1_1CEF8(&chr->model, (0x40000007 & ~attr) | 0x40000000);
+        fn_1_1CEC0(&chr->model, attr & 0x40000007);
     }
 }
 
@@ -1855,9 +1946,12 @@ void fn_1_12EE0(M702_VECTOR *vec, M702_CHARMOT *pos, s32 num, M702_CHARMOT *valu
 void *fn_1_13518(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
+        fn_1_135A4(vec);
         if (vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -1879,6 +1973,7 @@ M702_DEBUGCAM *fn_1_13608(M702_DEBUGCAM *dbg)
     dbg->flag7 = 0;
     dbg->flag6 = 0;
     dbg->flag5 = 1;
+    fn_1_FE58(&dbg->cam);
     return dbg;
 }
 
@@ -1938,6 +2033,7 @@ static inline void M702_TreeLink(u32 *size, M702_TREENODE **rootp, M702_TREENODE
         parent->right = node;
     }
     (*size)++;
+    fn_1_EA30(node, *rootp);
     if (leftmost) {
         *leftmostp = node;
     }
@@ -1949,9 +2045,12 @@ static inline void M702_BroadcasterInit(M702_BROADCASTER *bc)
     u8 alloc;
     u8 qcomp;
     M702_VECTOR empty;
+    fn_1_157EC(&bc->channels, &comp, &alloc);
     empty.cap = 0;
     empty.size = 0;
     empty.data = NULL;
+    fn_1_1875C(&bc->queue, &qcomp, &empty);
+    fn_1_17CD8(&empty, 0);
     lbl_1_bss_118 = bc;
     bc->frame = 0;
     bc->time = 0.0f;
@@ -1967,8 +2066,10 @@ M702_EVQUEUE *fn_1_13788(M702_EVQUEUE *queue, s16 del)
 {
     if (queue) {
         if (queue && queue) {
+            fn_1_17CD8(&queue->events, 0);
         }
         if (del > 0) {
+            fn_1_F4B0(queue);
         }
     }
     return queue;
@@ -1978,8 +2079,10 @@ M702_EVQUEUE *fn_1_137F0(M702_EVQUEUE *queue, s16 del)
 {
     if (queue) {
         if (queue) {
+            fn_1_17CD8(&queue->events, 0);
         }
         if (del > 0) {
+            fn_1_F4B0(queue);
         }
     }
     return queue;
@@ -1988,7 +2091,9 @@ M702_EVQUEUE *fn_1_137F0(M702_EVQUEUE *queue, s16 del)
 M702_VECTOR *fn_1_13850(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
+        fn_1_17CD8(vec, 0);
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -1998,8 +2103,10 @@ M702_TREE *fn_1_138A8(M702_TREE *map, s16 del)
 {
     if (map) {
         if (map && map->root) {
+            fn_1_14EB8(map, (M702_CHNODE *)map->root);
         }
         if (del > 0) {
+            fn_1_F4B0(map);
         }
     }
     return map;
@@ -2009,8 +2116,10 @@ static inline void M702_BroadcasterKill(M702_BROADCASTER *bc)
 {
     lbl_1_bss_118 = NULL;
     if (&bc->queue && &bc->queue && &bc->queue) {
+        fn_1_17CD8(&bc->queue.events, 0);
     }
     if (bc && bc && bc->channels.root) {
+        fn_1_14EB8(&bc->channels, (M702_CHNODE *)bc->channels.root);
     }
 }
 
@@ -2019,6 +2128,7 @@ M702_BROADCASTER *fn_1_1392C(M702_BROADCASTER *bc, s16 del)
     if (bc) {
         M702_BroadcasterKill(bc);
         if (del > 0) {
+            fn_1_F4B0(bc);
         }
     }
     return bc;
@@ -2029,6 +2139,7 @@ void fn_1_139F8(M702_TREE *map, s32 ch, void *value)
 {
     M702_INSRESULT result;
     M702_CHNODE *it;
+    fn_1_14CF4(&it, map, &ch);
     if (it == (M702_CHNODE *)M702_TREE_END(map)) {
         M702_SET set;
         M702_CHPAIR pair;
@@ -2036,23 +2147,33 @@ void fn_1_139F8(M702_TREE *map, s32 ch, void *value)
         M702_INSRESULT ins;
         u8 comp;
         u8 alloc;
+        fn_1_15ECC(&set, &comp, &alloc);
+        fn_1_17928(&pair, ch, &set);
         copy.ch = pair.ch;
+        fn_1_15DC8(&copy.set, &pair.set);
+        fn_1_15698(&ins, map, &copy);
         it = ins.node;
         if (copy.set.root) {
+            fn_1_1582C(&copy.set, copy.set.root);
         }
         if (pair.set.root) {
+            fn_1_1582C(&pair.set, pair.set.root);
         }
         if (set.root) {
+            fn_1_1582C(&set, set.root);
         }
     }
+    fn_1_15C8C(&result, &it->set, &value);
 }
 
 M702_CHPAIR *fn_1_13BA4(M702_CHPAIR *pair, s16 del)
 {
     if (pair) {
         if (&pair->set && &pair->set && pair->set.root) {
+            fn_1_1582C(&pair->set, pair->set.root);
         }
         if (del > 0) {
+            fn_1_F4B0(pair);
         }
     }
     return pair;
@@ -2062,8 +2183,10 @@ M702_CHPAIR *fn_1_13C38(M702_CHPAIR *pair, s16 del)
 {
     if (pair) {
         if (&pair->set && &pair->set && pair->set.root) {
+            fn_1_1582C(&pair->set, pair->set.root);
         }
         if (del > 0) {
+            fn_1_F4B0(pair);
         }
     }
     return pair;
@@ -2075,6 +2198,8 @@ void fn_1_13CCC(M702_TREE *map, void *value)
     M702_TREENODE *it = map->leftmost;
     M702_TREENODE *end = M702_TREE_END(map);
     while (it != end) {
+        fn_1_14C58(&((M702_CHNODE *)it)->set, &value);
+        fn_1_14E00(&it);
     }
 }
 
@@ -2095,11 +2220,13 @@ void *fn_1_13E30(void *owner, s16 del)
         M702_BROADCASTER *bc = lbl_1_bss_118;
         if (bc) {
             M702_BroadcasterKill(bc);
+            fn_1_F4B0(bc);
         }
         if (owner) {
             lbl_1_bss_11C = NULL;
         }
         if (del > 0) {
+            fn_1_F4B0(owner);
         }
     }
     return owner;
@@ -2119,6 +2246,8 @@ void fn_1_13F34(void)
             if (event->time > time) {
                 break;
             }
+            fn_1_14004(bc, (M702_EVMSG *)event);
+            fn_1_18644(&bc->queue);
         }
     }
 }
@@ -2126,6 +2255,7 @@ void fn_1_13F34(void)
 static inline void M702_Dispatch(M702_BROADCASTER *bc, M702_EVMSG *msg)
 {
     M702_CHNODE *it;
+    fn_1_14CF4(&it, &bc->channels, &msg->ch);
     if (it != (M702_CHNODE *)M702_TREE_END(&bc->channels) && it->set.size) {
         M702_EVFUNC func;
         M702_TREENODE *node;
@@ -2163,6 +2293,7 @@ static inline void M702_Send(M702_EVMSG *msg, float delay)
             event.p1 = msg->p1;
             event.p2 = msg->p2;
             event.time = time;
+            fn_1_186C8(&bc->queue, &event);
         }
         else {
             M702_Dispatch(bc, msg);
@@ -2190,11 +2321,13 @@ M702_EVRECV *fn_1_144A4(M702_EVRECV *recv, s16 del)
         recv->vtbl = lbl_1_data_11E0;
         bc = lbl_1_bss_118;
         if (bc) {
+            fn_1_13CCC(&bc->channels, recv);
         }
         if (recv) {
             recv->vtbl = lbl_1_data_11F0;
         }
         if (del > 0) {
+            fn_1_F4B0(recv);
         }
     }
     return recv;
@@ -2202,6 +2335,7 @@ M702_EVRECV *fn_1_144A4(M702_EVRECV *recv, s16 del)
 
 void fn_1_14590(M702_EVRECV *recv, s32 ch)
 {
+    fn_1_139F8(&lbl_1_bss_118->channels, ch, recv);
 }
 
 void fn_1_145E4(s32 ch, s32 p1, s32 p2, float delay)
@@ -2226,8 +2360,10 @@ M702_TREE *fn_1_14B60(M702_TREE *map, s16 del)
 {
     if (map) {
         if (map->root) {
+            fn_1_14EB8(map, (M702_CHNODE *)map->root);
         }
         if (del > 0) {
+            fn_1_F4B0(map);
         }
     }
     return map;
@@ -2237,8 +2373,10 @@ M702_SET *fn_1_14BDC(M702_SET *set, s16 del)
 {
     if (set) {
         if (set->root) {
+            fn_1_1582C(set, set->root);
         }
         if (del > 0) {
+            fn_1_F4B0(set);
         }
     }
     return set;
@@ -2248,9 +2386,11 @@ M702_SET *fn_1_14BDC(M702_SET *set, s16 del)
 u8 fn_1_14C58(M702_SET *set, void **value)
 {
     M702_TREENODE *it;
+    fn_1_15F0C(&it, set, value);
     if (it == M702_SET_END(set)) {
         return 0;
     }
+    fn_1_16A0C(set, &it);
     return 1;
 }
 
@@ -2286,9 +2426,13 @@ void fn_1_14E00(M702_TREENODE **it)
 void fn_1_14EB8(M702_TREE *map, M702_CHNODE *node)
 {
     if (node->left) {
+        fn_1_14EB8(map, node->left);
     }
     if (node->right) {
+        fn_1_14EB8(map, node->right);
     }
+    fn_1_13BA4((M702_CHPAIR *)&node->ch, -1);
+    fn_1_F4B0(node);
 }
 
 void *fn_1_15680(void *tree)
@@ -2355,9 +2499,12 @@ void *fn_1_157EC(M702_TREE *map, u8 *comp, u8 *alloc)
 void fn_1_1582C(M702_SET *set, M702_TREENODE *node)
 {
     if (node->left) {
+        fn_1_1582C(set, node->left);
     }
     if (node->right) {
+        fn_1_1582C(set, node->right);
     }
+    fn_1_F4B0(node);
 }
 
 /* set::insert(value) */
@@ -2451,6 +2598,7 @@ M702_CHNODE *fn_1_15FF4(M702_TREE *map, M702_CHNODE *parent, u8 left, u8 leftmos
         fprintf(M702_STDERR, "Memory allocation failure");
         fn_800F6464();
     }
+    fn_1_17B64(&map->root, (M702_CHPAIR *)&node->ch, pair);
     M702_TreeLink(&map->size, &map->root, &map->leftmost, (M702_TREENODE *)parent, left, leftmost, (M702_TREENODE *)node);
     return node;
 }
@@ -2535,6 +2683,8 @@ void fn_1_16A0C(M702_SET *set, M702_TREENODE **it)
         *it = M702_TreeNext(*it);
         set->leftmost = *it;
     }
+    fn_1_16B48(node, set->root);
+    fn_1_F4B0(node);
     set->size--;
 }
 
@@ -2611,6 +2761,7 @@ void fn_1_16B48(M702_TREENODE *z, M702_TREENODE *root)
             if (M702_TREE_RED(w)) {
                 w->parentColor &= ~1;
                 xParent->parentColor |= 1;
+                fn_1_EF38(xParent, &root);
                 w = xParent->right;
             }
             if ((w->left == NULL || !M702_TREE_RED(w->left)) && (w->right == NULL || !M702_TREE_RED(w->right))) {
@@ -2624,6 +2775,7 @@ void fn_1_16B48(M702_TREENODE *z, M702_TREENODE *root)
                         w->left->parentColor &= ~1;
                     }
                     w->parentColor |= 1;
+                    fn_1_EE70(w, &root);
                     w = xParent->right;
                 }
                 w->parentColor = (w->parentColor & ~1) | (xParent->parentColor & 1);
@@ -2631,6 +2783,7 @@ void fn_1_16B48(M702_TREENODE *z, M702_TREENODE *root)
                 if (w->right) {
                     w->right->parentColor &= ~1;
                 }
+                fn_1_EF38(xParent, &root);
                 break;
             }
         }
@@ -2639,6 +2792,7 @@ void fn_1_16B48(M702_TREENODE *z, M702_TREENODE *root)
             if (M702_TREE_RED(w)) {
                 w->parentColor &= ~1;
                 xParent->parentColor |= 1;
+                fn_1_EE70(xParent, &root);
                 w = xParent->left;
             }
             if ((w->right == NULL || !M702_TREE_RED(w->right)) && (w->left == NULL || !M702_TREE_RED(w->left))) {
@@ -2652,6 +2806,7 @@ void fn_1_16B48(M702_TREENODE *z, M702_TREENODE *root)
                         w->right->parentColor &= ~1;
                     }
                     w->parentColor |= 1;
+                    fn_1_EF38(w, &root);
                     w = xParent->left;
                 }
                 w->parentColor = (w->parentColor & ~1) | (xParent->parentColor & 1);
@@ -2659,6 +2814,7 @@ void fn_1_16B48(M702_TREENODE *z, M702_TREENODE *root)
                 if (w->left) {
                     w->left->parentColor &= ~1;
                 }
+                fn_1_EE70(xParent, &root);
                 break;
             }
         }
@@ -2672,6 +2828,7 @@ void *fn_1_17928(void *pair, s32 ch, M702_SET *set)
 {
     M702_CHPAIR *p = pair;
     p->ch = ch;
+    fn_1_15DC8(&p->set, set);
     return p;
 }
 
@@ -2679,8 +2836,10 @@ M702_SET *fn_1_17980(M702_SET *set, s16 del)
 {
     if (set) {
         if (set && set->root) {
+            fn_1_1582C(set, set->root);
         }
         if (del > 0) {
+            fn_1_F4B0(set);
         }
     }
     return set;
@@ -2691,6 +2850,7 @@ void *fn_1_17A04(void *owner, s16 del)
     if (owner) {
         lbl_1_bss_11C = NULL;
         if (del > 0) {
+            fn_1_F4B0(owner);
         }
     }
     return owner;
@@ -2701,6 +2861,7 @@ M702_EVRECV *fn_1_17A60(M702_EVRECV *recv, s16 del)
     if (recv) {
         recv->vtbl = lbl_1_data_11F0;
         if (del > 0) {
+            fn_1_F4B0(recv);
         }
     }
     return recv;
@@ -2720,22 +2881,26 @@ void fn_1_17AE0(void *alloc) { }
 
 void fn_1_17AE4(void *alloc, void *ptr)
 {
+    fn_1_F4B0(ptr);
 }
 
 void fn_1_17B0C(void *alloc) { }
 
 void fn_1_17B10(void *alloc, void *ptr)
 {
+    fn_1_F4B0(ptr);
 }
 
 void fn_1_17B38(void *alloc, void *pair)
 {
+    fn_1_13BA4(pair, -1);
 }
 
 
 void fn_1_17B64(void *alloc, M702_CHPAIR *dst, M702_CHPAIR *src)
 {
     if (dst) {
+        fn_1_17BB8(dst, src);
     }
 }
 
@@ -2743,11 +2908,13 @@ void fn_1_17B64(void *alloc, M702_CHPAIR *dst, M702_CHPAIR *src)
 void *fn_1_17BB8(M702_CHPAIR *dst, M702_CHPAIR *src)
 {
     dst->ch = src->ch;
+    fn_1_17C04(&dst->set, &src->set);
     return dst;
 }
 
 M702_SET *fn_1_17C04(M702_SET *dst, M702_SET *src)
 {
+    fn_1_15DC8(dst, src);
     return dst;
 }
 
@@ -2772,9 +2939,12 @@ void *fn_1_17C74(void *alloc, u32 num)
 void *fn_1_17CD8(M702_VECTOR *vec, s16 del)
 {
     if (vec) {
+        fn_1_17D64(vec);
         if (vec->data) {
+            fn_1_F4B0(vec->data);
         }
         if (del > 0) {
+            fn_1_F4B0(vec);
         }
     }
     return vec;
@@ -2820,6 +2990,7 @@ void fn_1_18644(M702_EVQUEUE *queue)
 {
     u8 comp = queue->comp;
     M702_EVENT *data = queue->events.data;
+    fn_1_18968(data, data + queue->events.size, &comp);
     queue->events.size--;
 }
 
@@ -2828,8 +2999,10 @@ void fn_1_186C8(M702_EVQUEUE *queue, M702_EVENT *event)
 {
     u8 comp;
     M702_EVENT *data;
+    fn_1_17F40(&queue->events, (M702_EVENT *)queue->events.data + queue->events.size, 1, event);
     comp = queue->comp;
     data = queue->events.data;
+    fn_1_18840(data, data + queue->events.size, &comp);
 }
 
 M702_EVQUEUE *fn_1_1875C(M702_EVQUEUE *queue, u8 *comp, M702_VECTOR *src)
@@ -2841,9 +3014,11 @@ M702_EVQUEUE *fn_1_1875C(M702_EVQUEUE *queue, u8 *comp, M702_VECTOR *src)
     queue->events.size = 0;
     queue->events.data = NULL;
     data = src->data;
+    fn_1_17DC0(&queue->events, data, data + src->size, &alloc);
     queue->comp = *comp;
     heapComp = queue->comp;
     data = queue->events.data;
+    fn_1_18A8C(data, data + queue->events.size, &heapComp);
     return queue;
 }
 
@@ -2891,6 +3066,7 @@ void fn_1_18968(M702_EVENT *first, M702_EVENT *last, u8 *comp)
         num--;
         value = *last;
         *last = *first;
+        fn_1_18C14(first, num, 0, &value, comp);
     }
 }
 
@@ -2911,6 +3087,7 @@ void fn_1_18A8C(M702_EVENT *first, M702_EVENT *last, u8 *comp)
         if (first[parent].time > first[child].time) {
             value = first[parent];
             first[parent] = first[child];
+            fn_1_18C14(first, num, child, &value, comp);
         }
         if (parent == 0) {
             break;
@@ -2958,15 +3135,19 @@ void fn_1_18D08(char *msg)
 /* CEventListener: a list node in the game object manager under its event id. */
 M702_LISTENER *fn_1_18D44(M702_LISTENER *obj, s32 eventId)
 {
+    fn_1_1B3E4(&obj->node);
     obj->vtbl = lbl_1_data_1270;
     obj->eventId = eventId;
+    fn_1_191C8(lbl_1_bss_64, obj);
     return obj;
 }
 
 M702_LISTENER *fn_1_18DC8(M702_LISTENER *obj, s16 del)
 {
     if (obj) {
+        fn_1_1B3F0(&obj->node, 0);
         if (del > 0) {
+            fn_1_F4B0(obj);
         }
     }
     return obj;
@@ -2977,8 +3158,10 @@ M702_LISTENER *fn_1_18E20(M702_LISTENER *obj, s16 del)
     if (obj) {
         obj->vtbl = lbl_1_data_1270;
         if (obj) {
+            fn_1_1B3F0(&obj->node, 0);
         }
         if (del > 0) {
+            fn_1_F4B0(obj);
         }
     }
     return obj;
@@ -2988,6 +3171,9 @@ M702_GOBJMAN *fn_1_18E8C(M702_GOBJMAN *man)
 {
     u8 comp[6];
     lbl_1_bss_64 = man;
+    fn_1_1A680(&man->lists, &comp[4], &comp[5]);
+    fn_1_1AC80(&man->pre, &comp[2], &comp[3]);
+    fn_1_1AC80(&man->post, &comp[0], &comp[1]);
     return man;
 }
 
@@ -2995,8 +3181,10 @@ M702_TREE *fn_1_18F18(M702_TREE *map, s16 del)
 {
     if (map) {
         if (map && map->root) {
+            fn_1_1A6C0(map, map->root);
         }
         if (del > 0) {
+            fn_1_F4B0(map);
         }
     }
     return map;
@@ -3019,18 +3207,25 @@ M702_GOBJMAN *fn_1_18F9C(M702_GOBJMAN *man, s16 del)
             }
             head2 = it->value;
             if (head2) {
+                fn_1_1B3F0(head2, 0);
+                fn_1_F4B0(head2);
             }
+            fn_1_14E00(&it);
         }
         if (&man->post && &man->post && man->post.root) {
+            fn_1_1A6C0(&man->post, man->post.root);
         }
         if (&man->pre && &man->pre && man->pre.root) {
+            fn_1_1A6C0(&man->pre, man->pre.root);
         }
         if (man && man && man->lists.root) {
+            fn_1_1A0C0(&man->lists, man->lists.root);
         }
         if (man) {
             lbl_1_bss_64 = NULL;
         }
         if (del > 0) {
+            fn_1_F4B0(man);
         }
     }
     return man;
@@ -3041,16 +3236,20 @@ void fn_1_191C8(M702_GOBJMAN *man, M702_LISTENER *obj)
 {
     M702_TREENODE *it;
     s32 id = obj->eventId;
+    fn_1_19C3C(&it, &man->lists, &id);
     if (it == M702_TREE_END(&man->lists)) {
         M702_LINKNODE *head = fn_1_F3B0(sizeof(M702_LINKNODE));
         M702_TREEPAIR pair;
         M702_INSRESULT result;
         if (head) {
+            fn_1_1B3E4(head);
         }
         pair.key = obj->eventId;
         pair.value = head;
+        fn_1_1A52C(&result, &man->lists, &pair);
         it = result.node;
     }
+    fn_1_1B4A8(&obj->node, it->value);
 }
 
 void fn_1_192B0(M702_LINKNODE *node)
@@ -3065,9 +3264,12 @@ void fn_1_192E4(M702_GOBJMAN *man, M702_TREEPAIR *pair)
     s32 id = pair->key;
     M702_TREENODE *it;
     if (fn_1_1989C(id)) {
+        fn_1_19FB4(&it, &man->pre, &id);
         if (it != M702_TREE_END(&man->pre)) {
             ((void (*)(void))fn_1_19D48(&man->pre, &id)->value)();
         }
+        fn_1_1B128(pair->value, fn_1_192B0);
+        fn_1_19FB4(&it, &man->post, &id);
         if (it != M702_TREE_END(&man->post)) {
             ((void (*)(void))fn_1_19D48(&man->post, &id)->value)();
         }
@@ -3081,20 +3283,25 @@ void fn_1_19450(void)
     M702_TREENODE *it = man->lists.leftmost;
     M702_TREENODE *end = M702_TREE_END(&man->lists);
     while (it != end) {
+        fn_1_192E4(man, (M702_TREEPAIR *)&it->key);
+        fn_1_14E00(&it);
     }
 }
 
 static inline void M702_HookSet(M702_TREE *map, s32 id, void (*func)(void))
 {
     if (func == NULL) {
+        fn_1_19E70(map, &id);
     }
     else {
         M702_TREENODE *it;
+        fn_1_19FB4(&it, map, &id);
         if (it == M702_TREE_END(map)) {
             M702_TREEPAIR pair;
             M702_INSRESULT result;
             pair.key = id;
             pair.value = func;
+            fn_1_1AB2C(&result, map, &pair);
         }
         else {
             fn_1_19D48(map, &id)->value = func;
@@ -3116,6 +3323,7 @@ static inline M702_LINKNODE *M702_ListGet(s32 id)
 {
     M702_GOBJMAN *man = lbl_1_bss_64;
     M702_TREENODE *it;
+    fn_1_19C3C(&it, &man->lists, &id);
     if (it == M702_TREE_END(&man->lists)) {
         return NULL;
     }
@@ -3161,8 +3369,10 @@ M702_TREE *fn_1_19AC0(M702_TREE *map, s16 del)
 {
     if (map) {
         if (map->root) {
+            fn_1_1A6C0(map, map->root);
         }
         if (del > 0) {
+            fn_1_F4B0(map);
         }
     }
     return map;
@@ -3172,8 +3382,10 @@ M702_TREE *fn_1_19B3C(M702_TREE *map, s16 del)
 {
     if (map) {
         if (map && map->root) {
+            fn_1_1A0C0(map, map->root);
         }
         if (del > 0) {
+            fn_1_F4B0(map);
         }
     }
     return map;
@@ -3183,8 +3395,10 @@ M702_TREE *fn_1_19BC0(M702_TREE *map, s16 del)
 {
     if (map) {
         if (map->root) {
+            fn_1_1A0C0(map, map->root);
         }
         if (del > 0) {
+            fn_1_F4B0(map);
         }
     }
     return map;
@@ -3271,6 +3485,7 @@ u8 fn_1_19E70(M702_TREE *map, s32 *key)
     if (it == M702_TREE_END(map)) {
         return 0;
     }
+    fn_1_1AF90(map, &it);
     return 1;
 }
 
@@ -3283,9 +3498,12 @@ void fn_1_19FB4(M702_TREENODE **result, M702_TREE *map, s32 *key)
 void fn_1_1A0C0(M702_TREE *map, M702_TREENODE *node)
 {
     if (node->left) {
+        fn_1_1A0C0(map, node->left);
     }
     if (node->right) {
+        fn_1_1A0C0(map, node->right);
     }
+    fn_1_F4B0(node);
 }
 
 void *fn_1_1A520(void *tree)
@@ -3325,9 +3543,12 @@ void fn_1_1A680(M702_TREE *map, u8 *comp, u8 *alloc)
 void fn_1_1A6C0(M702_TREE *map, M702_TREENODE *node)
 {
     if (node->left) {
+        fn_1_1A6C0(map, node->left);
     }
     if (node->right) {
+        fn_1_1A6C0(map, node->right);
     }
+    fn_1_F4B0(node);
 }
 
 void *fn_1_1AB20(void *tree)
@@ -3402,6 +3623,8 @@ void fn_1_1AF90(M702_TREE *map, M702_TREENODE **it)
         *it = M702_TreeNext(*it);
         map->leftmost = *it;
     }
+    fn_1_16B48(node, map->root);
+    fn_1_F4B0(node);
     map->size--;
 }
 
@@ -3410,6 +3633,7 @@ void *fn_1_1B0CC(void *obj, s16 del)
     if (obj) {
         lbl_1_bss_64 = NULL;
         if (del > 0) {
+            fn_1_F4B0(obj);
         }
     }
     return obj;
@@ -3420,17 +3644,24 @@ void fn_1_1B128(M702_LINKNODE *list, void (*func)(M702_LINKNODE *))
 {
     if (!(list->next == list && list->next == list->prev)) {
         M702_LINKNODE tmp;
+        fn_1_1B3E4(&tmp);
+        fn_1_1B4D8(list, &tmp);
         while (!(tmp.next == &tmp && tmp.next == tmp.prev)) {
             M702_LINKNODE *node = tmp.next;
+            fn_1_1B454(node);
+            fn_1_1B4A8(node, list);
             func(node);
         }
+        fn_1_1B3F0(&tmp, 0);
     }
 }
 
 M702_LINKNODE *fn_1_1B218(M702_LINKNODE *node, s16 del)
 {
     if (node) {
+        fn_1_1B3F0(node, 0);
         if (del > 0) {
+            fn_1_F4B0(node);
         }
     }
     return node;
@@ -3443,12 +3674,14 @@ void fn_1_1B27C(void *alloc) { }
 
 void fn_1_1B280(void *alloc, void *ptr)
 {
+    fn_1_F4B0(ptr);
 }
 
 void fn_1_1B2A8(void *alloc) { }
 
 void fn_1_1B2AC(void *alloc, void *ptr)
 {
+    fn_1_F4B0(ptr);
 }
 
 void fn_1_1B2D4(void *alloc) { }
@@ -3491,6 +3724,7 @@ M702_LINKNODE *fn_1_1B3F0(M702_LINKNODE *node, s16 del)
         node->next->prev = node->prev;
         node->prev->next = node->next;
         if (del > 0) {
+            fn_1_F4B0(node);
         }
     }
     return node;
@@ -3572,6 +3806,7 @@ M702_LINKNODE *fn_1_1B618(u8 (*comp)(M702_LINKNODE *, M702_LINKNODE *), M702_LIN
     second = fn_1_1BCC0(&list);
     list = fn_1_1B618(comp, list);
     second = fn_1_1B618(comp, second);
+    return fn_1_1BD14(comp, list, second);
 }
 
 /* Splits the chain in half and returns the second half. */
@@ -3664,6 +3899,7 @@ M702_MGCORE *fn_1_1BE44(M702_MGCORE *core, s16 del)
             lbl_1_bss_68 = NULL;
         }
         if (del > 0) {
+            fn_1_F4B0(core);
         }
     }
     return core;
@@ -3693,12 +3929,14 @@ void fn_1_1C038(void)
 void fn_1_1C04C(OMOBJ *obj)
 {
     if (omSysExitReq && !WipeCheckEnd()) {
+        fn_1_1C708();
         if (!lbl_1_bss_12D) {
             HuAudFadeOut(1000);
         }
         obj->objFunc = fn_1_1C15C;
     }
     else {
+        fn_1_1C0F0(lbl_1_bss_68);
     }
 }
 
@@ -3881,6 +4119,7 @@ void *fn_1_1C81C(void *obj, s16 del)
     if (obj) {
         lbl_1_bss_68 = NULL;
         if (del > 0) {
+            fn_1_F4B0(obj);
         }
     }
     return obj;
