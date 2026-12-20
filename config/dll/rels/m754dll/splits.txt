@@ -5,3 +5,31 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m754dll/main.c:
+	.text       start:0x000000A0 end:0x00003884
+	.ctors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000000 end:0x000005E0
+	.data       start:0x00000000 end:0x000000C0
+	.bss        start:0x00000000 end:0x00000164
+
+REL/m754dll/sub1.c:
+	.text       start:0x00003884 end:0x0000AB40
+	.ctors      start:0x00000004 end:0x00000008
+	.rodata     start:0x000005E0 end:0x00001208
+	.data       start:0x000000C0 end:0x000001E0
+
+REL/m754dll/sub2.c:
+	.text       start:0x0000AB40 end:0x0000C6A8
+	.rodata     start:0x00001208 end:0x00001568
+	.data       start:0x000001E0 end:0x00000204
+
+REL/m754dll/sub3.c:
+	.text       start:0x0000C6A8 end:0x0000C7F0
+
+REL/m754dll/runtime.c:
+	.text       start:0x0000C7F0 end:0x0000D234
+	.rodata     start:0x00001568 end:0x00001580

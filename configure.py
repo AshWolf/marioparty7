@@ -1231,6 +1231,21 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m754dll",  # Minigame m754
+        objects=[
+            Object(NonMatching, "REL/m754dll/main.c"),
+            Object(NonMatching, "REL/m754dll/sub1.c"),
+            Object(NonMatching, "REL/m754dll/sub2.c"),
+            Object(Matching, "REL/m754dll/sub3.c"),
+            Object(
+                Matching,
+                "REL/m754dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
