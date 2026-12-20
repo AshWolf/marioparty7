@@ -305,13 +305,6 @@ extern float lbl_1_bss_120;
 extern float lbl_1_bss_128;
 
 /* sub3.c */
-HuVecF fn_1_8E64(HuVecF start, HuVecF end, s32 time, s32 maxTime);
-HuVecF fn_1_9080(HuVecF start, HuVecF end, s32 time, s32 maxTime);
-HuVecF fn_1_92E4(HuVecF start, HuVecF end, s32 time, s32 maxTime);
-HuVecF fn_1_9560(HuVecF start, HuVecF mid, HuVecF end, float t);
-float fn_1_9A24(float x, float z);
-void fn_1_9984(float *angle);
-void fn_1_9B58(float *x, float *y, float max);
 
 /* sub4.c */
 void *fn_1_A4EC(u32 size);
@@ -371,7 +364,6 @@ void fn_1_E4DC(M713_SMOKE *this);
 void fn_1_EBF8(M713_SMOKE *this, HuVecF *rot);
 
 /* sub3.c */
-float fn_1_8C9C(float start, float end, s32 time, s32 maxTime);
 
 /* sub7.c */
 s32 fn_1_FD40(void *ptmf);
@@ -403,4 +395,19 @@ void fn_1_7CF0(M713_SUB2OBJ *this);
 void fn_1_7EF0(M713_SUB2OBJ *this);
 void fn_1_7EF4(M713_SUB2OBJ *this);
 void fn_1_8C60(void);
+float fn_1_8C9C(float start, float end, s32 time, s32 maxTime);
+float fn_1_8D00(float start, float end, s32 time, s32 maxTime);
+float fn_1_8D7C(float start, float end, s32 time, s32 maxTime);
+float fn_1_8E00(float start, float mid, float end, float t);
+HuVecF fn_1_8E64(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_9080(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_92E4(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_9560(HuVecF start, HuVecF mid, HuVecF end, float t);
+void fn_1_97D4(HuVecF *in, HuVecF *out);
+void fn_1_9984(float *angle);
+float fn_1_9A24(float x, float z);
+void fn_1_9B58(float *x, float *z, float max);
+void fn_1_9D00(s32 *x, s32 *z, float max);
+void fn_1_9F50(s32 seId, HuVecF pos, s32 vol, float panMin, float panMax, s32 cameraBit);
+void fn_1_A224(s32 seNo, HuVecF pos, float panMin, float panMax, s32 cameraBit);
 #endif
