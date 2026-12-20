@@ -6,104 +6,104 @@ runs). Note anything about behaviour that should be tested in game.
 
 | REL | File | Function | Size | Fuzzy % | Notes |
 |---|---|---|---|---|---|
-| m701DLL | game | fn_1_0 | 0x70 | 99.46 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_10C | 0x288 | 60.69 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_1158 | 0x6D4 | 81.93 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_182C | 0x620 | 79.88 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_1E4C | 0x2E4 | 74.51 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_2144 | 0x90 | 77.39 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_21D4 | 0xF4 | 83.89 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_23A8 | 0x88 | 61.56 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_2430 | 0xDC | 71.55 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_250C | 0x34 | 76.08 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_2698 | 0x104 | 91.31 |  Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_281C | 0x2D8 | 92.05 |  Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_2AF4 | 0x3AC | 94.89 |  Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_2F2C | 0xD0 | 82.19 |  Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_2FFC | 0x5C | 98.26 |  Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_358C | 0xDC | 88.80 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_383C | 0xB0 | 88.41 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_394 | 0x260 | 91.20 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_3970 | 0x3B8 | 36.07 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_3DC8 | 0x78 | 63.03 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_41AC | 0x420 | 89.23 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_480C | 0xF8 | 89.69 |  Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_49F4 | 0x518 | 84.39 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_512C | 0x6C | 71.41 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_519C | 0x100 | 91.84 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_529C | 0x228 | 89.78 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_54C4 | 0x114 | 95.42 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_55D8 | 0x234 | 90.00 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_580C | 0x35C | 91.60 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_5B68 | 0x858 | 91.78 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_5F4 | 0x98 | 65.61 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_63C0 | 0x690 | 85.40 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_68C | 0x90 | 63.69 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_6A50 | 0x38C | 89.79 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_6DDC | 0x90 | 85.58 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_6E6C | 0xF8 | 93.08 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_6F64 | 0x438 | 76.25 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_70 | 0x9C | 85.46 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_71C | 0x4C | 72.37 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_739C | 0x124 | 36.04 |  Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_75E8 | 0x114 | 85.71 |  Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_76FC | 0xE8 | 99.93 |  Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_77E4 | 0xB0 | 85.75 |  Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_78D0 | 0x2AC | 81.08 |  Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_794 | 0xC8 | 83.98 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_7B7C | 0xD4 | 74.74 |  Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_7D80 | 0x144 | 87.04 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_8110 | 0x58 | 91.82 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_8168 | 0x154 | 76.96 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_83DC | 0x17C | 68.05 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_8558 | 0xEC | 69.22 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_8644 | 0x2D0 | 67.52 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_8914 | 0x44 | 80.76 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_8960 | 0x110 | 88.34 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_8A90 | 0x5C | 86.48 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_8AEC | 0x78 | 88.73 |  World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_8CF4 | 0x38 | 56.36 |  Model object, ObjectSetup and floor model. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_8E8 | 0x458 | 85.78 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_9038 | 0x1A4 | 96.50 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_91DC | 0xF0 | 80.68 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_92DC | 0x48 | 66.06 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_9324 | 0x34 | 74.23 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_9410 | 0x308 | 77.61 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_9718 | 0x118 | 99.93 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_9834 | 0x194 | 91.87 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_99C8 | 0x27C | 72.97 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_9C44 | 0x310 | 95.84 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_9F54 | 0x280 | 85.54 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_A1D4 | 0x118 | 99.93 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_A2EC | 0x1C4 | 82.61 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_A4B0 | 0x294 | 91.22 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_A744 | 0x330 | 78.28 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_AA74 | 0x118 | 99.93 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_AB8C | 0x2FC | 90.04 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_AE88 | 0x168 | 99.89 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_AFF0 | 0x358 | 93.13 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_B3CC | 0xE4 | 99.91 |  Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_B564 | 0x400 | 97.76 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_B964 | 0x10C | 98.28 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_BB3C | 0x74 | 63.24 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_BC24 | 0x68 | 64.27 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_BC8C | 0x140 | 88.24 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_BDCC | 0x3B4 | 90.26 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_C180 | 0xEC | 98.56 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_C26C | 0x74 | 89.28 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_C484 | 0x78 | 88.73 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_C4FC | 0x3B0 | 37.31 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_C958 | 0x7C | 96.29 |  Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_CB94 | 0x44 | 89.41 |  Camera. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_CC20 | 0xD4 | 79.62 |  Camera. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_CD6C | 0x180 | 94.92 |  Camera. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_D184 | 0xA0 | 97.50 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_D224 | 0x4A0 | 70.40 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_D40 | 0x418 | 80.56 |  Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_D6C4 | 0x84 | 96.52 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. |
-| m701DLL | game | fn_1_D824 | 0x16C | 93.35 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_DA44 | 0x8C | 90.34 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m701DLL | game | fn_1_DBD4 | 0x7C | 96.29 |  Timer and score display. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_0 | 0x70 | 99.46 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_10C | 0x288 | 60.69 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_1158 | 0x6D4 | 81.93 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_182C | 0x620 | 79.88 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_1E4C | 0x2E4 | 74.51 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2144 | 0x90 | 77.39 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_21D4 | 0xF4 | 83.89 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_23A8 | 0x88 | 61.56 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2430 | 0xDC | 71.55 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_250C | 0x34 | 76.08 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2698 | 0x104 | 91.31 | Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_281C | 0x2D8 | 92.05 | Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2AF4 | 0x3AC | 94.89 | Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2F2C | 0xD0 | 82.19 | Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_2FFC | 0x5C | 98.26 | Sparkle particle effects. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_358C | 0xDC | 88.80 | Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_383C | 0xB0 | 88.41 | Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_394 | 0x260 | 91.20 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_3970 | 0x3B8 | 36.07 | Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_3DC8 | 0x78 | 63.03 | Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_41AC | 0x420 | 89.23 | Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_480C | 0xF8 | 89.69 | Stage models, shadow and sprite cache. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_49F4 | 0x518 | 84.39 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_512C | 0x6C | 71.41 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_519C | 0x100 | 91.84 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_529C | 0x228 | 89.78 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_54C4 | 0x114 | 95.42 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_55D8 | 0x234 | 90.00 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_580C | 0x35C | 91.60 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_5B68 | 0x858 | 91.78 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_5F4 | 0x98 | 65.61 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_63C0 | 0x690 | 85.40 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_68C | 0x90 | 63.69 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_6A50 | 0x38C | 89.79 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_6DDC | 0x90 | 85.58 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_6E6C | 0xF8 | 93.08 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_6F64 | 0x438 | 76.25 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_70 | 0x9C | 85.46 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_71C | 0x4C | 72.37 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_739C | 0x124 | 36.04 | Falling stars (the notes players catch). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_75E8 | 0x114 | 85.71 | Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_76FC | 0xE8 | 99.93 | Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_77E4 | 0xB0 | 85.75 | Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_78D0 | 0x2AC | 81.08 | Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_794 | 0xC8 | 83.98 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_7B7C | 0xD4 | 74.74 | Minigame object and its script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_7D80 | 0x144 | 87.04 | World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8110 | 0x58 | 91.82 | World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8168 | 0x154 | 76.96 | World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_83DC | 0x17C | 68.05 | World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8558 | 0xEC | 69.22 | World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8644 | 0x2D0 | 67.52 | World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8914 | 0x44 | 80.76 | World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8960 | 0x110 | 88.34 | World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8A90 | 0x5C | 86.48 | World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8AEC | 0x78 | 88.73 | World: players and notes. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8CF4 | 0x38 | 56.36 | Model object, ObjectSetup and floor model. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_8E8 | 0x458 | 85.78 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_9038 | 0x1A4 | 96.50 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_91DC | 0xF0 | 80.68 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_92DC | 0x48 | 66.06 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_9324 | 0x34 | 74.23 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_9410 | 0x308 | 77.61 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_9718 | 0x118 | 99.93 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_9834 | 0x194 | 91.87 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_99C8 | 0x27C | 72.97 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_9C44 | 0x310 | 95.84 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_9F54 | 0x280 | 85.54 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_A1D4 | 0x118 | 99.93 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_A2EC | 0x1C4 | 82.61 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_A4B0 | 0x294 | 91.22 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_A744 | 0x330 | 78.28 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_AA74 | 0x118 | 99.93 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_AB8C | 0x2FC | 90.04 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_AE88 | 0x168 | 99.89 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_AFF0 | 0x358 | 93.13 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_B3CC | 0xE4 | 99.91 | Instruments: xylophone bars, drums, piano keys. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_B564 | 0x400 | 97.76 | Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_B964 | 0x10C | 98.28 | Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_BB3C | 0x74 | 63.24 | Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_BC24 | 0x68 | 64.27 | Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_BC8C | 0x140 | 88.24 | Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_BDCC | 0x3B4 | 90.26 | Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_C180 | 0xEC | 98.56 | Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_C26C | 0x74 | 89.28 | Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_C484 | 0x78 | 88.73 | Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_C4FC | 0x3B0 | 37.31 | Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_C958 | 0x7C | 96.29 | Players: MgPlayer setup, motions, results line-up. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_CB94 | 0x44 | 89.41 | Camera. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_CC20 | 0xD4 | 79.62 | Camera. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_CD6C | 0x180 | 94.92 | Camera. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_D184 | 0xA0 | 97.50 | Timer and score display. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_D224 | 0x4A0 | 70.40 | Timer and score display. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_D40 | 0x418 | 80.56 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_D6C4 | 0x84 | 96.52 | Timer and score display. Written from the asm at -O0; code order or temporaries differ. |
+| m701DLL | game | fn_1_D824 | 0x16C | 93.35 | Timer and score display. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_DA44 | 0x8C | 90.34 | Timer and score display. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m701DLL | game | fn_1_DBD4 | 0x7C | 96.29 | Timer and score display. Written from the asm at -O0; code order or temporaries differ. |
 | m701DLL | lib | fn_1_10064 | 0x1A0 | 13.70 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m701DLL | lib | fn_1_10204 | 0x198 | 12.01 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m701DLL | lib | fn_1_1039C | 0x44C | 1.02 | Ported from m702 (computer pad class written from asm). Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
@@ -1881,6 +1881,495 @@ runs). Note anything about behaviour that should be tested in game.
 | m782DLL | scorebox | fn_1_221EC | 0x40 | 86.88 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m782DLL | scorebox | fn_1_2226C | 0x40 | 93.44 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m782DLL | scorebox | fn_1_222AC | 0x74 | 89.14 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_136C | 0x3D0 | 57.64 | Camera director (split screen). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_17D8 | 0x48 | 66.06 | Camera director (split screen). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_1868 | 0x108 | 88.77 | Camera director (split screen). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_19FC | 0xFC | 94.73 | Camera director (split screen). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_1AF8 | 0x78 | 56.30 | Camera director (split screen). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_1B70 | 0x374 | 88.07 | Camera director (split screen). Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_1F98 | 0x140 | 93.21 | Debug outlines of the spots. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_20D8 | 0xA4 | 99.88 | Debug outlines of the spots. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_2180 | 0x4D4 | 95.41 | Debug outlines of the spots. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_2698 | 0x114 | 91.81 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_282C | 0x2F8 | 91.95 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_2B24 | 0x3B8 | 88.13 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_2E8 | 0xC0 | 99.90 | Signs over the players. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_2F84 | 0x48 | 66.06 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_2FCC | 0x5C | 98.26 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_3028 | 0x564 | 83.72 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_358C | 0xAC | 97.56 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_363C | 0xC4 | 84.31 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_3700 | 0x2C0 | 92.44 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_3A4C | 0x180 | 95.04 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_3A8 | 0x48 | 66.06 | Signs over the players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_3BCC | 0xA4 | 78.20 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_3C70 | 0x5C | 98.26 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_3CCC | 0x110 | 99.78 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_3DDC | 0x2B4 | 92.72 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_411C | 0x130 | 92.11 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_424C | 0x84 | 91.06 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_42D0 | 0x5C | 98.26 | Confetti and sparkles. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_44 | 0x2A4 | 93.43 | Signs over the players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_45E0 | 0xDC | 88.80 | Sprite cache, stage and object set-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_4890 | 0x130 | 74.95 | Sprite cache, stage and object set-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_49C0 | 0xAC | 82.05 | Sprite cache, stage and object set-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_4A6C | 0xA4 | 79.95 | Sprite cache, stage and object set-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_4B94 | 0x3B8 | 36.07 | Sprite cache, stage and object set-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_4D8 | 0xA8 | 77.83 | Signs over the players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_4FEC | 0x78 | 50.23 | Sprite cache, stage and object set-up. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_5638 | 0x144 | 97.96 | Minigame object and script. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_577C | 0xE8 | 99.93 | Minigame object and script. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_5864 | 0x88 | 90.56 | Minigame object and script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_5924 | 0x250 | 97.13 | Minigame object and script. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_5B74 | 0x21C | 91.09 | Minigame object and script. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_6408 | 0x13C | 95.56 | World, boards and spots. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_6664 | 0x3FC | 78.95 | World, boards and spots. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_670 | 0x23C | 74.12 | Signs over the players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_6A60 | 0x114 | 95.29 | World, boards and spots. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_6B74 | 0x44 | 80.76 | World, boards and spots. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_6BC4 | 0x8C | 97.14 | World, boards and spots. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_6C50 | 0x78 | 88.73 | World, boards and spots. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_706C | 0x5A0 | 93.54 | Boards, holes and lids. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_76B4 | 0x48 | 66.00 | Boards, holes and lids. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_7700 | 0x68 | 99.88 | Boards, holes and lids. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_7768 | 0x114 | 99.90 | Boards, holes and lids. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_787C | 0xF8 | 98.23 | Boards, holes and lids. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_7974 | 0x120 | 99.94 | Boards, holes and lids. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_7A94 | 0x17C | 97.45 | Boards, holes and lids. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_7C14 | 0x130 | 98.38 | Boards, holes and lids. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_7D44 | 0x3CC | 95.49 | Boards, holes and lids. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_81EC | 0x538 | 88.77 | Players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_8724 | 0xC8 | 99.70 | Players. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_87F0 | 0x25C | 91.69 | Players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_8AC | 0x964 | 86.47 | Signs over the players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_8B14 | 0xF8 | 90.24 | Players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_8CC8 | 0x9C | 97.31 | Players. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_8D64 | 0x848 | 83.26 | Players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_95AC | 0xEC | 87.37 | Players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_9698 | 0x2D4 | 96.72 | Players. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_996C | 0xA4 | 96.10 | Players. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_9A14 | 0x7C | 79.97 | Players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_9A90 | 0x2D0 | 90.16 | Players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_9D60 | 0x1E4 | 84.21 | Players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_9F44 | 0x7C | 98.06 | Players. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_A154 | 0x150 | 77.07 | Floor marks under the players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_A348 | 0x80 | 63.34 | Floor marks under the players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_A3C8 | 0x430 | 77.59 | Floor marks under the players. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_AA94 | 0x70 | 96.25 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_AD38 | 0x48 | 66.06 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_ADC4 | 0x2F8 | 81.26 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_B0BC | 0x320 | 82.83 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_B3DC | 0x1C4 | 99.07 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_B66C | 0xF4 | 96.56 | Pad and computer controllers. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | game | fn_1_B954 | 0x48 | 66.06 | Minigame timer. Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m784DLL | game | fn_1_BA8C | 0x78 | 99.67 | Minigame timer. Written from the asm at -O0; code order or temporaries differ. |
+| m784DLL | lib | fn_1_100E0 | 0x7C | 55.48 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1015C | 0x128 | 48.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_10284 | 0x10C | 32.55 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_10390 | 0x460 | 10.51 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_107FC | 0x40 | 49.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1083C | 0x168 | 73.59 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_109A4 | 0x440 | 37.88 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_10DE4 | 0xC8 | 65.76 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_10EAC | 0xC8 | 65.76 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_10F74 | 0x5C | 87.57 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_10FD8 | 0x28 | 84.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11004 | 0x84 | 63.18 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11088 | 0xCC | 71.82 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1129C | 0x80 | 86.38 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1131C | 0x80 | 86.38 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1139C | 0x64 | 79.12 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11400 | 0x64 | 79.12 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11464 | 0x94 | 76.08 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_114F8 | 0x50 | 69.70 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11548 | 0xE4 | 77.39 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1162C | 0x44 | 62.94 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11670 | 0x78 | 48.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_116E8 | 0x68 | 78.35 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11750 | 0x58 | 58.64 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_117A8 | 0xC4 | 71.78 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1186C | 0x258 | 48.77 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11AC4 | 0x6C | 76.19 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11B30 | 0x5C | 95.65 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_11B8C | 0xA8 | 94.62 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11C34 | 0x54 | 89.24 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11C88 | 0x68 | 78.62 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11CF0 | 0x54 | 95.48 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_11D44 | 0x94 | 50.27 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11DD8 | 0x6C | 95.74 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_11E44 | 0xB8 | 79.52 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11EFC | 0x40 | 75.69 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11F3C | 0x40 | 75.69 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11F7C | 0x38 | 70.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_11FB4 | 0xCC | 50.55 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_12080 | 0xCC | 67.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1214C | 0x94 | 68.57 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_121E0 | 0x8C | 69.63 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1226C | 0x13C | 47.71 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_123A8 | 0x94 | 68.57 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1243C | 0x8C | 69.63 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_124C8 | 0x90 | 89.86 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_12558 | 0x1C8 | 61.91 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_12720 | 0x1A0 | 39.99 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_128C0 | 0x2D8 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_12B98 | 0xD4 | 42.70 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_12C6C | 0x310 | 58.89 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_12F7C | 0xC8 | 76.08 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_13044 | 0x94 | 75.68 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_130D8 | 0x78 | 90.17 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_13150 | 0x58 | 82.86 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_131A8 | 0x60 | 71.21 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_13208 | 0x58 | 73.14 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_13260 | 0xF8 | 30.44 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_13358 | 0x134 | 59.65 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1348C | 0x5F4 | 23.05 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_13A80 | 0x224 | 33.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_13CA4 | 0x5C | 13.04 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_13D00 | 0xA4 | 45.37 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_13DA4 | 0xA0 | 97.75 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_13E44 | 0x64 | 96.00 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_13EA8 | 0x110 | 97.19 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_13FB8 | 0x170 | 95.05 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_14128 | 0x98 | 67.34 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_141C0 | 0x90 | 78.03 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14250 | 0x8C | 84.09 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_142DC | 0x5C | 85.74 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14338 | 0x54 | 74.71 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1438C | 0x34 | 36.15 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_143C0 | 0x78 | 86.30 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14438 | 0x60 | 76.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_144A8 | 0x58 | 73.14 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14500 | 0x8C | 64.14 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1458C | 0x60 | 71.21 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_145EC | 0x58 | 73.14 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14644 | 0x60 | 71.21 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_146A4 | 0x58 | 35.32 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_146FC | 0x114 | 56.84 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14810 | 0x44 | 62.88 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14854 | 0x90 | 62.47 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_148E4 | 0xB8 | 53.26 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1499C | 0xD0 | 53.17 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14A6C | 0xF0 | 49.30 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14B5C | 0x3C | 64.33 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14B98 | 0x3C | 65.73 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14C40 | 0x34 | 76.08 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14C74 | 0x44 | 75.88 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14CB8 | 0x3C | 79.27 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14CF4 | 0x54 | 65.67 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14DD8 | 0x14 | 79.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14DEC | 0x194 | 45.82 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14F80 | 0x78 | 74.83 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_14FF8 | 0x638 | 19.55 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15630 | 0x8C | 69.63 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_156BC | 0x5C | 13.04 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15720 | 0x64 | 91.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15788 | 0x60 | 60.38 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_157E8 | 0xB8 | 71.76 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_158A0 | 0x68 | 69.58 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15908 | 0x60 | 71.21 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15968 | 0x58 | 73.14 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_159C0 | 0x84 | 53.94 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15A44 | 0xCC | 60.69 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15B10 | 0x1AC | 52.92 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15CBC | 0x94 | 55.81 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15D50 | 0x94 | 55.81 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15DE4 | 0x90 | 53.42 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15E74 | 0xD4 | 70.91 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_15F48 | 0x104 | 62.77 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1604C | 0xD0 | 79.13 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1611C | 0x1C8 | 26.42 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_162E4 | 0x40 | 74.38 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_16324 | 0x27C | 34.52 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_165BC | 0xEC | 46.71 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_166A8 | 0x54 | 53.62 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_166FC | 0x2C4 | 32.85 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_169C0 | 0x2B8 | 33.70 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_16C78 | 0x7C | 54.19 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_16CF4 | 0x7C | 54.19 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_16D70 | 0x9C | 57.59 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_16E0C | 0x10C | 32.60 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_16F18 | 0xB8 | 37.37 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_16FD0 | 0x7C8 | 5.19 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_177B0 | 0x154 | 45.94 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_17904 | 0x40 | 49.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_17944 | 0x460 | 7.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_17DA4 | 0x13C | 49.42 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_17EE0 | 0x104 | 51.32 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_17FE4 | 0x40 | 36.44 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_18024 | 0xE8 | 37.64 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1810C | 0x140 | 75.15 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1824C | 0x14C | 77.59 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_18398 | 0x6F0 | 12.24 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_18A88 | 0x2C | 94.55 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_18AB4 | 0x2C | 94.55 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_18AE0 | 0x30 | 48.33 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_18B24 | 0x13C | 37.27 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_18C60 | 0xDE0 | 25.03 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19A40 | 0x58 | 63.77 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19A98 | 0x84 | 53.94 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19B1C | 0x5C | 87.57 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19B78 | 0x58 | 87.45 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19BFC | 0x28 | 84.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19C28 | 0x28 | 84.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19C50 | 0x2C | 85.45 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19C7C | 0x54 | 53.38 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19CD0 | 0x4C | 82.84 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19D1C | 0x3C | 79.60 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19D58 | 0x34 | 32.23 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19D8C | 0x64 | 91.56 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19DF0 | 0x8C | 69.63 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19E7C | 0x5C | 13.04 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_19ED8 | 0x180 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1A058 | 0x704 | 17.86 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1A75C | 0x84 | 54.52 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1A7E0 | 0x94 | 53.57 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1A874 | 0xE4 | 47.04 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1A958 | 0x128 | 46.84 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1AA80 | 0x124 | 44.68 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1ABA4 | 0x188 | 54.56 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1AD2C | 0xEC | 38.46 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1AE20 | 0x3C | 89.33 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1AE5C | 0x84 | 70.67 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1AEE0 | 0x58 | 73.14 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1AF38 | 0x6C | 73.85 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1AFA4 | 0x8C | 70.40 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1B030 | 0x84 | 53.94 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1B0B4 | 0x22C | 48.70 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1B2E0 | 0xE8 | 54.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1B3C8 | 0x34 | 83.85 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1B3FC | 0x16C | 46.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1B568 | 0x1B0 | 23.44 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1B718 | 0x108 | 46.70 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1B820 | 0x108 | 46.70 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1B928 | 0x8C | 61.46 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1B9B4 | 0xF4 | 51.93 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1BAA8 | 0x130 | 52.55 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1BBD8 | 0x7C | 54.19 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1BC54 | 0x84 | 53.94 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1BCD8 | 0x7C | 54.19 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1BD54 | 0x10C | 32.60 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1BE60 | 0x128 | 41.03 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1BF88 | 0x144 | 45.67 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1C0CC | 0x10C | 32.60 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1C1D8 | 0x460 | 7.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1C644 | 0x154 | 37.94 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1C798 | 0x40 | 49.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1C7D8 | 0x460 | 7.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1CC44 | 0x154 | 37.94 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1CD98 | 0x40 | 49.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1CDD8 | 0x168 | 73.59 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1CF40 | 0x168 | 73.59 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D0A8 | 0x13C | 37.28 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D1E4 | 0x5C | 87.57 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D240 | 0xF0 | 44.03 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D330 | 0x58 | 73.14 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D398 | 0x28 | 84.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D3C4 | 0x28 | 84.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D3F0 | 0x54 | 95.24 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_1D444 | 0x74 | 72.21 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D4B8 | 0x44 | 68.82 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D4FC | 0xC | 99.33 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_1D508 | 0x64 | 88.32 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D56C | 0x24 | 99.11 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_1D590 | 0x30 | 56.17 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D5C0 | 0x30 | 56.17 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D5F0 | 0x88 | 42.91 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D678 | 0xB8 | 66.07 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1D730 | 0x6A8 | 8.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1DDD8 | 0x54 | 73.19 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1DE2C | 0xAC | 91.21 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1DED8 | 0x84 | 79.03 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1DF5C | 0x108 | 75.42 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E064 | 0x84 | 71.94 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E0E8 | 0x68 | 83.04 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E164 | 0xA4 | 84.61 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E208 | 0x6C | 82.93 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E274 | 0xFC | 71.92 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E370 | 0x74 | 43.03 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E3E4 | 0x74 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E458 | 0x60 | 74.33 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E4B8 | 0x60 | 74.33 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E518 | 0x7C | 61.32 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E594 | 0x1E0 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E774 | 0x80 | 82.91 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E84C | 0x24 | 88.89 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E874 | 0x60 | 88.67 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E8D4 | 0x60 | 88.67 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1E934 | 0x5C | 87.57 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1EA14 | 0x7C | 96.13 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_1EA90 | 0x9C | 87.79 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1EB2C | 0x44 | 82.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1EB70 | 0xA0 | 95.85 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_1EC10 | 0x9C | 87.79 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1ECAC | 0x6C | 83.89 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1ED18 | 0x114 | 81.14 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1EE2C | 0xB0 | 78.95 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1EEDC | 0xB4 | 76.98 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1EF90 | 0x48 | 64.11 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1EFD8 | 0x38 | 63.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F010 | 0x38 | 63.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F048 | 0x34 | 68.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F07C | 0x7C | 87.52 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F0F8 | 0x48 | 65.22 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F140 | 0x48 | 49.44 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F188 | 0x48 | 65.22 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F1D0 | 0x48 | 49.44 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F218 | 0x50 | 63.30 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F268 | 0x3C | 72.27 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F2A4 | 0x48 | 65.22 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F2EC | 0x48 | 59.50 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F334 | 0x38 | 63.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F36C | 0x38 | 62.86 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F3A4 | 0x38 | 63.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F3DC | 0x4C | 62.16 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F428 | 0x68 | 52.96 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F490 | 0x44 | 68.59 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F4D4 | 0x44 | 75.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F518 | 0x20 | 83.75 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F538 | 0x20 | 97.50 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_1F558 | 0x68 | 60.23 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F5C0 | 0x44 | 51.82 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F604 | 0x4C | 46.63 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F650 | 0xAC | 63.26 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F6FC | 0x98 | 65.55 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F794 | 0x94 | 68.57 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F828 | 0x8C | 69.63 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1F8B4 | 0x17C | 13.78 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FA30 | 0x30 | 74.08 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FA60 | 0x64 | 50.64 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FAC4 | 0x64 | 50.64 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FB28 | 0x30 | 74.08 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FB58 | 0x30 | 74.08 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FB88 | 0x38 | 63.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FBC0 | 0x30 | 74.08 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FBF0 | 0x64 | 50.64 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FC54 | 0x60 | 49.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FCB4 | 0x60 | 49.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FD14 | 0x94 | 46.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FDA8 | 0x94 | 46.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FE3C | 0x50 | 44.30 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FE8C | 0x38 | 63.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FEC4 | 0x38 | 63.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FEFC | 0x38 | 63.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_1FFAC | 0x84 | 71.85 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20030 | 0x34 | 68.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20064 | 0x34 | 68.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20098 | 0x34 | 68.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_200CC | 0x34 | 68.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20100 | 0x34 | 68.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20134 | 0x108 | 64.11 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_2023C | 0xA0 | 47.77 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_202DC | 0x68 | 90.77 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20344 | 0x128 | 72.69 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_2046C | 0x44 | 69.71 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_204B0 | 0x30 | 74.08 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_204E0 | 0x30 | 74.08 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20510 | 0x40 | 55.38 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20550 | 0x40 | 55.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20590 | 0x30 | 74.08 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_205C0 | 0x54 | 81.90 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_2063C | 0x90 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_206CC | 0x74 | 52.55 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20740 | 0x1C4 | 31.81 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20904 | 0x18C | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20A90 | 0x198 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20C28 | 0x1C4 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20DEC | 0x1C4 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_20FB0 | 0x1D4 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21184 | 0x378 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_214FC | 0x1D0 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_216CC | 0x68 | 74.15 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21734 | 0x58 | 77.45 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21794 | 0x68 | 67.65 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_217FC | 0x1C | 74.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21818 | 0x1C | 39.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21834 | 0x2C | 50.91 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21860 | 0x1C | 39.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_2187C | 0xD0 | 67.81 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_2194C | 0x1B8 | 62.74 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21B04 | 0x94 | 68.57 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21B98 | 0x8C | 69.63 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21C24 | 0xB0 | 40.11 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21CD4 | 0xB0 | 40.11 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21D84 | 0xB0 | 40.11 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21E34 | 0xC8 | 30.40 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21EFC | 0xC8 | 30.40 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_21FC4 | 0xC8 | 30.40 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_2208C | 0xC8 | 30.40 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_22154 | 0xC8 | 30.40 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_2221C | 0xC8 | 30.40 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_222E4 | 0xAC | 38.95 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_22390 | 0xAC | 38.95 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_2243C | 0xAC | 38.95 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_224E8 | 0xAC | 51.42 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_22594 | 0xAC | 51.42 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_22640 | 0x50 | 60.95 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_226A0 | 0x84 | 70.82 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_22724 | 0xFC | 32.65 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_22820 | 0x3B0 | 33.70 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_22BD0 | 0x30 | 86.67 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_22C28 | 0x5C | 85.39 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_22CAC | 0x38 | 59.36 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_22CE4 | 0x50 | 63.60 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_BC50 | 0x64 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_BCB4 | 0x64 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_BD18 | 0x154 | 54.19 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_BE6C | 0xF4 | 66.82 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_BF60 | 0xF0 | 39.75 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_C050 | 0x28 | 80.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_C078 | 0x28 | 80.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_C0A0 | 0x2C | 60.45 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_C0D0 | 0x60 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_C130 | 0x428 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_C558 | 0x184 | 21.69 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_C6DC | 0x298 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_C974 | 0x3E0 | 12.29 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_CD54 | 0x2C0 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_D014 | 0x2C8 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_D2DC | 0x3F8 | 6.75 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_D6D4 | 0x400 | 11.32 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_DAD4 | 0x2D0 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_DDA4 | 0x2C0 | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_E064 | 0x1A0 | 13.70 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_E204 | 0x198 | 12.01 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_E39C | 0x44C | 1.02 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_E7E8 | 0x38 | 71.43 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_E820 | 0x124 | 36.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_E944 | 0xCC | 57.63 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_EA10 | 0x114 | 50.30 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_EB24 | 0x19C | 36.50 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_ECC0 | 0x784 | 49.01 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_F444 | 0x100 | 94.89 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_F544 | 0x3C | 70.33 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_F580 | 0x3C | 70.33 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_F5BC | 0x20 | 75.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_F5DC | 0x24 | 77.78 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_F610 | 0x28 | 99.00 | Library, ported from m701 and m782 by libmatch/libport. |
+| m784DLL | lib | fn_1_F638 | 0xDC | 53.40 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_F734 | 0x44 | 84.71 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_F778 | 0x44 | 84.71 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_F7F4 | 0x48 | 65.22 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_F83C | 0x48 | 69.67 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_F884 | 0x1CC | 0.00 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_FA50 | 0x80 | 70.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_FAD0 | 0x84 | 53.94 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_FB54 | 0x9C | 63.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_FBF0 | 0xC0 | 60.65 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_FCB0 | 0x80 | 70.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_FD30 | 0x9C | 63.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_FDCC | 0xF0 | 62.87 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_FEBC | 0xDC | 56.51 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_FF98 | 0x148 | 60.99 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | post | fn_1_23870 | 0x7C | 99.97 | Thread support, ported from m701's post.c. |
+| m784DLL | post | fn_1_23950 | 0x48 | 82.22 | Thread support, ported from m701's post.c. Needs an in-game test |
+| m784DLL | post | fn_1_23998 | 0x84 | 71.52 | Thread support, ported from m701's post.c. Needs an in-game test |
+| m784DLL | post | fn_1_23A1C | 0x60 | 73.79 | Thread support, ported from m701's post.c. Needs an in-game test |
+| m784DLL | post | fn_1_23A7C | 0x5C | 85.48 | Thread support, ported from m701's post.c. Needs an in-game test |
+| m784DLL | post | fn_1_23AD8 | 0x88 | 99.97 | Thread support, ported from m701's post.c. |
+| m784DLL | post | fn_1_23B60 | 0x7C | 64.13 | Thread support, ported from m701's post.c. Needs an in-game test |
+| m784DLL | post | fn_1_23BDC | 0xC4 | 84.00 | Thread support, ported from m701's post.c. Needs an in-game test |
+| m784DLL | post | fn_1_23CA0 | 0x118 | 98.56 | Thread support, ported from m701's post.c. |
+| m784DLL | post | fn_1_23DB8 | 0xA0 | 84.62 | Thread support, ported from m701's post.c. Needs an in-game test |
 | m785Dll | main | fn_1_156C | 0x268C | 96.77 | Main game loop. Only register numbering differs from the target, so behaviour should be identical |
 | m786dll | main | fn_1_1038C | 0x550 | 99.65 | logicchk clean (registers or order only). Target branches `beq +8; b END` for the unk8 check and puts the lerp result temp above the block-local pos; `if (unk8)`, an empty then-branch and moving pos to function scope did not help |
 | m786dll | main | fn_1_3430 | 0x278 | 99.89 | logicchk clean (registers or order only) |

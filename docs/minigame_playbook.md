@@ -1173,6 +1173,23 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   `python3 tools/callcnt.py <Rel> <file> [lo hi]`: it lists functions whose C calls something
   fewer times than the asm (unrolled tree recursion also shows up; an empty body is the alarm).
 
+- Engine REL lessons from m784 (Dec 20):
+  - m784 (four boards of six pictures on a split screen; two players per board walk along it
+    and press the button shown on the spot they stand by; the first board to clear all its
+    spots knocks the other sides out) is the fourth engine REL.
+  - new_rel's splits overlapped; write splits.txt by hand from the .ctors list and rename
+    `__exec_table` and `ObjectSetup` (find ObjectSetup through _prolog's bl).
+  - Library: port m701's lib with libmatch/libport, drop the classes m784 lacks, then graft
+    what is missing from another REL (77 camera layout and character functions came from m782
+    with tools/libmatch maps against m782).
+  - post.c from m701 ports by order alone: the 15 thread functions sit in the same order, so
+    a hand-made name map plus libport works; run `tools/addprotos.py <rel> post` after.
+  - Every global a later file needs (bss pointers, PTMF labels) must be defined once in C;
+    put an `extern` near the first use and the definition in the file that owns it.
+  - A colour the symbol splitter cut to one byte (`lbl_1_rodata_9FC` size 0x1) has its other
+    three bytes in the gap object after it; read the gap before writing the GXColor.
+  - Whole game file all-C in about 35 minutes (220 functions, 138 match on the first pass).
+
 - Engine REL lessons from m701 (Dec 20):
   - m701 (stars fall on a music stage; walk or jump onto the xylophone bars, drums and piano
     keys while catching the five coloured notes; first to all five wins) is the third engine
@@ -1380,8 +1397,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll, m704dll, m702DLL, m782DLL and m701DLL are all-C; leftovers in nonmatching_functions.md.
-  Next: m784, m748 (shares 484 functions with m702)... Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll, m704dll, m702DLL, m782DLL, m701DLL and m784DLL are all-C; leftovers in nonmatching_functions.md.
+  Next: m748 (shares 484 functions with m702), then the other engine RELs by size... Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
