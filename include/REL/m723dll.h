@@ -146,15 +146,38 @@ typedef struct M723_HOOKMDL_s {
     M723_VTBL *vtbl; // 0x8
 } M723_HOOKMDL; // size 0xC
 
-/* The game object (main.c); placeholder until main is written. */
+/* The game object (size 0x38), main.c. */
 typedef struct M723_GAME_s {
     M723_BASE base; // 0x0
     ANIMDATA *anim; // 0x10, the splash particle texture
-    u8 pad14[9];
-    u8 unk1D; // 0x1D
-    u8 unk1E; // 0x1E
-    u8 pad1F[0x21];
+    s16 bgmId; // 0x14
+    u8 pad16[2];
+    s32 fxId; // 0x18, the river sound
+    u8 readyF; // 0x1C, the opening camera has finished
+    u8 unk1D; // 0x1D, set when the team players knock all the barrels off
+    u8 unk1E; // 0x1E, set once the result is shown
+    u8 pad1F;
+    s32 mode; // 0x20
+    s32 time; // 0x24
+    s32 mode2; // 0x28
+    u8 pad2C[8];
+    u8 stageF; // 0x34
+    u8 pad35[3];
 } M723_GAME;
+
+/* A stage model: data number, layer (-1 keeps the default), shadow flags, attributes,
+   position, rotation and the objects that take the shadow map (size 0x2C). */
+typedef struct M723_STAGEMDL_s {
+    u32 dataNum; // 0x0
+    s32 layer; // 0x4
+    u8 shadowMapF; // 0x8
+    u8 shadowF; // 0x9
+    u8 padA[2];
+    u32 attr; // 0xC
+    HuVecF pos; // 0x10
+    HuVecF rot; // 0x1C
+    char **shadowObj; // 0x28
+} M723_STAGEMDL;
 
 /* The screen effect: copies the frame and draws it back through three scrolling
    indirect textures (size 0x160), sub4.c. */
@@ -484,12 +507,6 @@ typedef struct M723_WORK_s {
 
 extern M723_WORK lbl_1_bss_0;
 
-/* Functions of files not yet written. */
-M723_BASE *fn_1_3A0(M723_BASE *this, s16 prio, u16 mdlNum, u16 mtnNum);
-M723_BASE *fn_1_458(M723_BASE *this, s16 del);
-M723_HOOKMDL *fn_1_54C(M723_HOOKMDL *this, s16 layer);
-M723_HOOKMDL *fn_1_5E4(M723_HOOKMDL *this, s16 del);
-
 /* Prototypes (tools/addprotos.py appends here). */
 
 float fn_1_1D90(float start, float end, s32 time, s32 maxTime);
@@ -698,4 +715,28 @@ void fn_1_15760(M723_SPLASH *this);
 void fn_1_157A0(M723_SPLASH *this);
 void fn_1_157A4(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
 void fn_1_15C98(void);
+void fn_1_190(void);
+void fn_1_1D4(s16 mode, s16 time);
+void fn_1_1F4(s16 mode, s16 time);
+void fn_1_1F8(s16 mode, s16 time);
+void fn_1_1FC(s16 mode, s16 time);
+void fn_1_200(s16 mode, s16 time);
+void fn_1_204(s16 mode, s16 time);
+void fn_1_208(s16 mode, s16 time);
+void fn_1_20C(s16 mode, s16 time);
+void fn_1_210(s16 mode, s16 time);
+void fn_1_344(s16 mode, s16 time);
+M723_BASE *fn_1_3A0(M723_BASE *this, s16 prio, u16 mdlNum, u16 mtnNum);
+M723_BASE *fn_1_458(M723_BASE *this, s16 del);
+void fn_1_504(OMOBJ *obj);
+M723_HOOKMDL *fn_1_54C(M723_HOOKMDL *this, s16 layer);
+M723_HOOKMDL *fn_1_5E4(M723_HOOKMDL *this, s16 del);
+void fn_1_644(HU3D_MODEL *model, Mtx *mtx);
+M723_GAME *fn_1_694(M723_GAME *this);
+M723_GAME *fn_1_778(M723_GAME *this, s16 del);
+void fn_1_888(M723_GAME *this);
+void fn_1_12A0(M723_GAME *this);
+void fn_1_18DC(M723_GAME *this);
+void fn_1_1BAC(M723_GAME *this);
+void fn_1_1C20(M723_GAME *this);
 #endif
