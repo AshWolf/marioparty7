@@ -1248,6 +1248,19 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m733dll",  # Minigame m733
+        objects=[
+            Object(NonMatching, "REL/m733dll/main.c"),
+            Object(NonMatching, "REL/m733dll/sub.c"),
+            Object(
+                Matching,
+                "REL/m733dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
