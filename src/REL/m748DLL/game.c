@@ -3631,3 +3631,81 @@ void fn_1_BD64(M748_RACER *racer)
     racer->pos.z += 100.0 * (out.z / lbl_1_bss_430);
     racer->jump = 0;
 }
+
+/* How far ahead a computer player looks for items, and how hard it steers, by difficulty. */
+const float lbl_1_rodata_6F8[4] = { 1000.0f, 1250.0f, 1500.0f, 1750.0f };
+const float lbl_1_rodata_708[4] = { 0.6f, 0.7f, 0.8f, 0.9f };
+
+/* A computer player heads for the nearest item, or wanders to a random spot. */
+void fn_1_C4C4(M748_RACER *racer, HuVecF *dir)
+{
+    double dx;
+    double dz;
+    double dist;
+    float angle;
+    float diff;
+    float adiff;
+
+    if (racer->target < 0) {
+        racer->target = fn_1_61C(&racer->goal, &racer->pos, lbl_1_rodata_6F8[racer->dif]);
+    } else if (!fn_1_95C(&racer->goal, racer->target)) {
+        fn_1_CC90(racer);
+    }
+    dx = racer->goal.x - racer->pos.x;
+    dz = racer->goal.z - racer->pos.z;
+    dist = sqrt(dx * dx + dz * dz);
+    if (dist < 500.0) {
+        fn_1_CC90(racer);
+        dx = racer->goal.x - racer->pos.x;
+        dz = racer->goal.z - racer->pos.z;
+        dist = sqrt(dx * dx + dz * dz);
+    }
+    angle = 180.0 * (atan2(dx, dz) / 3.141592653589793);
+    diff = angle - racer->tilt.y;
+    if (diff > 180.0f) {
+        diff -= 360.0f;
+    }
+    if (diff < -180.0f) {
+        diff += 360.0f;
+    }
+    adiff = fabs(diff);
+    if (adiff < 90.0 || dist > 2500.0) {
+        if (adiff < 45.0f) {
+            dir->y = 100.0 * (dist / 15.0);
+        }
+        dir->x = -diff / 10.0f;
+    } else {
+        if (adiff > 135.0f) {
+            dir->y = 100.0 * (-dist / 5.0);
+        }
+        dir->x = (180.0 - diff) / 10.0;
+    }
+    if (dir->x > 1.0f) {
+        dir->x = 1.0f;
+    }
+    if (dir->x < -1.0f) {
+        dir->x = -1.0f;
+    }
+    if (dir->y > 1.0f) {
+        dir->y = 1.0f;
+    }
+    if (dir->y < -1.0f) {
+        dir->y = -1.0f;
+    }
+    dir->x *= lbl_1_rodata_708[racer->dif];
+    dir->y *= lbl_1_rodata_708[racer->dif];
+}
+
+/* A random spot on the field. */
+void fn_1_CBCC(HuVecF *pos)
+{
+    float angle = 360.0f * fn_1_22BB0() - 180.0f;
+    Mtx rot;
+    HuVecF ofs;
+
+    PSMTXRotRad(rot, 'y', 0.017453292f * angle);
+    ofs.x = ofs.y = 0.0f;
+    ofs.z = 14000.0f * fn_1_22BB0();
+    PSMTXMultVec(rot, &ofs, pos);
+    pos->y = 2000.0f;
+}

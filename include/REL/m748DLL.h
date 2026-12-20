@@ -489,7 +489,7 @@ typedef struct M748_RACER_s {
     s32 unk94; /* 0x94 */
     s32 unk98; /* 0x98 */
     s32 target; /* 0x9C */
-    u8 padA0[0xC];
+    HuVecF goal; /* 0xA0: where a computer player is heading */
     s32 unkAC; /* 0xAC */
     s32 unkB0; /* 0xB0 */
     M748_VECTOR path; /* 0xB4 */
@@ -1099,4 +1099,7 @@ void fn_1_B7D8(M748_RACER *racer);
 void fn_1_BA34(M748_RACER *racer, HuVecF *dir);
 void fn_1_BBC4(M748_RACER *racer, HuVecF *dir);
 void fn_1_BCD8(M748_RACER *racer, float lean);
+void fn_1_BD64(M748_RACER *racer);
+void fn_1_C4C4(M748_RACER *racer, HuVecF *dir);
+void fn_1_CBCC(HuVecF *pos);
 #endif
