@@ -154,25 +154,63 @@ typedef struct M724_GAME_s {
     s16 smokeMdl[3][10]; // 0x30
 } M724_GAME; // size 0x6C
 
-/* The player who plays alone against the other three (size 0xE8), sub4.c. */
+/* What the computer does with one crate (size 0x28). */
+typedef struct M724_HAND_s {
+    HuVecF pos; // 0x0, the crate's position
+    s16 quad; // 0xC, which quarter of the room the crate is in
+    u8 arriveF; // 0xE
+    u8 waitF; // 0xF
+    s32 waitTime; // 0x10
+    s32 timer; // 0x14
+    HuVecF target; // 0x18
+    s16 area; // 0x24
+    s16 spot; // 0x26
+} M724_HAND; // size 0x28
+
+/* The solo player's computer brain (0x70..0xE8 of M724_SOLO). */
+typedef struct M724_SOLOCOM_s {
+    M724_PTMF think; // 0x70
+    u8 comF; // 0x7C
+    u8 pad7D[3];
+    s32 delay; // 0x80
+    s16 comDif; // 0x84
+    u8 pad86[2];
+    M724_HAND hand[2]; // 0x88, crate 1 and crate 2
+    float stk[2][2]; // 0xD8, stick x and y for each crate
+} M724_SOLOCOM; // size 0x78
+
+/* The player who plays alone against the other three (size 0xE8), sub4.c. They sit on a
+   machine and push the two crates with the two sticks. */
 typedef struct M724_SOLO_s {
     M724_BASE base; // 0x0
-    u8 pad10[0xC];
+    M724_PTMF state; // 0x10
     s16 playerNo; // 0x1C
     s16 grpNo; // 0x1E
-    u8 pad20[2];
+    s16 padNo; // 0x20
     s16 charNo; // 0x22
-    u8 pad24[0x58];
-    u8 comF; // 0x7C
-    u8 pad7D[7];
-    s16 comDif; // 0x84
-    u8 pad86[0x62];
+    s16 mdlId; // 0x24
+    s16 seatMdl; // 0x26
+    s16 baseMdl; // 0x28
+    s16 motId[5]; // 0x2A
+    s16 curMot; // 0x34
+    s16 lightId; // 0x36
+    HuVecF pos; // 0x38
+    u8 pad44[0xC];
+    s16 mode; // 0x50
+    s16 time; // 0x52
+    HuVecF rot; // 0x54
+    float stkX; // 0x60
+    float stkY; // 0x64
+    float subStkX; // 0x68
+    float subStkY; // 0x6C
+    M724_SOLOCOM com; // 0x70
 } M724_SOLO; // size 0xE8
 
 /* One of the three team players (size 0x1E8), sub5.c. */
 typedef struct M724_TEAM_s {
     M724_BASE base; // 0x0
-    u8 pad10[0x10];
+    u8 pad10[0xC];
+    MGPLAYER *mgPlayer; // 0x1C
     s32 playerNo; // 0x20
     u8 pad24[8];
     s32 charNo; // 0x2C
@@ -243,8 +281,6 @@ void *fn_1_3C8C(u32 size);
 void fn_1_3CBC(void *p);
 void fn_1_3CE4(void *p);
 void fn_1_3D0C(void);
-M724_SOLO *fn_1_7B94(M724_SOLO *this, s16 playerNo, s16 grpNo);
-M724_SOLO *fn_1_7C5C(M724_SOLO *this, s16 del);
 M724_TEAM *fn_1_A294(M724_TEAM *this, s32 playerNo, s32 teamNo);
 M724_TEAM *fn_1_A448(M724_TEAM *this, s16 del);
 void fn_1_B314(M724_TEAM *this);
@@ -314,4 +350,33 @@ void fn_1_103E8(M724_BOX *this);
 void fn_1_104A8(M724_BOX *this);
 void fn_1_104AC(M724_BOX *this);
 void fn_1_10A54(M724_BOX *this);
+M724_SOLO *fn_1_7B94(M724_SOLO *this, s16 playerNo, s16 grpNo);
+M724_SOLO *fn_1_7C5C(M724_SOLO *this, s16 del);
+void fn_1_7CD4(M724_SOLO *this);
+void fn_1_7F04(M724_SOLO *this, s16 mot, u8 forceF, u8 loopF, float shift);
+void fn_1_7FB8(M724_SOLO *this);
+void fn_1_807C(M724_SOLO *this, s32 time, s32 maxTime);
+void fn_1_8204(M724_SOLO *this);
+void fn_1_824C(M724_SOLO *this);
+void fn_1_8410(M724_SOLO *this);
+void fn_1_87E4(M724_SOLO *this);
+void fn_1_87E8(M724_SOLO *this);
+void fn_1_904C(M724_SOLO *this);
+void fn_1_90B8(M724_SOLO *this);
+u8 fn_1_9224(M724_SOLO *this);
+u8 fn_1_925C(M724_SOLO *this);
+u8 fn_1_94BC(M724_SOLO *this);
+void fn_1_95CC(M724_SOLO *this);
+void fn_1_96A8(M724_SOLO *this);
+u8 fn_1_97DC(M724_SOLO *this);
+void fn_1_9814(M724_SOLO *this);
+u8 fn_1_98F0(M724_SOLO *this);
+void fn_1_9CB8(M724_SOLO *this);
+void fn_1_9DC0(M724_SOLO *this);
+void fn_1_9E08(M724_SOLO *this);
+s16 fn_1_9E2C(M724_SOLO *this, HuVecF pos);
+s32 fn_1_9E80(M724_SOLO *this, HuVecF *out);
+s32 fn_1_9F8C(M724_SOLO *this, HuVecF pos, float range, HuVecF *out);
+u8 fn_1_A0B8(M724_SOLO *this, M724_HAND *hand, M724_HAND *other);
+void fn_1_A258(void);
 #endif
