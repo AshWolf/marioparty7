@@ -315,6 +315,333 @@ static inline ANIMDATA *M782_AnimCacheGet(u32 dataNum)
     return anim;
 }
 
+/* ---- Screen layout: split the screen into camera viewports (not in m702) ---- */
+
+u16 lbl_1_bss_68; /* cameras whose viewport keeps the screen shape */
+u16 lbl_1_data_4D0 = 0xFFFF; /* cameras kept inside the safe area */
+s32 lbl_1_data_4D4 = 2; /* overlap between viewports in pixels */
+float lbl_1_data_4D8 = 1.2f; /* aspect ratio */
+float lbl_1_data_4DC[16] = {
+    45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f,
+    45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f,
+}; /* each camera's last field of view */
+
+static const s32 lbl_1_rodata_380 = 0;
+static const s32 lbl_1_rodata_384 = 0;
+static const s32 lbl_1_rodata_388 = 0;
+static const s32 lbl_1_rodata_38C = 0;
+
+/* Remembers the field of view of each camera in mask that has one. */
+static inline void M782_CameraFovSave(u16 mask)
+{
+    float fov;
+    float near;
+    float far;
+    u16 bit = 1;
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        if (mask & bit) {
+            Hu3DCameraPerspectiveGet(bit, &fov, &near, &far);
+            if (fov > 0.0f) {
+                lbl_1_data_4DC[i] = fov;
+            }
+        }
+        bit <<= 1;
+    }
+}
+
+/* Sets the perspective of each camera in mask, with its saved field of view if it has none. */
+static inline void M782_CameraAspectSet(u16 mask, float aspect)
+{
+    float fov;
+    float near;
+    float far;
+    u16 bit = 1;
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        if (mask & bit) {
+            Hu3DCameraPerspectiveGet(bit, &fov, &near, &far);
+            if (fov <= 0.0f) {
+                fov = lbl_1_data_4DC[i];
+            }
+            Hu3DCameraPerspectiveSet(bit, fov, near, far, aspect);
+        }
+        bit <<= 1;
+    }
+}
+
+static inline void M782_CameraOff(u16 mask)
+{
+    M782_CameraFovSave(mask);
+    Hu3DCameraViewportSet(mask, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    Hu3DCameraScissorSet(mask, 0, 0, 0, 0);
+    Hu3DCameraKill(mask);
+}
+
+void fn_1_C694(u16 mask)
+{
+    M782_CameraOff(mask);
+}
+
+void fn_1_C7B8(u16 mask, float aspect)
+{
+    M782_CameraAspectSet(mask, aspect);
+}
+
+/* Widens [x0, x1] to the screen's shape for a viewport h high, or returns the aspect. */
+static inline float M782_FitAspect(float *x0, float *x1, float y0, float y1)
+{
+    float h = y1 - y0;
+    float w = *x1 - *x0;
+
+    if (480.0f * h > 640.0f * w) {
+        w = 480.0f * h / 640.0f - w;
+        *x0 -= w * 0.5f;
+        *x1 += w * 0.5f;
+        return lbl_1_data_4D8;
+    }
+    return fn_1_D484(h, w);
+}
+
+float fn_1_C884(float *x0, float *x1, float y0, float y1)
+{
+    return M782_FitAspect(x0, x1, y0, y1);
+}
+
+/* Moves [*a, *b] inside [min, max] keeping its length where it can. */
+static inline void M782_Clamp(float *a, float *b, float max, float min)
+{
+    float lo = *a;
+    float hi = *b;
+    float minv = min;
+    float maxv = max - min;
+    float under = lo < minv ? minv - lo : 0.0f;
+    float over = hi > maxv ? hi - maxv : 0.0f;
+    float shift = under > over ? under : over;
+    float c;
+
+    lo = (lo < minv ? minv : (lo > maxv ? maxv : lo)) - shift;
+    c = hi < minv ? minv : (hi > maxv ? maxv : hi);
+    hi = shift + c;
+    *a = lo;
+    *b = hi;
+}
+
+void fn_1_C998(float *a, float *b, float max, float min)
+{
+    M782_Clamp(a, b, max, min);
+}
+
+/* Gives the cameras in mask the viewport (x0, y0)-(x1, y1) in screen pixels. */
+void fn_1_CB34(u16 mask, s32 x0, s32 x1, s32 y0, s32 y1)
+{
+    float w;
+    float h;
+    float fx0;
+    float fx1;
+    float fy0;
+    float fy1;
+    float aspect;
+
+    if (x1 <= x0 || y1 <= y0 || x1 <= 0 || y1 <= 0 || x0 >= 640 || y0 >= 480) {
+        M782_CameraOff(mask);
+        return;
+    }
+    if (x0 < 0) {
+        x0 = 0;
+    }
+    if (y0 < 0) {
+        y0 = 0;
+    }
+    if (x1 > 640) {
+        x1 = 640;
+    }
+    if (y1 > 480) {
+        y1 = 480;
+    }
+    w = x1 - x0;
+    h = y1 - y0;
+    fx0 = x0;
+    fx1 = x1;
+    fy0 = y0;
+    fy1 = y1;
+    aspect = lbl_1_data_4D8;
+    if (lbl_1_data_4D0 & mask) {
+        M782_Clamp(&fx0, &fx1, 640.0f, 17.777779f);
+        M782_Clamp(&fy0, &fy1, 480.0f, 40.0f);
+    }
+    if (lbl_1_bss_68 & mask) {
+        aspect = M782_FitAspect(&fy0, &fy1, fx0, fx1);
+    }
+    Hu3DCameraViewportSet(mask, fx0, fy0, fx1 - fx0, fy1 - fy0, 0.0f, 1.0f);
+    Hu3DCameraScissorSet(mask, x0, y0, w, h);
+    M782_CameraAspectSet(mask, aspect);
+}
+
+/* Sets the cameras for a screen layout. */
+void fn_1_D2B8(s32 layout)
+{
+    fn_1_D588(2);
+    switch (layout) {
+        case 0:
+            fn_1_D3B8(TRUE);
+            fn_1_D474(2.057143f);
+            fn_1_D430(1);
+            fn_1_D450(2);
+            break;
+        case 1:
+            fn_1_D3B8(TRUE);
+            fn_1_D474(0.6333333f);
+            fn_1_D430(1);
+            fn_1_D450(2);
+            break;
+        case 2:
+            fn_1_D3B8(TRUE);
+            fn_1_D474(1.0857143f);
+            fn_1_D430(1);
+            fn_1_D450(14);
+            break;
+        case 3:
+            fn_1_D3B8(FALSE);
+            fn_1_D474(0.3f);
+            fn_1_D430(1);
+            fn_1_D450(14);
+            break;
+    }
+}
+
+void fn_1_D3B8(BOOL on)
+{
+    lbl_1_data_4D0 = on ? 0xFFFF : 0;
+}
+
+void fn_1_D3F4(BOOL on)
+{
+    lbl_1_bss_68 = on ? 0xFFFF : 0;
+}
+
+void fn_1_D430(u16 mask)
+{
+    lbl_1_bss_68 |= mask;
+}
+
+void fn_1_D450(u16 mask)
+{
+    lbl_1_bss_68 &= ~mask;
+}
+
+void fn_1_D474(float aspect)
+{
+    lbl_1_data_4D8 = aspect;
+}
+
+float fn_1_D484(float h, float w)
+{
+    return (276480.0f * h) / (307200.0f * w);
+}
+
+/* Splits the screen at the given x and y positions, one camera per cell. */
+void fn_1_D4AC(s32 *xs, s32 *ys, s32 nx, s32 ny)
+{
+    u16 bit = 1;
+    s32 num = 0;
+    s32 i;
+    s32 j;
+
+    for (j = 0; j < ny; j++) {
+        for (i = 0; i < nx; i++) {
+            fn_1_CB34(bit, xs[i * 2], xs[i * 2 + 1], ys[j * 2], ys[j * 2 + 1]);
+            if (++num >= 16) {
+                return;
+            }
+            bit <<= 1;
+        }
+    }
+}
+
+void fn_1_D588(s32 overlap)
+{
+    lbl_1_data_4D4 = overlap;
+}
+
+s32 fn_1_D598(void)
+{
+    return lbl_1_data_4D4;
+}
+
+/* Two side by side at x. */
+void fn_1_D5A8(s32 x)
+{
+    s32 y = lbl_1_rodata_380;
+    fn_1_D6F8(&x, &y, 1, 0);
+}
+
+/* Two stacked at y. */
+void fn_1_D5EC(s32 y)
+{
+    s32 x = lbl_1_rodata_384;
+    fn_1_D6F8(&x, &y, 0, 1);
+}
+
+/* Four, split at x and y. */
+void fn_1_D630(s32 x, s32 y)
+{
+    fn_1_D6F8(&x, &y, 1, 1);
+}
+
+void fn_1_D668(s32 *xs, s32 nx)
+{
+    s32 y = lbl_1_rodata_388;
+    fn_1_D6F8(xs, &y, nx, 0);
+}
+
+void fn_1_D6B0(s32 *ys, s32 ny)
+{
+    s32 x = lbl_1_rodata_38C;
+    fn_1_D6F8(&x, ys, 0, ny);
+}
+
+/* Splits the screen at nx x positions and ny y positions, the viewports overlapping by lbl_1_data_4D4. */
+void fn_1_D6F8(s32 *xs, s32 *ys, s32 nx, s32 ny)
+{
+    s32 cellsX[(16 + 1) * 2];
+    s32 cellsY[(16 + 1) * 2];
+    s32 *px = cellsX;
+    s32 *py = cellsY;
+    s32 lo = lbl_1_data_4D4 / 2;
+    s32 hi = lbl_1_data_4D4 - lo;
+    u16 bit;
+    s32 num;
+    s32 i;
+    s32 j;
+
+    *px++ = 0;
+    for (i = 0; i < nx; i++) {
+        *px++ = xs[i] - lo;
+        *px++ = xs[i] + hi;
+    }
+    *px = 640;
+    *py++ = 0;
+    for (i = 0; i < ny; i++) {
+        *py++ = ys[i] - lo;
+        *py++ = ys[i] + hi;
+    }
+    *py = 480;
+    bit = 1;
+    num = 0;
+    for (j = 0; j < ny + 1; j++) {
+        for (i = 0; i < nx + 1; i++) {
+            fn_1_CB34(bit, cellsX[i * 2], cellsX[i * 2 + 1], cellsY[j * 2], cellsY[j * 2 + 1]);
+            if (++num >= 16) {
+                return;
+            }
+            bit <<= 1;
+        }
+    }
+}
+
 M782_TREE *fn_1_D8C4(void)
 {
     return M782_AnimCacheCreate();
@@ -643,17 +970,16 @@ void fn_1_EE74(void *alloc, void *pair) { }
 
 /* ---- heap.cpp ---- */
 
-extern const s32 lbl_1_rodata_248; /* heap size */
-extern const s32 lbl_1_rodata_24C; /* heap kind */
+extern const s32 lbl_1_rodata_E0; /* heap size */
+extern const s32 lbl_1_rodata_E4; /* heap kind */
 
 M782_MEMMAN *lbl_1_bss_78;
-M782_DTORLINK *lbl_1_bss_110;
 
 
 static inline void *M782_HeapAlloc(s32 size)
 {
     void *ptr;
-    switch (lbl_1_rodata_24C) {
+    switch (lbl_1_rodata_E4) {
         case 0:
             ptr = HuMemDirectMallocNum(HEAP_HEAP, size, 0x10000000);
             break;
@@ -672,7 +998,7 @@ void *fn_1_EE78(s32 size)
 void fn_1_EEFC(void)
 {
     if (lbl_1_bss_78 == NULL) {
-        s32 size = lbl_1_rodata_248;
+        s32 size = lbl_1_rodata_E0;
         lbl_1_bss_78 = fn_1_F36C(M782_HeapAlloc(size), size);
     }
 }
@@ -4505,7 +4831,7 @@ char **fn_1_1E860(M782_VECTOR *vec, char **pos)
 
 /* ---- mt19937.cpp ---- */
 
-static const u32 lbl_1_rodata_C88[2] = { 0, 0x9908B0DF };
+static const u32 lbl_1_rodata_770[2] = { 0, 0x9908B0DF };
 
 void fn_1_1E8F0(M782_MT *mt, u32 seed)
 {
@@ -4553,14 +4879,14 @@ static inline u32 M782_MTNext(M782_MT *mt)
         u32 kk;
         for (kk = 0; kk < 624 - 397; kk++) {
             y = (mt->mt[kk] & 0x80000000) | (mt->mt[kk + 1] & 0x7FFFFFFF);
-            mt->mt[kk] = mt->mt[kk + 397] ^ (y >> 1) ^ lbl_1_rodata_C88[y & 1];
+            mt->mt[kk] = mt->mt[kk + 397] ^ (y >> 1) ^ lbl_1_rodata_770[y & 1];
         }
         for (; kk < 623; kk++) {
             y = (mt->mt[kk] & 0x80000000) | (mt->mt[kk + 1] & 0x7FFFFFFF);
-            mt->mt[kk] = mt->mt[kk + (397 - 624)] ^ (y >> 1) ^ lbl_1_rodata_C88[y & 1];
+            mt->mt[kk] = mt->mt[kk + (397 - 624)] ^ (y >> 1) ^ lbl_1_rodata_770[y & 1];
         }
         y = (mt->mt[623] & 0x80000000) | (mt->mt[0] & 0x7FFFFFFF);
-        mt->mt[623] = mt->mt[396] ^ (y >> 1) ^ lbl_1_rodata_C88[y & 1];
+        mt->mt[623] = mt->mt[396] ^ (y >> 1) ^ lbl_1_rodata_770[y & 1];
         mt->index = 0;
     }
     y = mt->mt[mt->index++];
@@ -4705,7 +5031,7 @@ void fn_1_1FAA0(M782_PLAYER *player, s32 kind, s16 time)
 }
 
 
-static const u32 lbl_1_rodata_CC0[4] = { 0x80000000, 0x40000000, 0x20000000, 0x10000000 };
+static const u32 lbl_1_rodata_7A8[4] = { 0x80000000, 0x40000000, 0x20000000, 0x10000000 };
 
 /* TRUE when every human player's pad is unplugged or has rumble on. */
 BOOL fn_1_1FB70(void)
@@ -4735,7 +5061,7 @@ BOOL fn_1_1FB70(void)
     count = 0;
     for (i = 0; i < num; i++) {
         s16 pad = ((s16 *)pads.data)[i];
-        if (HuPadStatGet(pad) != 0 || (HuPadRumbleGet() & lbl_1_rodata_CC0[pad])) {
+        if (HuPadStatGet(pad) != 0 || (HuPadRumbleGet() & lbl_1_rodata_7A8[pad])) {
             count++;
         }
     }
