@@ -147,6 +147,49 @@ typedef struct M702_CAMQUAT_s {
     Quaternion rot; /* 0x0C */
 } M702_CAMQUAT;
 
+/* linknode.cpp: intrusive list node. */
+typedef struct M702_LINKNODE_s {
+    struct M702_LINKNODE_s *prev; /* 0x00 */
+    struct M702_LINKNODE_s *next; /* 0x04 */
+} M702_LINKNODE;
+
+/* event.cpp: an event listener (a list node with a vtable and an event id). */
+typedef struct M702_LISTENER_s {
+    M702_LINKNODE node; /* 0x00 */
+    void **vtbl; /* 0x08 */
+    s32 eventId; /* 0x0C */
+} M702_LISTENER;
+
+/* minigame_core.cpp: a Hu3D model handle. */
+typedef struct M702_MODEL_s {
+    s16 id; /* 0x00 */
+} M702_MODEL;
+
+/* chara_motion.cpp: a camera motion played on a Hu3D camera. */
+typedef struct M702_CAMMOTION_s {
+    M702_MODEL model; /* 0x00 */
+    M702_LISTENER listener; /* 0x04 */
+    void **vtbl; /* 0x14 */
+    s16 motion; /* 0x18 */
+} M702_CAMMOTION;
+
+typedef struct M702_CHARMOT_s {
+    u32 dataNum;
+    s16 motId;
+} M702_CHARMOT;
+
+/* chara_motion.cpp: a character model with its motions by data number. */
+typedef struct M702_CHARMODEL_s {
+    M702_MODEL model; /* 0x00 */
+    s32 charNo; /* 0x04 */
+    M702_VECTOR motions; /* 0x08: M702_CHARMOT */
+} M702_CHARMODEL;
+
+typedef struct M702_CHARMOTFUNC_s {
+    void (*func)(s16 charNo, unsigned int motId);
+    s16 charNo;
+} M702_CHARMOTFUNC;
+
 /* __register_global_object chain entry. */
 typedef struct M702_DTORLINK_s {
     struct M702_DTORLINK_s *next;

@@ -1663,3 +1663,384 @@ void fn_1_11EA0(M702_CAMERA *cam, M702_CAMERA *a, M702_CAMERA *b, float t)
     PSVECAdd(&va, &vb, &pos);
     M702_CamFromQuat(cam, &pos, &rot);
 }
+
+/* ---- chara_motion.cpp ---- */
+
+void fn_1_18D44(M702_LISTENER *listener, s32 eventId);
+M702_LISTENER *fn_1_18E20(M702_LISTENER *listener, s16 del);
+void fn_1_1CE78(M702_MODEL *model, s16 id);
+void fn_1_1CEC0(M702_MODEL *model, u32 attr);
+void fn_1_1CEF8(M702_MODEL *model, u32 attr);
+void fn_1_1D254(M702_MODEL *model, s16 layer);
+void fn_1_1E01C(M702_MODEL *model, float speed, s32 flag);
+float fn_1_1DE94(M702_MODEL *model);
+float fn_1_1DF80(M702_MODEL *model);
+BOOL fn_1_1E1C4(M702_MODEL *model);
+void fn_1_1CC00(M702_MODEL *model, s32 charNo, s32 type);
+M702_CAMMOTION *fn_1_120A8(M702_CAMMOTION *cam, s16 del);
+void fn_1_12138(M702_CAMMOTION *cam, u16 camBit);
+u8 fn_1_12274(M702_CAMMOTION *cam);
+void fn_1_12320(M702_CAMMOTION *cam);
+M702_CAMMOTION *fn_1_12388(M702_LISTENER *listener, s16 del);
+void fn_1_12380(M702_LISTENER *listener);
+void *fn_1_13518(M702_VECTOR *vec, s16 del);
+void fn_1_135A4(M702_VECTOR *vec);
+s16 fn_1_12CD4(M702_CHARMODEL *chr, u32 dataNum);
+void fn_1_12E68(M702_CHARMOT *begin, M702_CHARMOT *end, M702_CHARMOTFUNC *func);
+void fn_1_12EE0(M702_VECTOR *vec, M702_CHARMOT *pos, s32 num, M702_CHARMOT *value);
+
+extern char *lbl_1_data_E34[];
+
+void *lbl_1_data_5A8[8] = { NULL, NULL, NULL, NULL, fn_1_12388, fn_1_12380, fn_1_120A8, fn_1_12320 };
+
+M702_CAMMOTION *fn_1_12010(M702_CAMMOTION *cam, u32 dataNum, u16 camBit)
+{
+    cam->model.id = -1;
+    fn_1_18D44(&cam->listener, 1002);
+    cam->vtbl = lbl_1_data_5A8;
+    cam->listener.vtbl = &lbl_1_data_5A8[2];
+    cam->motion = Hu3DMotionCreate(HuDataSelHeapReadNum(dataNum, 0x10000000, HEAP_MODEL));
+    fn_1_12138(cam, camBit);
+    fn_1_1CEC0(&cam->model, 0x40000002);
+    return cam;
+}
+
+M702_CAMMOTION *fn_1_120A8(M702_CAMMOTION *cam, s16 del)
+{
+    if (cam) {
+        cam->vtbl = lbl_1_data_5A8;
+        cam->listener.vtbl = &lbl_1_data_5A8[2];
+        Hu3DMotionKill(cam->motion);
+        fn_1_18E20(&cam->listener, 0);
+        if (cam) {
+            fn_1_1CE78(&cam->model, -1);
+        }
+        if (del > 0) {
+            fn_1_F4B0(cam);
+        }
+    }
+    return cam;
+}
+
+void fn_1_12138(M702_CAMMOTION *cam, u16 camBit)
+{
+    fn_1_1CE78(&cam->model, Hu3DModelCameraCreate(cam->motion, camBit));
+    Hu3DCameraMotionStart(cam->model.id, camBit);
+    fn_1_1D254(&cam->model, 0);
+    fn_1_1E01C(&cam->model, 1.0f, 1);
+}
+
+void fn_1_121C4(M702_CAMMOTION *cam, u16 camBit)
+{
+    if (fn_1_12274(cam)) {
+        Hu3DCameraMotionOn(cam->model.id, camBit);
+    }
+}
+
+void fn_1_12220(M702_CAMMOTION *cam)
+{
+    if (fn_1_12274(cam)) {
+        Hu3DCameraMotionOff(cam->model.id);
+    }
+}
+
+u8 fn_1_12274(M702_CAMMOTION *cam)
+{
+    return cam->model.id != -1;
+}
+
+/* Playback position from 0 to 1. */
+float fn_1_122A8(M702_CAMMOTION *cam)
+{
+    float max;
+    if (cam->model.id == -1) {
+        return 0.0f;
+    }
+    max = fn_1_1DF80(&cam->model);
+    return fn_1_1DE94(&cam->model) / max;
+}
+
+/* Frees the camera model once the motion has ended. */
+void fn_1_12320(M702_CAMMOTION *cam)
+{
+    if (cam->model.id != -1 && fn_1_1E1C4(&cam->model)) {
+        fn_1_1CE78(&cam->model, -1);
+    }
+}
+
+void fn_1_12380(M702_LISTENER *listener)
+{
+    fn_1_12320((M702_CAMMOTION *)((u8 *)listener - 4));
+}
+
+M702_CAMMOTION *fn_1_12388(M702_LISTENER *listener, s16 del)
+{
+    return fn_1_120A8((M702_CAMMOTION *)((u8 *)listener - 4), del);
+}
+
+M702_MODEL *fn_1_12390(M702_MODEL *model, s16 del)
+{
+    if (model) {
+        fn_1_1CE78(model, -1);
+        if (del > 0) {
+            fn_1_F4B0(model);
+        }
+    }
+    return model;
+}
+
+M702_CHARMODEL *fn_1_123E8(M702_CHARMODEL *chr, s32 charNo, s32 type)
+{
+    fn_1_1CC00(&chr->model, charNo, type);
+    chr->charNo = charNo;
+    chr->motions.cap = 0;
+    chr->motions.size = 0;
+    chr->motions.data = NULL;
+    CharMotionDataClose(chr->charNo);
+    return chr;
+}
+
+M702_VECTOR *fn_1_12474(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec) {
+            fn_1_13518(vec, 0);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_VECTOR *fn_1_124D4(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        fn_1_13518(vec, 0);
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_MODEL *fn_1_1252C(M702_MODEL *model, s16 del)
+{
+    if (model) {
+        if (model) {
+            fn_1_1CE78(model, -1);
+        }
+        if (del > 0) {
+            fn_1_F4B0(model);
+        }
+    }
+    return model;
+}
+
+M702_CHARMODEL *fn_1_1258C(M702_CHARMODEL *chr)
+{
+    chr->model.id = -1;
+    chr->charNo = -1;
+    chr->motions.cap = 0;
+    chr->motions.size = 0;
+    chr->motions.data = NULL;
+    return chr;
+}
+
+M702_CHARMODEL *fn_1_125E4(M702_CHARMODEL *chr, s16 del)
+{
+    if (chr) {
+        M702_CHARMOTFUNC func;
+        func.func = CharMotionKill;
+        func.charNo = chr->charNo;
+        fn_1_12E68(chr->motions.data, (M702_CHARMOT *)chr->motions.data + chr->motions.size, &func);
+        CharMotionDataClose(chr->charNo);
+        if (&chr->motions && &chr->motions) {
+            fn_1_13518(&chr->motions, 0);
+        }
+        if (chr && chr) {
+            fn_1_1CE78(&chr->model, -1);
+        }
+        if (del > 0) {
+            fn_1_F4B0(chr);
+        }
+    }
+    return chr;
+}
+
+void fn_1_126F8(M702_CHARMODEL *chr, s16 id, s32 charNo)
+{
+    fn_1_1CE78(&chr->model, id);
+    chr->charNo = charNo;
+}
+
+static inline s16 M702_CharMotAdd(M702_CHARMODEL *chr, u32 dataNum)
+{
+    s16 motId = CharMotionCreate(chr->charNo, dataNum);
+    M702_CHARMOT entry;
+    entry.dataNum = dataNum;
+    entry.motId = motId;
+    fn_1_12EE0(&chr->motions, (M702_CHARMOT *)chr->motions.data + chr->motions.size, 1, &entry);
+    CharMotionDataClose(chr->charNo);
+    return motId;
+}
+
+void fn_1_1273C(M702_CHARMODEL *chr, u32 dataNum)
+{
+    M702_CharMotAdd(chr, dataNum);
+}
+
+void fn_1_127CC(M702_CHARMODEL *chr, u32 *dataNum, s32 num)
+{
+    u32 *end = dataNum + num;
+    u32 *p;
+    for (p = dataNum; p != end; p++) {
+        M702_CharMotAdd(chr, *p);
+    }
+}
+
+void fn_1_12884(M702_CHARMODEL *chr, u32 dataNum, u32 attr)
+{
+    s16 cur;
+    s16 motId;
+    if (CharMotionEndCheck(chr->charNo)) {
+        cur = -1;
+    }
+    else {
+        cur = Hu3DMotionIDGet(chr->model.id);
+    }
+    motId = fn_1_12CD4(chr, dataNum);
+    if (motId != cur) {
+        CharMotionSet(chr->charNo, motId);
+        fn_1_1CEF8(&chr->model, (0x40000007 & ~attr) | 0x40000000);
+        fn_1_1CEC0(&chr->model, attr & 0x40000007);
+    }
+}
+
+void fn_1_12954(M702_CHARMODEL *chr, u32 dataNum, float start, float shift, u32 attr)
+{
+    s16 cur;
+    s16 shiftId;
+    s16 motId;
+    if (CharMotionEndCheck(chr->charNo)) {
+        cur = -1;
+    }
+    else {
+        cur = Hu3DMotionIDGet(chr->model.id);
+    }
+    shiftId = CharMotionShiftIDGet(chr->charNo);
+    if (shiftId >= 0) {
+        cur = shiftId;
+    }
+    motId = fn_1_12CD4(chr, dataNum);
+    if (motId != cur) {
+        CharModelAttrSet(chr->charNo, 0x40000002);
+        CharMotionShiftSet(chr->charNo, motId, shift, start, attr);
+    }
+}
+
+void fn_1_12A44(M702_CHARMODEL *chr, u32 dataNum, u16 attr)
+{
+    Hu3DMotionAttrSet(fn_1_12CD4(chr, dataNum), attr);
+}
+
+void fn_1_12A80(M702_CHARMODEL *chr, float time)
+{
+    CharMotionTimeSet(chr->charNo, time);
+}
+
+float fn_1_12ABC(M702_CHARMODEL *chr)
+{
+    if (CharMotionShiftIDGet(chr->charNo) >= 0) {
+        return CharMotionShiftTimeGet(chr->charNo) - 1.0f;
+    }
+    return CharMotionTimeGet(chr->charNo);
+}
+
+float fn_1_12B28(M702_CHARMODEL *chr)
+{
+    return CharMotionMaxTimeGet(chr->charNo);
+}
+
+u8 fn_1_12B5C(M702_CHARMODEL *chr)
+{
+    return CharMotionEndCheck(chr->charNo) != 0;
+}
+
+u32 fn_1_12BA0(M702_CHARMODEL *chr)
+{
+    return (u32)(s32)(s16)CharMotionShiftIDGet(chr->charNo) >> 31;
+}
+
+void fn_1_12BDC(M702_CHARMODEL *chr, u32 dataNum)
+{
+    s16 id = chr->model.id;
+    Hu3DMotionOverlaySet(id, fn_1_12CD4(chr, dataNum));
+}
+
+void fn_1_12C30(M702_CHARMODEL *chr)
+{
+    CharModelAttrReset(chr->charNo, 1);
+    CharModelVoiceFlagSet(chr->charNo, 1);
+}
+
+void fn_1_12C78(M702_CHARMODEL *chr)
+{
+    CharModelAttrSet(chr->charNo, 1);
+    CharModelVoiceFlagSet(chr->charNo, 0);
+}
+
+u8 fn_1_12CC0(M702_CHARMOT *entry, u32 dataNum)
+{
+    return entry->dataNum == dataNum;
+}
+
+/* Motion id for a data number, loading it the first time it is asked for. */
+s16 fn_1_12CD4(M702_CHARMODEL *chr, u32 dataNum)
+{
+    M702_CHARMOT *begin = chr->motions.data;
+    M702_CHARMOT *end = begin + chr->motions.size;
+    M702_CHARMOT *it;
+    for (it = begin; it != end; it++) {
+        if (fn_1_12CC0(it, dataNum)) {
+            break;
+        }
+    }
+    if (it == end) {
+        printf("****** Requested %s is not registered.\n", lbl_1_data_E34[dataNum & 0xFFFF]);
+        M702_CharMotAdd(chr, dataNum);
+        return ((M702_CHARMOT *)chr->motions.data)[chr->motions.size - 1].motId;
+    }
+    return it->motId;
+}
+
+void fn_1_12E68(M702_CHARMOT *begin, M702_CHARMOT *end, M702_CHARMOTFUNC *func)
+{
+    for (; begin != end; begin++) {
+        func->func(func->charNo, begin->motId);
+    }
+}
+
+void fn_1_12EE0(M702_VECTOR *vec, M702_CHARMOT *pos, s32 num, M702_CHARMOT *value)
+{
+    M702_VectorInsert(vec, pos, num, value, sizeof(M702_CHARMOT), 0x1FFFFFFF);
+}
+
+void *fn_1_13518(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        fn_1_135A4(vec);
+        if (vec->data) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_135A4(M702_VECTOR *vec)
+{
+    vec->size = 0;
+}
