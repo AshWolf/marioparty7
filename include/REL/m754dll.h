@@ -101,23 +101,7 @@ typedef struct M754_GAME_s {
     HuVecF camTarget; // 0x2A0
 } M754_GAME; // size 0x2AC
 
-/* One per team (size 0x1B0), made by fn_1_7B68. */
-typedef struct M754_PLAYER_s {
-    M754_BASE base; // 0x0
-    u8 pad10[0x10];
-    s32 playerNo; // 0x20
-    u8 pad24[8];
-    s32 charNo; // 0x2C
-    u8 pad30[0x24];
-    HuVecF pos; // 0x54
-    u8 pad60[0xA8];
-    u8 comF; // 0x108
-    u8 pad109;
-    s16 comDif; // 0x10A
-    u8 pad10C[0x18];
-    s32 grpSlot; // 0x124
-    u8 pad128[0x88];
-} M754_PLAYER; // size 0x1B0
+
 
 /* One camera's motion, quake, sway and move state (two cameras, one per team). */
 typedef struct M754_CAM_s {
@@ -198,13 +182,108 @@ typedef struct M754_WALL_s {
     u8 pad1CC[4];
 } M754_WALL; // size 0x1D0
 
+/* The player's own state (0x1C..0x108 of M754_PLAYER). */
+typedef struct M754_PLAYERA_s {
+    MGPLAYER *mgPlayer; // 0x1C
+    s32 playerNo; // 0x20
+    s32 padNo; // 0x24
+    s32 camNo; // 0x28, team and camera
+    s32 charNo; // 0x2C
+    float stkX; // 0x30
+    float stkY; // 0x34
+    u16 btnDown; // 0x38
+    u16 btn; // 0x3A
+    s16 mdlId; // 0x3C
+    s16 lightId; // 0x3E
+    u32 motId[4]; // 0x40
+    u32 curMot; // 0x50
+    HuVecF pos; // 0x54
+    HuVecF prevPos; // 0x60
+    float rotY; // 0x6C
+    u8 pad70[0xC];
+    s32 mode; // 0x7C
+    u8 pad80[4];
+    HuVecF shadowPos; // 0x84
+    HuVecF shadowTarget; // 0x90
+    s16 cell; // 0x9C, stage tile stood on (-1 none)
+    u8 pad9E[2];
+    float cellAngle; // 0xA0
+    u8 padA4[4];
+    M754_COLOBJ col; // 0xA8
+    u8 padD8[0x2C];
+    s16 colNo; // 0x104
+    u8 pad106[2];
+} M754_PLAYERA; // size 0xEC
+
+/* The computer player's state (0x108..0x1B0 of M754_PLAYER). */
+typedef struct M754_PLAYERB_s {
+    u8 comF; // 0x108
+    u8 pad109;
+    s16 comDif; // 0x10A
+    float stkX; // 0x10C
+    float stkY; // 0x110
+    u16 btnDown; // 0x114
+    u16 btn; // 0x116
+    float angle; // 0x118
+    u8 moveF; // 0x11C
+    u8 pad11D[3];
+    s32 route; // 0x120
+    s32 slot; // 0x124
+    s32 variant; // 0x128
+    s32 cell; // 0x12C
+    s32 prevCell; // 0x130
+    s32 step; // 0x134
+    HuVecF target; // 0x138
+    u8 waitF; // 0x144
+    u8 wait2F; // 0x145
+    u8 pad146[2];
+    float time; // 0x148
+    float wait; // 0x14C
+    M754_COLOBJ col; // 0x150
+    u8 pad180[0x2C];
+    s16 colNo; // 0x1AC
+    u8 pad1AE[2];
+} M754_PLAYERB; // size 0xA8
+
+/* One per team (size 0x1B0), made by fn_1_7B68. */
+typedef struct M754_PLAYER_s {
+    M754_BASE base; // 0x0
+    M754_PTMF state; // 0x10
+    M754_PLAYERA a; // 0x1C
+    M754_PLAYERB b; // 0x108
+} M754_PLAYER; // size 0x1B0
+
+/* One tile of the stage floor (size 0x98). */
+typedef struct M754_TILE_s {
+    u8 pad0[0xC];
+    HuVecF center; // 0xC
+    float rot; // 0x18
+    u8 pad1C[0xC];
+    float rotOfs; // 0x28
+    u8 pad2C[0xC];
+    M754_COLOBJ col; // 0x38
+    u8 pad68[0x30];
+} M754_TILE; // size 0x98
+
+/* The stage (size 0x11C4), made by fn_1_AB8C. */
+typedef struct M754_STAGE_s {
+    M754_BASE base; // 0x0
+    M754_PTMF state; // 0x10
+    s16 colMdl[7]; // 0x1C
+    u8 pad2A[2];
+    M754_TILE tile[20]; // 0x2C
+    u8 padC0C[0x5B4];
+    s16 route; // 0x11C0
+    u8 pad11C2[2];
+} M754_STAGE; // size 0x11C4
+
 typedef struct M754_WORK_s {
     OMOBJMAN *objman; // 0x0
     MGTIMER *timer; // 0x4
     M754_GAME *game; // 0x8
     M754_COLMAN *colman; // 0xC
     M754_PLAYER *player[2]; // 0x10
-    void *unk18; // 0x18, made by fn_1_AB8C (size 0x11C4)
+    M754_STAGE *stage; // 0x18
 } M754_WORK; // size 0x1C
 
 extern M754_WORK lbl_1_bss_0;
@@ -265,34 +344,10 @@ extern const M754_VIEW lbl_1_rodata_444[2];
 extern const M754_VIEW lbl_1_rodata_4C4[2];
 
 /* sub1.c / sub2.c */
-M754_PLAYER *fn_1_7B68(M754_PLAYER *this, s32 no, s32 grpNo);
-M754_PLAYER *fn_1_7D00(M754_PLAYER *this, s16 del);
-void *fn_1_AB8C(void *this, s16 *colMdl);
-void *fn_1_AD54(void *this, s16 del);
 
-void fn_1_3884(void);
-void fn_1_3BF4(s32 camNo);
-void fn_1_3D8C(void);
-void fn_1_3E34(s32 camNo);
-void fn_1_3EB4(s32 dataNum);
-void fn_1_3FC4(s16 no, s32 camNo);
-void fn_1_406C(s16 no, s32 camNo);
-void fn_1_4114(s32 camNo);
-u8 fn_1_4180(s32 camNo);
-void fn_1_4224(s32 time, float power, s32 camNo);
-void fn_1_4334(s32 camNo);
-void fn_1_45D4(s32 camNo);
-void fn_1_4680(s32 camNo);
-void fn_1_4864(s32 camNo);
-void fn_1_4958(HuVecF *posVel, HuVecF *targetVel, s32 camNo);
-void fn_1_49C0(s32 camNo);
-void fn_1_4BA4(s32 camNo);
-void fn_1_5008(s32 camNo);
-inline HuVecF fn_1_57BC(HuVecF pos, HuVecF target);
-void fn_1_5878(HuVecF pos, HuVecF target, s32 camNo);
-void fn_1_5D50(HuVecF pos, HuVecF target, s32 camNo);
-void fn_1_5EC4(OMOBJ *obj);
-void fn_1_5F04(s32 camNo);
+M754_STAGE *fn_1_AB8C(M754_STAGE *this, s16 *colMdl);
+M754_STAGE *fn_1_AD54(M754_STAGE *this, s16 del);
+
 u8 fn_1_675C(M754_COLOBJ *a, M754_COLOBJ *b);
 u8 fn_1_6838(M754_COLOBJ *a, M754_COLOBJ *b);
 u8 fn_1_68F4(M754_COLOBJ *a, M754_COLOBJ *b);
@@ -309,4 +364,64 @@ s16 fn_1_75A8(M754_WALL *this, M754_WALLOBJ *obj);
 void fn_1_7608(M754_WALL *this, s16 no);
 void fn_1_763C(M754_WALL *this);
 void fn_1_7710(M754_WALL *this, s32 objNo, s32 segNo);
+extern const s32 lbl_1_rodata_720[4];
+extern const float lbl_1_rodata_730[4];
+extern const float lbl_1_rodata_740[4];
+
+void fn_1_3884(void);
+void fn_1_3BF4(s32 camNo);
+void fn_1_3D8C(void);
+void fn_1_3E34(s32 camNo);
+void fn_1_3EB4(s32 dataNum);
+void fn_1_3FC4(s16 no, s32 camNo);
+void fn_1_406C(s16 no, s32 camNo);
+void fn_1_4114(s32 camNo);
+u8 fn_1_4180(s32 camNo);
+void fn_1_4224(s32 time, float power, s32 camNo);
+void fn_1_4334(s32 camNo);
+void fn_1_45D4(s32 camNo);
+void fn_1_4680(s32 camNo);
+void fn_1_4864(s32 camNo);
+void fn_1_4958(HuVecF posVel, HuVecF targetVel, s32 camNo);
+void fn_1_49C0(s32 camNo);
+inline void fn_1_4BA4(s32 camNo);
+void fn_1_5008(s32 camNo);
+inline HuVecF fn_1_57BC(HuVecF pos, HuVecF target);
+void fn_1_5878(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_5D50(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_5EC4(OMOBJ *obj);
+void fn_1_5F04(s32 camNo);
+extern float lbl_1_bss_160;
+extern const u32 lbl_1_rodata_1438[20];
+s32 fn_1_C6A8(void *ptmf);
+
+M754_PLAYER *fn_1_7B68(M754_PLAYER *this, s32 no, s32 camNo);
+M754_PLAYERB *fn_1_7C50(M754_PLAYERB *this, s16 del);
+M754_PLAYERA *fn_1_7CA8(M754_PLAYERA *this, s16 del);
+M754_PLAYER *fn_1_7D00(M754_PLAYER *this, s16 del);
+void fn_1_7DA8(M754_PLAYER *this);
+void fn_1_8154(M754_PLAYER *this, u32 motNo, u8 forceF, u8 noLoopF, float shift);
+void fn_1_841C(M754_PLAYER *this);
+void fn_1_820C(M754_PLAYER *this);
+void fn_1_827C(M754_PLAYER *this);
+void fn_1_836C(M754_PLAYER *this);
+void fn_1_8570(M754_PLAYER *this);
+void fn_1_86D0(M754_PLAYER *this);
+void fn_1_8730(M754_PLAYER *this);
+u8 fn_1_8B5C(M754_PLAYER *this, float angle, float speed);
+void fn_1_8D10(M754_PLAYER *this);
+void fn_1_8EC8(M754_PLAYER *this);
+void fn_1_9294(M754_PLAYER *this);
+void fn_1_95E8(M754_PLAYER *this);
+void fn_1_95EC(M754_PLAYER *this);
+s32 fn_1_9B7C(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+void fn_1_9B84(M754_PLAYER *this);
+void fn_1_9BDC(M754_PLAYER *this);
+void fn_1_9D3C(M754_PLAYER *this);
+void fn_1_9D70(M754_PLAYER *this);
+void fn_1_9F80(M754_PLAYER *this);
+void fn_1_A1AC(M754_PLAYER *this);
+void fn_1_A5CC(M754_PLAYER *this);
+void fn_1_AAE0(M754_PLAYER *this);
+void fn_1_AB04(void);
 #endif

@@ -10,7 +10,7 @@ const M754_VIEW *lbl_1_data_60[2] = { lbl_1_rodata_444, lbl_1_rodata_4C4 };
 M754_WORK lbl_1_bss_0;
 float lbl_1_bss_20[2];
 M754_CAMWORK lbl_1_bss_28;
-s32 lbl_1_bss_160;
+float lbl_1_bss_160;
 
 const M754_STAGEMDL lbl_1_rodata_18[18] = {
     { 0x84000E, -1, 0, 0, { 0, 0 }, 0x1, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f }, NULL },
@@ -106,7 +106,7 @@ void fn_1_1E8(s16 mode, s16 time)
     s32 i;
     M754_COLMAN *p;
 
-    fn_1_AD54(lbl_1_bss_0.unk18, 1);
+    fn_1_AD54(lbl_1_bss_0.stage, 1);
     for (i = 0; i < 2; i++) {
         fn_1_7D00(lbl_1_bss_0.player[i], 1);
     }
@@ -251,17 +251,17 @@ M754_GAME *fn_1_684(M754_GAME *this, s16 del)
 
 static inline void M754_PlayerComOn(M754_PLAYER *player)
 {
-    player->comF = TRUE;
+    player->b.comF = TRUE;
 }
 
 static inline void M754_PlayerComDifSet(M754_PLAYER *player, s32 comDif)
 {
-    player->comDif = comDif;
+    player->b.comDif = comDif;
 }
 
 static inline void M754_PlayerSlotSet(M754_PLAYER *player, s32 slot)
 {
-    player->grpSlot = slot;
+    player->b.slot = slot;
 }
 
 void fn_1_7B0(M754_GAME *this)
@@ -281,7 +281,7 @@ void fn_1_7B0(M754_GAME *this)
     s32 r;
     s32 l;
     M754_COLMAN *p;
-    void *q;
+    M754_STAGE *q;
     M754_PLAYER *player;
 
     this->bgmNo = -1;
@@ -340,7 +340,7 @@ void fn_1_7B0(M754_GAME *this)
         if (q) {
             q = fn_1_AB8C(q, colMdl);
         }
-        lbl_1_bss_0.unk18 = q;
+        lbl_1_bss_0.stage = q;
         {
             s32 order[2] = { 0, 1 };
             s32 teamOrder[2];
@@ -375,7 +375,7 @@ void fn_1_7B0(M754_GAME *this)
 
 static inline HuVecF M754_PlayerPosGet(M754_PLAYER *player)
 {
-    return player->pos;
+    return player->a.pos;
 }
 
 static inline void M754_VecSet(HuVecF *dst, HuVecF src)
@@ -401,12 +401,12 @@ static inline void M754_WinBonusSet(s32 playerNo)
 
 static inline s32 M754_PlayerNoGet(M754_PLAYER *player)
 {
-    return player->playerNo;
+    return player->a.playerNo;
 }
 
 static inline s32 M754_PlayerCharNoGet(M754_PLAYER *player)
 {
-    return player->charNo;
+    return player->a.charNo;
 }
 
 void fn_1_D04(M754_GAME *this)

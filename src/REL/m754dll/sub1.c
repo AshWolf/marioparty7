@@ -324,12 +324,12 @@ void fn_1_4864(s32 camNo)
     }
 }
 
-void fn_1_4958(HuVecF *posVel, HuVecF *targetVel, s32 camNo)
+void fn_1_4958(HuVecF posVel, HuVecF targetVel, s32 camNo)
 {
     M754_CAM *cam = &lbl_1_bss_28.cam[camNo];
 
-    PSVECAdd(&cam->posVel, posVel, &cam->posVel);
-    PSVECAdd(&cam->targetVel, targetVel, &cam->targetVel);
+    PSVECAdd(&cam->posVel, &posVel, &cam->posVel);
+    PSVECAdd(&cam->targetVel, &targetVel, &cam->targetVel);
 }
 
 /* One frame of a camera move. */
