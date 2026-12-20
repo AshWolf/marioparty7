@@ -981,17 +981,20 @@ void fn_1_A1AC(M754_PLAYER *this)
 void fn_1_A5CC(M754_PLAYER *this)
 {
     s32 i;
+    HuVecF pos;
     HuVecF center;
     HuVecF dir;
-    HuVecF pos;
     HuVecF norm;
     HuVecF tmp;
-    float dist;
     float angle;
     float rot;
+    float dist;
     float diff;
 
-    if (!this->b.moveF || this->b.time > 0.0f) {
+    if (!this->b.moveF) {
+        return;
+    }
+    if (this->b.time > 0.0f) {
         return;
     }
     if (!(this->b.col.hit & 0xFFFFF)) {
