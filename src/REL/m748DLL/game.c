@@ -2710,8 +2710,6 @@ M748_LINKNODE lbl_1_bss_408;
 extern M748_PTMF lbl_1_data_168;
 extern M748_PTMF lbl_1_data_190;
 extern M748_PTMF lbl_1_data_19C;
-void fn_1_BA34(M748_RACER *racer, HuVecF *dir);
-void fn_1_BBC4(M748_RACER *racer, HuVecF *dir);
 void fn_1_CC90(M748_RACER *racer);
 u8 fn_1_D0AC(M748_RACER *racer);
 void fn_1_D420(M748_LINKNODE *head, void (*func)(void *));
@@ -3433,4 +3431,117 @@ void fn_1_AAE8(M748_RACER *racer)
             }
         }
     }
+}
+
+extern M748_PTMF lbl_1_data_1A8;
+
+/* Waits for the game to start, then lets the player drive. */
+void fn_1_B76C(M748_RACER *racer)
+{
+    if (fn_1_1F248() == 2) {
+        M748_SETSTATE(racer, lbl_1_data_1A8);
+    }
+}
+
+/* Driving: steer by stick or by the computer, pick up items and take hits from flyers. */
+void fn_1_B7D8(M748_RACER *racer)
+{
+    HuVecF knock;
+    HuVecF dir;
+    s32 t;
+
+    dir.x = 0.0f;
+    dir.y = 0.0f;
+    dir.z = 0.0f;
+    if (racer->jump) {
+        fn_1_BA34(racer, &dir);
+    } else if (--racer->unkAC < 0) {
+        racer->unkAC = 0;
+        fn_1_CFC8(racer, &dir);
+    }
+    fn_1_BBC4(racer, &dir);
+    switch (fn_1_81C(&racer->pos)) {
+        case 0:
+            racer->score++;
+            fn_1_DB90(lbl_1_bss_2C, racer->no, racer->score);
+            if ((racer->no & 1) == 0) {
+                fn_1_E348(0x66B);
+            } else {
+                fn_1_E348(0x66C);
+            }
+            break;
+        case 1:
+            racer->score += 3;
+            fn_1_DB90(lbl_1_bss_2C, racer->no, racer->score);
+            if ((racer->no & 1) == 0) {
+                fn_1_E348(0x66D);
+            } else {
+                fn_1_E348(0x66E);
+            }
+            break;
+    }
+    if (fn_1_1AB0(&racer->pos, &knock)) {
+        racer->unk94 = fn_1_1CC8(0.5f);
+        racer->unkAC = fn_1_1CC8(0.5f);
+        racer->unk34 = racer->unk30 = fn_1_1CC8(0.5f);
+        racer->knock.x = knock.x;
+        racer->knock.y = knock.y;
+        racer->knock.z = knock.z;
+        racer->knock.x *= 0.05f;
+        racer->knock.z *= 0.05f;
+        if ((racer->no & 1) == 0) {
+            fn_1_E348(0x66F);
+        } else {
+            fn_1_E348(0x670);
+        }
+    }
+}
+
+/* Steers back toward the middle of the field after falling off. */
+void fn_1_BA34(M748_RACER *racer, HuVecF *dir)
+{
+    float angle = 180.0 * (atan2(-racer->pos.x, -racer->pos.z) / 3.141592653589793);
+    float diff = angle - racer->tilt.y;
+
+    if (diff > 180.0f) {
+        diff -= 360.0f;
+    }
+    if (diff < -180.0f) {
+        diff += 360.0f;
+    }
+    dir->x = -diff / 90.0f;
+    if (dir->x > 1.0f) {
+        dir->x = 1.0f;
+    }
+    if (dir->x < -1.0f) {
+        dir->x = -1.0f;
+    }
+    if (fabs(diff) < 90.0) {
+        dir->y = 1.0f;
+    } else {
+        dir->y = -1.0f;
+    }
+}
+
+/* Turns the ride by the stick's x and drives by its y. */
+void fn_1_BBC4(M748_RACER *racer, HuVecF *dir)
+{
+    racer->speed += (-dir->x - racer->speed) / fn_1_1368(0.2);
+    racer->rotY += 90.0f * racer->speed / fn_1_1368(1.0);
+    if (racer->rotY > 180.0f) {
+        racer->rotY -= 360.0f;
+    }
+    if (racer->rotY < -180.0f) {
+        racer->rotY += 360.0f;
+    }
+    fn_1_BCD8(racer, dir->y);
+    fn_1_BD64(racer);
+}
+
+void fn_1_BCD8(M748_RACER *racer, float lean)
+{
+    if (lean < 0.0f) {
+        lean *= 0.0f;
+    }
+    racer->unk44 += (lean - racer->unk44) / fn_1_1CC8(0.5f);
 }

@@ -1094,4 +1094,9 @@ void fn_1_A340(Mtx mtx, HuVecF *rot);
 void fn_1_A44C(M748_RACER *racer);
 BOOL fn_1_A6FC(M748_RACER *racer, HuVecF *a, HuVecF *b, HuVecF *pushA, HuVecF *pushB);
 void fn_1_AAE8(M748_RACER *racer);
+void fn_1_B76C(M748_RACER *racer);
+void fn_1_B7D8(M748_RACER *racer);
+void fn_1_BA34(M748_RACER *racer, HuVecF *dir);
+void fn_1_BBC4(M748_RACER *racer, HuVecF *dir);
+void fn_1_BCD8(M748_RACER *racer, float lean);
 #endif
