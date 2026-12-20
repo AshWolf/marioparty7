@@ -3886,7 +3886,7 @@ void *fn_1_1C81C(void *obj, s16 del)
     return obj;
 }
 
-double fn_1_3254(double sec);
+
 s32 lbl_1_bss_120;
 s32 lbl_1_bss_128;
 

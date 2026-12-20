@@ -871,3 +871,292 @@ M702_EFFECT *fn_1_2990(M702_HOOKOBJ *hook, s16 del)
 
 void *lbl_1_data_C8[] = { NULL, NULL, fn_1_1C08, fn_1_1F68, NULL, NULL, fn_1_2990, fn_1_2988, fn_1_2150 };
 void *lbl_1_data_EC[] = { NULL, NULL, fn_1_2864, NULL, NULL, NULL, fn_1_2980, NULL };
+
+/* ---- game.cpp: the world, its factory and the minigame script ---- */
+
+void *fn_1_3358(void *obj);
+void fn_1_37EC(void);
+void *fn_1_96F8(void *obj);
+void fn_1_38CC(void);
+void fn_1_391C(void);
+void fn_1_3A30(void);
+void fn_1_3A80(void);
+s32 fn_1_3DD0(void);
+
+extern void *lbl_1_data_128[];
+
+M702_FACTORY *lbl_1_bss_44;
+s32 lbl_1_bss_48;
+s32 lbl_1_bss_4C;
+s32 lbl_1_bss_50;
+s32 lbl_1_bss_54;
+float lbl_1_bss_58;
+float lbl_1_bss_5C;
+float lbl_1_bss_60;
+
+M702_OWNER *fn_1_2998(M702_OWNER *owner, s16 del)
+{
+    if (owner != NULL) {
+        if (owner->ptr != NULL) {
+            fn_1_F4B0(owner->ptr);
+        }
+        if (del > 0) {
+            fn_1_F4B0(owner);
+        }
+    }
+    return owner;
+}
+
+M702_FACTORY *fn_1_2A30(M702_FACTORY *factory)
+{
+    lbl_1_bss_44 = factory;
+    return factory;
+}
+
+M702_FACTORY *fn_1_2A40(M702_FACTORY *factory, s16 del)
+{
+    if (factory != NULL) {
+        if (factory != NULL) {
+            lbl_1_bss_44 = NULL;
+        }
+        if (del > 0) {
+            fn_1_F4B0(factory);
+        }
+    }
+    return factory;
+}
+
+void fn_1_2AA4(M702_FACTORY *factory)
+{
+    M702_GAMECAM *cam = fn_1_F3B0(0xA8);
+
+    if (cam != NULL) {
+        cam = fn_1_0(cam);
+    }
+}
+
+void fn_1_2AE8(M702_FACTORY *factory)
+{
+    void *obj = fn_1_F3B0(0x28);
+
+    if (obj != NULL) {
+        obj = fn_1_3358(obj);
+    }
+}
+
+void fn_1_2B2C(M702_FACTORY *factory)
+{
+    fn_1_37EC();
+}
+
+void fn_1_2B4C(M702_FACTORY *factory)
+{
+    void *obj = fn_1_F3B0(0x4C);
+
+    if (obj != NULL) {
+        obj = fn_1_96F8(obj);
+    }
+}
+
+void fn_1_2B90(M702_FACTORY *factory)
+{
+    M702_EFFECT *effect = fn_1_F3B0(sizeof(M702_EFFECT));
+
+    if (effect != NULL) {
+        effect = fn_1_19F4(effect);
+    }
+}
+
+M702_FACTORY *fn_1_2BD4(M702_FACTORY *factory, s16 del)
+{
+    if (factory != NULL) {
+        lbl_1_bss_44 = NULL;
+        if (del > 0) {
+            fn_1_F4B0(factory);
+        }
+    }
+    return factory;
+}
+
+M702_GAME *fn_1_2C30(M702_GAME *game)
+{
+    M702_WORLD *world;
+
+    fn_1_1BDC0(&game->core);
+    fn_1_21C80(&game->thread, 0x8000);
+    game->core.vtbl = lbl_1_data_128;
+    game->thread.vtbl = lbl_1_data_128 + 6;
+    world = fn_1_F3B0(sizeof(M702_WORLD));
+    if (world != NULL) {
+        fn_1_18E8C(&world->man);
+        fn_1_22328(&world->timer, 0);
+        fn_1_2A30(&world->factory);
+    }
+    game->world = world;
+    return game;
+}
+
+M702_GAME *fn_1_2CDC(M702_GAME *game, s16 del)
+{
+    M702_WORLD *world;
+
+    if (game != NULL) {
+        game->core.vtbl = lbl_1_data_128;
+        game->thread.vtbl = lbl_1_data_128 + 6;
+        if (&game->world != NULL) {
+            world = game->world;
+            if (world != NULL) {
+                fn_1_2A40(&world->factory, -1);
+                fn_1_223C0(&world->timer, -1);
+                fn_1_18F9C(&world->man, -1);
+                fn_1_F4B0(world);
+            }
+        }
+        fn_1_21CFC(&game->thread, 0);
+        fn_1_1BE44(&game->core, 0);
+        if (del > 0) {
+            fn_1_F4B0(game);
+        }
+    }
+    return game;
+}
+
+void fn_1_2DA8(M702_GAME *game)
+{
+    M702_FACTORY *factory;
+
+    fn_1_20AB8(OSGetTick());
+    factory = &game->world->factory;
+    fn_1_2AA4(factory);
+    fn_1_2AE8(factory);
+    fn_1_2B4C(factory);
+    fn_1_2B90(factory);
+    fn_1_2B2C(factory);
+    fn_1_B38C(2, 0x30, 0x50, 1.2f);
+}
+
+void fn_1_2E34(M702_GAME *game)
+{
+    fn_1_21DA8(&game->thread, 0);
+    fn_1_19450();
+}
+
+void fn_1_2E68(M702_GAME *game)
+{
+    M702_TIMER *timer;
+    s32 stream;
+    s32 i;
+
+    fn_1_1C6DC();
+    while (WipeStatGet()) {
+        fn_1_21E2C(&game->thread, 0);
+    }
+    for (i = 0; i < fn_1_75C(3); i++) {
+        fn_1_21E2C(&game->thread, 0);
+    }
+    fn_1_38CC();
+    fn_1_244(lbl_1_bss_10, 4.0f);
+    while (!fn_1_444(lbl_1_bss_10)) {
+        fn_1_21E2C(&game->thread, 0);
+    }
+    stream = HuAudBGMPlay(60);
+    fn_1_1C340();
+    while (!fn_1_1C400()) {
+        fn_1_21E2C(&game->thread, 0);
+    }
+    timer = &game->world->timer;
+    fn_1_391C();
+    fn_1_22414(timer, lbl_1_bss_54, 0, 0);
+    fn_1_225BC(timer, 1);
+    while (!fn_1_30A0(game)) {
+        fn_1_21E2C(&game->thread, 0);
+    }
+    fn_1_22670(timer);
+    fn_1_3A30();
+    HuAudSStreamFadeOut(stream, 1000);
+    fn_1_1C3A0();
+    while (!fn_1_1C400()) {
+        fn_1_21E2C(&game->thread, 0);
+    }
+    fn_1_2A0(lbl_1_bss_10, 2.0f);
+    for (i = 0; i < fn_1_75C(2); i++) {
+        fn_1_21E2C(&game->thread, 0);
+    }
+    fn_1_3A80();
+    fn_1_1C47C();
+    HuAudJinglePlay(fn_1_3DD0() < 4 ? 0x68 : 0x6A);
+    for (i = 0; i < lbl_1_bss_50; i++) {
+        fn_1_21E2C(&game->thread, 0);
+    }
+    fn_1_1C734();
+    while (TRUE) {
+        fn_1_21E2C(&game->thread, -1);
+    }
+}
+
+u8 fn_1_30A0(M702_GAME *game)
+{
+    if (fn_1_3DD0() <= 1) {
+        return TRUE;
+    }
+    return fn_1_22708(&game->world->timer);
+}
+
+void fn_1_30F0(M702_GAME *game) { }
+
+M702_WORLD **fn_1_30F4(M702_WORLD **owner, s16 del)
+{
+    M702_WORLD *world;
+
+    if (owner != NULL) {
+        world = *owner;
+        if (world != NULL) {
+            fn_1_2A40(&world->factory, -1);
+            fn_1_223C0(&world->timer, -1);
+            fn_1_18F9C(&world->man, -1);
+            fn_1_F4B0(world);
+        }
+        if (del > 0) {
+            fn_1_F4B0(owner);
+        }
+    }
+    return owner;
+}
+
+void fn_1_3180(void)
+{
+    lbl_1_bss_48 = 120;
+    lbl_1_bss_4C = fn_1_3254(3.5);
+    lbl_1_bss_50 = fn_1_3254(3.5);
+    lbl_1_bss_54 = 3600;
+    lbl_1_bss_58 = 0.27240694f;
+    lbl_1_bss_5C = 500.0f;
+    lbl_1_bss_60 = 180.0f;
+}
+
+double fn_1_3254(double sec)
+{
+    return 60.0 * sec;
+}
+
+void fn_1_3268(M702_THREAD *thread)
+{
+    fn_1_2E68((M702_GAME *)((u8 *)thread - 0x30));
+}
+
+M702_GAME *fn_1_3270(M702_THREAD *thread, s16 del)
+{
+    return fn_1_2CDC((M702_GAME *)((u8 *)thread - 0x30), del);
+}
+
+void fn_1_3278(void)
+{
+    M702_GAME *game = fn_1_F3B0(sizeof(M702_GAME));
+
+    if (game != NULL) {
+        game = fn_1_2C30(game);
+    }
+    fn_1_1BF4C(&game->core, 1, 0x2000);
+}
+
+void *lbl_1_data_128[] = { NULL, NULL, fn_1_2CDC, fn_1_2DA8, fn_1_2E34, fn_1_30F0, NULL, NULL, fn_1_3270, fn_1_3268, fn_1_2E68, NULL };

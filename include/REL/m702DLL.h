@@ -433,6 +433,31 @@ typedef struct M702_EFFECT_s {
     M702_DLIST list; /* 0x18 */
 } M702_EFFECT;
 
+/* game.cpp: the factory that builds the camera, players, stage and effect. */
+typedef struct M702_FACTORY_s {
+    u32 pad; /* 0x00 */
+} M702_FACTORY;
+
+/* game.cpp: the game world, with its object manager, timer and factory. */
+typedef struct M702_WORLD_s {
+    M702_GOBJMAN man; /* 0x00 */
+    M702_TIMER timer; /* 0x30 */
+    M702_FACTORY factory; /* 0x34 */
+} M702_WORLD;
+
+/* game.cpp: the minigame, a core with a thread that runs its script. */
+typedef struct M702_GAME_s {
+    M702_MGCORE core; /* 0x000 */
+    M702_THREAD thread; /* 0x030 */
+    M702_WORLD *world; /* 0x368 */
+    u32 pad36C; /* 0x36C */
+} M702_GAME;
+
+typedef struct M702_OWNER_s {
+    u32 pad; /* 0x00 */
+    void *ptr; /* 0x04 */
+} M702_OWNER;
+
 HU3D_CAMERA *fn_1_AF0C(u16 mask);
 M702_PANINFO *fn_1_AF70(u16 mask);
 float fn_1_AFD4(HuVecF *pos, HuVecF *out, HU3D_CAMERA *cam, M702_PANINFO *info);
@@ -958,4 +983,26 @@ float fn_1_2940(float speed);
 M702_EFFECT *fn_1_2980(M702_HOOKOBJ *hook, s16 del);
 void fn_1_2988(M702_HOOKOBJ *hook, Mtx view);
 M702_EFFECT *fn_1_2990(M702_HOOKOBJ *hook, s16 del);
+M702_OWNER *fn_1_2998(M702_OWNER *owner, s16 del);
+M702_FACTORY *fn_1_2A30(M702_FACTORY *factory);
+M702_FACTORY *fn_1_2A40(M702_FACTORY *factory, s16 del);
+void fn_1_2AA4(M702_FACTORY *factory);
+void fn_1_2AE8(M702_FACTORY *factory);
+void fn_1_2B2C(M702_FACTORY *factory);
+void fn_1_2B4C(M702_FACTORY *factory);
+void fn_1_2B90(M702_FACTORY *factory);
+M702_FACTORY *fn_1_2BD4(M702_FACTORY *factory, s16 del);
+M702_GAME *fn_1_2C30(M702_GAME *game);
+M702_GAME *fn_1_2CDC(M702_GAME *game, s16 del);
+void fn_1_2DA8(M702_GAME *game);
+void fn_1_2E34(M702_GAME *game);
+void fn_1_2E68(M702_GAME *game);
+u8 fn_1_30A0(M702_GAME *game);
+void fn_1_30F0(M702_GAME *game);
+M702_WORLD **fn_1_30F4(M702_WORLD **owner, s16 del);
+void fn_1_3180(void);
+double fn_1_3254(double sec);
+void fn_1_3268(M702_THREAD *thread);
+M702_GAME *fn_1_3270(M702_THREAD *thread, s16 del);
+void fn_1_3278(void);
 #endif
