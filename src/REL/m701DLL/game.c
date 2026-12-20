@@ -31,11 +31,6 @@ static inline void M701_VecFree(M701_VECTOR *vec)
 void MgActorColNormalSet(MGACTOR *actorP, HuVecF *normal);
 
 /* Functions of later files. */
-void fn_1_DA44(void *score, s32 playerNo, s32 no);
-u8 fn_1_D128(void *timer);
-void fn_1_D824(void *score, s32 playerNo, s16 charNo);
-void *fn_1_CFC0(void *obj);
-void *fn_1_D224(void *obj);
 
 /* ---- controllers (first file) ---- */
 
@@ -901,8 +896,8 @@ void *lbl_1_data_16C[7] = { NULL, NULL, fn_1_279C, fn_1_34F0, fn_1_34EC, fn_1_34
 M701_VECTOR *lbl_1_bss_20;
 s32 lbl_1_bss_28;
 float lbl_1_bss_2C;
-void *lbl_1_bss_30;
-void *lbl_1_bss_34;
+struct M701_SCORE_s *lbl_1_bss_30;
+struct M701_TIMEROBJ_s *lbl_1_bss_34;
 M701_STAGE *lbl_1_bss_3C;
 
 const u32 lbl_1_rodata_1B0[6] = { 0x50001B, 0x50001F, 0x50001D, 0x50001E, 0x50001C, 0x500020 };
@@ -1687,7 +1682,7 @@ void fn_1_5B68(M701_STAR *star, M701_EVMSG *msg)
 u8 fn_1_63C0(M701_STAR *star)
 {
     M701_WORLD *world = lbl_1_bss_8;
-    void *score = lbl_1_bss_30;
+    M701_SCORE *score = lbl_1_bss_30;
     M701_VECTOR *cache = lbl_1_bss_20;
     s32 i;
     s32 k;
@@ -2022,7 +2017,7 @@ void fn_1_78D0(M701_GAME *game)
 u8 fn_1_7B7C(M701_GAME *game)
 {
     M701_WORLD *world = lbl_1_bss_8;
-    void *timer = lbl_1_bss_34;
+    M701_TIMEROBJ *timer = lbl_1_bss_34;
     u8 found = 0;
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -3345,7 +3340,7 @@ M701_GPLAYER *fn_1_B564(M701_GPLAYER *player, s32 playerNo)
     MgPlayerAttrSet(player->actor, 1);
     MgActorColMaskSet(player->actor->actor, 0x1111);
     {
-        void *score = lbl_1_bss_30;
+        M701_SCORE *score = lbl_1_bss_30;
         fn_1_D824(score, player->playerNo, player->charNo);
     }
     ctrl = fn_1_BA70(player, playerNo);
@@ -3790,3 +3785,316 @@ void fn_1_CF24(void)
     lbl_1_bss_C8 = fn_1_2680(30);
     lbl_1_bss_CC = 0.27240694f;
 }
+
+#ifdef __MWERKS__
+asm void fn_1_CF6C(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_CD6C
+}
+
+asm void fn_1_CF74(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_CB14
+}
+#else
+void fn_1_CF6C(void) { }
+void fn_1_CF74(void) { }
+#endif
+
+void *lbl_1_data_794[9] = { NULL, NULL, fn_1_CB14, fn_1_CB94, NULL, NULL, fn_1_CF74, fn_1_CF6C, fn_1_CD6C };
+
+/* ---- the timer and the score display (thirteenth file) ---- */
+
+extern void *lbl_1_data_7B8[];
+extern void *lbl_1_data_7C8[];
+s32 lbl_1_bss_D0;
+float lbl_1_bss_D4;
+
+ANIMDATA *fn_1_CF7C(u32 dataNum)
+{
+    ANIMDATA *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+    return anim;
+}
+
+M701_TIMEROBJ *fn_1_CFC0(M701_TIMEROBJ *obj)
+{
+    u8 *base;
+    fn_1_16C14(&obj->recv);
+    base = obj->timer;
+    if (base) {
+        base -= 4;
+    }
+    lbl_1_bss_34 = (M701_TIMEROBJ *)base;
+    obj->recv.vtbl = lbl_1_data_7C8;
+    fn_1_239E0((M701_TIMER *)obj->timer, 0);
+    obj->started = 0;
+    fn_1_16D1C(&obj->recv, 0);
+    return obj;
+}
+
+M701_TIMEROBJ *fn_1_D044(M701_TIMEROBJ *obj, s16 del)
+{
+    if (obj) {
+        obj->recv.vtbl = lbl_1_data_7C8;
+        fn_1_23A78((M701_TIMER *)obj->timer, -1);
+        if (obj->timer) {
+            lbl_1_bss_34 = NULL;
+        }
+        fn_1_16C30(&obj->recv, 0);
+        if (del > 0) {
+            fn_1_1216C(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_D0D0(M701_TIMEROBJ *obj) { }
+
+static inline void M701_TimerStart(M701_TIMEROBJ *obj)
+{
+    fn_1_23ACC((M701_TIMER *)obj->timer, lbl_1_bss_D0, 0, 0);
+    fn_1_23D54((M701_TIMER *)obj->timer);
+    obj->started = 1;
+}
+
+void fn_1_D0D4(M701_TIMEROBJ *obj)
+{
+    M701_TimerStart(obj);
+}
+
+/* TRUE once the started timer has run out. */
+u8 fn_1_D128(M701_TIMEROBJ *obj)
+{
+    u8 done = 0;
+    if (fn_1_23DC0((M701_TIMER *)obj->timer) && obj->started) {
+        done = 1;
+    }
+    return done;
+}
+
+void fn_1_D184(M701_TIMEROBJ *obj, M701_EVMSG *msg)
+{
+    switch (msg->p1) {
+        case 2:
+            break;
+        case 3:
+            M701_TimerStart(obj);
+            fn_1_23C74((M701_TIMER *)obj->timer, 1);
+            break;
+        case 4:
+            fn_1_23D28((M701_TIMER *)obj->timer);
+            break;
+        case 6:
+            break;
+    }
+}
+
+/* Where each player's score display sits. */
+const float lbl_1_rodata_870[4][2] = { { 0.0f, 0.0f }, { 576.0f, 0.0f }, { 0.0f, 480.0f }, { 576.0f, 480.0f } };
+
+
+M701_SCORE *fn_1_D224(M701_SCORE *score)
+{
+    ANIMDATA *lit[5];
+    ANIMDATA *dark[5];
+    s32 i;
+    s32 j;
+    s32 k;
+    u8 *base;
+
+    fn_1_16C14(&score->recv);
+    base = (u8 *)score->ent;
+    if (base) {
+        base -= 4;
+    }
+    lbl_1_bss_30 = (M701_SCORE *)base;
+    score->recv.vtbl = lbl_1_data_7B8;
+    __construct_array(score->ent, (void *)fn_1_D748, (void *)fn_1_D6C4, sizeof(M701_SCOREENT), 4);
+    fn_1_16D1C(&score->recv, 0);
+    lit[0] = fn_1_CF7C(0x500027);
+    lit[1] = fn_1_CF7C(0x500029);
+    lit[2] = fn_1_CF7C(0x50002B);
+    lit[3] = fn_1_CF7C(0x50002D);
+    lit[4] = fn_1_CF7C(0x50002F);
+    dark[0] = fn_1_CF7C(0x500026);
+    dark[1] = fn_1_CF7C(0x500028);
+    dark[2] = fn_1_CF7C(0x50002A);
+    dark[3] = fn_1_CF7C(0x50002C);
+    dark[4] = fn_1_CF7C(0x50002E);
+    for (i = 0; i < 4; i++) {
+        M701_SCOREENT *ent = &score->ent[i];
+        s16 grp;
+        ent->x = lbl_1_rodata_870[i][0];
+        ent->y = lbl_1_rodata_870[i][1];
+        grp = ent->grp = HuSprGrpCreate(11);
+        for (j = 0; j < 5; j++) {
+            HuSprGrpMemberSet(grp, j + 1, HuSprCreate(dark[j], 3, 0));
+            HuSprScaleSet(grp, j + 1, 0.5f, 0.5f);
+            HuSprPosSet(grp, j + 1, 25.0f * (0.5f + j), 0.0f);
+        }
+        for (k = 0; k < 5; k++) {
+            HuSprGrpMemberSet(grp, k + 6, HuSprCreate(lit[k], 1, 0));
+            HuSprScaleSet(grp, k + 6, 0.5f, 0.5f);
+            HuSprPosSet(grp, k + 6, 25.0f * (0.5f + k), 0.0f);
+        }
+        for (j = 0; j < 11; j++) {
+            HuSprAttrSet(grp, j, 1);
+            HuSprAttrSet(grp, j, 4);
+        }
+    }
+    return score;
+}
+
+static inline void M701_BoxDelete(M701_SCOREBOX *box)
+{
+    if (box) {
+        ((void *(*)(void *, s16))(*(void ***)box)[2])(box, 1);
+    }
+}
+
+M701_SCOREENT *fn_1_D6C4(M701_SCOREENT *ent, s16 del)
+{
+    if (ent) {
+        if (ent) {
+            M701_BoxDelete(ent->box);
+        }
+        if (del > 0) {
+            fn_1_1216C(ent);
+        }
+    }
+    return ent;
+}
+
+M701_SCOREENT *fn_1_D748(M701_SCOREENT *ent)
+{
+    ent->box = NULL;
+    return ent;
+}
+
+M701_SCORE *fn_1_D754(M701_SCORE *score, s16 del)
+{
+    s32 i;
+    if (score) {
+        score->recv.vtbl = lbl_1_data_7B8;
+        for (i = 0; i < 4; i++) {
+            M701_SCOREENT *ent = &score->ent[i];
+            HuSprGrpKill(ent->grp);
+        }
+        __destroy_arr(score->ent, (void *)fn_1_D6C4, sizeof(M701_SCOREENT), 4);
+        if (score->ent) {
+            lbl_1_bss_30 = NULL;
+        }
+        fn_1_16C30(&score->recv, 0);
+        if (del > 0) {
+            fn_1_1216C(score);
+        }
+    }
+    return score;
+}
+
+/* Puts up a player's score box with their character. */
+void fn_1_D824(M701_SCORE *score, s32 playerNo, s32 charNo)
+{
+    M701_SCOREENT *ent = &score->ent[playerNo];
+    M701_SCOREENT *slot = ent;
+    M701_SCOREBOX *box = fn_1_1206C(0x2C);
+    if (box) {
+        box = fn_1_229D0(box, 0x7D, 0x30, charNo);
+    }
+    if (slot->box != box) {
+        M701_BoxDelete(slot->box);
+        slot->box = box;
+    }
+    fn_1_231B8(slot->box, playerNo);
+    fn_1_231F8(slot->box, 0.0f);
+    fn_1_22E00(slot->box, ent->x, ent->y);
+    ent->playerNo = playerNo;
+    ent->charNo = charNo;
+    ent->unk10 = 0;
+    HuSprPosSet(ent->grp, 0, -42.0f, 0.0f);
+    HuSprAttrSet(ent->grp, 0, 4);
+    {
+        M701_SCOREBOX *a = slot->box;
+        M701_SCOREBOX *b = slot->box;
+        HuSprGrpPosSet(ent->grp, fn_1_22C6C(b), fn_1_22C64(a));
+    }
+}
+
+void fn_1_D990(M701_SCORE *score)
+{
+    fn_1_DAD0(score);
+}
+
+void fn_1_D9B8(M701_SCORE *score, M701_EVMSG *msg)
+{
+    s32 i;
+    s32 j;
+    switch (msg->p1) {
+        case 2:
+            break;
+        case 3:
+            for (i = 0; i < 4; i++) {
+                for (j = 0; j < 6; j++) {
+                    fn_1_DA44(score, i, j);
+                }
+            }
+            break;
+    }
+}
+
+/* Lights a player's note sprite (member no) and shows their score box. */
+void fn_1_DA44(M701_SCORE *score, s32 playerNo, s32 no)
+{
+    M701_SCOREENT *ent = &score->ent[playerNo];
+    fn_1_231F8(ent->box, 1.0f);
+    HuSprAttrReset(ent->grp, no, 1);
+    HuSprAttrReset(ent->grp, no, 4);
+}
+
+void fn_1_DAD0(M701_SCORE *score) { }
+
+void *fn_1_DAD4(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_34 = NULL;
+        if (del > 0) {
+            fn_1_1216C(obj);
+        }
+    }
+    return obj;
+}
+
+void *fn_1_DB30(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_30 = NULL;
+        if (del > 0) {
+            fn_1_1216C(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_DB8C(void)
+{
+    lbl_1_bss_D0 = fn_1_2680(30);
+    lbl_1_bss_D4 = 0.27240694f;
+}
+
+M701_SCOREBOX **fn_1_DBD4(M701_SCOREBOX **slot, s16 del)
+{
+    if (slot) {
+        M701_BoxDelete(*slot);
+        if (del > 0) {
+            fn_1_1216C(slot);
+        }
+    }
+    return slot;
+}
+
+void *lbl_1_data_7B8[4] = { NULL, NULL, fn_1_D754, fn_1_D9B8 };
+void *lbl_1_data_7C8[4] = { NULL, NULL, fn_1_D044, fn_1_D184 };

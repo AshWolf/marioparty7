@@ -549,6 +549,30 @@ typedef struct M701_PIANO_s {
     u8 played[11]; /* 0x147 */
 } M701_PIANO;
 
+/* The game timer object (0xC, lbl_1_bss_34). */
+typedef struct M701_TIMEROBJ_s {
+    M701_EVRECV recv; /* 0x0 */
+    u8 timer[4]; /* 0x4: an M701_TIMER */
+    u8 started; /* 0x8 */
+} M701_TIMEROBJ;
+
+/* One player's score display: a score box and a group of note sprites. */
+typedef struct M701_SCOREENT_s {
+    M701_SCOREBOX *box; /* 0x00 */
+    s16 grp; /* 0x04 */
+    s32 charNo; /* 0x08 */
+    s32 playerNo; /* 0x0C */
+    s32 unk10; /* 0x10 */
+    float x; /* 0x14 */
+    float y; /* 0x18 */
+} M701_SCOREENT;
+
+/* The score display (0x74, lbl_1_bss_30). */
+typedef struct M701_SCORE_s {
+    M701_EVRECV recv; /* 0x00 */
+    M701_SCOREENT ent[4]; /* 0x04 */
+} M701_SCORE;
+
 /* A game object holding one model. */
 typedef struct M701_MODELOBJ_s {
     M701_LISTENER listener; /* 0x00 */
@@ -1329,4 +1353,26 @@ void fn_1_CD6C(M701_CAMOBJ *obj, M701_EVMSG *msg);
 void fn_1_CEEC(M701_CAMOBJ *obj);
 void fn_1_CEF0(M701_CAMOBJ *obj);
 void fn_1_CF24(void);
+void fn_1_CF6C(void);
+void fn_1_CF74(void);
+ANIMDATA *fn_1_CF7C(u32 dataNum);
+M701_TIMEROBJ *fn_1_CFC0(M701_TIMEROBJ *obj);
+M701_TIMEROBJ *fn_1_D044(M701_TIMEROBJ *obj, s16 del);
+void fn_1_D0D0(M701_TIMEROBJ *obj);
+void fn_1_D0D4(M701_TIMEROBJ *obj);
+u8 fn_1_D128(M701_TIMEROBJ *obj);
+void fn_1_D184(M701_TIMEROBJ *obj, M701_EVMSG *msg);
+M701_SCORE *fn_1_D224(M701_SCORE *score);
+M701_SCOREENT *fn_1_D6C4(M701_SCOREENT *ent, s16 del);
+M701_SCOREENT *fn_1_D748(M701_SCOREENT *ent);
+M701_SCORE *fn_1_D754(M701_SCORE *score, s16 del);
+void fn_1_D824(M701_SCORE *score, s32 playerNo, s32 charNo);
+void fn_1_D990(M701_SCORE *score);
+void fn_1_D9B8(M701_SCORE *score, M701_EVMSG *msg);
+void fn_1_DA44(M701_SCORE *score, s32 playerNo, s32 no);
+void fn_1_DAD0(M701_SCORE *score);
+void *fn_1_DAD4(void *obj, s16 del);
+void *fn_1_DB30(void *obj, s16 del);
+void fn_1_DB8C(void);
+M701_SCOREBOX **fn_1_DBD4(M701_SCOREBOX **slot, s16 del);
 #endif
