@@ -69,7 +69,7 @@ def main():
         # Byte stream of the object; pointer words are kept by offset.
         data, syms = bytearray(), {}
         for l in m.group(1).splitlines():
-            l = l.strip()
+            l = l.split("#")[0].strip()
             k, _, v = l.partition(" ")
             if k == ".4byte":
                 if v.startswith("0x"):

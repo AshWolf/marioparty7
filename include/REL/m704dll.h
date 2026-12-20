@@ -361,12 +361,34 @@ typedef struct M704_DUSTCOLOR_s {
 } M704_DUSTCOLOR;
 /* sub7.c (size 0x64). */
 typedef struct M704_OBJ100_s {
-    u8 pad0[0x34];
-    HuVecF pos; // 0x34
-    u8 pad40[0x14];
-    s32 state; // 0x54
-    u8 pad58[0xC];
+    M704_BASE base; // 0x0
+    M704_PTMF state; // 0x10
+    s16 no; // 0x1C
+    s16 srcMdl; // 0x1E
+    s16 mdl; // 0x20
+    u8 pad22[4];
+    u8 activeF; // 0x26
+    u8 pad27;
+    HuVecF pos; // 0x28
+    HuVecF hookPos; // 0x34, where the item hangs
+    HuVecF rot; // 0x40
+    s32 timer; // 0x4C
+    s32 step; // 0x50
+    s32 phase; // 0x54
+    HuVecF startPos; // 0x58
 } M704_OBJ100;
+
+/* One step of the item's flight (size 0x40). */
+typedef struct M704_FLYSTEP_s {
+    s32 time; // 0x0
+    HuVecF from; // 0x4
+    HuVecF to; // 0x10
+    s32 flag; // 0x1C, how the position moves, plus 0x100 and 0x200 to start or end at the start x
+    HuVecF rotFrom; // 0x20
+    HuVecF rotTo; // 0x2C
+    s32 rotMode; // 0x38
+    s32 phase; // 0x3C
+} M704_FLYSTEP;
 
 /* The computer's part of a player (size 0x88). */
 typedef struct M704_PLAYERCOM_s {
@@ -584,9 +606,6 @@ extern M704_WORK lbl_1_bss_0;
 
 
 /* Defined in files not yet in C. */
-M704_OBJ100 *fn_1_196AC(M704_OBJ100 *this, s16 no);
-M704_OBJ100 *fn_1_19758(M704_OBJ100 *this, s16 del);
-void fn_1_19894(M704_OBJ100 *this, HuVecF pos);
 
 /* Prototypes (tools/addprotos.py appends here). */
 
@@ -844,4 +863,13 @@ void fn_1_182D0(M704_PARTIF *iface, float d);
 void fn_1_182D8(M704_PARTIF *iface, float d);
 void fn_1_182E0(M704_PARTIF *iface, float d);
 void fn_1_182E8(M704_PARTIF *iface, float d);
+M704_OBJ100 *fn_1_196AC(M704_OBJ100 *this, s16 no);
+M704_OBJ100 *fn_1_19758(M704_OBJ100 *this, s16 del);
+void fn_1_197C4(M704_OBJ100 *this);
+void fn_1_19894(M704_OBJ100 *this, HuVecF pos);
+void fn_1_198F0(M704_OBJ100 *this);
+void fn_1_1999C(M704_OBJ100 *this);
+void fn_1_19A94(M704_OBJ100 *this);
+void fn_1_19F9C(M704_OBJ100 *this);
+void fn_1_1A028(M704_OBJ100 *this);
 #endif

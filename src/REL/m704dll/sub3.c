@@ -470,12 +470,12 @@ void fn_1_829C(M704_PLAYER *this)
 
 static inline HuVecF M704_Obj100Pos(M704_OBJ100 *obj)
 {
-    return obj->pos;
+    return obj->hookPos;
 }
 
 static inline s32 M704_Obj100State(M704_OBJ100 *obj)
 {
-    return obj->state;
+    return obj->phase;
 }
 
 /* Fallen off the track: wait, put the player back on the next lane piece, and spawn them. */
