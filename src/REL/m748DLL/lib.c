@@ -1682,6 +1682,20 @@ void fn_1_154D0(M748_FITVIEW *view, u16 bit)
     view->fov = 0.017453292f * view->fov;
 }
 
+M748_VECTOR *fn_1_15528(M748_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (*(void **)&vec->data) {
+            void **p = &vec->data;
+            fn_1_1371C(*p);
+        }
+        if (del > 0) {
+            fn_1_1371C(vec);
+        }
+    }
+    return vec;
+}
+
 M748_VECTOR *fn_1_155AC(M748_VECTOR *vec, s16 del)
 {
     if (vec) {
@@ -1727,6 +1741,11 @@ void fn_1_15664(M748_VECTOR *vec, s32 num, void *value)
             *data++ = *(u32 *)value;
         }
     }
+}
+
+void fn_1_1575C(M748_VECTOR *vec, u32 *pos, u32 num, u32 *value)
+{
+    M748_VectorInsert(vec, pos, num, value, sizeof(u32), 0x3FFFFFFF);
 }
 
 void fn_1_15B14(M748_VECTOR *vec, u32 num)
@@ -3862,6 +3881,106 @@ void *lbl_1_data_520[6] = { NULL, NULL, fn_1_1F38C, NULL, fn_1_1FE40, NULL };
 
 #define M748_GW_MGNO (*(u16 *)((u8 *)&GwSystem + 0x40))
 
+M748_DTORLINK lbl_1_bss_480;
+M748_LINKNODE lbl_1_bss_48C;
+s32 lbl_1_bss_494;
+
+static inline M748_LISTENER *M748_ListFirst(void)
+{
+    M748_LINKNODE *node = lbl_1_bss_48C.prev;
+    M748_LINKNODE *n = node;
+    return (M748_LISTENER *)n;
+}
+
+/* Sends channel ch to every listener. */
+void fn_1_1EFEC(s32 ch)
+{
+    M748_LISTENER *it = M748_ListFirst();
+    M748_LINKNODE *end = &lbl_1_bss_48C;
+
+    lbl_1_bss_494 = ch;
+    while ((M748_LINKNODE *)it != end) {
+        it->eventId |= 1 << ch;
+        ((void (*)(M748_LISTENER *, s32))it->vtbl[3])(it, ch);
+        {
+            M748_LINKNODE *next = it->node.prev;
+            it = (M748_LISTENER *)next;
+        }
+    }
+}
+
+BOOL fn_1_1F084(void)
+{
+    M748_LISTENER *it = M748_ListFirst();
+    M748_LINKNODE *end = &lbl_1_bss_48C;
+
+    while ((M748_LINKNODE *)it != end) {
+        s32 ch = lbl_1_bss_494;
+        if (it->eventId & (1 << ch)) {
+            return FALSE;
+        }
+        {
+            M748_LINKNODE *next = it->node.prev;
+            it = (M748_LISTENER *)next;
+        }
+    }
+    return TRUE;
+}
+
+void fn_1_1F110(void)
+{
+    M748_LISTENER *it = M748_ListFirst();
+    M748_LINKNODE *end = &lbl_1_bss_48C;
+
+    while ((M748_LINKNODE *)it != end) {
+        ((void (*)(M748_LISTENER *))it->vtbl[4])(it);
+        {
+            M748_LINKNODE *next = it->node.prev;
+            it = (M748_LISTENER *)next;
+        }
+    }
+}
+
+void fn_1_1F180(void)
+{
+    u8 empty;
+
+    do {
+        M748_LINKNODE *node = lbl_1_bss_48C.next;
+        M748_LISTENER *last = (M748_LISTENER *)node;
+        if (last) {
+            last = ((M748_LISTENER * (*)(M748_LISTENER *, s16)) last->vtbl[2])(last, 1);
+        }
+        empty = 0;
+        if (lbl_1_bss_48C.prev == &lbl_1_bss_48C && lbl_1_bss_48C.prev == lbl_1_bss_48C.next) {
+            empty = 1;
+        }
+    } while (!empty);
+}
+
+s32 fn_1_1F248(void)
+{
+    return lbl_1_bss_494;
+}
+
+void fn_1_1F258(void)
+{
+    M748_LINKNODE *head = &lbl_1_bss_48C;
+    fn_1_1E610(head);
+    fn_1_1344C(head, (void (*)(void *, s32))fn_1_1F2B0, &lbl_1_bss_480);
+}
+
+M748_LINKNODE *fn_1_1F2B0(M748_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1E61C(node, 0);
+        if (del > 0) {
+            fn_1_1371C(node);
+        }
+    }
+    return node;
+}
+
 M748_MGCORE *fn_1_1F308(M748_MGCORE *core)
 {
     s32 i;
@@ -4943,3 +5062,20 @@ void fn_1_22C60(void)
 {
     fn_1_21AFC(&lbl_1_bss_4B0, 5489);
 }
+
+/* ---- vector<u32> pieces and the listener list (written from asm) ---- */
+
+
+
+
+
+
+/* TRUE once no listener still has the current channel's bit set. */
+
+
+/* Deletes every listener. */
+
+
+M748_LINKNODE *fn_1_1F2B0(M748_LINKNODE *node, s16 del);
+
+

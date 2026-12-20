@@ -753,4 +753,13 @@ float fn_1_22BB0(void);
 float fn_1_22BD8(float max);
 float fn_1_22C10(float min, float max);
 void fn_1_22C60(void);
+M748_VECTOR *fn_1_15528(M748_VECTOR *vec, s16 del);
+void fn_1_1575C(M748_VECTOR *vec, u32 *pos, u32 num, u32 *value);
+void fn_1_1EFEC(s32 ch);
+BOOL fn_1_1F084(void);
+void fn_1_1F110(void);
+void fn_1_1F180(void);
+s32 fn_1_1F248(void);
+void fn_1_1F258(void);
+M748_LINKNODE *fn_1_1F2B0(M748_LINKNODE *node, s16 del);
 #endif
