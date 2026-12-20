@@ -22,12 +22,12 @@ REL/m754dll/sub1.c:
 
 REL/m754dll/sub2.c:
 	.text       start:0x0000675C end:0x00007B68
-	.rodata     start:0x00000708 end:0x00000750
+	.rodata     start:0x00000708 end:0x00000720
 
 REL/m754dll/sub3.c:
 	.text       start:0x00007B68 end:0x0000AB40
 	.ctors      start:0x00000004 end:0x00000008
-	.rodata     start:0x00000750 end:0x00001208
+	.rodata     start:0x00000720 end:0x00001208
 	.data       start:0x000000C0 end:0x000001E0
 
 REL/m754dll/sub4.c:

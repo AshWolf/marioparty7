@@ -80,22 +80,35 @@ static inline void M754_ColInit(M754_COLOBJ *col)
     memset(col, 0, 4);
 }
 
-static inline void M754_PlayerAInit(M754_PLAYERA *a)
+static inline void M754_PlayerAInit(M754_PLAYER *this)
 {
+    M754_PLAYERA *a = &this->a;
+
     M754_ColInit(&a->col);
 }
 
-static inline void M754_PlayerBInit(M754_PLAYERB *b)
+static inline void M754_PlayerBInit(M754_PLAYER *this)
 {
+    M754_PLAYERB *b = &this->b;
+
     M754_ColInit(&b->col);
+}
+
+static inline void M754_ColDtor(M754_COLOBJ *col, s16 del)
+{
+    if (col) {
+        if (del > 0) {
+            fn_1_37F8(col);
+        }
+    }
 }
 
 M754_PLAYER *fn_1_7B68(M754_PLAYER *this, s32 no, s32 camNo)
 {
     fn_1_2B8(&this->base, 0x65, 0, 0);
     this->base.vtbl = (M754_VTBL *)lbl_1_data_1D0;
-    M754_PlayerAInit(&this->a);
-    M754_PlayerBInit(&this->b);
+    M754_PlayerAInit(this);
+    M754_PlayerBInit(this);
     memset(&this->a, 0, sizeof(M754_PLAYERA));
     memset(&this->b, 0, sizeof(M754_PLAYERB));
     this->a.playerNo = no;
@@ -109,7 +122,7 @@ M754_PLAYER *fn_1_7B68(M754_PLAYER *this, s32 no, s32 camNo)
 M754_PLAYERB *fn_1_7C50(M754_PLAYERB *this, s16 del)
 {
     if (this) {
-        if (&this->col) { }
+        M754_ColDtor(&this->col, 0);
         if (del > 0) {
             fn_1_37F8(this);
         }
@@ -120,7 +133,7 @@ M754_PLAYERB *fn_1_7C50(M754_PLAYERB *this, s16 del)
 M754_PLAYERA *fn_1_7CA8(M754_PLAYERA *this, s16 del)
 {
     if (this) {
-        if (&this->col) { }
+        M754_ColDtor(&this->col, 0);
         if (del > 0) {
             fn_1_37F8(this);
         }
@@ -195,7 +208,7 @@ void fn_1_7DA8(M754_PLAYER *this)
     }
     CharMotionDataClose(this->a.charNo);
     this->b.comF = FALSE;
-    this->b.prevCell = this->b.cell = 3;
+    this->b.cell = this->b.prevCell = 3;
     this->b.col.active = TRUE;
     this->b.col.group = lbl_1_rodata_1110[this->a.camNo];
     this->b.col.type = 2;
@@ -217,12 +230,9 @@ void fn_1_7DA8(M754_PLAYER *this)
 /* Plays motion motNo unless it is already playing (forceF restarts it). */
 void fn_1_8154(M754_PLAYER *this, u32 motNo, u8 forceF, u8 noLoopF, float shift)
 {
-    u32 attr;
-
     if (this->a.curMot != motNo || forceF) {
         CharModelAttrSet(this->a.charNo, 0x40000002);
-        attr = (noLoopF == FALSE) ? 0x40000001 : 0;
-        CharMotionShiftSet(this->a.charNo, motNo, 0.0f, shift, attr);
+        CharMotionShiftSet(this->a.charNo, motNo, 0.0f, shift, (noLoopF == FALSE) ? 0x40000001 : 0);
         this->a.curMot = motNo;
     }
 }
@@ -254,36 +264,6 @@ void fn_1_820C(M754_PLAYER *this)
     this->a.col.pos.y = this->a.pos.y;
     this->a.col.pos.z = this->a.pos.z;
     fn_1_841C(this);
-}
-
-/* Turns the player with the stage tile under them. */
-void fn_1_841C(M754_PLAYER *this)
-{
-    s16 cell;
-    M754_STAGE *stage;
-    float angle;
-    float diff;
-    float rotY;
-
-    cell = this->a.mgPlayer->actor->colMesh;
-    if (cell < 1 || cell >= 21) {
-        this->a.cell = -1;
-        return;
-    }
-    cell--;
-    angle = M754_TileAngle(lbl_1_bss_0.stage, cell);
-    if (cell != this->a.cell) {
-        this->a.cell = cell;
-        this->a.cellAngle = angle;
-        return;
-    }
-    diff = angle - this->a.cellAngle;
-    MgActorRotYGet(this->a.mgPlayer->actor, &rotY);
-    rotY += diff;
-    fn_1_2B80(&rotY);
-    MgActorRotYSet(this->a.mgPlayer->actor, rotY);
-    this->a.cell = cell;
-    this->a.cellAngle = angle;
 }
 
 /* Reads the pad into the player's stick and buttons. */
@@ -318,6 +298,36 @@ static inline void M754_PadSet(M754_PLAYER *this)
     MgPlayerPadSet(this->a.mgPlayer, (s8)this->a.stkX, (s8)this->a.stkY,
         this->a.btnDown | (HuPadBtnDown[this->a.mgPlayer->padNo] & ~(PAD_BUTTON_A | PAD_BUTTON_B)),
         this->a.btn | (HuPadBtn[this->a.mgPlayer->padNo] & ~(PAD_BUTTON_A | PAD_BUTTON_B)));
+}
+
+/* Turns the player with the stage tile under them. */
+void fn_1_841C(M754_PLAYER *this)
+{
+    s16 cell;
+    M754_STAGE *stage;
+    float angle;
+    float diff;
+    float rotY;
+
+    cell = this->a.mgPlayer->actor->colMesh;
+    if (cell < 1 || cell >= 21) {
+        this->a.cell = -1;
+        return;
+    }
+    cell--;
+    angle = M754_TileAngle(lbl_1_bss_0.stage, cell);
+    if (cell != this->a.cell) {
+        this->a.cell = cell;
+        this->a.cellAngle = angle;
+        return;
+    }
+    diff = angle - this->a.cellAngle;
+    MgActorRotYGet(this->a.mgPlayer->actor, &rotY);
+    rotY += diff;
+    fn_1_2B80(&rotY);
+    MgActorRotYSet(this->a.mgPlayer->actor, rotY);
+    this->a.cell = cell;
+    this->a.cellAngle = angle;
 }
 
 const HuVecF lbl_1_rodata_1148 = { 0.0f, 1.0f, 0.0f };
