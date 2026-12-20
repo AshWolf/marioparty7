@@ -80,20 +80,6 @@ static inline void M754_ColInit(M754_COLOBJ *col)
     memset(col, 0, 4);
 }
 
-static inline void M754_PlayerAInit(M754_PLAYER *this)
-{
-    M754_PLAYERA *a = &this->a;
-
-    M754_ColInit(&a->col);
-}
-
-static inline void M754_PlayerBInit(M754_PLAYER *this)
-{
-    M754_PLAYERB *b = &this->b;
-
-    M754_ColInit(&b->col);
-}
-
 static inline void M754_ColDtor(M754_COLOBJ *col, s16 del)
 {
     if (col) {
@@ -102,6 +88,41 @@ static inline void M754_ColDtor(M754_COLOBJ *col, s16 del)
         }
     }
 }
+
+static inline void M754_PlayerAInit(M754_PLAYER *this)
+{
+    M754_PLAYERA *a = &this->a;
+
+    memset(&a->col, 0, 4);
+}
+
+static inline void M754_PlayerBInit(M754_PLAYER *this)
+{
+    M754_PLAYERB *b = &this->b;
+
+    memset(&b->col, 0, 4);
+}
+
+static inline void M754_PlayerBDtor(M754_PLAYERB *this, s16 del)
+{
+    if (this) {
+        M754_ColDtor(&this->col, 0);
+        if (del > 0) {
+            fn_1_37F8(this);
+        }
+    }
+}
+
+static inline void M754_PlayerADtor(M754_PLAYERA *this, s16 del)
+{
+    if (this) {
+        M754_ColDtor(&this->col, 0);
+        if (del > 0) {
+            fn_1_37F8(this);
+        }
+    }
+}
+
 
 M754_PLAYER *fn_1_7B68(M754_PLAYER *this, s32 no, s32 camNo)
 {
@@ -147,12 +168,8 @@ M754_PLAYER *fn_1_7D00(M754_PLAYER *this, s16 del)
         this->base.vtbl = (M754_VTBL *)lbl_1_data_1D0;
         Hu3DLLightKill(this->a.mdlId, this->a.lightId);
         Hu3DModelKill(this->a.mdlId);
-        if (&this->b) {
-            if (&this->b.col) { }
-        }
-        if (&this->a) {
-            if (&this->a.col) { }
-        }
+        M754_PlayerBDtor(&this->b, 0);
+        M754_PlayerADtor(&this->a, 0);
         fn_1_370(&this->base, 0);
         if (del > 0) {
             fn_1_37F8(this);
@@ -237,9 +254,9 @@ void fn_1_8154(M754_PLAYER *this, u32 motNo, u8 forceF, u8 noLoopF, float shift)
     }
 }
 
-static inline void M754_MotSet(M754_PLAYER *this, u32 motNo, u8 noLoopF, float shift)
+static inline void M754_MotSet(M754_PLAYER *this, u32 motNo, u8 forceF, u8 noLoopF, float shift)
 {
-    if (this->a.curMot != motNo) {
+    if (this->a.curMot != motNo || forceF) {
         CharModelAttrSet(this->a.charNo, 0x40000002);
         CharMotionShiftSet(this->a.charNo, motNo, 0.0f, shift, (noLoopF == FALSE) ? 0x40000001 : 0);
         this->a.curMot = motNo;
@@ -430,8 +447,8 @@ void fn_1_8730(M754_PLAYER *this)
     HuVecF ofs;
     HuVecF tmp;
     s32 i;
-    float rot;
     float angle;
+    float rot;
     float diff;
     float dist;
 
@@ -459,7 +476,7 @@ void fn_1_8730(M754_PLAYER *this)
         else if (diff < -180.0f) {
             diff += 360.0f;
         }
-        if (diff < -22.0f || diff > 22.0f) {
+        if (!(diff >= -22.0f && diff <= 22.0f)) {
             if (dist > 170.0f) {
                 PSVECScale(&norm, &ofs, 250.0f);
                 PSVECAdd(&center, &ofs, &pos);
@@ -629,7 +646,7 @@ static inline void M754_GameReadySet(M754_GAME *game, s32 camNo)
     game->unk27E |= 1 << camNo;
 }
 
-static inline s16 M754_GameRouteGet(M754_STAGE *stage)
+static inline s32 M754_GameRouteGet(M754_STAGE *stage)
 {
     return stage->route;
 }
@@ -746,7 +763,7 @@ void fn_1_95EC(M754_PLAYER *this)
                     }
                     else {
                         MgPlayerDespawn(this->a.mgPlayer);
-                        M754_MotSet(this, this->a.motId[1], FALSE, 4.0f);
+                        M754_MotSet(this, this->a.motId[1], TRUE, FALSE, 4.0f);
                         this->a.rotY = this->a.mgPlayer->actor->rotY;
                         fn_1_2B80(&this->a.rotY);
                         this->a.mode = 0x100;
@@ -765,7 +782,7 @@ void fn_1_95EC(M754_PLAYER *this)
                 }
                 case 0x100:
                     if (M754_TurnTo(this, 180.0f, 3.0f)) {
-                        M754_MotSet(this, this->a.motId[0], FALSE, 4.0f);
+                        M754_MotSet(this, this->a.motId[0], TRUE, FALSE, 4.0f);
                         this->a.mode++;
                     }
                     break;
@@ -775,10 +792,10 @@ void fn_1_95EC(M754_PLAYER *this)
             if (MgSeqFrameNoGet() == 0) {
                 MgPlayerDespawn(this->a.mgPlayer);
                 if (this->a.camNo == M754_GameWinnerGet(lbl_1_bss_0.game)) {
-                    M754_MotSet(this, this->a.motId[2], TRUE, 4.0f);
+                    M754_MotSet(this, this->a.motId[2], TRUE, TRUE, 4.0f);
                 }
                 else {
-                    M754_MotSet(this, this->a.motId[3], TRUE, 4.0f);
+                    M754_MotSet(this, this->a.motId[3], TRUE, TRUE, 4.0f);
                 }
             }
             break;
@@ -858,8 +875,7 @@ void fn_1_9D70(M754_PLAYER *this)
             if (this->b.wait <= 0.0f && lbl_1_rodata_720[this->b.comDif] < frand() % 100) {
                 this->b.wait += lbl_1_rodata_730[this->b.comDif] + frandf();
             }
-            this->b.waitF = FALSE;
-            this->b.wait2F = FALSE;
+            this->b.wait2F = this->b.waitF = FALSE;
         }
     }
 }
@@ -935,7 +951,10 @@ void fn_1_A1AC(M754_PLAYER *this)
     float angle;
     float mag;
 
-    if (!this->b.moveF || this->b.time > 0.0f) {
+    if (!this->b.moveF) {
+        return;
+    }
+    if (this->b.time > 0.0f) {
         return;
     }
     PSVECSubtract(&this->b.target, &this->a.pos, &dir);
