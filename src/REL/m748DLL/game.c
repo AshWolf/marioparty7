@@ -3545,3 +3545,89 @@ void fn_1_BCD8(M748_RACER *racer, float lean)
     }
     racer->unk44 += (lean - racer->unk44) / fn_1_1CC8(0.5f);
 }
+
+double lbl_1_bss_430;
+s8 lbl_1_bss_438;
+double lbl_1_bss_440;
+s8 lbl_1_bss_448;
+
+/* Moves the ride: keeps most of last frame's motion, adds thrust, brakes sideways and applies knocks. */
+void fn_1_BD64(M748_RACER *racer)
+{
+    HuVecF in;
+    HuVecF out;
+    HuVecF drag;
+    HuVecF last;
+    Mtx rot;
+    Mtx inv;
+    double vx;
+    double vy;
+    double vz;
+    double speed;
+    float angle;
+    float grip;
+    float thrust;
+    float part;
+
+    if (lbl_1_bss_438 == 0) {
+        lbl_1_bss_430 = fn_1_1CC8(1.0f);
+        lbl_1_bss_438 = 1;
+    }
+    vx = lbl_1_bss_430 * racer->move.x / 100.0;
+    vy = lbl_1_bss_430 * racer->move.y / 100.0;
+    vz = lbl_1_bss_430 * racer->move.z / 100.0;
+    speed = sqrt(vx * vx + vz * vz);
+    in.x = 0.0f;
+    in.y = 0.0f;
+    in.z = speed;
+    PSMTXRotRad(rot, 'y', 0.017453292f * racer->rotY);
+    PSMTXMultVec(rot, &in, &out);
+    vx = 0.01 * (99.0 * vx + out.x);
+    vy = 0.01 * (99.0 * vy + out.y);
+    vz = 0.01 * (99.0 * vz + out.z);
+    thrust = 1.0f;
+    in.x = 0.0f;
+    in.y = 0.0f;
+    in.z = 2.0 * (0.002 * (racer->unk44 * thrust));
+    angle = racer->rotY + 0.05 * racer->speed;
+    if (racer->rotY > 180.0f) {
+        racer->rotY -= 360.0f;
+    }
+    if (racer->rotY < -180.0f) {
+        racer->rotY += 360.0f;
+    }
+    PSMTXRotRad(rot, 'y', 0.017453292f * angle);
+    PSMTXMultVec(rot, &in, &out);
+    if (lbl_1_bss_448 == 0) {
+        lbl_1_bss_440 = 10000.0 / lbl_1_bss_430;
+        lbl_1_bss_448 = 1;
+    }
+    vx += lbl_1_bss_440 * out.x;
+    vy += lbl_1_bss_440 * out.y;
+    vz += lbl_1_bss_440 * out.z;
+    grip = 1.0f;
+    in.x = vx;
+    in.y = vy;
+    in.z = vz;
+    PSMTXInverse(rot, inv);
+    PSMTXMultVec(inv, &in, &out);
+    if (racer->jump) {
+        grip *= 3.0f;
+    }
+    drag.z = out.z - 0.015 * (out.z * grip);
+    drag.x = out.x - 0.03 * (out.x * grip);
+    drag.y = 0.0f;
+    last.x = out.x;
+    PSMTXMultVec(rot, &drag, &out);
+    racer->unk30--;
+    if (racer->unk30 < 0) {
+        racer->unk30 = 0;
+    } else {
+        part = (float)racer->unk30 / (float)racer->unk34;
+        racer->pos.x += racer->knock.x * part;
+        racer->pos.z += racer->knock.z * part;
+    }
+    racer->pos.x += 100.0 * (out.x / lbl_1_bss_430);
+    racer->pos.z += 100.0 * (out.z / lbl_1_bss_430);
+    racer->jump = 0;
+}
