@@ -1165,6 +1165,21 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
+- C++ REL lessons from m724 (Dec 20):
+  - m724 is the m747/m754 framework (base 0x10, vtable at 4, new/delete fn_1_3C5C/3CBC); sub1
+    is m747's math and sound lib with an extra z-range pair on the two 3D sound calls, sub3 is
+    m747 collision, sub2 is m712's camera, sub7 m713's ptmf asm. Port those first, then write
+    the players and crates from asm.
+  - A member that is itself a small class (a 0xD4 player body, a 0xF8 brain with two COLOBJs)
+    shows as a 4-byte memset of each COLOBJ in the ctor, `addi rX, this, ofs; cmplwi` checks in
+    the dtor, and an out-of-line dtor function per member class. Nest real structs for them.
+  - Passing a by-value copy's address to a call (`addi r28, r1, X; mr r4, r28`) came from an
+    inline that takes the HuVecF by value and does `HuVecF *p = &v; fn(this, p, f)`.
+  - A non-static function whose body also shows up inlined elsewhere: put the body in a static
+    inline and make the function `return Inline(this);`.
+  - Dumping compact asm per function to /tmp/<rel>/ (lis/addi folded to `la`) and reading it
+    once was enough to write a 31-function file in one pass that compiled first time.
+
 - C++ REL lessons from m713 (Dec 20):
   - m713 is m712's framework (MgSeq, object list in lbl_1_bss_0, vtable at the END of each
     class): sub3 is m712 sub1 (math and sound), sub5 is m712 sub2 (camera), sub4 is m747 sub2
@@ -1236,8 +1251,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll, m733dll, m747dll, m750dll and m713dll are all-C; leftovers in nonmatching_functions.md.
-  Next: smallest first per tools/rel_queue.py (m724dll, m717dll, m723dll, m704dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll and m724dll are all-C; leftovers in nonmatching_functions.md.
+  Next: smallest first per tools/rel_queue.py (m717dll, m723dll, m704dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;

@@ -57,6 +57,57 @@ runs). Note anything about behaviour that should be tested in game.
 | m719Dll | main | fn_1_68F8 | 0x31C | 99.92 |  |
 | m719Dll | vehicle | fn_1_9E08 | 0x1C8 | 93.03 | logicchk.py: same calls; only difference is a string pooled under another name. Needs an in-game test. |
 | m719Dll | vehicle | fn_1_9FD0 | 0x4F8 | 97.55 |  |
+| m724dll | main | fn_1_16D8 | 0x2A8 | 99.65 | Results camera and motions; register difference |
+| m724dll | main | fn_1_4D0 | 0x48 | 99.17 | C++ virtual call: the target loads the vtable through r3 |
+| m724dll | main | fn_1_70C | 0x790 | 87.62 | Game setup (stage models, walls, players); order and register differences. Needs an in-game test |
+| m724dll | main | fn_1_E9C | 0x524 | 84.71 | Game sequence; jumptable and register differences. Needs an in-game test |
+| m724dll | sub2 | fn_1_4B90 | 0x4B8 | 95.72 | Camera move; register differences |
+| m724dll | sub2 | fn_1_51A4 | 0x6AC | 86.28 | Camera follow; order and register differences. Needs an in-game test |
+| m724dll | sub2 | fn_1_5850 | 0xF90 | 93.78 | Camera states; order differences. Needs an in-game test |
+| m724dll | sub4 | fn_1_7B94 | 0xC8 | 95.90 | Solo player constructor; the target sign-extends the player number |
+| m724dll | sub4 | fn_1_7CD4 | 0x230 | 98.93 | Solo player setup; near match |
+| m724dll | sub4 | fn_1_7F04 | 0xB4 | 90.56 | Solo player motion change; register difference. Needs an in-game test |
+| m724dll | sub4 | fn_1_7FB8 | 0xC4 | 99.76 | Solo player seat attach; near match |
+| m724dll | sub4 | fn_1_807C | 0x188 | 93.76 | Solo player stand-up move; stack order. Needs an in-game test |
+| m724dll | sub4 | fn_1_8204 | 0x48 | 49.11 | Member-function pointer call through __ptmf_scall, which C cannot write. Needs an in-game test |
+| m724dll | sub4 | fn_1_824C | 0x1C4 | 99.89 | Solo player intro; near match |
+| m724dll | sub4 | fn_1_8410 | 0x3D4 | 91.97 | Solo player sticks push the crates; order differences. Needs an in-game test |
+| m724dll | sub4 | fn_1_87E8 | 0x864 | 86.79 | Solo player results; order and register differences. Needs an in-game test |
+| m724dll | sub4 | fn_1_90B8 | 0x16C | 96.26 | Computer crate 1 think; __ptmf_scall call |
+| m724dll | sub4 | fn_1_925C | 0x260 | 87.25 | Computer aims crate 1 at the nearest player; register differences. Needs an in-game test |
+| m724dll | sub4 | fn_1_94BC | 0x110 | 90.84 | Computer aims crate 1 at a stunned player; register differences. Needs an in-game test |
+| m724dll | sub4 | fn_1_96A8 | 0x134 | 95.58 | Computer crate 2 think; __ptmf_scall call |
+| m724dll | sub4 | fn_1_98F0 | 0x3C8 | 91.57 | Computer aims crate 2; order and register differences. Needs an in-game test |
+| m724dll | sub4 | fn_1_9CB8 | 0x108 | 96.73 | Reads the crate positions; inline copy order |
+| m724dll | sub4 | fn_1_9E80 | 0x10C | 71.46 | Lists stunned team players; inline copy order. Needs an in-game test |
+| m724dll | sub4 | fn_1_9F8C | 0x12C | 81.09 | Lists team players in range; inline copy order. Needs an in-game test |
+| m724dll | sub4 | fn_1_A0B8 | 0x1A0 | 97.92 | Computer picks a new spot; near match |
+| m724dll | sub5 | fn_1_A294 | 0xF8 | 88.63 | Team player constructor; inline constructor order. Needs an in-game test |
+| m724dll | sub5 | fn_1_A500 | 0x61C | 100.00 | Team player setup; only relocation differences |
+| m724dll | sub5 | fn_1_ABD4 | 0x740 | 80.93 | Player collision hook; inline getter spills and fabs order. Needs an in-game test |
+| m724dll | sub5 | fn_1_B320 | 0x48 | 49.11 | Member-function pointer call through __ptmf_scall, which C cannot write. Needs an in-game test |
+| m724dll | sub5 | fn_1_B368 | 0x468 | 95.58 | Team player intro; register differences |
+| m724dll | sub5 | fn_1_B8D0 | 0x1AC | 93.63 | Flying out of the room; register difference. Needs an in-game test |
+| m724dll | sub5 | fn_1_BA80 | 0x45C | 92.70 | Team player results; the target ORs into a register it never loads (an original bug), the C reads the game mask first. Needs an in-game test |
+| m724dll | sub5 | fn_1_BEDC | 0x324 | 93.89 | Crate 1 knocks the player out; inline copy order. Needs an in-game test |
+| m724dll | sub5 | fn_1_C200 | 0x224 | 99.95 | Crate 2 stuns the player; near match |
+| m724dll | sub5 | fn_1_C424 | 0x1F8 | 97.30 | Computer think; __ptmf_scall call |
+| m724dll | sub5 | fn_1_C670 | 0x2BC | 90.67 | Computer wander; inline copy order. Needs an in-game test |
+| m724dll | sub5 | fn_1_C92C | 0x448 | 94.79 | Computer circles away; register differences. Needs an in-game test |
+| m724dll | sub5 | fn_1_CD74 | 0x7F4 | 98.75 | Computer runs along the wall; near match (unused in the game) |
+| m724dll | sub5 | fn_1_D568 | 0x480 | 95.90 | Computer helps a player; inline copy order |
+| m724dll | sub6 | fn_1_100B8 | 0x250 | 91.37 | Crate 2 update; order and register differences. Needs an in-game test |
+| m724dll | sub6 | fn_1_104AC | 0x5A8 | 88.59 | Crate 2 move; order and register differences. Needs an in-game test |
+| m724dll | sub6 | fn_1_10A54 | 0x47C | 81.05 | Crate 2 hits; order and register differences. Needs an in-game test |
+| m724dll | sub6 | fn_1_E2A4 | 0xC8 | 77.84 | Crate 1 constructor; inline constructor order. Needs an in-game test |
+| m724dll | sub6 | fn_1_E65C | 0x2E8 | 88.52 | Crate 1 setup; order differences. Needs an in-game test |
+| m724dll | sub6 | fn_1_E9D8 | 0x1A4 | 88.86 | Crate 1 sound; register differences. Needs an in-game test |
+| m724dll | sub6 | fn_1_EB7C | 0x1F0 | 94.94 | Crate 1 update; register differences. Needs an in-game test |
+| m724dll | sub6 | fn_1_EE54 | 0x5A8 | 88.59 | Crate 1 move; order and register differences. Needs an in-game test |
+| m724dll | sub6 | fn_1_F3FC | 0x4D8 | 79.35 | Crate 1 hits; order and register differences. Needs an in-game test |
+| m724dll | sub6 | fn_1_F8D4 | 0xC8 | 77.84 | Crate 2 constructor; inline constructor order. Needs an in-game test |
+| m724dll | sub6 | fn_1_FC8C | 0x204 | 89.02 | Crate 2 setup; order differences. Needs an in-game test |
+| m724dll | sub6 | fn_1_FF24 | 0x194 | 88.42 | Crate 2 hook; register differences. Needs an in-game test |
 | m728dll | main | fn_1_22AC | 0x7D0 | 99.98 |  |
 | m728dll | main | fn_1_37F4 | 0x6B4 | 99.74 |  |
 | m728dll | main | fn_1_4C44 | 0x1778 | 94.59 | Ride-in and landing sequence. logicchk: same calls and constants, only pooled strings differ. Needs an in-game test. |
