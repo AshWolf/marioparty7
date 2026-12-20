@@ -500,6 +500,15 @@ typedef struct M702_BUBBLES_s {
     M702_TEXBUF alpha; /* 0x80 */
 } M702_BUBBLES;
 
+/* water.cpp: the screen seen through the bubbles, warped by them. */
+typedef struct M702_WATER_s {
+    M702_LISTENER base; /* 0x00 */
+    M702_HOOKOBJ hook; /* 0x10 */
+    M702_TEXBUF screen; /* 0x18 */
+    ANIMDATA *anim; /* 0x44 */
+    float scroll; /* 0x48 */
+} M702_WATER;
+
 typedef void (*M702_PAIRFUNC)(void *a, void *b);
 
 typedef struct M702_OWNER_s {
@@ -1110,10 +1119,10 @@ double fn_1_6F2C(double perSec);
 double fn_1_6F40(double perSec);
 s32 fn_1_6F74(s32 perSec);
 M702_VECTOR *fn_1_6FCC(M702_VECTOR *vec, s16 del);
+M702_VECTOR *fn_1_7060(M702_VECTOR *vec, s16 del);
 void fn_1_70EC(M702_LISTENER *base);
 M702_GPLAYER *fn_1_70F4(M702_LISTENER *base, s16 del);
 void fn_1_70FC(M702_VECTOR *vec, M702_PAIRFUNC *func);
-M702_VECTOR *fn_1_7060(M702_VECTOR *vec, s16 del);
 M702_BUBBLE *fn_1_71A4(M702_BUBBLE *bubble, HuVecF *pos);
 void fn_1_7260(M702_BUBBLE *bubble, HuVecF *target);
 void fn_1_7350(M702_BUBBLE *bubble, HuVecF *center);
@@ -1134,4 +1143,23 @@ void fn_1_8C44(M702_BUBBLES *obj, Mtx view);
 void fn_1_91C0(M702_BUBBLES *obj);
 void fn_1_9320(M702_BUBBLES *obj, GXColor *neg, GXColor *pos);
 void fn_1_940C(M702_BUBBLES *obj, Mtx view, Mtx inv);
+M702_WATER *fn_1_96F8(M702_WATER *water);
+M702_WATER *fn_1_98A0(M702_WATER *water, s16 del);
+void fn_1_99A0(M702_WATER *water);
+void fn_1_9A14(M702_WATER *water, Mtx view);
+void fn_1_9A74(M702_WATER *water);
+void fn_1_9B78(M702_WATER *water, Mtx view);
+void fn_1_9C64(M702_WATER *water);
+void fn_1_9EFC(M702_WATER *water);
+void fn_1_9F38(M702_WATER *water);
+void fn_1_9FA8(M702_WATER *water);
+M702_BUBBLES *fn_1_A200(M702_BUBBLES *obj, s16 del);
+M702_VECTOR *fn_1_A3F0(M702_VECTOR *vec, s16 del);
+void fn_1_A474(M702_VECTOR *vec, u32 num, u8 *value);
+void fn_1_A56C(M702_VECTOR *vec, u32 num);
+void fn_1_A6A0(void);
+void fn_1_A73C(M702_HOOKOBJ *hook, Mtx view);
+M702_BUBBLES *fn_1_A744(M702_HOOKOBJ *hook, s16 del);
+void fn_1_A74C(M702_HOOKOBJ *hook, Mtx view);
+M702_WATER *fn_1_A754(M702_HOOKOBJ *hook, s16 del);
 #endif

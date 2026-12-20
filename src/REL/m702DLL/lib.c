@@ -1138,7 +1138,6 @@ void fn_1_10090(M702_CAMERA *cam)
 
 /* ---- camera_ut0.cpp ---- */
 
-void fn_1_A56C(M702_VECTOR *vec, u32 num);
 
 static inline void M702_CamFitInit(M702_CAMFIT *fit)
 {
