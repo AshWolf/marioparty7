@@ -197,6 +197,16 @@ typedef struct M782_EVRECV_s {
     void **vtbl;
 } M782_EVRECV;
 
+/* An event dispatcher (not in m702): handlers registered by the event's first parameter. */
+typedef struct M782_EVHANDLER_s {
+    void **vtbl; /* vtbl[2] dtor, vtbl[3] OnEvent(self, msg) */
+} M782_EVHANDLER;
+
+typedef struct M782_EVDISPATCH_s {
+    M782_EVRECV base; /* 0x00 */
+    M782_TREE *handlers; /* 0x04 */
+} M782_EVDISPATCH;
+
 typedef struct M782_EVFUNC_s {
     u8 (*func)(M782_EVRECV *recv, M782_EVMSG *msg);
     M782_EVMSG *msg;
@@ -505,6 +515,8 @@ void fn_1_10F4C(M782_FITVIEW *view, u16 bit);
 void fn_1_10FC4(M782_FITVIEW *view, u16 bit);
 M782_VECTOR *fn_1_1101C(M782_VECTOR *vec, s16 del);
 M782_VECTOR *fn_1_1107C(M782_VECTOR *vec, s16 del);
+void fn_1_110D4(M782_VECTOR *vec, s32 num, void *value);
+void fn_1_111CC(M782_VECTOR *vec, u32 num);
 void fn_1_11300(M782_VECTOR *vec, HuVecF *pos, s32 num, HuVecF *value);
 void fn_1_118F4(M782_VECTOR *vec, u32 num);
 void fn_1_11B18(M782_VECTOR *vec);
@@ -617,6 +629,25 @@ void fn_1_18204(M782_EVENT *first, M782_EVENT *last, u8 *comp);
 void fn_1_1838C(M782_EVENT *first, s32 len, s32 hole, M782_EVENT *value, u8 *comp);
 void *fn_1_18478(void *a, void *b);
 void fn_1_18480(char *msg);
+M782_EVDISPATCH *fn_1_184BC(M782_EVDISPATCH *disp, s32 ch);
+M782_EVDISPATCH *fn_1_18550(M782_EVDISPATCH *disp, s16 del);
+void fn_1_18690(M782_EVDISPATCH *disp, M782_EVHANDLER *handler, s32 key);
+void fn_1_186F8(M782_EVDISPATCH *disp, M782_EVMSG *msg);
+M782_TREE **fn_1_187A0(M782_TREE **owner, s16 del);
+M782_TREE *fn_1_18840(M782_TREE *tree, s16 del);
+void fn_1_188C4(void *alloc, M782_TREENODE *node);
+void fn_1_188EC(void *alloc, M782_TREEPAIR *pair);
+M782_TREE *fn_1_188F0(M782_TREE *tree, s16 del);
+M782_TREENODE **fn_1_1896C(M782_TREENODE **result, M782_TREE *tree, s32 *key);
+M782_TREENODE **fn_1_18A04(M782_TREENODE **result, M782_TREE *tree, s32 *key);
+void fn_1_18A9C(M782_TREE *tree, M782_TREENODE *node);
+void *fn_1_18EFC(M782_TREE *tree);
+void *fn_1_18F04(M782_TREE *tree);
+M782_TREENODE **fn_1_18F08(M782_TREENODE **result, M782_TREE *tree, M782_TREEPAIR *pair);
+M782_TREE *fn_1_18FDC(M782_TREE *tree, u8 *comp, u8 *alloc);
+M782_TREENODE *fn_1_1901C(M782_TREE *tree, M782_TREENODE *parent, u8 left, u8 leftmost, M782_TREEPAIR *pair);
+void fn_1_19184(void *alloc);
+void fn_1_19188(void *alloc);
 M782_LISTENER *fn_1_1918C(M782_LISTENER *obj, s32 eventId);
 M782_LISTENER *fn_1_19210(M782_LISTENER *obj, s16 del);
 M782_LISTENER *fn_1_19268(M782_LISTENER *obj, s16 del);

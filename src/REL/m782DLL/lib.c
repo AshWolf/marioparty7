@@ -1772,6 +1772,35 @@ M782_VECTOR *fn_1_1107C(M782_VECTOR *vec, s16 del)
     return vec;
 }
 
+void fn_1_110D4(M782_VECTOR *vec, s32 num, void *value)
+{
+    if (num) {
+        u32 *data;
+        u32 n;
+        if ((u32)num > 0x3FFFFFFF) {
+            fprintf(M782_STDERR, "vector length error\n");
+            fn_800F6464();
+        }
+        data = fn_1_F110(num * 4);
+        if (data == NULL) {
+            fprintf(M782_STDERR, "Memory allocation failure");
+            fn_800F6464();
+        }
+        vec->data = data;
+        vec->size = num;
+        vec->cap = num;
+        for (n = num; n; n--) {
+            *data++ = *(u32 *)value;
+        }
+    }
+}
+
+/* vector<T *>::reserve(num) */
+void fn_1_111CC(M782_VECTOR *vec, u32 num)
+{
+    M782_VectorReserve(vec, num, 4, 0x3FFFFFFF);
+}
+
 void fn_1_11300(M782_VECTOR *vec, HuVecF *pos, s32 num, HuVecF *value)
 {
     M782_VectorInsert(vec, pos, num, value, sizeof(HuVecF), 0x15555555);
@@ -3261,6 +3290,259 @@ void fn_1_18480(char *msg)
     fprintf(M782_STDERR, msg);
     fn_800F6464();
 }
+
+/* ---- Event dispatcher: a receiver that passes each event on to the handlers registered for
+ * its first parameter (a std::multimap<s32, handler *>). Not in m702. ---- */
+
+
+void *lbl_1_data_1288[4] = { NULL, NULL, fn_1_18550, fn_1_186F8 };
+
+M782_EVDISPATCH *fn_1_184BC(M782_EVDISPATCH *disp, s32 ch)
+{
+    M782_TREE *tree;
+    u8 comp;
+    u8 alloc;
+
+    fn_1_13C58(&disp->base);
+    disp->base.vtbl = lbl_1_data_1288;
+    tree = fn_1_F110(sizeof(M782_TREE));
+    if (tree != NULL) {
+        tree = fn_1_18FDC(tree, &comp, &alloc);
+    }
+    disp->handlers = tree;
+    fn_1_13D60(&disp->base, ch);
+    return disp;
+}
+
+static inline void M782_HandlersKill(M782_TREE *tree)
+{
+    if (tree != NULL) {
+        if (tree != NULL && tree != NULL && tree->root != NULL) {
+            fn_1_18A9C(tree, tree->root);
+        }
+        fn_1_F210(tree);
+    }
+}
+
+M782_EVDISPATCH *fn_1_18550(M782_EVDISPATCH *disp, s16 del)
+{
+    M782_TREE *tree;
+    M782_TREENODE *it;
+    M782_TREENODE *end;
+    M782_EVHANDLER *handler;
+
+    if (disp != NULL) {
+        disp->base.vtbl = lbl_1_data_1288;
+        tree = disp->handlers;
+        it = tree->leftmost;
+        end = M782_TREE_END(tree);
+        while (it != end) {
+            handler = it->value;
+            if (handler != NULL) {
+                handler = ((M782_EVHANDLER *(*)(M782_EVHANDLER *, s16))handler->vtbl[2])(handler, 1);
+            }
+            fn_1_145D0(&it);
+        }
+        if (&disp->handlers != NULL) {
+            M782_HandlersKill(disp->handlers);
+        }
+        fn_1_13C74(&disp->base, 0);
+        if (del > 0) {
+            fn_1_F210(disp);
+        }
+    }
+    return disp;
+}
+
+/* Registers handler for events whose first parameter is key. */
+void fn_1_18690(M782_EVDISPATCH *disp, M782_EVHANDLER *handler, s32 key)
+{
+    M782_TREEPAIR pair;
+    M782_TREENODE *result;
+
+    pair.key = key;
+    pair.value = handler;
+    fn_1_18F08(&result, disp->handlers, &pair);
+}
+
+void fn_1_186F8(M782_EVDISPATCH *disp, M782_EVMSG *msg)
+{
+    M782_TREE *tree = disp->handlers;
+    M782_TREENODE *it;
+    M782_TREENODE *last;
+    M782_EVHANDLER *handler;
+
+    fn_1_1896C(&it, tree, &msg->p1);
+    fn_1_18A04(&last, tree, &msg->p1);
+    while (it != last) {
+        handler = it->value;
+        ((void (*)(M782_EVHANDLER *, M782_EVMSG *))handler->vtbl[3])(handler, msg);
+        fn_1_145D0(&it);
+    }
+}
+
+M782_TREE **fn_1_187A0(M782_TREE **owner, s16 del)
+{
+    if (owner != NULL) {
+        M782_HandlersKill(*owner);
+        if (del > 0) {
+            fn_1_F210(owner);
+        }
+    }
+    return owner;
+}
+
+M782_TREE *fn_1_18840(M782_TREE *tree, s16 del)
+{
+    if (tree != NULL) {
+        if (tree != NULL && tree->root != NULL) {
+            fn_1_18A9C(tree, tree->root);
+        }
+        if (del > 0) {
+            fn_1_F210(tree);
+        }
+    }
+    return tree;
+}
+
+void fn_1_188C4(void *alloc, M782_TREENODE *node)
+{
+    fn_1_F210(node);
+}
+
+void fn_1_188EC(void *alloc, M782_TREEPAIR *pair) { }
+
+M782_TREE *fn_1_188F0(M782_TREE *tree, s16 del)
+{
+    if (tree != NULL) {
+        if (tree->root != NULL) {
+            fn_1_18A9C(tree, tree->root);
+        }
+        if (del > 0) {
+            fn_1_F210(tree);
+        }
+    }
+    return tree;
+}
+
+/* lower_bound */
+M782_TREENODE **fn_1_1896C(M782_TREENODE **result, M782_TREE *tree, s32 *key)
+{
+    M782_TREENODE *node = tree->root;
+    M782_TREENODE *lower = M782_TREE_END(tree);
+
+    while (node != NULL) {
+        if (!((s32)node->key < *key)) {
+            lower = node;
+            node = node->left;
+        }
+        else {
+            node = node->right;
+        }
+    }
+    *result = lower;
+    return result;
+}
+
+/* upper_bound */
+M782_TREENODE **fn_1_18A04(M782_TREENODE **result, M782_TREE *tree, s32 *key)
+{
+    M782_TREENODE *node = tree->root;
+    M782_TREENODE *upper = M782_TREE_END(tree);
+
+    while (node != NULL) {
+        if (*key < (s32)node->key) {
+            upper = node;
+            node = node->left;
+        }
+        else {
+            node = node->right;
+        }
+    }
+    *result = upper;
+    return result;
+}
+
+/* Deletes node and everything below it. */
+void fn_1_18A9C(M782_TREE *tree, M782_TREENODE *node)
+{
+    if (node->left != NULL) {
+        fn_1_18A9C(tree, node->left);
+    }
+    if (node->right != NULL) {
+        fn_1_18A9C(tree, node->right);
+    }
+    fn_1_188EC(fn_1_18F04(tree), (M782_TREEPAIR *)&node->key);
+    fn_1_188C4(fn_1_18EFC(tree), node);
+}
+
+void *fn_1_18EFC(M782_TREE *tree)
+{
+    return &tree->root;
+}
+
+void *fn_1_18F04(M782_TREE *tree)
+{
+    return tree;
+}
+
+/* insert (equal keys allowed) */
+M782_TREENODE **fn_1_18F08(M782_TREENODE **result, M782_TREE *tree, M782_TREEPAIR *pair)
+{
+    M782_TREENODE *parent = M782_TREE_END(tree);
+    M782_TREENODE *node = tree->root;
+    u8 left = TRUE;
+    u8 leftmost = TRUE;
+
+    while (node != NULL) {
+        parent = node;
+        if ((s32)pair->key < (s32)node->key) {
+            node = node->left;
+            left = TRUE;
+        }
+        else {
+            node = node->right;
+            left = FALSE;
+            leftmost = FALSE;
+        }
+    }
+    *result = fn_1_1901C(tree, parent, left, leftmost, pair);
+    return result;
+}
+
+M782_TREE *fn_1_18FDC(M782_TREE *tree, u8 *comp, u8 *alloc)
+{
+    tree->size = 0;
+    tree->root = NULL;
+    tree->comp = *comp;
+    tree->leftmost = M782_TREE_END(tree);
+    return tree;
+}
+
+M782_TREENODE *fn_1_1901C(M782_TREE *tree, M782_TREENODE *parent, u8 left, u8 leftmost, M782_TREEPAIR *pair)
+{
+    M782_TREENODE *node;
+
+    if (tree->size > (u32)-2) {
+        fprintf(M782_STDERR, "tree::insert length error\n");
+        fn_800F6464();
+    }
+    node = fn_1_F110(sizeof(M782_TREENODE));
+    if (node == NULL) {
+        fprintf(M782_STDERR, "Memory allocation failure");
+        fn_800F6464();
+    }
+    if (&node->key) {
+        node->key = pair->key;
+        node->value = pair->value;
+    }
+    M782_TreeLink(&tree->size, &tree->root, &tree->leftmost, parent, left, leftmost, node);
+    return node;
+}
+
+void fn_1_19184(void *alloc) { }
+
+void fn_1_19188(void *alloc) { }
 
 /* CEventListener: a list node in the game object manager under its event id. */
 M782_LISTENER *fn_1_1918C(M782_LISTENER *obj, s32 eventId)
