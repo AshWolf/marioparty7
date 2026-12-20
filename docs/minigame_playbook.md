@@ -1165,6 +1165,29 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
+- C++ REL lessons from m723 (Dec 20):
+  - m723 (boat on a river: one player steers, three fire water cannons at its barrels) is the
+    m717/m747 framework: sub1 math and sound from m717 sub1, sub3 collision from m747 sub2 with
+    a 64-entry manager and u16 flags, sub9 ptmf from m717 sub6, camera indexed from m717.
+    main ported with libmatch+libport from m717 main (ObjectSetup, base, hook model, stage
+    model loader); the rest (players, cannons, boat, shots, banks, scenery, splash particles)
+    written from asm, one file per sitting, about 30 functions each.
+  - Write the classes that are only used through pointers (boat, swimmer, shot) as small
+    placeholder structs in the header while writing their users, then replace them when the
+    owning file is written; nothing else changes because the offsets stay put.
+  - A pointer to a by-value copy (`addi rX, r1, tmp; lwz r3, 0(rX)`) before an element copy is
+    `tmp = Getter(obj); p = &tmp; v = *p;`; register order still differs (an inline in the
+    original), so it gets close but not exact.
+  - `x / 16.0f` is emitted as `* 0.0625`; a 0.0625 literal multiplied after another product
+    came from a division.
+  - A function that is also inlined elsewhere but allocates registers differently in the
+    standalone copy: keep the inline for the callers and give the function its own body (or a
+    second inline with another declaration order).
+  - `!p` and `if (p[j])` instead of `== NULL` / `!= NULL` when the header's NULL compiles to a
+    `li r0, 0; cmplw` pair.
+  - MWCC can read a register it never set (fctiwz result left on the stack, or a GwPlayer
+    index); write what the code means and say so in a comment and in the Notes column.
+
 - C++ REL lessons from m717 (Dec 20):
   - m717 (dart blowpipe with the microphone) is the m724 framework again: sub1 math and sound,
     sub4 collision and sub6 ptmf port straight from m724/m747. Its players reuse m724's walk
@@ -1264,8 +1287,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll and m717dll are all-C; leftovers in nonmatching_functions.md.
-  Next: smallest first per tools/rel_queue.py (m723dll, m704dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll and m723dll are all-C; leftovers in nonmatching_functions.md.
+  Next: smallest first per tools/rel_queue.py (m704dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;

@@ -112,6 +112,68 @@ runs). Note anything about behaviour that should be tested in game.
 | m719Dll | main | fn_1_68F8 | 0x31C | 99.92 |  |
 | m719Dll | vehicle | fn_1_9E08 | 0x1C8 | 93.03 | logicchk.py: same calls; only difference is a string pooled under another name. Needs an in-game test. |
 | m719Dll | vehicle | fn_1_9FD0 | 0x4F8 | 97.55 |  |
+| m723dll | main | fn_1_12A0 | 0x63C | 91.17 | Game sequence (result, winners, ending camera); register and order differences. The team winners get their bonus by their own player number, where the game reads an unset register. Needs an in-game test |
+| m723dll | main | fn_1_504 | 0x48 | 99.17 | Object hook; virtual call through the vtable |
+| m723dll | main | fn_1_644 | 0x50 | 99.25 | Hook model update; virtual call |
+| m723dll | main | fn_1_888 | 0xA18 | 41.10 | Setup of every object; local model tables and stack order differ. Needs an in-game test |
+| m723dll | sub2 | fn_1_466C | 0x2A0 | 92.56 | Camera; register differences. Needs an in-game test |
+| m723dll | sub2 | fn_1_490C | 0xAC | 99.74 | Camera; register differences |
+| m723dll | sub2 | fn_1_4C30 | 0x464 | 95.07 | Camera rotation update; order differences |
+| m723dll | sub2 | fn_1_5150 | 0x588 | 92.96 | Camera move to a position and target; order differences. Needs an in-game test |
+| m723dll | sub2 | fn_1_5718 | 0xFE8 | 47.66 | Per-frame camera placement with quake and sway; layout differences. Needs an in-game test |
+| m723dll | sub4 | fn_1_8284 | 0x48 | 49.11 | State call through the PTMF; known compiler difference |
+| m723dll | sub4 | fn_1_8DE0 | 0x5B0 | 97.73 | Screen wave draw (GX); frame layout differences |
+| m723dll | sub5 | fn_1_994C | 0x114 | 99.57 | Solo player paddling; register differences |
+| m723dll | sub5 | fn_1_9A60 | 0x78 | 88.67 | Solo player update; state call through the PTMF. Needs an in-game test |
+| m723dll | sub5 | fn_1_9AD8 | 0xBC | 99.74 | Solo player intro; stack order |
+| m723dll | sub5 | fn_1_9E1C | 0x3D8 | 93.66 | Solo player ending; order differences. Needs an in-game test |
+| m723dll | sub5 | fn_1_A258 | 0x42C | 94.73 | Solo computer: picks a spot away from the cannons; order differences. Needs an in-game test |
+| m723dll | sub5 | fn_1_A838 | 0x508 | 90.76 | Solo computer timing and route; register differences. Needs an in-game test |
+| m723dll | sub5 | fn_1_AD98 | 0x48C | 97.02 | Static init of the routes; order differences |
+| m723dll | sub5 | fn_1_B358 | 0x514 | 62.61 | Team player setup (model, aim ball, light); local tables and stack order. Needs an in-game test |
+| m723dll | sub5 | fn_1_BE38 | 0x48 | 49.11 | State call through the PTMF; known compiler difference |
+| m723dll | sub5 | fn_1_BE80 | 0x3E8 | 94.68 | Team intro (dives, aim ball flies in); register differences. Needs an in-game test |
+| m723dll | sub5 | fn_1_C268 | 0x390 | 97.51 | Team game state (aim ball, dive on A); register differences |
+| m723dll | sub5 | fn_1_C5FC | 0x488 | 91.11 | Team ending; register differences. Needs an in-game test |
+| m723dll | sub5 | fn_1_CCB4 | 0x11C | 99.44 | Team computer spot check; register allocation of a copied vector |
+| m723dll | sub5 | fn_1_CDD0 | 0x1BC | 99.64 | Team computer wander spot; register allocation |
+| m723dll | sub5 | fn_1_D190 | 0x38C | 98.31 | Team computer dive decision; register allocation |
+| m723dll | sub6 | fn_1_100B0 | 0x230 | 89.66 | Barrel hit check; register differences. Needs an in-game test |
+| m723dll | sub6 | fn_1_102E0 | 0x5B0 | 93.90 | Boat update (finish line, barrel swing); order differences. Needs an in-game test |
+| m723dll | sub6 | fn_1_10890 | 0x2E4 | 97.46 | Boat intro (crane, slide out); register differences |
+| m723dll | sub6 | fn_1_10B74 | 0x58C | 95.04 | Boat game state (drift, hits); inlined drag differs |
+| m723dll | sub6 | fn_1_11100 | 0x304 | 85.45 | Boat sinking (lost); inline differences. Needs an in-game test |
+| m723dll | sub6 | fn_1_11404 | 0x2A4 | 83.97 | Boat over the falls (lost); inline differences. Needs an in-game test |
+| m723dll | sub6 | fn_1_11AD4 | 0x2AC | 99.36 | Unused move and drag; register differences |
+| m723dll | sub6 | fn_1_DBC8 | 0x1FC | 96.76 | Cannon setup and shots; register differences |
+| m723dll | sub6 | fn_1_DDC4 | 0x20C | 99.56 | Cannon aim (atan2); register differences |
+| m723dll | sub6 | fn_1_DFD0 | 0x26C | 97.84 | Cannon firing; register differences |
+| m723dll | sub6 | fn_1_E244 | 0xF4 | 65.08 | Where a shot will land; getter copies differ. Needs an in-game test |
+| m723dll | sub6 | fn_1_E338 | 0x124 | 95.34 | Cannon update (rotation matrices); state call through the PTMF |
+| m723dll | sub6 | fn_1_E45C | 0x344 | 73.92 | Cannon intro colors; local color table and aim inline differ. Needs an in-game test |
+| m723dll | sub6 | fn_1_E7A0 | 0x258 | 99.73 | Cannon game state; register differences |
+| m723dll | sub6 | fn_1_E9F8 | 0x2C8 | 99.78 | Cannon ending; register differences |
+| m723dll | sub6 | fn_1_ECC0 | 0xD8 | 75.59 | Boat constructor (member array ctor); order differences. Needs an in-game test |
+| m723dll | sub6 | fn_1_F048 | 0x60C | 93.04 | Boat setup (models, wreckage, barrels); reads an unset vector as the game does. Needs an in-game test |
+| m723dll | sub6 | fn_1_FA00 | 0xDC | 80.95 | Barrel swing slowdown; fabs inline differences. Needs an in-game test |
+| m723dll | sub6 | fn_1_FBC8 | 0x2F4 | 98.65 | Barrels bouncing apart; register differences |
+| m723dll | sub7 | fn_1_11F58 | 0x228 | 83.01 | Shot setup (models, collision); getter differences. Needs an in-game test |
+| m723dll | sub7 | fn_1_12180 | 0x1D4 | 99.89 | Shot firing; register differences |
+| m723dll | sub7 | fn_1_12354 | 0x3B8 | 98.48 | Shot bounce off the hull; register differences |
+| m723dll | sub7 | fn_1_1270C | 0xB0 | 92.27 | Shot update; state call through the PTMF. Needs an in-game test |
+| m723dll | sub7 | fn_1_127BC | 0x2F0 | 99.74 | Shot flight and splash; register differences |
+| m723dll | sub7 | fn_1_12D74 | 0x200 | 99.10 | Bank stretch placement; early-return branch shape |
+| m723dll | sub7 | fn_1_12F74 | 0x338 | 86.18 | Bank scroll; inline differences. Needs an in-game test |
+| m723dll | sub7 | fn_1_13444 | 0x48 | 49.11 | State call through the PTMF; known compiler difference |
+| m723dll | sub7 | fn_1_13934 | 0x410 | 97.82 | Scenery setup; local tables and register differences |
+| m723dll | sub7 | fn_1_13D44 | 0x1B4 | 87.71 | Scenery scroll and timetable; register differences. Needs an in-game test |
+| m723dll | sub7 | fn_1_14410 | 0x48 | 49.11 | State call through the PTMF; known compiler difference |
+| m723dll | sub8 | fn_1_14940 | 0x1F8 | 98.69 | Splash particle emit; register differences |
+| m723dll | sub8 | fn_1_14B38 | 0x628 | 85.74 | Spray along the boat; stack order of the copied vectors. Needs an in-game test |
+| m723dll | sub8 | fn_1_15160 | 0x418 | 90.23 | Ring splash; inline differences. Needs an in-game test |
+| m723dll | sub8 | fn_1_15578 | 0x48 | 49.11 | State call through the PTMF; known compiler difference |
+| m723dll | sub8 | fn_1_156A0 | 0xC0 | 91.21 | Splash waits for the result; register differences. Needs an in-game test |
+| m723dll | sub8 | fn_1_157A4 | 0x4F4 | 83.01 | Particle hook; the game reads past the one-entry fade table for kinds 1 and 2 (kept as in the game) and its color clamp keeps an unset register. Needs an in-game test of the splash colors |
 | m724dll | main | fn_1_16D8 | 0x2A8 | 99.65 | Results camera and motions; register difference |
 | m724dll | main | fn_1_4D0 | 0x48 | 99.17 | C++ virtual call: the target loads the vtable through r3 |
 | m724dll | main | fn_1_70C | 0x790 | 87.62 | Game setup (stage models, walls, players); order and register differences. Needs an in-game test |
