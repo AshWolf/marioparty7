@@ -177,10 +177,41 @@ typedef struct M724_TEAM_s {
     u8 pad24[8];
     s32 charNo; // 0x2C
     u8 outF; // 0x30
-    u8 pad31[0xC1];
+    u8 pad31[7];
+    HuVecF pos; // 0x38
+    u8 pad44[0x22];
+    u8 unk66; // 0x66
+    u8 pad67[0x1F];
+    s16 wallSeg; // 0x86
+    u8 pad88[0x6A];
     s16 comDif; // 0xF2
     u8 padF4[0xF4];
 } M724_TEAM; // size 0x1E8
+
+
+/* The moving part of a crate (size 0x98), at 0x1C of M724_BOX. */
+typedef struct M724_BOXWORK_s {
+    MGACTOR *actor; // 0x0
+    s16 srcMdl[1]; // 0x4
+    s16 mdlId; // 0x6
+    s32 seId; // 0x8, the sliding sound (-1 none)
+    s16 mode; // 0xC
+    u8 padE[2];
+    HuVecF pos; // 0x10
+    HuVecF vel; // 0x1C
+    u16 hitBits; // 0x28, 0x200 the other crate, 2/4/8 the team players
+    u8 pushF; // 0x2A
+    u8 prevPushF; // 0x2B
+    M724_COLOBJ col; // 0x2C
+    M724_WALLOBJ wall; // 0x7C
+} M724_BOXWORK; // size 0x98
+
+/* One of the two crates that slide around the room (size 0xB4), sub6.c. */
+typedef struct M724_BOX_s {
+    M724_BASE base; // 0x0
+    M724_PTMF state; // 0x10
+    M724_BOXWORK w; // 0x1C
+} M724_BOX; // size 0xB4
 
 /* The global work (lbl_1_bss_0). */
 typedef struct M724_WORK_s {
@@ -191,8 +222,7 @@ typedef struct M724_WORK_s {
     M724_WALL *wall; // 0x10
     M724_SOLO *solo; // 0x14
     M724_TEAM *team[3]; // 0x18
-    void *obj24; // 0x24
-    void *obj28; // 0x28
+    M724_BOX *box[2]; // 0x24
 } M724_WORK; // size 0x2C
 
 extern M724_WORK lbl_1_bss_0;
@@ -218,10 +248,6 @@ M724_SOLO *fn_1_7C5C(M724_SOLO *this, s16 del);
 M724_TEAM *fn_1_A294(M724_TEAM *this, s32 playerNo, s32 teamNo);
 M724_TEAM *fn_1_A448(M724_TEAM *this, s16 del);
 void fn_1_B314(M724_TEAM *this);
-void *fn_1_E2A4(void *this, s16 *mdl, HuVecF *pos);
-void *fn_1_E3C4(void *this, s16 del);
-void *fn_1_F8D4(void *this, s16 *mdl, HuVecF *pos);
-void *fn_1_F9F4(void *this, s16 del);
 
 void fn_1_178(void);
 void fn_1_1C8(s16 mode, s16 time);
@@ -261,4 +287,31 @@ inline HuVecF fn_1_5048(HuVecF pos, HuVecF target);
 HuVecF fn_1_5104(HuVecF pos, HuVecF target, HuVecF up);
 void fn_1_51A4(HuVecF pos, HuVecF target);
 void fn_1_5850(OMOBJ *obj);
+M724_COLOBJ *fn_1_E258(M724_COLOBJ *this, s16 del);
+M724_BOX *fn_1_E2A4(M724_BOX *this, s16 *mdl, HuVecF *pos);
+M724_BOXWORK *fn_1_E36C(M724_BOXWORK *this, s16 del);
+M724_BOX *fn_1_E3C4(M724_BOX *this, s16 del);
+void fn_1_E450(M724_BOX *this);
+int fn_1_E65C(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+void fn_1_E944(M724_BOX *this, HuVecF *add);
+void fn_1_E9D8(M724_BOX *this);
+void fn_1_EB7C(M724_BOX *this);
+void fn_1_ED6C(M724_BOX *this);
+void fn_1_EDE8(M724_BOX *this);
+void fn_1_EE50(M724_BOX *this);
+void fn_1_EE54(M724_BOX *this);
+void fn_1_F3FC(M724_BOX *this);
+M724_BOX *fn_1_F8D4(M724_BOX *this, s16 *mdl, HuVecF *pos);
+M724_BOXWORK *fn_1_F99C(M724_BOXWORK *this, s16 del);
+M724_BOX *fn_1_F9F4(M724_BOX *this, s16 del);
+void fn_1_FA80(M724_BOX *this);
+int fn_1_FC8C(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+void fn_1_FE90(M724_BOX *this, HuVecF *add);
+void fn_1_FF24(M724_BOX *this);
+void fn_1_100B8(M724_BOX *this);
+void fn_1_10308(M724_BOX *this);
+void fn_1_103E8(M724_BOX *this);
+void fn_1_104A8(M724_BOX *this);
+void fn_1_104AC(M724_BOX *this);
+void fn_1_10A54(M724_BOX *this);
 #endif

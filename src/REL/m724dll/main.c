@@ -123,8 +123,8 @@ void fn_1_204(s16 mode, s16 time)
     for (i = 0; i < 3; i++) {
         fn_1_A448(lbl_1_bss_0.team[i], 1);
     }
-    fn_1_E3C4(lbl_1_bss_0.obj24, 1);
-    fn_1_F9F4(lbl_1_bss_0.obj28, 1);
+    fn_1_E3C4(lbl_1_bss_0.box[0], 1);
+    fn_1_F9F4(lbl_1_bss_0.box[1], 1);
     fn_1_749C(lbl_1_bss_0.wall, 1);
     colman = lbl_1_bss_0.colman;
     if (colman) {
@@ -274,7 +274,7 @@ void fn_1_70C(M724_GAME *this)
     M724_WALL *wall;
     M724_SOLO *solo;
     M724_TEAM *team;
-    void *obj;
+    M724_BOX *obj;
     s32 i;
     s32 teamNo;
     s32 j;
@@ -344,22 +344,22 @@ void fn_1_70C(M724_GAME *this)
         HuVecF pos1 = { 0.0f, 0.0f, -2000.0f };
 
         mdl1[0] = this->base.obj->mdlId[2];
-        obj = fn_1_3C5C(0xB4);
+        obj = fn_1_3C5C(sizeof(M724_BOX));
         if (obj) {
             obj = fn_1_E2A4(obj, mdl1, &pos1);
         }
-        lbl_1_bss_0.obj24 = obj;
+        lbl_1_bss_0.box[0] = obj;
     }
     {
         s16 mdl2[1] = { 0 };
         HuVecF pos2 = { 300.0f, 0.0f, -2000.0f };
 
         mdl2[0] = this->base.obj->mdlId[3];
-        obj = fn_1_3C5C(0xB4);
+        obj = fn_1_3C5C(sizeof(M724_BOX));
         if (obj) {
             obj = fn_1_F8D4(obj, mdl2, &pos2);
         }
-        lbl_1_bss_0.obj28 = obj;
+        lbl_1_bss_0.box[1] = obj;
     }
     {
         char *lightName[3] = { lbl_1_data_84, lbl_1_data_96, lbl_1_data_A8 };
