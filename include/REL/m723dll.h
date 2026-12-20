@@ -110,6 +110,51 @@ typedef struct M723_WALL_s {
     u8 pad1CC[4];
 } M723_WALL; // size 0x1D0
 
+/* One camera of the camera module (size 0x70), sub2.c. */
+typedef struct M723_CAMERA_s {
+    s16 mdl[16]; // 0x0, camera motion models
+    s16 cur; // 0x20, the motion playing, -1 none
+    u8 playF; // 0x22
+    u8 pad23;
+    s16 mode; // 0x24, 0 free, 1 quake, 2 sway
+    u8 pad26[2];
+    s32 quakeTime; // 0x28
+    float quakePower; // 0x2C
+    float quakeSpeed; // 0x30
+    float quakeScale; // 0x34
+    float swayAngle; // 0x38
+    u8 swayStopF; // 0x3C
+    u8 pad3D[3];
+    HuVecF pos; // 0x40
+    HuVecF target; // 0x4C
+    HuVecF basePos; // 0x58
+    HuVecF baseTarget; // 0x64
+} M723_CAMERA;
+
+typedef struct M723_CAMWORK_s {
+    s16 mot[16]; // 0x0
+    s16 motNum; // 0x20
+    u8 pad22[2];
+    M723_CAMERA cam[1]; // 0x24
+} M723_CAMWORK; // size 0x94
+
+typedef struct M723_WORK_s {
+    OMOBJMAN *objman; // 0x0
+    MGTIMER *timer; // 0x4
+    struct M723_GAME_s *game; // 0x8
+    struct M723_COLMAN_s *colman; // 0xC
+    void *obj10; // 0x10
+    void *obj14[3]; // 0x14
+    void *obj20; // 0x20
+    void *obj24[3]; // 0x24
+    void *obj30; // 0x30
+    void *obj34; // 0x34
+    void *obj38; // 0x38
+    void *obj3C; // 0x3C
+} M723_WORK; // size 0x40
+
+extern M723_WORK lbl_1_bss_0;
+
 /* Prototypes (tools/addprotos.py appends here). */
 
 float fn_1_1D90(float start, float end, s32 time, s32 maxTime);
@@ -160,4 +205,24 @@ asm void fn_1_15D74(void);
 asm void fn_1_15DA8(void);
 asm void fn_1_15DD0(void);
 asm void *fn_1_15DF8(register s32 offset, register void *src, register void *dst);
+void fn_1_3B70(void);
+void fn_1_3ED0(s32 camNo);
+void fn_1_4068(void);
+void fn_1_4110(s32 camNo);
+void fn_1_4190(s32 dataNum);
+void fn_1_42A0(s16 no, s32 camNo);
+void fn_1_4348(s16 no, s32 camNo);
+void fn_1_43F0(s32 camNo);
+void fn_1_445C(s32 camNo);
+u8 fn_1_44B8(s32 camNo);
+void fn_1_455C(s32 time, float power, s32 camNo);
+void fn_1_466C(s32 camNo);
+void fn_1_490C(s32 camNo);
+void fn_1_49B8(s32 camNo);
+void fn_1_4B9C(HuVecF *posOfs, HuVecF *targetOfs, s32 camNo);
+void fn_1_4C30(s32 camNo);
+HuVecF fn_1_5094(HuVecF pos, HuVecF target);
+void fn_1_5150(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_56D8(OMOBJ *obj);
+void fn_1_5718(s32 camNo);
 #endif
