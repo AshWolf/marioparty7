@@ -2710,8 +2710,6 @@ M748_LINKNODE lbl_1_bss_408;
 extern M748_PTMF lbl_1_data_168;
 extern M748_PTMF lbl_1_data_190;
 extern M748_PTMF lbl_1_data_19C;
-void fn_1_CC90(M748_RACER *racer);
-u8 fn_1_D0AC(M748_RACER *racer);
 void fn_1_D420(M748_LINKNODE *head, void (*func)(void *));
 void fn_1_D854(s32 obj, s32 no, s32 charNo);
 void fn_1_DB90(s32 obj, s32 no, s32 val);
@@ -3708,4 +3706,110 @@ void fn_1_CBCC(HuVecF *pos)
     ofs.z = 14000.0f * fn_1_22BB0();
     PSMTXMultVec(rot, &ofs, pos);
     pos->y = 2000.0f;
+}
+
+/* For a wandering computer player: which corners of the field to try, by the corner it is in. */
+const s32 lbl_1_rodata_74C[4][3] = { { 1, 2, 3 }, { 0, 2, 3 }, { 1, 0, 3 }, { 1, 2, 0 } };
+const HuVecF lbl_1_rodata_77C[4] = { { -1.0f, 0.0f, -1.0f }, { 1.0f, 0.0f, -1.0f }, { -1.0f, 0.0f, 1.0f },
+    { 1.0f, 0.0f, 1.0f } };
+
+/* Picks a computer player's next goal; better players go for items more often. */
+void fn_1_CC90(M748_RACER *racer)
+{
+    Mtx rot;
+    HuVecF ofs;
+    float angle;
+    s32 corner;
+    s32 side;
+    s32 half;
+    s32 pick;
+    s32 r;
+
+    switch (racer->dif) {
+        case 0:
+            angle = 360.0f * fn_1_22BB0() - 180.0f;
+            PSMTXRotRad(rot, 'y', 0.017453292f * angle);
+            ofs.x = ofs.y = 0.0f;
+            ofs.z = 14000.0f * fn_1_22BB0();
+            PSMTXMultVec(rot, &ofs, &racer->goal);
+            racer->goal.y = 2000.0f;
+            racer->target = -1;
+            break;
+        case 3:
+            if (fn_1_22B2C() & 1) {
+                racer->target = fn_1_61C(&racer->goal, &racer->pos, 5000.0f);
+                if (racer->target >= 0) {
+                    break;
+                }
+            }
+        case 2:
+            if (fn_1_22B2C() & 1) {
+                racer->target = fn_1_728(&racer->goal);
+                if (racer->target >= 0) {
+                    break;
+                }
+            }
+        case 1:
+            if (racer->pos.y < 0.0f) {
+                half = 0;
+            } else {
+                half = 2;
+            }
+            if (racer->pos.x < 0.0f) {
+                side = 0;
+            } else {
+                side = 1;
+            }
+            corner = side + half;
+            r = ((fn_1_22B2C() & 0xFFFF) * 3) >> 16;
+            pick = lbl_1_rodata_74C[corner][r];
+            angle = 360.0f * fn_1_22BB0() - 180.0f;
+            PSMTXRotRad(rot, 'y', 0.017453292f * angle);
+            ofs.x = ofs.y = 0.0f;
+            ofs.z = 14000.0f * fn_1_22BB0();
+            PSMTXMultVec(rot, &ofs, &racer->goal);
+            racer->goal.y = 2000.0f;
+            racer->target = -1;
+            racer->goal.x = lbl_1_rodata_77C[pick].x * fabs(racer->goal.x);
+            racer->goal.z = lbl_1_rodata_77C[pick].z * fabs(racer->goal.z);
+            break;
+    }
+}
+
+/* Reads the stick, or lets the computer steer. */
+void fn_1_CFC8(M748_RACER *racer, HuVecF *dir)
+{
+    double x;
+    double y;
+
+    if (fn_1_1F248() == 2) {
+        x = 0.0f;
+        y = 0.0f;
+        if (racer->padNo < 0) {
+            fn_1_C4C4(racer, dir);
+        } else {
+            x = HuPadStkXf[racer->padNo];
+            y = HuPadStkYf[racer->padNo];
+            dir->x = x;
+            dir->y = y;
+            dir->z = 0.0f;
+        }
+    }
+}
+
+/* Past the edge of the field (16000), slides the player back in; returns TRUE if it did. */
+u8 fn_1_D0AC(M748_RACER *racer)
+{
+    double x = racer->pos.x;
+    double z = racer->pos.z;
+    double d2 = x * x + z * z;
+    double d;
+
+    if (d2 > 256000000.0) {
+        d = sqrt(d2);
+        racer->pos.x = racer->pos.x - 0.001 * (racer->pos.x - 16000.0 * (x / d));
+        racer->pos.z = racer->pos.z - 0.001 * (racer->pos.z - 16000.0 * (z / d));
+        return 1;
+    }
+    return 0;
 }
