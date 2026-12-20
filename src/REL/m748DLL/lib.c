@@ -1528,7 +1528,7 @@ s32 fn_1_148D8(M748_CAMFIT *fit, M748_CAMERA *cam, M748_VECTOR *targets)
         float radius = target->radius;
         if (!(radius <= 0.0f)) {
             fn_1_15C48(&fit->pts, (HuVecF *)fit->pts.data + fit->pts.size, 1, &target->pos);
-            fn_1_1368(&fit->rad, (u32 *)fit->rad.data + fit->rad.size, 1, (u32 *)&radius);
+            fn_1_1575C(&fit->rad, (u32 *)fit->rad.data + fit->rad.size, 1, (u32 *)&radius);
         }
     }
     num = fit->pts.size;
@@ -3396,7 +3396,7 @@ void fn_1_1CCC8(s32 id, M748_VECTOR *out)
     head = M748_ListGet(id);
     if (head) {
         for (node = head->next; node != head; node = node->next) {
-            fn_1_1368(out, (u32 *)out->data + out->size, 1, (u32 *)&node);
+            fn_1_1575C(out, (u32 *)out->data + out->size, 1, (u32 *)&node);
         }
     }
 }
@@ -4510,7 +4510,7 @@ static inline void M748_ModelObjNames(M748_MODEL *model, M748_VECTOR *out)
         HSF_OBJECT *obj = hsf->object;
         s32 i;
         for (i = 0; i < hsf->objectNum; i++, obj++) {
-            fn_1_1368(out, (u32 *)out->data + out->size, 1, (u32 *)obj);
+            fn_1_1575C(out, (u32 *)out->data + out->size, 1, (u32 *)obj);
         }
     }
 }
