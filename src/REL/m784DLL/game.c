@@ -31,7 +31,6 @@ float lbl_1_bss_C;
 M784_WORLD *lbl_1_bss_10;
 
 /* Functions of later files. */
-void *fn_1_B798(void *obj);
 
 extern void *lbl_1_data_30[];
 extern void *lbl_1_data_68[];
@@ -1630,7 +1629,6 @@ M784_THREAD *fn_1_23870(M784_THREAD *th, u32 stackSize);
 M784_THREAD *fn_1_238EC(M784_THREAD *th, s16 del);
 s32 fn_1_23998(M784_THREAD *th, s32 value);
 s32 fn_1_23A1C(M784_THREAD *th, s32 value);
-u8 fn_1_B9B0(M784_TIMEROBJ *timer);
 
 extern void *lbl_1_data_230[];
 extern const u32 lbl_1_rodata_5E0[4];
@@ -2778,8 +2776,6 @@ extern char lbl_1_data_494[];
 extern char lbl_1_data_4EC[];
 extern const u32 lbl_1_rodata_830[4];
 extern const s32 lbl_1_rodata_888[4];
-void *fn_1_AB04(void *ctrl, s16 charNo, s32 playerNo, s32 side);
-void *fn_1_A950(void *ctrl, s32 playerNo, s32 side);
 
 u32 lbl_1_data_408[8] = { 0xB00000, 0xAA0063, 0xAA0064, 0xAA0065, 0xAA00B1, 0xB0001F, 0xAA0031, 0xB00018 };
 HuVecF lbl_1_data_428[2] = { { -140.0f, 0.0f, 400.0f }, { 140.0f, 0.0f, 400.0f } };
@@ -3482,7 +3478,7 @@ M784_CTRL *fn_1_A854(M784_CTRL *ctrl)
     ctrl->stickY = 0.0f;
     ctrl->stick2X = 0.0f;
     ctrl->stick2Y = 0.0f;
-    ctrl->enable = 0;
+    ctrl->target = 0;
     fn_1_166A8((M784_EVRECV *)ctrl, 0);
     return ctrl;
 }
@@ -3500,3 +3496,433 @@ M784_CTRL *fn_1_A8E8(M784_CTRL *ctrl, s16 del)
 }
 
 void fn_1_A94C(M784_CTRL *ctrl) { }
+
+extern void *lbl_1_data_5BC[];
+extern void *lbl_1_data_5D0[];
+extern M784_PTMF lbl_1_data_568;
+extern M784_PTMF lbl_1_data_574;
+extern M784_PTMF lbl_1_data_580;
+extern M784_PTMF lbl_1_data_58C;
+extern M784_PTMF lbl_1_data_598;
+extern M784_PTMF lbl_1_data_5A4;
+extern M784_PTMF lbl_1_data_5B0;
+const u32 lbl_1_rodata_A30[6] = { 0x100, 0x200, 0x400, 0x800, 0x4000, 0x2000 };
+const float lbl_1_rodata_A48[8] = { 80.0f, 50.0f, 30.0f, 10.0f, 20.0f, 40.0f, 70.0f, 90.0f };
+
+static inline void M784_CtrlInit(M784_CTRL *ctrl)
+{
+    fn_1_165A0((M784_EVRECV *)ctrl);
+    ctrl->vtbl = lbl_1_data_5E4;
+    ctrl->stickX = 0.0f;
+    ctrl->stickY = 0.0f;
+    ctrl->stick2X = 0.0f;
+    ctrl->stick2Y = 0.0f;
+    ctrl->target = 0;
+    fn_1_166A8((M784_EVRECV *)ctrl, 0);
+}
+
+/* The pad controller (0x2C). */
+M784_CTRL *fn_1_A950(M784_CTRL *ctrl, s32 playerNo, s32 side)
+{
+    M784_CTRL *base = ctrl;
+
+    M784_CtrlInit(base);
+    ctrl->vtbl = lbl_1_data_5D0;
+    ctrl->playerNo = playerNo;
+    ctrl->side = side;
+    ctrl->isCom = 0;
+    return ctrl;
+}
+
+M784_CTRL *fn_1_AA1C(M784_CTRL *ctrl, s16 del)
+{
+    if (ctrl) {
+        ctrl->vtbl = lbl_1_data_5D0;
+        if (ctrl) {
+            ctrl->vtbl = lbl_1_data_5E4;
+            fn_1_165BC((M784_EVRECV *)ctrl, 0);
+        }
+        if (del > 0) {
+            fn_1_1139C(ctrl);
+        }
+    }
+    return ctrl;
+}
+
+void fn_1_AA94(M784_CTRL *ctrl, M784_GPLAYER *gp)
+{
+    ctrl->stickX = fn_1_21E34(&gp->player);
+    ctrl->stickY = fn_1_21EFC(&gp->player);
+    ctrl->stick2X = fn_1_21FC4(&gp->player);
+    ctrl->stick2Y = fn_1_2208C(&gp->player);
+    ctrl->btn = fn_1_21CD4(&gp->player);
+}
+
+/* The computer controller (0x50). */
+M784_COMCTRL *fn_1_AB04(M784_COMCTRL *ctrl, s32 level, s32 playerNo, s32 side)
+{
+    M784_CTRL *base = &ctrl->base;
+
+    M784_CtrlInit(base);
+    ctrl->base.vtbl = lbl_1_data_5BC;
+    ctrl->level = level;
+    ctrl->unk3C = fn_1_22C00() % 2;
+    ctrl->timer = 0;
+    fn_1_166A8((M784_EVRECV *)ctrl, 0);
+    ctrl->base.playerNo = playerNo;
+    ctrl->base.side = side;
+    ctrl->base.isCom = 1;
+    {
+        s32 timer = fn_1_1F40(1.0f);
+        ctrl->timer = timer;
+    }
+    ctrl->base.btn = 0;
+    ctrl->base.stickY = 0.0f;
+    ctrl->base.stick2Y = 0.0f;
+    ctrl->goal.x = 0.0f;
+    ctrl->goal.y = 0.0f;
+    ctrl->goal.z = 0.0f;
+    M784_SETSTATE(ctrl, lbl_1_data_568);
+    return ctrl;
+}
+
+M784_COMCTRL *fn_1_ACC0(M784_COMCTRL *ctrl, s16 del)
+{
+    if (ctrl) {
+        ctrl->base.vtbl = lbl_1_data_5BC;
+        if (ctrl) {
+            ctrl->base.vtbl = lbl_1_data_5E4;
+            fn_1_165BC((M784_EVRECV *)ctrl, 0);
+        }
+        if (del > 0) {
+            fn_1_1139C(ctrl);
+        }
+    }
+    return ctrl;
+}
+
+void fn_1_AD38(M784_COMCTRL *ctrl)
+{
+    if (fn_1_11154(&ctrl->state)) {
+        M784_CALLPTMF1(ctrl->state, ctrl);
+    }
+}
+
+void fn_1_AD80(M784_COMCTRL *ctrl, void *arg)
+{
+    M784_SETSTATE(ctrl, lbl_1_data_574);
+}
+
+/* Picks the nearest open spot on the computer's half of the board. */
+void fn_1_ADC4(M784_COMCTRL *ctrl)
+{
+    M784_WORLD *world = M784_GetWorld();
+    M784_WPLAYER *wp = &world->players[ctrl->base.playerNo];
+    HuVecF me = wp->pos;
+    float best = 10000.0f;
+    s32 i;
+
+    for (i = ctrl->base.playerNo / 4; i < 6; i += 2) {
+        M784_SPOT *spot = &world->spots[ctrl->base.side][i];
+        if (spot->open != 0) {
+            HuVecF at = spot->pos;
+            float z = at.z;
+            float dist;
+            at.x = 0.0f;
+            at.y = 0.0f;
+            at.z = z;
+            dist = sqrtf(PSVECSquareDistance(&me, &at));
+            if (best > dist) {
+                ctrl->base.target = i;
+                best = dist;
+                ctrl->goal.x = at.x;
+                ctrl->goal.y = at.y;
+                ctrl->goal.z = at.z;
+            }
+        }
+    }
+    M784_SETSTATE(ctrl, lbl_1_data_580);
+}
+
+/* Walks to the goal. */
+void fn_1_B0BC(M784_COMCTRL *ctrl)
+{
+    M784_WORLD *world = M784_GetWorld();
+    M784_WPLAYER *wp = &world->players[ctrl->base.playerNo];
+    HuVecF me = wp->pos;
+    u8 upper = 0;
+    float stick = 0.0f;
+    float dist;
+
+    {
+        float z = me.z;
+        me.x = 0.0f;
+        me.y = 0.0f;
+        me.z = z;
+    }
+    dist = sqrtf(PSVECSquareDistance(&me, &ctrl->goal));
+    if (ctrl->base.playerNo <= 3) {
+        upper = 1;
+    }
+    else {
+        upper = 0;
+    }
+    if (ctrl->goal.z >= me.z) {
+        stick = -0.8f;
+    }
+    else {
+        stick = 0.8f;
+    }
+    if (upper) {
+        ctrl->base.stickY = stick;
+    }
+    else {
+        ctrl->base.stick2Y = stick;
+    }
+    if (dist <= 10.0f) {
+        if (upper) {
+            ctrl->base.stickY = 0.0f;
+        }
+        else {
+            ctrl->base.stick2Y = 0.0f;
+        }
+        M784_SETSTATE(ctrl, lbl_1_data_58C);
+    }
+}
+
+/* Taps the spot's button, sometimes the wrong one. */
+void fn_1_B3DC(M784_COMCTRL *ctrl)
+{
+    M784_WORLD *world = M784_GetWorld();
+    M784_WPLAYER *wp = &world->players[ctrl->base.playerNo];
+    M784_SPOT *spot = &world->spots[ctrl->base.side][ctrl->base.target];
+    u8 go;
+
+    ctrl->base.btn = 0;
+    go = 0;
+    if (ctrl->timer > 0 && --ctrl->timer == 0) {
+        go = 1;
+    }
+    if (go) {
+        if ((float)(fn_1_22C00() % 100) >= lbl_1_rodata_A48[ctrl->level]) {
+            ctrl->base.btn = spot->mask;
+        }
+        else {
+            ctrl->base.btn = lbl_1_rodata_A30[fn_1_22C00() % 6];
+        }
+        if (spot->open == 0) {
+            M784_SETSTATE(ctrl, lbl_1_data_598);
+        }
+        {
+            s32 timer = fn_1_1F40(0.3f);
+            ctrl->timer = timer;
+        }
+    }
+}
+
+void fn_1_B5A0(M784_COMCTRL *ctrl, M784_EVMSG *msg)
+{
+    switch (msg->p1) {
+        case 3:
+            fn_1_B66C(ctrl);
+            M784_SETSTATE(ctrl, lbl_1_data_5A4);
+            break;
+        case 4:
+            M784_SETSTATE(ctrl, lbl_1_data_5B0);
+            break;
+    }
+}
+
+/* Picks one of the spots on the computer's half at random. */
+void fn_1_B66C(M784_COMCTRL *ctrl)
+{
+    M784_WORLD *world = M784_GetWorld();
+    s32 half = ctrl->base.playerNo / 4;
+    s32 i = half + (fn_1_22C00() % 2) * 2;
+    M784_SPOT *spot = &world->spots[ctrl->base.side][i];
+    HuVecF at = spot->pos;
+    float z = at.z;
+
+    at.x = 0.0f;
+    at.y = 0.0f;
+    at.z = z;
+    ctrl->base.target = i;
+    ctrl->goal.x = at.x;
+    ctrl->goal.y = at.y;
+    ctrl->goal.z = at.z;
+}
+
+void fn_1_B760(M784_COMCTRL *ctrl) { }
+
+float lbl_1_bss_C0;
+float lbl_1_bss_C4;
+
+void fn_1_B764(void)
+{
+    lbl_1_bss_C0 = 0.27240694f;
+    lbl_1_bss_C4 = 100.0f;
+}
+
+M784_PTMF lbl_1_data_568 = { 0, -1, fn_1_B760 };
+M784_PTMF lbl_1_data_574 = { 0, -1, fn_1_ADC4 };
+M784_PTMF lbl_1_data_580 = { 0, -1, fn_1_B0BC };
+M784_PTMF lbl_1_data_58C = { 0, -1, fn_1_B3DC };
+M784_PTMF lbl_1_data_598 = { 0, -1, fn_1_ADC4 };
+M784_PTMF lbl_1_data_5A4 = { 0, -1, fn_1_B0BC };
+M784_PTMF lbl_1_data_5B0 = { 0, -1, fn_1_B760 };
+void *lbl_1_data_5BC[5] = { NULL, NULL, fn_1_ACC0, fn_1_B5A0, fn_1_AD38 };
+void *lbl_1_data_5D0[5] = { NULL, NULL, fn_1_AA1C, fn_1_A94C, fn_1_AA94 };
+void *lbl_1_data_5E4[5] = { NULL, NULL, fn_1_A8E8, fn_1_A94C, NULL };
+
+/* ---- the timer (thirteenth file) ---- */
+
+extern void *lbl_1_data_628[];
+extern M784_PTMF lbl_1_data_5F8;
+extern M784_PTMF lbl_1_data_604;
+extern M784_PTMF lbl_1_data_610;
+extern M784_PTMF lbl_1_data_61C;
+
+M784_TIMEROBJ *fn_1_B798(M784_TIMEROBJ *t)
+{
+    u8 *base;
+
+    fn_1_165A0(&t->recv);
+    base = (u8 *)&t->listener;
+    if (base) {
+        base -= 4;
+    }
+    lbl_1_bss_58 = (M784_TIMEROBJ *)base;
+    fn_1_1AE5C(&t->listener, 0);
+    t->recv.vtbl = lbl_1_data_628;
+    t->listener.vtbl = lbl_1_data_628 + 4;
+    t->started = 0;
+    t->stopped = 0;
+    t->time = 0.0f;
+    fn_1_166A8(&t->recv, 0);
+    t->timer = MgTimerCreate(0);
+    MgTimerParamSet(t->timer, 1800, 0, 0);
+    MgTimerBackColorSet(t->timer, 0, 0, 0);
+    M784_SETSTATE(t, lbl_1_data_5F8);
+    return t;
+}
+
+M784_TIMEROBJ *fn_1_B8B0(M784_TIMEROBJ *t, s16 del)
+{
+    if (t) {
+        t->recv.vtbl = lbl_1_data_628;
+        t->listener.vtbl = lbl_1_data_628 + 4;
+        MgTimerKill(t->timer);
+        fn_1_1AF38(&t->listener, 0);
+        if (&t->listener) {
+            lbl_1_bss_58 = NULL;
+        }
+        fn_1_165BC(&t->recv, 0);
+        if (del > 0) {
+            fn_1_1139C(t);
+        }
+    }
+    return t;
+}
+
+void fn_1_B954(M784_TIMEROBJ *t)
+{
+    if (fn_1_11154(&t->state)) {
+        M784_CALLPTMF1(t->state, t);
+    }
+}
+
+void fn_1_B99C(M784_TIMEROBJ *t)
+{
+    t->started = 0;
+    t->stopped = 1;
+}
+
+u8 fn_1_B9B0(M784_TIMEROBJ *t)
+{
+    u8 done = 0;
+    if (MgTimerDoneCheck(t->timer) && t->started) {
+        done = 1;
+    }
+    return done;
+}
+
+void fn_1_BA08(M784_TIMEROBJ *t) { }
+
+void fn_1_BA0C(M784_TIMEROBJ *t)
+{
+    t->time += 0.016666666666666666;
+    if (t->time >= 270.0f && !t->started) {
+        t->started = 1;
+        MgTimerModeOnSet(t->timer, 1);
+    }
+}
+
+void fn_1_BA8C(M784_TIMEROBJ *t)
+{
+    if (t->started && t->timer->stopF == 0) {
+        t->timer->stopF = 1;
+        t->timer->mode = 1;
+        M784_SETSTATE(t, lbl_1_data_604);
+    }
+}
+
+void fn_1_BB04(M784_TIMEROBJ *t, M784_EVMSG *msg)
+{
+    switch (msg->p1) {
+        case 3:
+            t->started = 0;
+            t->stopped = 1;
+            M784_SETSTATE(t, lbl_1_data_610);
+            break;
+        case 4:
+            M784_SETSTATE(t, lbl_1_data_61C);
+            break;
+    }
+}
+
+void *fn_1_BBB0(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_58 = NULL;
+        if (del > 0) {
+            fn_1_1139C(obj);
+        }
+    }
+    return obj;
+}
+
+float lbl_1_bss_C8;
+float lbl_1_bss_CC;
+
+void fn_1_BC0C(void)
+{
+    lbl_1_bss_C8 = 0.27240694f;
+    lbl_1_bss_CC = 100.0f;
+}
+
+void fn_1_BC48(void);
+
+#ifdef __MWERKS__
+asm void fn_1_BC40(void)
+{
+    nofralloc
+    subi r3, r3, 0x4
+    b fn_1_B954
+}
+
+asm void fn_1_BC48(void)
+{
+    nofralloc
+    subi r3, r3, 0x4
+    b fn_1_B8B0
+}
+#else
+void fn_1_BC40(void) { }
+void fn_1_BC48(void) { }
+#endif
+
+M784_PTMF lbl_1_data_5F8 = { 0, -1, fn_1_BA08 };
+M784_PTMF lbl_1_data_604 = { 0, -1, fn_1_BA08 };
+M784_PTMF lbl_1_data_610 = { 0, -1, fn_1_BA0C };
+M784_PTMF lbl_1_data_61C = { 0, -1, fn_1_BA8C };
+void *lbl_1_data_628[10] = { NULL, NULL, fn_1_B8B0, fn_1_BB04, NULL, NULL, fn_1_BC48, fn_1_BC40, fn_1_B954, NULL };

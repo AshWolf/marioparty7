@@ -556,15 +556,40 @@ typedef struct M784_TIMEROBJ_s M784_TIMEROBJ;
 /* A player's controller (the pad, or a computer): vtbl[2] deletes it, vtbl[4] reads it. */
 typedef struct M784_CTRL_s {
     void **vtbl; /* 0x00: an event receiver */
-    u8 pad4[8];
+    u32 pad4;
+    u8 isCom; /* 0x08 */
+    u8 pad9[3];
     u32 btn; /* 0x0C: buttons pressed this frame */
     float stickX; /* 0x10 */
     float stickY; /* 0x14 */
     float stick2X; /* 0x18 */
     float stick2Y; /* 0x1C */
-    u8 pad20[8];
-    s32 enable; /* 0x28 */
+    s32 playerNo; /* 0x20 */
+    s32 side; /* 0x24 */
+    s32 target; /* 0x28: the spot the computer goes for */
 } M784_CTRL;
+
+/* A computer player's controller (0x50). */
+typedef struct M784_COMCTRL_s {
+    M784_CTRL base; /* 0x00 */
+    HuVecF goal; /* 0x2C */
+    s32 level; /* 0x38 */
+    s32 unk3C; /* 0x3C */
+    s32 timer; /* 0x40 */
+    M784_PTMF state; /* 0x44 */
+} M784_COMCTRL;
+
+/* The minigame timer (0x2C, lbl_1_bss_58). */
+struct M784_TIMEROBJ_s {
+    M784_EVRECV recv; /* 0x00 */
+    M784_LISTENER listener; /* 0x04 */
+    MGTIMER *timer; /* 0x14 */
+    u8 started; /* 0x18 */
+    u8 stopped; /* 0x19 */
+    u8 pad1A[2];
+    float time; /* 0x1C */
+    M784_PTMF state; /* 0x20 */
+};
 
 /* The mark on the floor under a player (0x2C). */
 typedef struct M784_MARK_s {
@@ -1269,4 +1294,31 @@ void fn_1_A84C(void);
 M784_CTRL *fn_1_A854(M784_CTRL *ctrl);
 M784_CTRL *fn_1_A8E8(M784_CTRL *ctrl, s16 del);
 void fn_1_A94C(M784_CTRL *ctrl);
+M784_CTRL *fn_1_A950(M784_CTRL *ctrl, s32 playerNo, s32 side);
+M784_CTRL *fn_1_AA1C(M784_CTRL *ctrl, s16 del);
+void fn_1_AA94(M784_CTRL *ctrl, M784_GPLAYER *gp);
+M784_COMCTRL *fn_1_AB04(M784_COMCTRL *ctrl, s32 level, s32 playerNo, s32 side);
+M784_COMCTRL *fn_1_ACC0(M784_COMCTRL *ctrl, s16 del);
+void fn_1_AD38(M784_COMCTRL *ctrl);
+void fn_1_AD80(M784_COMCTRL *ctrl, void *arg);
+void fn_1_ADC4(M784_COMCTRL *ctrl);
+void fn_1_B0BC(M784_COMCTRL *ctrl);
+void fn_1_B3DC(M784_COMCTRL *ctrl);
+void fn_1_B5A0(M784_COMCTRL *ctrl, M784_EVMSG *msg);
+void fn_1_B66C(M784_COMCTRL *ctrl);
+void fn_1_B760(M784_COMCTRL *ctrl);
+void fn_1_B764(void);
+M784_TIMEROBJ *fn_1_B798(M784_TIMEROBJ *t);
+M784_TIMEROBJ *fn_1_B8B0(M784_TIMEROBJ *t, s16 del);
+void fn_1_B954(M784_TIMEROBJ *t);
+void fn_1_B99C(M784_TIMEROBJ *t);
+u8 fn_1_B9B0(M784_TIMEROBJ *t);
+void fn_1_BA08(M784_TIMEROBJ *t);
+void fn_1_BA0C(M784_TIMEROBJ *t);
+void fn_1_BA8C(M784_TIMEROBJ *t);
+void fn_1_BB04(M784_TIMEROBJ *t, M784_EVMSG *msg);
+void *fn_1_BBB0(void *obj, s16 del);
+void fn_1_BC0C(void);
+void fn_1_BC40(void);
+void fn_1_BC48(void);
 #endif
