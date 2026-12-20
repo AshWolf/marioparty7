@@ -386,6 +386,60 @@ typedef struct M784_SCOREBOX_s {
 
 /* ---- The game (game.c) ---- */
 
+/* A member-function pointer: called through __ptmf_scall when func is set. */
+typedef struct M784_PTMF_s {
+    s32 thisOfs;
+    s32 vtblOfs;
+    void *func;
+} M784_PTMF;
+
+/* A player's entry in the world (0x28). */
+typedef struct M784_WPLAYER_s {
+    HuVecF pos; /* 0x00 */
+    u8 padC[0x10];
+    s32 animNo; /* 0x1C: the picture under the player */
+    u8 pad20[4];
+    u8 inside; /* 0x24: standing on a spot */
+    u8 pad25[3];
+} M784_WPLAYER;
+
+/* A spot on a side's board (0x24). */
+typedef struct M784_SPOT_s {
+    HuVecF pos; /* 0x00 */
+    s32 value; /* 0x0C */
+    s32 open; /* 0x10 */
+    u8 pad14[8];
+    s32 animNo; /* 0x1C */
+    u8 pad20[4];
+} M784_SPOT;
+
+/* The world (lbl_1_bss_10). */
+typedef struct M784_WORLD_s {
+    u8 pad0[0x20];
+    M784_WPLAYER players[4]; /* 0x020 */
+    u8 padC0[0xDC];
+    M784_SPOT spots[2][6]; /* 0x19C */
+} M784_WORLD;
+
+/* The sign over a player that shows the picture under them (0x78). */
+typedef struct M784_SIGN_s {
+    M784_LISTENER listener; /* 0x00 */
+    M784_HOOKOBJ hook; /* 0x10 */
+    M784_EVRECV recv; /* 0x18 */
+    ANIMDATA *anims[6]; /* 0x1C */
+    ANIMDATA *frame; /* 0x34 */
+    ANIMDATA *shadow; /* 0x38 */
+    HuVecF pos; /* 0x3C */
+    HuVecF ofs; /* 0x48 */
+    s32 playerNo; /* 0x54 */
+    s32 side; /* 0x58 */
+    s32 animNo; /* 0x5C */
+    s32 unk60; /* 0x60 */
+    float scale; /* 0x64 */
+    u8 unk68; /* 0x68 */
+    M784_PTMF state; /* 0x6C */
+} M784_SIGN;
+
 HU3D_CAMERA *fn_1_BC50(u16 mask);
 M784_PANINFO *fn_1_BCB4(u16 mask);
 float fn_1_BD18(HuVecF *pos, HuVecF *out, HU3D_CAMERA *cam, M784_PANINFO *info);
@@ -846,4 +900,18 @@ float fn_1_22C84(void);
 float fn_1_22CAC(float max);
 float fn_1_22CE4(float min, float max);
 void fn_1_22D34(void);
+ANIMDATA *fn_1_0(u32 dataNum);
+M784_SIGN *fn_1_44(M784_SIGN *sign, s32 playerNo, s32 side);
+M784_SIGN *fn_1_2E8(M784_SIGN *sign, s16 del);
+void fn_1_3A8(M784_SIGN *sign);
+void fn_1_3F0(M784_SIGN *sign, M784_EVMSG *msg);
+void fn_1_4D8(M784_SIGN *sign);
+void fn_1_580(M784_SIGN *sign);
+void fn_1_5A8(M784_SIGN *sign);
+void fn_1_60C(M784_SIGN *sign);
+u8 fn_1_670(M784_SIGN *sign);
+void fn_1_8AC(M784_SIGN *sign, Mtx *view);
+M784_SIGN *fn_1_1210(M784_SIGN *sign, s16 del);
+void fn_1_1290(M784_SIGN *sign);
+void fn_1_1294(void);
 #endif
