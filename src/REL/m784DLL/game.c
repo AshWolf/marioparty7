@@ -1627,3 +1627,346 @@ void fn_1_5604(void)
     lbl_1_bss_50 = 0.27240694f;
     lbl_1_bss_54 = 100.0f;
 }
+
+/* ---- the minigame object and its script (sixth file) ---- */
+
+M784_THREAD *fn_1_23870(M784_THREAD *th, u32 stackSize);
+M784_THREAD *fn_1_238EC(M784_THREAD *th, s16 del);
+s32 fn_1_23998(M784_THREAD *th, s32 value);
+s32 fn_1_23A1C(M784_THREAD *th, s32 value);
+u8 fn_1_B9B0(M784_TIMEROBJ *timer);
+
+extern void *lbl_1_data_230[];
+extern const u32 lbl_1_rodata_5E0[4];
+
+M784_TIMEROBJ *lbl_1_bss_58;
+s32 lbl_1_bss_60;
+s32 lbl_1_bss_64;
+s32 lbl_1_bss_68;
+float lbl_1_bss_6C;
+float lbl_1_bss_70;
+
+M784_GAME *fn_1_5638(M784_GAME *game)
+{
+    M784_SCENE *scene;
+    M784_SCENE *made;
+    M784_SCENE *tmp;
+    s32 i;
+
+    fn_1_1DED8(&game->core);
+    fn_1_23870(&game->thread, 0x8000);
+    fn_1_165A0(&game->recv);
+    game->core.vtbl = lbl_1_data_230;
+    game->thread.vtbl = lbl_1_data_230 + 6;
+    game->recv.vtbl = lbl_1_data_230 + 10;
+    game->unk36C = 0;
+    scene = fn_1_1129C(sizeof(M784_SCENE));
+    if (scene) {
+        made = scene;
+        fn_1_15E74(made);
+        fn_1_1AFA4((M784_GOBJMAN *)made->man);
+        fn_1_4FEC(&made->stage);
+        tmp = made;
+        scene = tmp;
+    }
+    game->scene = scene;
+    fn_1_166A8(&game->recv, 0);
+    fn_1_C130(4);
+    for (i = 0; i < 4; i++) {
+        fn_1_C0D0(lbl_1_rodata_5E0[i], 0x30, 0x50, 1.2f);
+    }
+    fn_1_C0A0(0x68, 0x7F, 6000.0f, 1000.0f);
+    return game;
+}
+
+M784_GAME *fn_1_577C(M784_GAME *game, s16 del)
+{
+    M784_SCENE *scene;
+
+    if (game) {
+        game->core.vtbl = lbl_1_data_230;
+        game->thread.vtbl = lbl_1_data_230 + 6;
+        game->recv.vtbl = lbl_1_data_230 + 10;
+        if (&game->scene) {
+            scene = game->scene;
+            if (scene) {
+                fn_1_52A4(&scene->stage, -1);
+                fn_1_1B0B4((M784_GOBJMAN *)scene->man, -1);
+                fn_1_15F48(scene, -1);
+                fn_1_1139C(scene);
+            }
+        }
+        fn_1_165BC(&game->recv, 0);
+        fn_1_238EC(&game->thread, 0);
+        fn_1_1DF5C(&game->core, 0);
+        if (del > 0) {
+            fn_1_1139C(game);
+        }
+    }
+    return game;
+}
+
+static inline M784_STAGE *M784_GetStage(void)
+{
+    M784_STAGE *stage = lbl_1_bss_5C;
+    return stage;
+}
+
+static inline M784_WORLD *M784_GetWorld(void)
+{
+    M784_WORLD *world = lbl_1_bss_10;
+    return world;
+}
+
+void fn_1_5864(M784_GAME *game)
+{
+    M784_STAGE *stage;
+
+    fn_1_22BD0(OSGetTick());
+    stage = M784_GetStage();
+    fn_1_53D0(stage);
+    fn_1_538C(stage);
+    fn_1_5414(stage);
+    fn_1_5478(stage);
+    fn_1_5564(stage);
+    fn_1_54BC(stage);
+    fn_1_5500(stage);
+}
+
+void fn_1_58EC(M784_GAME *game)
+{
+    fn_1_23998(&game->thread, 0);
+    fn_1_1604C();
+    fn_1_1B568();
+}
+
+
+/* The script: event 0 with p1 0..6 marks each stage of the game. */
+void fn_1_5924(M784_GAME *game)
+{
+    M784_WORLD *world = M784_GetWorld();
+    s32 i;
+    s32 j;
+    s32 stream;
+
+    fn_1_1E7F4();
+    while (WipeStatGet()) {
+        fn_1_23A1C(&game->thread, 0);
+    }
+    fn_1_169C0(0, 0, 0.0f);
+    for (i = 0; i < fn_1_1F40(3.5f); i++) {
+        fn_1_23A1C(&game->thread, 0);
+    }
+    fn_1_169C0(0, 1, 0.0f);
+    fn_1_169C0(0, 2, 0.0f);
+    fn_1_1E458();
+    stream = HuAudBGMPlay(0x35);
+    while (!fn_1_1E518()) {
+        fn_1_23A1C(&game->thread, 0);
+    }
+    fn_1_169C0(0, 3, 0.0f);
+    while (!fn_1_5B74(game)) {
+        fn_1_23A1C(&game->thread, 0);
+    }
+    fn_1_169C0(0, 4, 0.0f);
+    HuAudSStreamFadeOut(stream, 1000);
+    fn_1_1E4B8();
+    while (!fn_1_1E518()) {
+        fn_1_23A1C(&game->thread, 0);
+    }
+    fn_1_169C0(0, 5, 0.0f);
+    while (world->phase != 8) {
+        fn_1_23A1C(&game->thread, 0);
+    }
+    fn_1_169C0(0, 6, 0.0f);
+    if (world->outCount >= 1) {
+        HuAudJinglePlay(0x68);
+    }
+    else {
+        HuAudJinglePlay(0x6A);
+    }
+    fn_1_1E594();
+    for (j = 0; j < lbl_1_bss_68; j++) {
+        fn_1_23A1C(&game->thread, 0);
+    }
+    fn_1_1E84C();
+    while (TRUE) {
+        fn_1_23A1C(&game->thread, -1);
+    }
+}
+
+static inline M784_TIMEROBJ *M784_GetTimer(void)
+{
+    M784_TIMEROBJ *timer = lbl_1_bss_58;
+    return timer;
+}
+
+static inline u32 *M784_VecAt(M784_VECTOR *vec, s32 i)
+{
+    u32 *p = (u32 *)vec->data + i;
+    return p;
+}
+
+/* TRUE once a side has filled every spot (one side is picked at random to go out), or time
+ * is up. */
+u8 fn_1_5B74(M784_GAME *game)
+{
+    M784_WORLD *world = M784_GetWorld();
+    M784_TIMEROBJ *timer = M784_GetTimer();
+    u8 found = 0;
+    s32 count = 0;
+    s32 side = 0;
+    M784_VECTOR sides;
+    M784_VECTOR *vec;
+    s32 i;
+    s32 j;
+    s32 pick;
+    u32 *at;
+    u8 res;
+
+    vec = &sides;
+    vec->cap = 0;
+    vec->size = 0;
+    vec->data = NULL;
+    for (i = 0; i < 4; i++) {
+        if (world->sideDone[i] == 0) {
+            fn_1_4B94(&sides, (u32 *)sides.data + sides.size, 1, (u32 *)&i);
+            count++;
+            found = 1;
+        }
+    }
+    if (found && count >= 1) {
+        pick = fn_1_22C00() % count;
+        at = M784_VecAt(&sides, pick);
+        side = *at;
+        world->sideLeft[side]--;
+        for (j = 0; j < 6; j++) {
+            world->spots[side][j].open = 0;
+        }
+        world->outCount++;
+        fn_1_1E370(side);
+        fn_1_1E370(side + 4);
+        world->players[side].out = 1;
+        world->players[side + 4].out = 1;
+    }
+    if (found) {
+        res = 1;
+        if (sides.data) {
+            fn_1_1139C(sides.data);
+        }
+        return res;
+    }
+    res = fn_1_B9B0(timer);
+    if (sides.data) {
+        fn_1_1139C(sides.data);
+    }
+    return res;
+}
+
+M784_VECTOR *fn_1_5D90(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_VECTOR *fn_1_5E24(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M784_VecData(vec)) {
+            M784_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_5EB0(M784_GAME *game) { }
+
+void fn_1_5EB4(M784_GAME *game) { }
+
+M784_SCENE **fn_1_5EB8(M784_SCENE **slot, s16 del)
+{
+    if (slot) {
+        M784_SCENE *scene = *slot;
+        if (scene) {
+            fn_1_52A4(&scene->stage, -1);
+            fn_1_1B0B4((M784_GOBJMAN *)scene->man, -1);
+            fn_1_15F48(scene, -1);
+            fn_1_1139C(scene);
+        }
+        if (del > 0) {
+            fn_1_1139C(slot);
+        }
+    }
+    return slot;
+}
+
+void fn_1_5F44(void)
+{
+    lbl_1_bss_60 = fn_1_6008(2);
+    lbl_1_bss_64 = fn_1_5FF4(3.5);
+    lbl_1_bss_68 = fn_1_5FF4(3.5);
+    lbl_1_bss_6C = 0.27240694f;
+    lbl_1_bss_70 = 100.0f;
+}
+
+double fn_1_5FF4(double sec)
+{
+    return sec * 60.0;
+}
+
+s32 fn_1_6008(s32 sec)
+{
+    return sec * 60;
+}
+
+void fn_1_6018(void);
+void fn_1_6020(void);
+void fn_1_6028(void);
+
+#ifdef __MWERKS__
+asm void fn_1_6010(void)
+{
+    nofralloc
+    subi r3, r3, 0x30
+    b fn_1_5924
+}
+
+asm void fn_1_6018(void)
+{
+    nofralloc
+    subi r3, r3, 0x30
+    b fn_1_577C
+}
+
+asm void fn_1_6020(void)
+{
+    nofralloc
+    subi r3, r3, 0x368
+    b fn_1_5EB4
+}
+
+asm void fn_1_6028(void)
+{
+    nofralloc
+    subi r3, r3, 0x368
+    b fn_1_577C
+}
+#else
+void fn_1_6010(void) { }
+void fn_1_6018(void) { }
+void fn_1_6020(void) { }
+void fn_1_6028(void) { }
+#endif
+
+void *lbl_1_data_230[16] = { NULL, NULL, fn_1_577C, fn_1_5864, fn_1_58EC, fn_1_5EB0, NULL, NULL, fn_1_6018,
+    fn_1_6010, NULL, NULL, fn_1_6028, fn_1_6020, fn_1_5EB4, fn_1_5924 };

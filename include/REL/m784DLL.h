@@ -400,7 +400,8 @@ typedef struct M784_WPLAYER_s {
     s32 animNo; /* 0x1C: the picture under the player */
     u8 pad20[4];
     u8 inside; /* 0x24: standing on a spot */
-    u8 pad25[3];
+    u8 out; /* 0x25: the player's side is out */
+    u8 pad26[2];
 } M784_WPLAYER;
 
 /* A spot on a side's board (0x24). */
@@ -418,8 +419,13 @@ typedef struct M784_SPOT_s {
 /* The world (lbl_1_bss_10). */
 typedef struct M784_WORLD_s {
     u8 pad0[0x20];
-    M784_WPLAYER players[4]; /* 0x020 */
-    u8 padC0[0xDC];
+    M784_WPLAYER players[8]; /* 0x020: two per side */
+    u32 pad160;
+    s32 phase; /* 0x164: 8 once the results are shown */
+    s32 sideLeft[4]; /* 0x168 */
+    s32 sideDone[4]; /* 0x178 */
+    u8 pad188[0x10];
+    s32 outCount; /* 0x198 */
     M784_SPOT spots[4][6]; /* 0x19C */
 } M784_WORLD;
 
@@ -498,6 +504,24 @@ typedef struct M784_STAGE_s {
     M784_VECTOR a; /* 0x00 */
     M784_VECTOR models; /* 0x0C */
 } M784_STAGE;
+
+/* What the minigame object holds (0x4C). */
+typedef struct M784_SCENE_s {
+    u8 events[4]; /* 0x00 */
+    u8 man[0x30]; /* 0x04 */
+    M784_STAGE stage; /* 0x34 */
+} M784_SCENE;
+
+/* The minigame object (0x378): core, script thread and event receiver. */
+typedef struct M784_GAME_s {
+    M784_MGCORE core; /* 0x000 */
+    M784_THREAD thread; /* 0x030 */
+    M784_EVRECV recv; /* 0x368 */
+    u8 unk36C; /* 0x36C */
+    M784_SCENE *scene; /* 0x370 */
+} M784_GAME;
+
+typedef struct M784_TIMEROBJ_s M784_TIMEROBJ;
 
 /* The sign over a player that shows the picture under them (0x78). */
 typedef struct M784_SIGN_s {
@@ -1080,4 +1104,22 @@ void fn_1_5500(M784_STAGE *stage);
 void fn_1_5564(M784_STAGE *stage);
 void *fn_1_55A8(void *obj, s16 del);
 void fn_1_5604(void);
+M784_GAME *fn_1_5638(M784_GAME *game);
+M784_GAME *fn_1_577C(M784_GAME *game, s16 del);
+void fn_1_5864(M784_GAME *game);
+void fn_1_58EC(M784_GAME *game);
+void fn_1_5924(M784_GAME *game);
+u8 fn_1_5B74(M784_GAME *game);
+M784_VECTOR *fn_1_5D90(M784_VECTOR *vec, s16 del);
+M784_VECTOR *fn_1_5E24(M784_VECTOR *vec, s16 del);
+void fn_1_5EB0(M784_GAME *game);
+void fn_1_5EB4(M784_GAME *game);
+M784_SCENE **fn_1_5EB8(M784_SCENE **slot, s16 del);
+void fn_1_5F44(void);
+double fn_1_5FF4(double sec);
+s32 fn_1_6008(s32 sec);
+void fn_1_6010(void);
+void fn_1_6018(void);
+void fn_1_6020(void);
+void fn_1_6028(void);
 #endif
