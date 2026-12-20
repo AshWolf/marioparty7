@@ -24,7 +24,6 @@ static inline void M748_VecFree(M748_VECTOR *vec)
 
 /* ---- the floating items (first file) ---- */
 
-void *fn_1_6568(void *obj, HuVecF *pos);
 
 M748_DTORLINK lbl_1_bss_0;
 M748_LINKNODE lbl_1_bss_C;
@@ -420,7 +419,6 @@ void fn_1_2418C(M748_TIMER *timer);
 u8 fn_1_24224(M748_TIMER *timer);
 void *fn_1_7928(void *obj);
 void *fn_1_D56C(void *obj);
-void *fn_1_5DB0(void *obj);
 void *fn_1_8EB8(void *obj, s32 no);
 void *fn_1_75F0(void *obj);
 void *fn_1_7CE8(void *obj);
@@ -650,7 +648,6 @@ void *lbl_1_data_18[12] = { NULL, NULL, fn_1_E3C, fn_1_ED4, fn_1_1020, fn_1_12C0
 /* ---- things flying across the field (third file) ---- */
 
 void *fn_1_6B60(void *obj, HuVecF *pos);
-void *fn_1_5FDC(void *obj, HuVecF *pos);
 
 M748_DTORLINK lbl_1_bss_48;
 M748_LINKNODE lbl_1_bss_54;
@@ -1694,3 +1691,361 @@ void *fn_1_5D54(void *obj, s16 del)
 }
 
 void *lbl_1_data_F0[6] = { NULL, NULL, fn_1_5CB8, fn_1_5B30, fn_1_5BFC, NULL };
+
+/* ---- the particle sprites and effects ---- */
+
+extern void *lbl_1_data_108[];
+void fn_1_6DE8(void);
+void fn_1_71BC(M748_LINKNODE *head, void (*func)(void *));
+void fn_1_721C(M748_LINKNODE *head, void (*func)(void *));
+
+M748_SPRITES *lbl_1_bss_14;
+M748_LINKNODE lbl_1_bss_B4;
+float lbl_1_bss_BC;
+s8 lbl_1_bss_C0;
+M748_DTORLINK lbl_1_bss_C4;
+M748_LINKNODE lbl_1_bss_D0;
+M748_DTORLINK lbl_1_bss_D8;
+const u32 lbl_1_rodata_2B0[2] = { 0x7E0018, 0x7E0019 };
+
+/* The colour of a burst particle by age: white through yellow and red to clear. */
+const u32 lbl_1_rodata_2C0[53] = { 0xFFFFFFFF, 0xFFFFF0FF, 0xFFFFE0FF, 0xFFFFD0FF, 0xFFFFC0FF, 0xFFFFB0FF,
+    0xFFFFA0FF, 0xFFFF90FF, 0xFFFF80FF, 0xFFFF70FF, 0xFFFF60FF, 0xFFFF50FF, 0xFFFF40FF, 0xFFFF30FF, 0xFFFF20FF,
+    0xFFFF10FF, 0xFFFF00FF, 0xFFF000FF, 0xFFE000FF, 0xFFD000FF, 0xFFC000FF, 0xFFB000FF, 0xFFA000FF, 0xFF9000FF,
+    0xFF8000FF, 0xFF7000FF, 0xFF6000FF, 0xFF5000FF, 0xFF4000FF, 0xFF3000FF, 0xFF2000FF, 0xFF1000FF, 0xFF0000FF,
+    0xF00000FF, 0xE00000FF, 0xD00000FF, 0xC00000FF, 0xB00000FF, 0xA00000F0, 0x900000E0, 0x800000D0, 0x700000C0,
+    0x600000B0, 0x500000A0, 0x40000080, 0x30000070, 0x20000060, 0x10000050, 0x00000040, 0x00000030, 0x00000020,
+    0x00000010, 0x00000000 };
+const HuVecF lbl_1_rodata_3B4 = { 0.0f, 0.0f, 300.0f };
+const u32 lbl_1_rodata_3C0[8] = { 0xFFFFFFFF, 0xFFFFC0FF, 0xFFC0FFFF, 0xFFC0C0FF, 0xC0FFFFFF, 0xC0FFC0FF, 0xC0C0FFFF,
+    0xFFFFFFFF };
+
+M748_SPRITES *fn_1_5DB0(M748_SPRITES *spr)
+{
+    u8 *base;
+    s32 i;
+
+    M748_ListenerInit(&spr->listener);
+    base = (u8 *)spr->anims;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_14 = (M748_SPRITES *)base;
+    spr->listener.vtbl = lbl_1_data_108;
+    for (i = 0; i < 2; i++) {
+        spr->anims[i] = HuSprAnimRead(HuDataSelHeapReadNum(lbl_1_rodata_2B0[i], 0x10000000, 2));
+        HuSprAnimLock(spr->anims[i]);
+    }
+    return spr;
+}
+
+M748_SPRITES *fn_1_5E94(M748_SPRITES *spr, s16 del)
+{
+    s32 i;
+
+    if (spr) {
+        spr->listener.vtbl = lbl_1_data_108;
+        fn_1_617C();
+        fn_1_6720();
+        for (i = 0; i < 2; i++) {
+            HuSprAnimKill(spr->anims[i]);
+        }
+        if (spr->anims) {
+            lbl_1_bss_14 = NULL;
+        }
+        if (spr) {
+            spr->listener.vtbl = lbl_1_data_94;
+            if (spr) {
+                fn_1_1E61C(&spr->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_1371C(spr);
+        }
+    }
+    return spr;
+}
+
+static inline M748_SPRITES *M748_GetSprites(void)
+{
+    M748_SPRITES *spr = lbl_1_bss_14;
+    return spr;
+}
+
+ANIMDATA *fn_1_5F64(s32 no)
+{
+    M748_SPRITES *spr = M748_GetSprites();
+    return spr->anims[no];
+}
+
+void fn_1_5F9C(M748_SPRITES *spr, s32 ch)
+{
+    spr->listener.eventId &= ~(1 << ch);
+}
+
+void fn_1_5FB4(M748_SPRITES *spr)
+{
+    fn_1_624C();
+    fn_1_67F0();
+    fn_1_6DE8();
+}
+
+/* A burst of 30 sparks (the first effect list). */
+M748_EFFECT *fn_1_5FDC(M748_EFFECT *eff, HuVecF *pos)
+{
+    M748_LINKNODE *node = &eff->node;
+    ANIMDATA *anim;
+
+    fn_1_1E610(node);
+    fn_1_1E6D4(&eff->node, &lbl_1_bss_B4);
+    anim = M748_GetSprites()->anims[0];
+    eff->model = Hu3DParticleCreate(anim, 30);
+    Hu3DModelPosSetV(eff->model, pos);
+    Hu3DModelLayerSet(eff->model, 4);
+    Hu3DParticleScaleSet(eff->model, 300.0f);
+    Hu3DParticleHookSet(eff->model, fn_1_6300);
+    Hu3DParticleTPLvlSet(eff->model, 0.0f);
+    Hu3DParticleBlendModeSet(eff->model, 0);
+    eff->unkC = 0;
+    return eff;
+}
+
+M748_LINKNODE *fn_1_60BC(M748_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1E61C(node, 0);
+        if (del > 0) {
+            fn_1_1371C(node);
+        }
+    }
+    return node;
+}
+
+M748_EFFECT *fn_1_6114(M748_EFFECT *eff, s16 del)
+{
+    if (eff) {
+        Hu3DModelKill(eff->model);
+        if (eff) {
+            fn_1_1E61C(&eff->node, 0);
+        }
+        if (del > 0) {
+            fn_1_1371C(eff);
+        }
+    }
+    return eff;
+}
+
+static inline void M748_EffectDelete(M748_EFFECT *eff)
+{
+    Hu3DModelKill(eff->model);
+    if (eff) {
+        fn_1_1E61C(&eff->node, 0);
+    }
+    fn_1_1371C(eff);
+}
+
+static inline void M748_EffectKillAll(M748_LINKNODE *head)
+{
+    u8 empty;
+
+    do {
+        M748_LINKNODE *node = head->next;
+        M748_EFFECT *eff = (M748_EFFECT *)node;
+        if (eff) {
+            M748_EffectDelete(eff);
+        }
+        empty = 0;
+        if (head->prev == head && head->prev == head->next) {
+            empty = 1;
+        }
+    } while (!empty);
+}
+
+void fn_1_617C(void)
+{
+    M748_EffectKillAll(&lbl_1_bss_B4);
+}
+
+void fn_1_624C(void)
+{
+    fn_1_71BC(&lbl_1_bss_B4, (void (*)(void *))fn_1_627C);
+}
+
+/* Deletes the effect once its particles are gone. */
+void fn_1_627C(M748_EFFECT *eff)
+{
+    HU3D_PARTICLE *particle = Hu3DData[eff->model].hookData;
+    if (particle->dataCnt < 0 && eff) {
+        M748_EffectDelete(eff);
+    }
+}
+
+static inline u8 M748_ColByte(u32 col, s32 shift)
+{
+    return col >> shift;
+}
+
+void fn_1_6300(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx)
+{
+    HU3D_PARTICLE_DATA *end = particle->data + particle->maxCnt;
+    HU3D_PARTICLE_DATA *data;
+    u32 col;
+    u32 r;
+    u32 g;
+    u32 b;
+    u32 a;
+    s32 alive;
+
+    if (particle->count == 0) {
+        for (data = particle->data; data != end; data++) {
+            if (lbl_1_bss_C0 == 0) {
+                lbl_1_bss_BC = 4000.0f / fn_1_1CC8(1.0f);
+                lbl_1_bss_C0 = 1;
+            }
+            data->vel.x = lbl_1_bss_BC * fn_1_22C10(-1.0f, 1.0f);
+            data->vel.y = lbl_1_bss_BC * fn_1_22C10(-1.0f, 1.0f);
+            data->vel.z = lbl_1_bss_BC * fn_1_22C10(-1.0f, 1.0f);
+            data->pos.x = data->pos.y = data->pos.z = 0.0f;
+            data->color.r = 0xFF;
+            data->color.g = 0xFF;
+            data->color.b = 0xFF;
+            data->color.a = 0xFF;
+        }
+    }
+    col = lbl_1_rodata_2C0[particle->count];
+    r = col >> 24;
+    g = (col >> 16) & 0xFF;
+    b = (col >> 8) & 0xFF;
+    a = (col & 0xFF) >> 1;
+    if (col == 0) {
+        particle->dataCnt = -1;
+    }
+    alive = 0;
+    for (data = particle->data; data != end; data++) {
+        data->vel.y -= 0.27240694444444447;
+        PSVECScale(&data->vel, &data->vel, 0.9f);
+        PSVECAdd(&data->vel, &data->pos, &data->pos);
+        data->color.r = r;
+        data->color.g = g;
+        data->color.b = b;
+        if (a == 0) {
+            data->scale = 0.0f;
+        }
+        data->color.a = a;
+        alive++;
+    }
+    particle->emitCnt = alive;
+    DCStoreRangeNoSync(particle->data, particle->maxCnt * sizeof(HU3D_PARTICLE_DATA));
+}
+
+/* A single spark that flies off (the second effect list). */
+M748_EFFECT *fn_1_6568(M748_EFFECT *eff, HuVecF *pos)
+{
+    M748_LINKNODE *node = &eff->node;
+    ANIMDATA *anim;
+
+    fn_1_1E610(node);
+    fn_1_1E6D4(&eff->node, &lbl_1_bss_D0);
+    anim = M748_GetSprites()->anims[1];
+    eff->model = Hu3DParticleCreate(anim, 1);
+    Hu3DModelPosSetV(eff->model, pos);
+    Hu3DModelLayerSet(eff->model, 4);
+    Hu3DParticleScaleSet(eff->model, 100.0f + 200.0f * fn_1_22BB0());
+    Hu3DParticleHookSet(eff->model, fn_1_68A4);
+    Hu3DParticleTPLvlSet(eff->model, 0.0f);
+    Hu3DParticleBlendModeSet(eff->model, 0);
+    eff->unkC = 0;
+    return eff;
+}
+
+M748_LINKNODE *fn_1_6660(M748_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1E61C(node, 0);
+        if (del > 0) {
+            fn_1_1371C(node);
+        }
+    }
+    return node;
+}
+
+M748_EFFECT *fn_1_66B8(M748_EFFECT *eff, s16 del)
+{
+    if (eff) {
+        Hu3DModelKill(eff->model);
+        if (eff) {
+            fn_1_1E61C(&eff->node, 0);
+        }
+        if (del > 0) {
+            fn_1_1371C(eff);
+        }
+    }
+    return eff;
+}
+
+void fn_1_6720(void)
+{
+    M748_EffectKillAll(&lbl_1_bss_D0);
+}
+
+void fn_1_67F0(void)
+{
+    fn_1_721C(&lbl_1_bss_D0, (void (*)(void *))fn_1_6820);
+}
+
+void fn_1_6820(M748_EFFECT *eff)
+{
+    HU3D_PARTICLE *particle = Hu3DData[eff->model].hookData;
+    if (particle->dataCnt < 0 && eff) {
+        M748_EffectDelete(eff);
+    }
+}
+
+void fn_1_68A4(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx)
+{
+    HU3D_PARTICLE_DATA *end = particle->data + particle->maxCnt;
+    HU3D_PARTICLE_DATA *data;
+    Mtx rotX;
+    Mtx rotY;
+    HuVecF dir;
+    float speed;
+    const u8 *col;
+    s32 a;
+
+    if (particle->count == 0) {
+        for (data = particle->data; data != end; data++) {
+            speed = 1.0 / fn_1_1368(1.0);
+            PSMTXRotRad(rotX, 'X', 0.017453292f * (180.0f * fn_1_22BB0() - 90.0f));
+            PSMTXRotRad(rotY, 'Y', 0.017453292f * (360.0f * fn_1_22BB0() - 180.0f));
+            PSMTXConcat(rotY, rotX, rotX);
+            PSMTXMultVec(rotX, &lbl_1_rodata_3B4, &dir);
+            data->vel.x = dir.x * speed;
+            data->vel.y = dir.y * speed;
+            data->vel.z = dir.z * speed;
+            data->pos.x = dir.x;
+            data->pos.y = dir.y;
+            data->pos.z = dir.z;
+            col = (const u8 *)&lbl_1_rodata_3C0[fn_1_22B2C() & 7];
+            data->color.r = col[0];
+            data->color.g = col[1];
+            data->color.b = col[2];
+            data->color.a = col[3];
+            data->zRot = 3.141592653589793 * (360.0f * fn_1_22BB0()) / 180.0;
+        }
+    }
+    for (data = particle->data; data != end; data++) {
+        PSVECAdd(&data->vel, &data->pos, &data->pos);
+        a = data->color.a - particle->emitCnt;
+        if (a < 0) {
+            a = 0;
+            data->scale = 0.0f;
+            particle->dataCnt = -1;
+        }
+        data->color.a = a;
+        data->zRot = 3.141592653589793 * (5.0 + 180.0 * (data->zRot / 3.141592653589793)) / 180.0;
+    }
+    particle->emitCnt++;
+    DCStoreRangeNoSync(particle->data, particle->maxCnt * sizeof(HU3D_PARTICLE_DATA));
+}
+
+void *lbl_1_data_108[6] = { NULL, NULL, fn_1_5E94, fn_1_5F9C, fn_1_5FB4, NULL };

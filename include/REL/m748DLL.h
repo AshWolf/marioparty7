@@ -418,6 +418,20 @@ typedef struct M748_CAMS_s {
     s32 target; /* 0x164 */
 } M748_CAMS;
 
+/* The two particle sprites the effects share (0x18, lbl_1_bss_14). */
+typedef struct M748_SPRITES_s {
+    M748_LISTENER listener; /* 0x00 */
+    ANIMDATA *anims[2]; /* 0x10 */
+} M748_SPRITES;
+
+/* A particle effect (0x10), kept in one of three lists. */
+typedef struct M748_EFFECT_s {
+    M748_LINKNODE node; /* 0x00 */
+    s16 model; /* 0x08 */
+    u8 padA[2];
+    s32 unkC; /* 0x0C */
+} M748_EFFECT;
+
 /* An item floating over the field (0x40, in the list at lbl_1_bss_C). */
 typedef struct M748_ITEM_s {
     M748_LINKNODE node; /* 0x00 */
@@ -921,4 +935,32 @@ void fn_1_4B2C(M748_CAMS *cams);
 void fn_1_4C68(M748_CAMS *cams);
 void fn_1_4DA4(M748_CAMS *cams);
 void fn_1_4E34(M748_CAMS *cams);
+float fn_1_50CC(HuVecF *out, s32 no);
+void fn_1_5260(M748_CAMS *cams);
+void fn_1_5674(M748_CAMS *cams);
+void fn_1_5AE0(M748_CAMS *cams, s32 target);
+void fn_1_5B30(M748_CAMS *cams, s32 ch);
+void fn_1_5BFC(M748_CAMS *cams);
+void fn_1_5C44(M748_CAMS *cams, HuVecF *out);
+M748_CAMS *fn_1_5CB8(M748_CAMS *cams, s16 del);
+void *fn_1_5D54(void *obj, s16 del);
+M748_SPRITES *fn_1_5DB0(M748_SPRITES *spr);
+M748_SPRITES *fn_1_5E94(M748_SPRITES *spr, s16 del);
+ANIMDATA *fn_1_5F64(s32 no);
+void fn_1_5F9C(M748_SPRITES *spr, s32 ch);
+void fn_1_5FB4(M748_SPRITES *spr);
+M748_EFFECT *fn_1_5FDC(M748_EFFECT *eff, HuVecF *pos);
+M748_LINKNODE *fn_1_60BC(M748_LINKNODE *node, s16 del);
+M748_EFFECT *fn_1_6114(M748_EFFECT *eff, s16 del);
+void fn_1_617C(void);
+void fn_1_624C(void);
+void fn_1_627C(M748_EFFECT *eff);
+void fn_1_6300(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+M748_EFFECT *fn_1_6568(M748_EFFECT *eff, HuVecF *pos);
+M748_LINKNODE *fn_1_6660(M748_LINKNODE *node, s16 del);
+M748_EFFECT *fn_1_66B8(M748_EFFECT *eff, s16 del);
+void fn_1_6720(void);
+void fn_1_67F0(void);
+void fn_1_6820(M748_EFFECT *eff);
+void fn_1_68A4(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
 #endif
