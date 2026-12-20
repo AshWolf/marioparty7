@@ -5,3 +5,54 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m724dll/main.c:
+	.text       start:0x000000A0 end:0x00001980
+	.rodata     start:0x00000000 end:0x00000520
+	.data       start:0x00000000 end:0x00000158
+	.bss        start:0x00000000 end:0x00000030
+
+REL/m724dll/sub1.c:
+	.text       start:0x00001980 end:0x00003D48
+	.ctors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000520 end:0x00000558
+	.data       start:0x00000158 end:0x00000160
+	.bss        start:0x00000030 end:0x00000038
+
+REL/m724dll/sub2.c:
+	.text       start:0x00003D48 end:0x000067E0
+	.rodata     start:0x00000558 end:0x000005F0
+	.bss        start:0x00000038 end:0x000000C8
+
+REL/m724dll/sub3.c:
+	.text       start:0x000067E0 end:0x00007B94
+	.rodata     start:0x000005F0 end:0x00000608
+
+REL/m724dll/sub4.c:
+	.text       start:0x00007B94 end:0x0000A294
+	.ctors      start:0x00000004 end:0x00000008
+	.rodata     start:0x00000608 end:0x00000800
+	.data       start:0x00000160 end:0x00000220
+	.bss        start:0x000000C8 end:0x000000D0
+
+REL/m724dll/sub5.c:
+	.text       start:0x0000A294 end:0x0000E258
+	.ctors      start:0x00000008 end:0x0000000C
+	.rodata     start:0x00000800 end:0x00000A90
+	.data       start:0x00000220 end:0x000002C8
+	.bss        start:0x000000D0 end:0x000000D4
+
+REL/m724dll/sub6.c:
+	.text       start:0x0000E258 end:0x00010ED0
+	.rodata     start:0x00000A90 end:0x00000C20
+	.data       start:0x000002C8 end:0x00000328
+
+REL/m724dll/sub7.c:
+	.text       start:0x00010ED0 end:0x00011018
+
+REL/m724dll/runtime.c:
+	.text       start:0x00011018 end:0x00011A5C
+	.rodata     start:0x00000C20 end:0x00000C38
