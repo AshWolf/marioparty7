@@ -1,6 +1,80 @@
 #include "REL/m784DLL.h"
 #include "REL/m784DLL_vec.h"
 
+extern float lbl_1_data_728;
+extern float lbl_1_data_72C[16];
+
+static inline void M784_CameraAspectSet(u16 mask, float aspect)
+{
+    float fov;
+    float near;
+    float far;
+    u16 bit = 1;
+    s32 i;
+
+    for (i = 0; i < 16; i++) {
+        if (mask & bit) {
+            Hu3DCameraPerspectiveGet(bit, &fov, &near, &far);
+            if (fov <= 0.0f) {
+                fov = lbl_1_data_72C[i];
+            }
+            Hu3DCameraPerspectiveSet(bit, fov, near, far, aspect);
+        }
+        bit <<= 1;
+    }
+}
+
+static inline void M784_CameraOff(u16 mask)
+{
+    M784_CameraFovSave(mask);
+    Hu3DCameraViewportSet(mask, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
+    Hu3DCameraScissorSet(mask, 0, 0, 0, 0);
+    Hu3DCameraKill(mask);
+}
+
+static inline float M784_FitAspect(float *x0, float *x1, float y0, float y1)
+{
+    float h = y1 - y0;
+    float w = *x1 - *x0;
+
+    if (480.0f * h > 640.0f * w) {
+        w = 480.0f * h / 640.0f - w;
+        *x0 -= w * 0.5f;
+        *x1 += w * 0.5f;
+        return lbl_1_data_728;
+    }
+    return fn_1_F610(h, w);
+}
+
+static inline void M784_Clamp(float *a, float *b, float max, float min)
+{
+    float lo = *a;
+    float hi = *b;
+    float minv = min;
+    float maxv = max - min;
+    float under = lo < minv ? minv - lo : 0.0f;
+    float over = hi > maxv ? hi - maxv : 0.0f;
+    float shift = under > over ? under : over;
+    float c;
+
+    lo = (lo < minv ? minv : (lo > maxv ? maxv : lo)) - shift;
+    c = hi < minv ? minv : (hi > maxv ? maxv : hi);
+    hi = shift + c;
+    *a = lo;
+    *b = hi;
+}
+
+static inline s16 M784_CharMotAdd(M784_CHARMODEL *chr, u32 dataNum)
+{
+    s16 motId = CharMotionCreate(chr->charNo, dataNum);
+    M784_CHARMOT entry;
+    entry.dataNum = dataNum;
+    entry.motId = motId;
+    fn_1_14FF8(&chr->motions, (M784_CHARMOT *)chr->motions.data + chr->motions.size, 1, &entry);
+    CharMotionDataClose(chr->charNo);
+    return motId;
+}
+
 /* ---- 3D sound (no RCS Id: the end of the game's own files) ---- */
 
 M784_PANINFO lbl_1_data_650[16] = { { 48, 80, 1.2f } };
@@ -315,6 +389,244 @@ static inline ANIMDATA *M784_AnimCacheGet(u32 dataNum)
     return anim;
 }
 
+static const s32 lbl_1_rodata_38C = 0;
+
+static const s32 lbl_1_rodata_388 = 0;
+
+static const s32 lbl_1_rodata_384 = 0;
+
+static const s32 lbl_1_rodata_380 = 0;
+
+u16 lbl_1_bss_D0; /* cameras whose viewport keeps the screen shape */
+u16 lbl_1_data_720 = 0xFFFF; /* cameras kept inside the safe area */
+s32 lbl_1_data_724 = 2; /* overlap between viewports in pixels */
+float lbl_1_data_728 = 1.2f; /* aspect ratio */
+float lbl_1_data_72C[16] = {
+    45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f,
+    45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f,
+}; /* each camera's last field of view */
+
+void fn_1_E820(u16 mask)
+{
+    M784_CameraOff(mask);
+}
+
+void fn_1_E944(u16 mask, float aspect)
+{
+    M784_CameraAspectSet(mask, aspect);
+}
+
+float fn_1_EA10(float *x0, float *x1, float y0, float y1)
+{
+    return M784_FitAspect(x0, x1, y0, y1);
+}
+
+void fn_1_EB24(float *a, float *b, float max, float min)
+{
+    M784_Clamp(a, b, max, min);
+}
+
+void fn_1_ECC0(u16 mask, s32 x0, s32 x1, s32 y0, s32 y1)
+{
+    float w;
+    float h;
+    float fx0;
+    float fx1;
+    float fy0;
+    float fy1;
+    float aspect;
+
+    if (x1 <= x0 || y1 <= y0 || x1 <= 0 || y1 <= 0 || x0 >= 640 || y0 >= 480) {
+        M784_CameraOff(mask);
+        return;
+    }
+    if (x0 < 0) {
+        x0 = 0;
+    }
+    if (y0 < 0) {
+        y0 = 0;
+    }
+    if (x1 > 640) {
+        x1 = 640;
+    }
+    if (y1 > 480) {
+        y1 = 480;
+    }
+    w = x1 - x0;
+    h = y1 - y0;
+    fx0 = x0;
+    fx1 = x1;
+    fy0 = y0;
+    fy1 = y1;
+    aspect = lbl_1_data_728;
+    if (lbl_1_data_720 & mask) {
+        M784_Clamp(&fx0, &fx1, 640.0f, 17.777779f);
+        M784_Clamp(&fy0, &fy1, 480.0f, 40.0f);
+    }
+    if (lbl_1_bss_D0 & mask) {
+        aspect = M784_FitAspect(&fy0, &fy1, fx0, fx1);
+    }
+    Hu3DCameraViewportSet(mask, fx0, fy0, fx1 - fx0, fy1 - fy0, 0.0f, 1.0f);
+    Hu3DCameraScissorSet(mask, x0, y0, w, h);
+    M784_CameraAspectSet(mask, aspect);
+}
+
+void fn_1_F444(s32 layout)
+{
+    fn_1_F714(2);
+    switch (layout) {
+        case 0:
+            fn_1_F544(TRUE);
+            fn_1_F600(2.057143f);
+            fn_1_F5BC(1);
+            fn_1_F5DC(2);
+            break;
+        case 1:
+            fn_1_F544(TRUE);
+            fn_1_F600(0.6333333f);
+            fn_1_F5BC(1);
+            fn_1_F5DC(2);
+            break;
+        case 2:
+            fn_1_F544(TRUE);
+            fn_1_F600(1.0857143f);
+            fn_1_F5BC(1);
+            fn_1_F5DC(14);
+            break;
+        case 3:
+            fn_1_F544(FALSE);
+            fn_1_F600(0.3f);
+            fn_1_F5BC(1);
+            fn_1_F5DC(14);
+            break;
+    }
+}
+
+void fn_1_F544(BOOL on)
+{
+    lbl_1_data_720 = on ? 0xFFFF : 0;
+}
+
+void fn_1_F580(BOOL on)
+{
+    lbl_1_bss_D0 = on ? 0xFFFF : 0;
+}
+
+void fn_1_F5BC(u16 mask)
+{
+    lbl_1_bss_D0 |= mask;
+}
+
+void fn_1_F5DC(u16 mask)
+{
+    lbl_1_bss_D0 &= ~mask;
+}
+
+void fn_1_F600(float aspect)
+{
+    lbl_1_data_728 = aspect;
+}
+
+float fn_1_F610(float h, float w)
+{
+    return (276480.0f * h) / (307200.0f * w);
+}
+
+void fn_1_F638(s32 *xs, s32 *ys, s32 nx, s32 ny)
+{
+    u16 bit = 1;
+    s32 num = 0;
+    s32 i;
+    s32 j;
+
+    for (j = 0; j < ny; j++) {
+        for (i = 0; i < nx; i++) {
+            fn_1_ECC0(bit, xs[i * 2], xs[i * 2 + 1], ys[j * 2], ys[j * 2 + 1]);
+            if (++num >= 16) {
+                return;
+            }
+            bit <<= 1;
+        }
+    }
+}
+
+void fn_1_F714(s32 overlap)
+{
+    lbl_1_data_724 = overlap;
+}
+
+s32 fn_1_F724(void)
+{
+    return lbl_1_data_724;
+}
+
+void fn_1_F734(s32 x)
+{
+    s32 y = lbl_1_rodata_380;
+    fn_1_F884(&x, &y, 1, 0);
+}
+
+void fn_1_F778(s32 y)
+{
+    s32 x = lbl_1_rodata_384;
+    fn_1_F884(&x, &y, 0, 1);
+}
+
+void fn_1_F7BC(s32 x, s32 y)
+{
+    fn_1_F884(&x, &y, 1, 1);
+}
+
+void fn_1_F7F4(s32 *xs, s32 nx)
+{
+    s32 y = lbl_1_rodata_388;
+    fn_1_F884(xs, &y, nx, 0);
+}
+
+void fn_1_F83C(s32 *ys, s32 ny)
+{
+    s32 x = lbl_1_rodata_38C;
+    fn_1_F884(&x, ys, 0, ny);
+}
+
+void fn_1_F884(s32 *xs, s32 *ys, s32 nx, s32 ny)
+{
+    s32 cellsX[(16 + 1) * 2];
+    s32 cellsY[(16 + 1) * 2];
+    s32 *px = cellsX;
+    s32 *py = cellsY;
+    s32 lo = lbl_1_data_724 / 2;
+    s32 hi = lbl_1_data_724 - lo;
+    u16 bit;
+    s32 num;
+    s32 i;
+    s32 j;
+
+    *px++ = 0;
+    for (i = 0; i < nx; i++) {
+        *px++ = xs[i] - lo;
+        *px++ = xs[i] + hi;
+    }
+    *px = 640;
+    *py++ = 0;
+    for (i = 0; i < ny; i++) {
+        *py++ = ys[i] - lo;
+        *py++ = ys[i] + hi;
+    }
+    *py = 480;
+    bit = 1;
+    num = 0;
+    for (j = 0; j < ny + 1; j++) {
+        for (i = 0; i < nx + 1; i++) {
+            fn_1_ECC0(bit, cellsX[i * 2], cellsX[i * 2 + 1], cellsY[j * 2], cellsY[j * 2 + 1]);
+            if (++num >= 16) {
+                return;
+            }
+            bit <<= 1;
+        }
+    }
+}
+
 M784_TREE *fn_1_FA50(void)
 {
     return M784_AnimCacheCreate();
@@ -458,9 +770,7 @@ void fn_1_10284(M784_TREENODE **result, M784_TREE *tree, u32 *key)
     }
 }
 
-void fn_1_10FD0(void *alloc);
 void fn_1_10FD4(M784_TREE *tree);
-void fn_1_11000(void *alloc, void *pair);
 
 /* Destroys a subtree (the target inlines two levels of the recursion). */
 void fn_1_10390(M784_TREE *tree, M784_TREENODE *node)
@@ -1750,6 +2060,286 @@ M784_MODEL *fn_1_144A8(M784_MODEL *model, s16 del)
 
 
 /* ---- debug.cpp ---- */
+
+char *lbl_1_data_10CC[196] = {
+    "c000m1_300", "c000m1_301", "c000m1_302", "c000m1_303", "c000m1_304", "c000m1_305",
+    "c000m1_306", "c000m1_307", "c000m1_308", "c000m1_309", "c000m1_310", "c000m1_311",
+    "c000m1_312", "c000m1_315", "c000m1_316", "c000m1_317", "c000m1_318", "c000m1_319",
+    "c000m1_320", "c000m1_321", "c000m1_322", "c000m1_323", "c000m1_324", "c000m1_325",
+    "c000m1_326", "c000m1_327", "c000m1_328", "c000m1_332", "c000m1_333", "c000m1_336",
+    "c000m1_339", "c000m1_340", "c000m1_341", "c000m1_346", "c000m1_347", "c000m1_349",
+    "c000m1_350", "c000m1_351", "c000m1_354", "c000m1_355", "c000m1_356", "c000m1_357",
+    "c000m1_358", "c000m1_359", "c000m1_360", "c000m1_361", "c000m1_367", "c000m1_368",
+    "c000m1_376", "c000m1_381", "c000m1_382", "c000m1_385", "c000m1_398", "c000m1_399",
+    "c000m1_404", "c000m1_405", "c000m1_406", "c000m1_422", "c000m1_423", "c000m1_424",
+    "c000m1_425", "c000m1_426", "c000m1_427", "c000m1_435", "c000m1_436", "c000m1_437",
+    "c000m1_438", "c000m1_439", "c000m1_440", "c000m1_441", "c000m1_442", "c000m1_443",
+    "c000m1_444", "c000m1_453", "c000m1_454", "c000m1_458", "c000m1_461", "c000m1_462",
+    "c000m1_464", "c000m1_468", "c000m1_480", "c000m1_483", "c000m1_484", "c000m1_485",
+    "c000m1_489", "c000m1_492", "c000m1_493", "c000m1_505", "c000m1_600", "c000m1_601",
+    "c000m1_603", "c000m1_604", "c000m1_605", "c000m1_608", "c000m1_609", "c000m1_610",
+    "c000m1_611", "c000m1_612", "c000m1_613", "c000m1_614", "c000m1_623", "c000m1_624",
+    "c000m1_648", "c000m1_650", "c000m1_668", "c000m1_671", "c000m1_678", "c000m1_700",
+    "c000m1_701", "c000m1_702", "c000m1_703", "c000m1_704", "c000m1_705", "c000m1_706",
+    "c000m1_707", "c000m1_708", "c000m1_709", "c000m1_710", "c000m1_711", "c000m1_712",
+    "c000m1_713", "c000m1_714", "c000m1_715", "c000m1_716", "c000m1_717", "c000m1_719",
+    "c000m1_720", "c000m1_721", "c000m1_722", "c000m1_723", "c000m1_724", "c000m1_725",
+    "c000m1_726", "c000m1_727", "c000m1_728", "c000m1_729", "c000m1_730", "c000m1_731",
+    "c000m1_732", "c000m1_733", "c000m1_734", "c000m1_735", "c000m1_736", "c000m1_737",
+    "c000m1_738", "c000m1_739", "c000m1_740", "c000m1_741", "c000m1_742", "c000m1_743",
+    "c000m1_744", "c000m1_745", "c000m1_746", "c000m1_749", "c000m1_750", "c000m1_751",
+    "c000m1_752", "c000m1_753", "c000m1_754", "c000m1_755", "c000m1_756", "c000m1_757",
+    "c000m1_758", "c000m1_759", "c000m1_760", "c000m1_761", "c000m1_762", "c000m1_763",
+    "c000m1_764", "c000m1_765", "c000m1_766", "c000m1_767", "c000m1_768", "c000m1_769",
+    "c000m1_770", "c000m1_771", "c000m1_772", "c000m1_773", "c000m1_774", "c000m1_775",
+    "c000m1_776", "c000m1_777", "c000m1_778", "c000m1_779", "c000m1_780", "c000m1_781",
+    "c000m1_782", "c000m1_783", "c000m1_784", "c000m1_785", "c000m1_786", "c000m1_787",
+    "c000m1_788", "c000m1_789", "c000m1_790", "c000m1_eye",
+};
+
+M784_CHARMODEL *fn_1_14500(M784_CHARMODEL *chr, s32 charNo, s32 type)
+{
+    fn_1_1ED18(&chr->model, charNo, type);
+    chr->charNo = charNo;
+    chr->motions.cap = 0;
+    chr->motions.size = 0;
+    chr->motions.data = NULL;
+    CharMotionDataClose(chr->charNo);
+    return chr;
+}
+
+M784_VECTOR *fn_1_1458C(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec) {
+            fn_1_15630(vec, 0);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_VECTOR *fn_1_145EC(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        fn_1_15630(vec, 0);
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_MODEL *fn_1_14644(M784_MODEL *model, s16 del)
+{
+    if (model) {
+        if (model) {
+            fn_1_1EF90(model, -1);
+        }
+        if (del > 0) {
+            fn_1_1139C(model);
+        }
+    }
+    return model;
+}
+
+M784_CHARMODEL *fn_1_146A4(M784_CHARMODEL *chr)
+{
+    chr->model.id = -1;
+    chr->charNo = -1;
+    chr->motions.cap = 0;
+    chr->motions.size = 0;
+    chr->motions.data = NULL;
+    return chr;
+}
+
+M784_CHARMODEL *fn_1_146FC(M784_CHARMODEL *chr, s16 del)
+{
+    if (chr) {
+        M784_CHARMOTFUNC func;
+        func.func = CharMotionKill;
+        func.charNo = chr->charNo;
+        fn_1_14F80(chr->motions.data, (M784_CHARMOT *)chr->motions.data + chr->motions.size, &func);
+        CharMotionDataClose(chr->charNo);
+        if (&chr->motions && &chr->motions) {
+            fn_1_15630(&chr->motions, 0);
+        }
+        if (chr && chr) {
+            fn_1_1EF90(&chr->model, -1);
+        }
+        if (del > 0) {
+            fn_1_1139C(chr);
+        }
+    }
+    return chr;
+}
+
+void fn_1_14810(M784_CHARMODEL *chr, s16 id, s32 charNo)
+{
+    fn_1_1EF90(&chr->model, id);
+    chr->charNo = charNo;
+}
+
+void fn_1_14854(M784_CHARMODEL *chr, u32 dataNum)
+{
+    M784_CharMotAdd(chr, dataNum);
+}
+
+void fn_1_148E4(M784_CHARMODEL *chr, u32 *dataNum, s32 num)
+{
+    u32 *end = dataNum + num;
+    u32 *p;
+    for (p = dataNum; p != end; p++) {
+        M784_CharMotAdd(chr, *p);
+    }
+}
+
+void fn_1_1499C(M784_CHARMODEL *chr, u32 dataNum, u32 attr)
+{
+    s16 cur;
+    s16 motId;
+    if (CharMotionEndCheck(chr->charNo)) {
+        cur = -1;
+    }
+    else {
+        cur = Hu3DMotionIDGet(chr->model.id);
+    }
+    motId = fn_1_14DEC(chr, dataNum);
+    if (motId != cur) {
+        CharMotionSet(chr->charNo, motId);
+        fn_1_1F010(&chr->model, (0x40000007 & ~attr) | 0x40000000);
+        fn_1_1EFD8(&chr->model, attr & 0x40000007);
+    }
+}
+
+void fn_1_14A6C(M784_CHARMODEL *chr, u32 dataNum, float start, float shift, u32 attr)
+{
+    s16 cur;
+    s16 shiftId;
+    s16 motId;
+    if (CharMotionEndCheck(chr->charNo)) {
+        cur = -1;
+    }
+    else {
+        cur = Hu3DMotionIDGet(chr->model.id);
+    }
+    shiftId = CharMotionShiftIDGet(chr->charNo);
+    if (shiftId >= 0) {
+        cur = shiftId;
+    }
+    motId = fn_1_14DEC(chr, dataNum);
+    if (motId != cur) {
+        CharModelAttrSet(chr->charNo, 0x40000002);
+        CharMotionShiftSet(chr->charNo, motId, shift, start, attr);
+    }
+}
+
+void fn_1_14B5C(M784_CHARMODEL *chr, u32 dataNum, u16 attr)
+{
+    Hu3DMotionAttrSet(fn_1_14DEC(chr, dataNum), attr);
+}
+
+void fn_1_14B98(M784_CHARMODEL *chr, float time)
+{
+    CharMotionTimeSet(chr->charNo, time);
+}
+
+float fn_1_14BD4(M784_CHARMODEL *chr)
+{
+    if (CharMotionShiftIDGet(chr->charNo) >= 0) {
+        return CharMotionShiftTimeGet(chr->charNo) - 1.0f;
+    }
+    return CharMotionTimeGet(chr->charNo);
+}
+
+float fn_1_14C40(M784_CHARMODEL *chr)
+{
+    return CharMotionMaxTimeGet(chr->charNo);
+}
+
+u8 fn_1_14C74(M784_CHARMODEL *chr)
+{
+    return CharMotionEndCheck(chr->charNo) != 0;
+}
+
+u32 fn_1_14CB8(M784_CHARMODEL *chr)
+{
+    return (u32)(s32)(s16)CharMotionShiftIDGet(chr->charNo) >> 31;
+}
+
+void fn_1_14CF4(M784_CHARMODEL *chr, u32 dataNum)
+{
+    s16 id = chr->model.id;
+    Hu3DMotionOverlaySet(id, fn_1_14DEC(chr, dataNum));
+}
+
+void fn_1_14D48(M784_CHARMODEL *chr)
+{
+    CharModelAttrReset(chr->charNo, 1);
+    CharModelVoiceFlagSet(chr->charNo, 1);
+}
+
+void fn_1_14D90(M784_CHARMODEL *chr)
+{
+    CharModelAttrSet(chr->charNo, 1);
+    CharModelVoiceFlagSet(chr->charNo, 0);
+}
+
+u8 fn_1_14DD8(M784_CHARMOT *entry, u32 dataNum)
+{
+    return entry->dataNum == dataNum;
+}
+
+s16 fn_1_14DEC(M784_CHARMODEL *chr, u32 dataNum)
+{
+    M784_CHARMOT *begin = chr->motions.data;
+    M784_CHARMOT *end = begin + chr->motions.size;
+    M784_CHARMOT *it;
+    for (it = begin; it != end; it++) {
+        if (fn_1_14DD8(it, dataNum)) {
+            break;
+        }
+    }
+    if (it == end) {
+        printf("****** Requested %s is not registered.\n", lbl_1_data_10CC[dataNum & 0xFFFF]);
+        M784_CharMotAdd(chr, dataNum);
+        return ((M784_CHARMOT *)chr->motions.data)[chr->motions.size - 1].motId;
+    }
+    return it->motId;
+}
+
+void fn_1_14F80(M784_CHARMOT *begin, M784_CHARMOT *end, M784_CHARMOTFUNC *func)
+{
+    for (; begin != end; begin++) {
+        func->func(func->charNo, begin->motId);
+    }
+}
+
+void fn_1_14FF8(M784_VECTOR *vec, M784_CHARMOT *pos, s32 num, M784_CHARMOT *value)
+{
+    M784_VectorInsert(vec, pos, num, value, sizeof(M784_CHARMOT), 0x1FFFFFFF);
+}
+
+void *fn_1_15630(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        fn_1_156BC(vec);
+        if (vec->data) {
+            fn_1_1139C(vec->data);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_156BC(M784_VECTOR *vec)
+{
+    vec->size = 0;
+}
 
 void fn_1_15718(void) { }
 
@@ -4665,6 +5255,288 @@ static const u32 lbl_1_rodata_CC0[4] = { 0x80000000, 0x40000000, 0x20000000, 0x1
 /* ---- random.cpp ---- */
 
 M784_MT lbl_1_bss_108;
+
+static const u32 lbl_1_rodata_7A8[4] = { 0x80000000, 0x40000000, 0x20000000, 0x10000000 };
+
+s16 lbl_1_data_15FA = 0;
+
+u8 lbl_1_data_15F8 = TRUE;
+
+M784_PLAYER *fn_1_216CC(M784_PLAYER *player, s32 playerNo, s32 type)
+{
+    fn_1_2178C(player, playerNo);
+    fn_1_14500(&player->chr, GwPlayerConf[playerNo].charNo, type);
+    return player;
+}
+
+M784_PLAYER *fn_1_21734(M784_PLAYER *player, s16 del)
+{
+    if (player) {
+        fn_1_146FC(&player->chr, 0);
+        if (del > 0) {
+            fn_1_1139C(player);
+        }
+    }
+    return player;
+}
+
+void fn_1_2178C(M784_PLAYER *player, s32 playerNo)
+{
+    player->playerNo = playerNo;
+}
+
+s32 fn_1_21794(M784_PLAYER *player)
+{
+    s32 pad;
+    if (fn_1_21834(player)) {
+        pad = -1;
+    }
+    else {
+        pad = GwPlayerConf[player->playerNo].padNo;
+    }
+    return pad;
+}
+
+s16 fn_1_217FC(M784_PLAYER *player)
+{
+    return GwPlayerConf[player->playerNo].charNo;
+}
+
+s16 fn_1_21818(M784_PLAYER *player)
+{
+    return GwPlayerConf[player->playerNo].grpNo;
+}
+
+u8 fn_1_21834(M784_PLAYER *player)
+{
+    return GwPlayerConf[player->playerNo].type != 0;
+}
+
+s16 fn_1_21860(M784_PLAYER *player)
+{
+    return GwPlayerConf[player->playerNo].comDif;
+}
+
+void fn_1_2187C(M784_PLAYER *player, s32 kind, s16 time)
+{
+    if (lbl_1_data_15F8) {
+        s32 no = player->playerNo;
+        if (no >= 0) {
+            switch (kind) {
+                case 0:
+                    omVibrate(no, time, 4, 4);
+                    break;
+                case 1:
+                    omVibrate(no, time, 7, 3);
+                    break;
+                case 2:
+                    omVibrate(no, time, 20, 0);
+                    break;
+            }
+        }
+    }
+}
+
+BOOL fn_1_2194C(void)
+{
+    M784_VECTOR pads;
+    s32 i;
+    s32 num;
+    s32 count;
+    BOOL result;
+    if (!GwCommon.vibrateF) {
+        return FALSE;
+    }
+    pads.cap = 0;
+    pads.size = 0;
+    pads.data = NULL;
+    fn_1_22724(&pads, 4, (u16 *)&lbl_1_data_15FA);
+    pads.size = 0;
+    for (i = 0; i < 4; i++) {
+        if (GwPlayerConf[i].type == 0) {
+            fn_1_22820(&pads, (s16 *)pads.data + pads.size, 1, &GwPlayerConf[i].padNo);
+        }
+    }
+    num = pads.size;
+    if (num <= 0) {
+        if (pads.data) {
+            fn_1_1139C(pads.data);
+        }
+        return TRUE;
+    }
+    count = 0;
+    for (i = 0; i < num; i++) {
+        s16 pad = ((s16 *)pads.data)[i];
+        if (HuPadStatGet(pad) != 0 || (HuPadRumbleGet() & lbl_1_rodata_7A8[pad])) {
+            count++;
+        }
+    }
+    result = (num == count);
+    if (pads.data) {
+        fn_1_1139C(pads.data);
+    }
+    return result;
+}
+
+M784_VECTOR *fn_1_21B04(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && vec->data) {
+            fn_1_1139C(vec->data);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+M784_VECTOR *fn_1_21B98(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec->data) {
+            fn_1_1139C(vec->data);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+u16 fn_1_21C24(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadBtn[pad];
+}
+
+u16 fn_1_21CD4(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadBtnDown[pad];
+}
+
+u16 fn_1_21D84(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadBtnRep[pad];
+}
+
+float fn_1_21E34(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadStkXf[pad];
+}
+
+float fn_1_21EFC(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadStkYf[pad];
+}
+
+float fn_1_21FC4(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadSubStkXf[pad];
+}
+
+float fn_1_2208C(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadSubStkYf[pad];
+}
+
+float fn_1_22154(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadTrigLf[pad];
+}
+
+float fn_1_2221C(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadTrigRf[pad];
+}
+
+u8 fn_1_222E4(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadDStk[pad];
+}
+
+u8 fn_1_22390(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadDStkRep[pad];
+}
+
+u8 fn_1_2243C(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadDStkDown[pad];
+}
+
+u16 fn_1_224E8(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadStkDirGet(pad);
+}
+
+u16 fn_1_22594(M784_PLAYER *player)
+{
+    s32 pad = M784_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadSubStkDirGet(pad);
+}
+
+float fn_1_22640(M784_PLAYER *player)
+{
+    return CharModelHeightGet(GwPlayerConf[player->playerNo].charNo);
+}
+
+void fn_1_22690(u8 on)
+{
+    lbl_1_data_15F8 = on;
+}
+
+M784_VECTOR *fn_1_226A0(M784_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec->data) {
+            fn_1_1139C(vec->data);
+        }
+        if (del > 0) {
+            fn_1_1139C(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_22724(M784_VECTOR *vec, u32 num, u16 *value)
+{
+    if (num) {
+        u16 *data;
+        if (num > 0x7FFFFFFF) {
+            fprintf(M784_STDERR, "vector length error\n");
+            fn_800F6464();
+        }
+        data = fn_1_1129C(num * 2);
+        if (data == NULL) {
+            fprintf(M784_STDERR, "Memory allocation failure");
+            fn_800F6464();
+        }
+        vec->data = data;
+        vec->size = num;
+        vec->cap = num;
+        while (num--) {
+            *data++ = *value;
+        }
+    }
+}
+
+void fn_1_22820(M784_VECTOR *vec, s16 *pos, s32 num, s16 *value)
+{
+    M784_VectorInsert(vec, pos, num, value, sizeof(s16), 0x7FFFFFFF);
+}
 
 void fn_1_22BD0(u32 seed)
 {
