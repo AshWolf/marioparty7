@@ -108,9 +108,33 @@ typedef struct M747_GAME_s {
     M747_SPOT spot[15]; // 0x38
 } M747_GAME; // size 0x128
 
-/* The camera work (size 0x98). */
+/* The camera's motion, quake and sway state. */
+typedef struct M747_CAM_s {
+    s16 mdlId[16]; // 0x0, camera model per loaded motion
+    s16 motNo; // 0x20, playing motion (-1 none)
+    u8 motF; // 0x22
+    u8 pad23;
+    s16 mode; // 0x24, 0 free, 1 quake, 2 sway
+    u8 pad26[2];
+    s32 quakeTime; // 0x28
+    float quakePower; // 0x2C
+    float quakeSpeed; // 0x30
+    float quakeScale; // 0x34
+    float swayAngle; // 0x38
+    u8 stopF; // 0x3C
+    u8 pad3D[3];
+    HuVecF pos; // 0x40
+    HuVecF target; // 0x4C
+    HuVecF basePos; // 0x58
+    HuVecF baseTarget; // 0x64
+} M747_CAM; // size 0x70
+
 typedef struct M747_CAMWORK_s {
-    u8 pad0[0x98];
+    s16 motId[16]; // 0x0
+    s16 motNum; // 0x20
+    u8 pad22[2];
+    M747_CAM cam[1]; // 0x24
+    u8 pad94[4];
 } M747_CAMWORK; // size 0x98
 
 /* A collision body registered with the collision manager (fn_1_6E38). */
@@ -267,13 +291,29 @@ s16 fn_1_7B54(M747_WALL *this, M747_WALLOBJ *obj);
 void fn_1_7BB4(M747_WALL *this, s16 no);
 void fn_1_7BE8(M747_WALL *this);
 void fn_1_7CBC(M747_WALL *this, s32 objNo, s32 segNo);
-/* Defined in the files not yet written in C (sub1, sub3, sub4). */
-void fn_1_41E0(void);
-void fn_1_46D8(void);
-void fn_1_5758(HuVecF pos, HuVecF target, s32 camNo);
+/* Defined in the files not yet written in C (sub3, sub4). */
 M747_PLAYER *fn_1_8124(M747_PLAYER *this, s32 no, s32 grpNo);
 M747_PLAYER *fn_1_8248(M747_PLAYER *this, s16 del);
 M747_BALL *fn_1_C238(M747_BALL *this, s16 no, s16 *mdlId, HuVecF *pos);
 M747_BALL *fn_1_C388(M747_BALL *this, s16 del);
 void fn_1_C7F8(M747_BALL *this);
+void fn_1_41E0(void);
+void fn_1_4540(s32 camNo);
+void fn_1_46D8(void);
+void fn_1_4780(s32 camNo);
+void fn_1_4800(s32 dataNum);
+void fn_1_4910(s16 no, s32 camNo);
+void fn_1_49B8(s16 no, s32 camNo);
+void fn_1_4A60(s32 camNo);
+u8 fn_1_4ACC(s32 camNo);
+void fn_1_4B64(s32 time, float power, s32 camNo);
+void fn_1_4C74(s32 camNo);
+void fn_1_4F14(s32 camNo);
+void fn_1_4FC0(s32 camNo);
+void fn_1_51A4(HuVecF *pos, HuVecF *target, s32 camNo);
+inline void fn_1_5238(s32 camNo);
+inline HuVecF fn_1_569C(HuVecF pos, HuVecF target);
+void fn_1_5758(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_5CE0(OMOBJ *obj);
+void fn_1_5D20(s32 camNo);
 #endif
