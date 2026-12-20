@@ -129,7 +129,10 @@ M782_COMCTRL *fn_1_1F4(M782_COMCTRL *ctrl, M782_GPLAYER *player, s32 comDif, s32
     M782_Bind(&ctrl->disp1, &ptmf, ctrl, 2);
     ctrl->timer = 60.0f * (1.0f + fn_1_20ED0(3.0f));
     fn_1_BD4(ctrl);
-    ctrl->state = lbl_1_data_30;
+    {
+        M782_PTMF next = lbl_1_data_30;
+        ctrl->state = next;
+    }
     return ctrl;
 }
 
@@ -242,12 +245,18 @@ void fn_1_7C0(M782_COMCTRL *ctrl, M782_EVMSG *msg)
 
 void fn_1_8D4(M782_COMCTRL *ctrl, M782_EVMSG *msg)
 {
-    ctrl->state = lbl_1_data_3C;
+    {
+        M782_PTMF next = lbl_1_data_3C;
+        ctrl->state = next;
+    }
 }
 
 void fn_1_918(M782_COMCTRL *ctrl, M782_EVMSG *msg)
 {
-    ctrl->state = lbl_1_data_48;
+    {
+        M782_PTMF next = lbl_1_data_48;
+        ctrl->state = next;
+    }
 }
 
 /* A slot stopped: crosses off what it got, then picks the next target. */
@@ -285,7 +294,10 @@ void fn_1_95C(M782_COMCTRL *ctrl, M782_EVMSG *msg)
         }
     }
     if (done) {
-        ctrl->state = lbl_1_data_54;
+        {
+            M782_PTMF next = lbl_1_data_54;
+            ctrl->state = next;
+        }
         return;
     }
     ctrl->timer = 60.0f * (1.0f + fn_1_20ED0(2.0f));
@@ -1208,7 +1220,10 @@ M782_STAGE *fn_1_3060(M782_STAGE *stage)
     fn_1_D630(stage->viewW, stage->viewH);
     stage->wait = 90.0f;
     fn_1_FBB8(&stage->dbg.cam);
-    stage->state = lbl_1_data_150;
+    {
+        M782_PTMF next = lbl_1_data_150;
+        stage->state = next;
+    }
     return stage;
 }
 
@@ -1253,7 +1268,10 @@ void fn_1_3474(M782_STAGE *stage)
         fn_1_FD70(&sc->cam, 15);
     }
     Hu3DModelKill(stage->model);
-    stage->state = lbl_1_data_15C;
+    {
+        M782_PTMF next = lbl_1_data_15C;
+        stage->state = next;
+    }
 }
 
 void fn_1_376C(M782_STAGE *stage) { }
@@ -1264,7 +1282,10 @@ void fn_1_3774(M782_STAGE *stage, M782_EVMSG *msg) { }
 
 void fn_1_3778(M782_STAGE *stage, M782_EVMSG *msg)
 {
-    stage->state = lbl_1_data_168;
+    {
+        M782_PTMF next = lbl_1_data_168;
+        stage->state = next;
+    }
 }
 
 /* Moves view i's camera toward its remembered pose by t. */
@@ -1350,4 +1371,253 @@ ANIMDATA *fn_1_3B10(s32 dataNum)
 {
     ANIMDATA *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
     return anim;
+}
+
+void fn_1_7580(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
+extern void *lbl_1_data_2EC[];
+
+static inline void M782_DoorBind(M782_EVDISPATCH *disp, M782_PTMF *ptmf, void *obj, s32 key)
+{
+    M782_BOUND bound;
+
+    bound.ptmf = *ptmf;
+    bound.obj = obj;
+    fn_1_7580(disp, &bound, key);
+}
+
+const u16 lbl_1_rodata_148[4] = { 1, 2, 4, 8 };
+const s32 lbl_1_rodata_150[4] = { 0xA00004, 0xA00005, 0xA00006, 0xA00007 };
+const s32 lbl_1_rodata_160[8] = { 0xA00008, 0xA00009, 0xA0000A, 0xA0000B, 0xA0000C, 0xA0000D, 0xA0000E, 0xA0000F };
+const s32 lbl_1_rodata_180[7] = { 0x799, 0x79A, 0x79C, 0x79D, 0x79F, 0x79E, 0x7A0 };
+const HuVecF lbl_1_rodata_19C = { 0.0f, 10.0f, 0.0f };
+
+char lbl_1_data_198[] = "sl_dmy_a";
+char lbl_1_data_1A1[] = "sl_dmy_b";
+char lbl_1_data_1AA[] = "sl_dmy_c";
+char lbl_1_data_1B3[] = "sl_dmy_d";
+char lbl_1_data_1BC[] = "sl_dmy_e";
+char *lbl_1_data_1C8[5] = { lbl_1_data_198, lbl_1_data_1A1, lbl_1_data_1AA, lbl_1_data_1B3, lbl_1_data_1BC };
+M782_PTMF lbl_1_data_1DC = { 0, -1, fn_1_44AC };
+M782_PTMF lbl_1_data_1E8 = { 0, -1, fn_1_452C };
+M782_PTMF lbl_1_data_1F4 = { 0, -1, fn_1_4570 };
+M782_PTMF lbl_1_data_200 = { 0, -1, fn_1_403C };
+M782_PTMF lbl_1_data_20C = { 0, -1, fn_1_403C };
+M782_PTMF lbl_1_data_218 = { 0, -1, fn_1_4040 };
+M782_PTMF lbl_1_data_224 = { 0, -1, fn_1_4118 };
+M782_PTMF lbl_1_data_230 = { 0, -1, fn_1_4280 };
+
+M782_DOOR *fn_1_3B54(M782_DOOR *door, u32 dataNum, s32 kind, s32 side, HuVecF *pos)
+{
+    M782_PTMF ptmf;
+
+    fn_1_1918C(&door->listener, 5);
+    fn_1_1CD50(&door->model, dataNum);
+    door->listener.vtbl = lbl_1_data_2EC;
+    door->kind = kind;
+    door->side = side;
+    fn_1_184BC(&door->disp, 0);
+    ptmf = lbl_1_data_1DC;
+    M782_DoorBind(&door->disp, &ptmf, door, 0);
+    ptmf = lbl_1_data_1E8;
+    M782_DoorBind(&door->disp, &ptmf, door, 2);
+    ptmf = lbl_1_data_1F4;
+    M782_DoorBind(&door->disp, &ptmf, door, 3);
+    door->home.x = pos->x;
+    door->home.y = pos->y;
+    door->home.z = pos->z;
+    door->pos = door->home;
+    door->dir.x = 0.0f;
+    door->dir.y = 0.0f;
+    door->dir.z = 0.0f;
+    door->rot.x = 0.0f;
+    door->rot.y = 0.0f;
+    door->rot.z = 0.0f;
+    door->swingSpeed = 0.2 * (door->side == 0 ? 1 : -1);
+    door->swing = 0;
+    fn_1_1D31C(&door->model, &door->pos);
+    fn_1_1D3AC(&door->model, &door->rot);
+    fn_1_1D5C8(&door->model, lbl_1_rodata_148[kind]);
+    fn_1_1D590(&door->model, 2);
+    {
+        M782_PTMF next = lbl_1_data_200;
+        door->state = next;
+    }
+    return door;
+}
+
+M782_MODEL *fn_1_3F00(M782_MODEL *model, s16 del)
+{
+    if (model) {
+        if (model) {
+            fn_1_1D1B4(model, -1);
+        }
+        if (del > 0) {
+            fn_1_F210(model);
+        }
+    }
+    return model;
+}
+
+M782_DOOR *fn_1_3F60(M782_DOOR *door, s16 del)
+{
+    if (door) {
+        door->listener.vtbl = lbl_1_data_2EC;
+        fn_1_18550(&door->disp, -1);
+        if (&door->model && &door->model) {
+            fn_1_1D1B4(&door->model, -1);
+        }
+        fn_1_19268(&door->listener, 0);
+        if (del > 0) {
+            fn_1_F210(door);
+        }
+    }
+    return door;
+}
+
+void fn_1_3FF4(M782_DOOR *door)
+{
+    if (fn_1_EFC8(&door->state)) {
+        M782_CALLPTMF1(door->state, door);
+    }
+}
+
+void fn_1_403C(M782_DOOR *door) { }
+
+/* Flying out toward the middle: stops there. */
+void fn_1_4040(M782_DOOR *door)
+{
+    HuVecF step;
+    HuVecF d;
+    float dist;
+
+    fn_1_4118(door);
+    PSVECScale(&door->dir, &step, 5.0f);
+    PSVECAdd(&step, &door->pos, &door->pos);
+    PSVECSubtract(&lbl_1_rodata_19C, &door->pos, &d);
+    dist = PSVECMag(&d);
+    if (dist < 5.0f) {
+        door->pos.x = lbl_1_rodata_19C.x;
+        door->pos.y = lbl_1_rodata_19C.y;
+        door->pos.z = lbl_1_rodata_19C.z;
+    }
+    fn_1_1D31C(&door->model, &door->pos);
+}
+
+static inline void M782_DoorSwing(M782_DOOR *door)
+{
+    switch (door->swing) {
+        case 1:
+            door->rot.z += door->swingSpeed;
+            if (door->side == 0) {
+                if (door->rot.z > 3.1f) {
+                    door->rot.z = 3.1f;
+                    door->swing = 2;
+                }
+            }
+            else if (door->rot.z < -3.1f) {
+                door->rot.z = -3.1f;
+                door->swing = 2;
+            }
+            break;
+        case 2:
+            door->rot.z = door->rot.z - 2.0 * door->swingSpeed;
+            if (door->side == 0) {
+                if (door->rot.z < 0.0f) {
+                    door->rot.z = 0.0f;
+                    door->swing = 0;
+                }
+            }
+            else if (door->rot.z > 0.0f) {
+                door->rot.z = 0.0f;
+                door->swing = 0;
+            }
+            break;
+    }
+    fn_1_1D3AC(&door->model, &door->rot);
+}
+
+void fn_1_4118(M782_DOOR *door)
+{
+    M782_DoorSwing(door);
+}
+
+/* Flying back home: stops there. */
+void fn_1_4280(M782_DOOR *door)
+{
+    HuVecF step;
+    HuVecF d;
+    float dist;
+
+    M782_DoorSwing(door);
+    PSVECScale(&door->dir, &step, 5.0f);
+    PSVECAdd(&step, &door->pos, &door->pos);
+    PSVECSubtract(&door->home, &door->pos, &d);
+    dist = PSVECMag(&d);
+    if (dist < 5.0f) {
+        door->pos.x = door->home.x;
+        door->pos.y = door->home.y;
+        door->pos.z = door->home.z;
+        {
+            M782_PTMF next = lbl_1_data_20C;
+            door->state = next;
+        }
+    }
+    fn_1_1D31C(&door->model, &door->pos);
+}
+
+void fn_1_44AC(M782_DOOR *door, M782_EVMSG *msg)
+{
+    HuVecF d;
+
+    PSVECSubtract(&lbl_1_rodata_19C, &door->home, &d);
+    PSVECNormalize(&d, &door->dir);
+    {
+        M782_PTMF next = lbl_1_data_218;
+        door->state = next;
+    }
+}
+
+void fn_1_452C(M782_DOOR *door, M782_EVMSG *msg)
+{
+    {
+        M782_PTMF next = lbl_1_data_224;
+        door->state = next;
+    }
+}
+
+void fn_1_4570(M782_DOOR *door, M782_EVMSG *msg)
+{
+    HuVecF d;
+
+    PSVECSubtract(&door->home, &lbl_1_rodata_19C, &d);
+    PSVECNormalize(&d, &door->dir);
+    fn_1_4634(door);
+    {
+        M782_PTMF next = lbl_1_data_230;
+        door->state = next;
+    }
+}
+
+void fn_1_45F8(M782_DOOR *door, s32 swing)
+{
+    door->swing = swing;
+    fn_1_4634(door);
+}
+
+void fn_1_4634(M782_DOOR *door)
+{
+    if (door->kind == 0 || door->kind == 2) {
+        if (door->side == 0) {
+            HuAudFXPlay(lbl_1_rodata_180[4]);
+        }
+        else {
+            HuAudFXPlay(lbl_1_rodata_180[5]);
+        }
+    }
+    else if (door->side == 0) {
+        HuAudFXPlay(lbl_1_rodata_180[5]);
+    }
+    else {
+        HuAudFXPlay(lbl_1_rodata_180[6]);
+    }
 }

@@ -978,6 +978,22 @@ typedef struct M782_STAGE_s {
     M782_EVDISPATCH disp; /* 0x14C */
 } M782_STAGE;
 
+/* A door on the stage: flies out from its spot, swings open and shut, then flies back. */
+typedef struct M782_DOOR_s {
+    M782_LISTENER listener; /* 0x00 */
+    M782_MODEL model; /* 0x10 */
+    s32 kind; /* 0x14 */
+    s32 side; /* 0x18 */
+    HuVecF home; /* 0x1C */
+    HuVecF pos; /* 0x28 */
+    HuVecF dir; /* 0x34 */
+    HuVecF rot; /* 0x40 */
+    float swingSpeed; /* 0x4C */
+    s32 swing; /* 0x50: 0 shut, 1 opening, 2 closing */
+    M782_PTMF state; /* 0x54 */
+    M782_EVDISPATCH disp; /* 0x60 */
+} M782_DOOR;
+
 typedef struct M782_GAME_s {
     M782_MGCORE core; /* 0x000 */
     M782_THREAD thread; /* 0x030 */
@@ -1072,4 +1088,17 @@ void fn_1_39A8(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
 M782_PTMFHANDLER *fn_1_3A58(M782_PTMFHANDLER *handler, s16 del);
 void fn_1_3AC4(M782_PTMFHANDLER *handler, M782_EVMSG *msg);
 ANIMDATA *fn_1_3B10(s32 dataNum);
+M782_DOOR *fn_1_3B54(M782_DOOR *door, u32 dataNum, s32 kind, s32 side, HuVecF *pos);
+M782_MODEL *fn_1_3F00(M782_MODEL *model, s16 del);
+M782_DOOR *fn_1_3F60(M782_DOOR *door, s16 del);
+void fn_1_3FF4(M782_DOOR *door);
+void fn_1_403C(M782_DOOR *door);
+void fn_1_4040(M782_DOOR *door);
+void fn_1_4118(M782_DOOR *door);
+void fn_1_4280(M782_DOOR *door);
+void fn_1_44AC(M782_DOOR *door, M782_EVMSG *msg);
+void fn_1_452C(M782_DOOR *door, M782_EVMSG *msg);
+void fn_1_4570(M782_DOOR *door, M782_EVMSG *msg);
+void fn_1_45F8(M782_DOOR *door, s32 swing);
+void fn_1_4634(M782_DOOR *door);
 #endif
