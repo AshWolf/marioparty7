@@ -1400,7 +1400,7 @@ config.libs = [
         "m702DLL",  # Minigame m702
         objects=[
             Object(NonMatching, "REL/m702DLL/game.c"),
-            Object(NonMatching, "REL/m702DLL/lib.c"),
+            Object(NonMatching, "REL/m702DLL/lib.c", cflags=cflags_rel_opt),
             Object(
                 Matching,
                 "REL/m702DLL/runtime.c",
