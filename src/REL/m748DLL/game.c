@@ -25,7 +25,6 @@ static inline void M748_VecFree(M748_VECTOR *vec)
 /* ---- the floating items (first file) ---- */
 
 void *fn_1_6568(void *obj, HuVecF *pos);
-void fn_1_5C44(void *cams, HuVecF *out);
 
 M748_DTORLINK lbl_1_bss_0;
 M748_LINKNODE lbl_1_bss_C;
@@ -1608,3 +1607,90 @@ void fn_1_5674(M748_CAMS *cams)
     }
     lbl_1_bss_80[cams->target] = 1.0f;
 }
+
+M748_PTMF lbl_1_data_A8 = { 0, -1, fn_1_5260 };
+M748_PTMF lbl_1_data_B4 = { 0, -1, fn_1_4C68 };
+M748_PTMF lbl_1_data_C0 = { 0, -1, fn_1_4C68 };
+M748_PTMF lbl_1_data_CC = { 0, -1, fn_1_4E34 };
+M748_PTMF lbl_1_data_D8 = { 0, -1, fn_1_5674 };
+M748_PTMF lbl_1_data_E4 = { 0, -1, fn_1_4C68 };
+
+/* Zooms in on the winner's view. */
+void fn_1_5AE0(M748_CAMS *cams, s32 target)
+{
+    cams->target = target;
+    M748_SETSTATE(cams, lbl_1_data_D8);
+    cams->frame = 0;
+}
+
+void fn_1_5B30(M748_CAMS *cams, s32 ch)
+{
+    switch (ch) {
+        case 0:
+            break;
+        case 1:
+            cams->listener.eventId &= ~(1 << ch);
+            break;
+        case 2:
+            M748_SETSTATE(cams, lbl_1_data_E4);
+            cams->listener.eventId &= ~(1 << ch);
+            break;
+        case 3:
+            cams->listener.eventId &= ~(1 << ch);
+            break;
+        case 4:
+            cams->listener.eventId &= ~(1 << ch);
+            break;
+    }
+}
+
+void fn_1_5BFC(M748_CAMS *cams)
+{
+    if (fn_1_134D4(&cams->state)) {
+        M748_CALLPTMF1(cams->state, cams);
+    }
+}
+
+/* Each view's target (the player it follows). */
+void fn_1_5C44(M748_CAMS *cams, HuVecF *out)
+{
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        out[i].x = cams->views[i].cam.target.x;
+        out[i].y = cams->views[i].cam.target.y;
+        out[i].z = cams->views[i].cam.target.z;
+    }
+}
+
+M748_CAMS *fn_1_5CB8(M748_CAMS *cams, s16 del)
+{
+    if (cams) {
+        cams->listener.vtbl = lbl_1_data_F0;
+        if (&cams->w) {
+            lbl_1_bss_18 = NULL;
+        }
+        if (cams) {
+            cams->listener.vtbl = lbl_1_data_94;
+            if (cams) {
+                fn_1_1E61C(&cams->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_1371C(cams);
+        }
+    }
+    return cams;
+}
+
+void *fn_1_5D54(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_18 = NULL;
+        if (del > 0) {
+            fn_1_1371C(obj);
+        }
+    }
+    return obj;
+}
+
+void *lbl_1_data_F0[6] = { NULL, NULL, fn_1_5CB8, fn_1_5B30, fn_1_5BFC, NULL };
