@@ -424,7 +424,6 @@ void *fn_1_3C20(void *obj);
 void *fn_1_D56C(void *obj);
 void *fn_1_5DB0(void *obj);
 void *fn_1_8EB8(void *obj, s32 no);
-void *fn_1_1FF0(void *obj);
 void *fn_1_75F0(void *obj);
 void *fn_1_7CE8(void *obj);
 void fn_1_96FC(void);
@@ -948,3 +947,315 @@ void fn_1_1EAC(void)
     lbl_1_bss_64 = fn_1_1368(3.5);
     lbl_1_bss_68 = fn_1_1368(3.5);
 }
+
+/* ---- the field and the items scattered over it (fifth file) ---- */
+
+void fn_1_95CC(HuVecF *out);
+
+extern M748_LINKNODE lbl_1_bss_48C;
+M748_FIELD *lbl_1_bss_38;
+double lbl_1_bss_70;
+s8 lbl_1_bss_78;
+void *lbl_1_data_80[5] = { NULL, NULL, fn_1_2394, fn_1_3A8C, fn_1_3A68 };
+void *lbl_1_data_94[5] = { NULL, NULL, fn_1_3B58, NULL, fn_1_3C1C };
+
+/* The kind of each of the 40 items: 0 to 3 pick one of four item models, 4 the sparkling one.
+ * The original table has 32 entries and is read up to 40, past its end into the doubles 0.0,
+ * 0.5, 3.0 and 14000.0 that follow it; the last eight entries keep those words. */
+const s32 lbl_1_rodata_E8[40] = { 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3,
+    3, 3, 4, 4, 4, 0, 0, 0, 0x3FE00000, 0, 0x40080000, 0, 0x40CB5800, 0 };
+
+/* A random point inside the ring, 2000 up. */
+void fn_1_1F2C(HuVecF *pos)
+{
+    Mtx mtx;
+    HuVecF v;
+    float angle = 360.0f * fn_1_22BB0() - 180.0f;
+
+    PSMTXRotRad(mtx, 'y', 0.017453292f * angle);
+    v.x = v.y = 0.0f;
+    v.z = 14000.0f * fn_1_22BB0();
+    PSMTXMultVec(mtx, &v, pos);
+    pos->y = 2000.0f;
+}
+
+static inline void M748_ListenerInit(M748_LISTENER *listener)
+{
+    M748_LISTENER *l = listener;
+    M748_LINKNODE *node = &l->node;
+    fn_1_1E610(node);
+    l->vtbl = lbl_1_data_94;
+    l->eventId = 0;
+    fn_1_1E6D4(&l->node, &lbl_1_bss_48C);
+}
+
+M748_FIELD *fn_1_1FF0(M748_FIELD *field)
+{
+    u8 *base;
+    s32 i;
+    s32 kind;
+    Mtx mtx;
+    HuVecF v;
+    float angle;
+    void *item;
+
+    M748_ListenerInit(&field->listener);
+    base = (u8 *)&field->model;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_38 = (M748_FIELD *)base;
+    fn_1_20040(&field->model, (HU3D_MODEL_HOOK)fn_1_3AF4);
+    field->listener.vtbl = lbl_1_data_80;
+    fn_1_1FF5C(&field->items[0], 0x7E0012);
+    fn_1_1FF5C(&field->items[1], 0x7E0013);
+    fn_1_1FF5C(&field->items[2], 0x7E0014);
+    fn_1_1FF5C(&field->items[3], 0x7E0015);
+    fn_1_1FF5C(&field->items[4], 0x7E0016);
+    fn_1_20948(&field->model, field);
+    fn_1_2079C(&field->model, 1);
+    for (i = 0; i < 40; i++) {
+        field->kinds[i] = lbl_1_rodata_E8[i];
+        angle = 360.0f * fn_1_22BB0() - 180.0f;
+        PSMTXRotRad(mtx, 'y', 0.017453292f * angle);
+        v.x = v.y = 0.0f;
+        v.z = 14000.0f * fn_1_22BB0();
+        PSMTXMultVec(mtx, &v, &field->pos[i]);
+        field->pos[i].y = 2000.0f;
+    }
+    fn_1_2BF4(field);
+    for (i = 0; i < 40; i++) {
+        switch (field->kinds[i]) {
+            case 0:
+                item = fn_1_1361C(sizeof(M748_ITEM));
+                if (item) {
+                    item = fn_1_0(item, &field->items[1], &field->pos[i], 0, i);
+                }
+                break;
+            case 1:
+                item = fn_1_1361C(sizeof(M748_ITEM));
+                if (item) {
+                    item = fn_1_0(item, &field->items[2], &field->pos[i], 0, i);
+                }
+                break;
+            case 2:
+                item = fn_1_1361C(sizeof(M748_ITEM));
+                if (item) {
+                    item = fn_1_0(item, &field->items[3], &field->pos[i], 0, i);
+                }
+                break;
+            case 3:
+                item = fn_1_1361C(sizeof(M748_ITEM));
+                if (item) {
+                    item = fn_1_0(item, &field->items[4], &field->pos[i], 0, i);
+                }
+                break;
+            case 4:
+                item = fn_1_1361C(sizeof(M748_ITEM));
+                if (item) {
+                    item = fn_1_0(item, &field->items[0], &field->pos[i], 1, i);
+                }
+                break;
+        }
+    }
+    fn_1_20408(&field->items[0], 1);
+    fn_1_20408(&field->items[1], 1);
+    fn_1_20408(&field->items[2], 1);
+    fn_1_20408(&field->items[3], 1);
+    fn_1_20408(&field->items[4], 1);
+    return field;
+}
+
+static inline void M748_ModelKill(M748_MODEL *model)
+{
+    if (model && model) {
+        fn_1_203C0(model, -1);
+    }
+}
+
+M748_FIELD *fn_1_2394(M748_FIELD *field, s16 del)
+{
+    if (field) {
+        field->listener.vtbl = lbl_1_data_80;
+        fn_1_208();
+        M748_ModelKill(&field->items[4]);
+        M748_ModelKill(&field->items[3]);
+        M748_ModelKill(&field->items[2]);
+        M748_ModelKill(&field->items[1]);
+        M748_ModelKill(&field->items[0]);
+        M748_ModelKill(&field->model);
+        if (&field->model) {
+            lbl_1_bss_38 = NULL;
+        }
+        if (field) {
+            field->listener.vtbl = lbl_1_data_94;
+            if (field) {
+                fn_1_1E61C(&field->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_1371C(field);
+        }
+    }
+    return field;
+}
+
+/* Pulls a point back inside the ring of radius 14000. */
+void fn_1_250C(HuVecF *pos)
+{
+    float x = pos->x;
+    float z = pos->z;
+    double len = sqrt(x * x + z * z);
+
+    if (len > 14000.0) {
+        pos->x = 14000.0 * (x / len);
+        pos->z = 14000.0 * (z / len);
+    }
+}
+
+static inline double M748_MinDist(void)
+{
+    if (lbl_1_bss_78 == 0) {
+        lbl_1_bss_70 = 2000.0;
+        lbl_1_bss_78 = 1;
+    }
+    return lbl_1_bss_70;
+}
+
+/* How far to move a and b apart so they end up at least 2000 apart. */
+void fn_1_2750(void *self, HuVecF *a, HuVecF *b, HuVecF *outA, HuVecF *outB)
+{
+    float dx;
+    float dz;
+    double dist;
+    double k;
+    float angle;
+    float c;
+    float s;
+
+    M748_MinDist();
+    dx = b->x - a->x;
+    dz = b->z - a->z;
+    dist = sqrt(dx * dx + dz * dz);
+    if (dist > lbl_1_bss_70) {
+        outA->x = 0.0f;
+        outA->y = 0.0f;
+        outA->z = 0.0f;
+        outB->x = 0.0f;
+        outB->y = 0.0f;
+        outB->z = 0.0f;
+    }
+    else if (dist < 1.0) {
+        angle = 360.0f * fn_1_22BB0() - 180.0f;
+        c = lbl_1_bss_70 * cos(3.141592653589793 * angle / 180.0);
+        s = lbl_1_bss_70 * sin(3.141592653589793 * angle / 180.0);
+        outA->x = c;
+        outA->z = s;
+        outB->x = -c;
+        outB->z = -s;
+    }
+    else {
+        k = 0.5 * lbl_1_bss_70 / dist;
+        outA->x = k * (a->x - b->x);
+        outA->z = k * (a->z - b->z);
+        outB->x = k * (b->x - a->x);
+        outB->z = k * (b->z - a->z);
+        printf("%f %f /  %f %f\n", outA->x, outA->x, outB->x, outB->x);
+    }
+}
+
+/* Spreads the items out: ten passes, each pushing every item away from the four start
+ * points and from every other item, then back inside the ring. */
+void fn_1_2BF4(M748_FIELD *field)
+{
+    HuVecF starts[4];
+    HuVecF outA;
+    HuVecF outB;
+    s32 pass;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    fn_1_95CC(starts);
+    for (pass = 0; pass < 10; pass++) {
+        for (i = 0; i < 40; i++) {
+            for (j = 0; j < 4; j++) {
+                fn_1_2750(NULL, &field->pos[i], &starts[j], &outA, &outB);
+                field->pos[i].x += outA.x;
+                field->pos[i].z += outA.z;
+                field->pos[i].x += outA.x;
+                field->pos[i].z += outA.z;
+                field->pos[i].x += outA.x;
+                field->pos[i].z += outA.z;
+            }
+            for (k = 0; k < 40; k++) {
+                fn_1_2750(NULL, &field->pos[i], &field->pos[k], &outA, &outB);
+                field->pos[i].x += outA.x;
+                field->pos[i].z += outA.z;
+                fn_1_250C(&field->pos[i]);
+            }
+        }
+    }
+}
+
+void fn_1_3A68(M748_FIELD *field)
+{
+    fn_1_2F4();
+    fn_1_B28();
+}
+
+void fn_1_3A8C(M748_FIELD *field, s32 ch)
+{
+    field->listener.eventId &= ~(1 << ch);
+    switch (ch) {
+        case 0:
+            break;
+        case 3:
+            fn_1_9F8();
+            break;
+        case 5:
+            break;
+    }
+}
+
+void fn_1_3AF4(HU3D_MODEL *model, Mtx *mtx) { }
+
+void fn_1_3AF8(M748_FIELD *field) { }
+
+void *fn_1_3AFC(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_38 = NULL;
+        if (del > 0) {
+            fn_1_1371C(obj);
+        }
+    }
+    return obj;
+}
+
+M748_LISTENER *fn_1_3B58(M748_LISTENER *listener, s16 del)
+{
+    if (listener) {
+        listener->vtbl = lbl_1_data_94;
+        if (listener) {
+            fn_1_1E61C(&listener->node, 0);
+        }
+        if (del > 0) {
+            fn_1_1371C(listener);
+        }
+    }
+    return listener;
+}
+
+M748_LINKNODE *fn_1_3BC4(M748_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1E61C(node, 0);
+        if (del > 0) {
+            fn_1_1371C(node);
+        }
+    }
+    return node;
+}
+
+void fn_1_3C1C(M748_LISTENER *listener) { }

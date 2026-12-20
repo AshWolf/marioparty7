@@ -384,6 +384,18 @@ typedef struct M748_FLYER_s {
     u8 pad42[2];
 } M748_FLYER;
 
+/* The field (0x2A0, lbl_1_bss_38): where the 40 items are scattered, and the five item
+ * models they copy. A listener in the list at lbl_1_bss_48C. */
+typedef struct M748_FIELD_s {
+    M748_LISTENER listener; /* 0x000 */
+    M748_MODEL model; /* 0x010: drawn by its hook */
+    u8 pad12[2];
+    s32 kinds[40]; /* 0x014 */
+    HuVecF pos[40]; /* 0x0B4 */
+    M748_MODEL items[5]; /* 0x294 */
+    u8 pad29E[2];
+} M748_FIELD;
+
 /* An item floating over the field (0x40, in the list at lbl_1_bss_C). */
 typedef struct M748_ITEM_s {
     M748_LINKNODE node; /* 0x00 */
@@ -863,4 +875,18 @@ void fn_1_1D3C(M748_LINKNODE *it, M748_LINKNODE *end, void (*func)(void *));
 void fn_1_1D9C(void);
 M748_LINKNODE *fn_1_1DF4(M748_LINKNODE *node, s16 del);
 void fn_1_1EAC(void);
+void fn_1_1F2C(HuVecF *pos);
+M748_FIELD *fn_1_1FF0(M748_FIELD *field);
+M748_FIELD *fn_1_2394(M748_FIELD *field, s16 del);
+void fn_1_250C(HuVecF *pos);
+void fn_1_2750(void *self, HuVecF *a, HuVecF *b, HuVecF *outA, HuVecF *outB);
+void fn_1_2BF4(M748_FIELD *field);
+void fn_1_3A68(M748_FIELD *field);
+void fn_1_3A8C(M748_FIELD *field, s32 ch);
+void fn_1_3AF4(HU3D_MODEL *model, Mtx *mtx);
+void fn_1_3AF8(M748_FIELD *field);
+void *fn_1_3AFC(void *obj, s16 del);
+M748_LISTENER *fn_1_3B58(M748_LISTENER *listener, s16 del);
+M748_LINKNODE *fn_1_3BC4(M748_LINKNODE *node, s16 del);
+void fn_1_3C1C(M748_LISTENER *listener);
 #endif
