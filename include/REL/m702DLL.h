@@ -91,6 +91,56 @@ typedef struct M702_MEMMAN_s {
     s32 freeNum; /* 0x08 */
 } M702_MEMMAN;
 
+/* camera.cpp: a look-at camera. */
+typedef struct M702_CAMERA_s {
+    HuVecF pos; /* 0x00 */
+    HuVecF up; /* 0x0C */
+    HuVecF target; /* 0x18 */
+} M702_CAMERA;
+
+/* std::vector<T> as laid out by this MSL. */
+typedef struct M702_VECTOR_s {
+    u32 cap; /* 0x00 */
+    u32 size; /* 0x04 */
+    void *data; /* 0x08 */
+} M702_VECTOR;
+
+/* camera_ut0.cpp: frames a set of spheres in a camera's view. */
+typedef struct M702_FITVIEW_s {
+    float w; /* 0x00 */
+    float h; /* 0x04 */
+    float left; /* 0x08 */
+    float right; /* 0x0C */
+    float top; /* 0x10 */
+    float bottom; /* 0x14 */
+    float fov; /* 0x18: radians */
+    float alignX; /* 0x1C */
+    float alignY; /* 0x20 */
+} M702_FITVIEW;
+
+typedef struct M702_FITTARGET_s {
+    HuVecF pos; /* 0x00 */
+    float radius; /* 0x0C */
+} M702_FITTARGET;
+
+typedef struct M702_CAMFIT_s {
+    float dist; /* 0x00 */
+    Mtx view; /* 0x04 */
+    M702_VECTOR pts; /* 0x34: HuVecF */
+    M702_VECTOR rad; /* 0x40: float */
+    float minDepth; /* 0x4C */
+    float aspect; /* 0x50 */
+    float tanHalf; /* 0x54 */
+    float scaleX; /* 0x58 */
+    float scaleY; /* 0x5C */
+    float minX; /* 0x60 */
+    float maxX; /* 0x64 */
+    float maxY; /* 0x68 */
+    float minY; /* 0x6C */
+    float halfW; /* 0x70 */
+    float halfH; /* 0x74 */
+} M702_CAMFIT;
+
 /* __register_global_object chain entry. */
 typedef struct M702_DTORLINK_s {
     struct M702_DTORLINK_s *next;

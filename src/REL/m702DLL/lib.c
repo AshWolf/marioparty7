@@ -994,3 +994,452 @@ M702_MEMBLOCK *fn_1_F864(M702_MEMMAN *man, u32 size)
     }
     return NULL;
 }
+
+/* ---- camera.cpp ---- */
+
+void fn_1_FCA0(M702_CAMERA *cam, HuVecF *right, HuVecF *up, HuVecF *back);
+
+/* Turns the view: pitch about the camera's right axis, then yaw about world Y. */
+void fn_1_F8BC(M702_CAMERA *cam, float pitch, float yaw)
+{
+    HuVecF right;
+    HuVecF up;
+    HuVecF back;
+    Mtx rot;
+    Mtx pitchMtx;
+    Mtx yawMtx;
+
+    fn_1_FCA0(cam, &right, &up, &back);
+    PSMTXRotAxisRad(pitchMtx, &right, 0.017453292f * pitch);
+    PSMTXRotRad(yawMtx, 'Y', 0.017453292f * yaw);
+    PSMTXConcat(pitchMtx, yawMtx, rot);
+    PSMTXMultVecSR(rot, &back, &back);
+    PSMTXMultVecSR(rot, &up, &cam->up);
+    PSVECSubtract(&cam->pos, &back, &cam->target);
+}
+
+/* Sets the pitch (degrees) about the camera's right axis. */
+void fn_1_F980(M702_CAMERA *cam, float pitch)
+{
+    HuVecF right;
+    HuVecF up;
+    HuVecF back;
+    Mtx rot;
+    float xx, zz;
+    float len;
+
+    fn_1_FCA0(cam, &right, &up, &back);
+    pitch = 0.017453292f * pitch;
+    xx = back.x * back.x;
+    zz = back.z * back.z;
+    len = sqrtf(xx + zz);
+    pitch = pitch - atan2(-back.y, len);
+    PSMTXRotAxisRad(rot, &right, pitch);
+    PSMTXMultVecSR(rot, &back, &back);
+    PSMTXMultVecSR(rot, &up, &cam->up);
+    PSVECSubtract(&cam->pos, &back, &cam->target);
+}
+
+/* Rolls the camera about its view direction. */
+void fn_1_FBD8(M702_CAMERA *cam, float roll)
+{
+    HuVecF dir;
+    Mtx rot;
+    PSVECSubtract(&cam->target, &cam->pos, &dir);
+    PSMTXRotAxisRad(rot, &dir, 0.017453292f * roll);
+    PSMTXMultVec(rot, &cam->up, &cam->up);
+}
+
+/* Levels the camera: up becomes perpendicular to the right axis in the horizontal plane. */
+void fn_1_FC44(M702_CAMERA *cam)
+{
+    HuVecF right;
+    HuVecF up;
+    HuVecF back;
+    fn_1_FCA0(cam, &right, &up, &back);
+    right.y = 0.0f;
+    PSVECCrossProduct(&back, &right, &cam->up);
+}
+
+void fn_1_FCA0(M702_CAMERA *cam, HuVecF *right, HuVecF *up, HuVecF *back)
+{
+    Mtx lookAt;
+    C_MTXLookAt(lookAt, &cam->pos, &cam->up, &cam->target);
+    right->x = lookAt[0][0];
+    right->y = lookAt[0][1];
+    right->z = lookAt[0][2];
+    up->x = lookAt[1][0];
+    up->y = lookAt[1][1];
+    up->z = lookAt[1][2];
+    back->x = lookAt[2][0];
+    back->y = lookAt[2][1];
+    back->z = lookAt[2][2];
+}
+
+void fn_1_FD48(M702_CAMERA *cam, Mtx out)
+{
+    C_MTXLookAt(out, &cam->pos, &cam->up, &cam->target);
+    PSMTXInverse(out, out);
+}
+
+void fn_1_FE04(M702_CAMERA *cam, HuVecF *ofs);
+
+/* Moves the camera by a vector given in view space. */
+void fn_1_FD9C(M702_CAMERA *cam, HuVecF *ofs)
+{
+    Mtx m;
+    HuVecF world;
+    C_MTXLookAt(m, &cam->pos, &cam->up, &cam->target);
+    PSMTXInverse(m, m);
+    PSMTXMultVecSR(m, ofs, &world);
+    fn_1_FE04(cam, &world);
+}
+
+void fn_1_FE04(M702_CAMERA *cam, HuVecF *ofs)
+{
+    PSVECAdd(ofs, &cam->target, &cam->target);
+    PSVECAdd(ofs, &cam->pos, &cam->pos);
+}
+
+void fn_1_FE58(M702_CAMERA *cam)
+{
+    cam->up.x = 0.0f;
+    cam->up.y = 1.0f;
+    cam->up.z = 0.0f;
+    cam->pos.x = 0.0f;
+    cam->pos.y = 0.0f;
+    cam->pos.z = 5000.0f;
+    cam->target.x = 0.0f;
+    cam->target.y = 0.0f;
+    cam->target.z = 0.0f;
+}
+
+/* Moves the camera to pos, keeping the view direction. */
+void fn_1_FEEC(M702_CAMERA *cam, HuVecF *pos)
+{
+    HuVecF ofs;
+    PSVECSubtract(pos, &cam->pos, &ofs);
+    cam->pos.x = pos->x;
+    cam->pos.y = pos->y;
+    cam->pos.z = pos->z;
+    PSVECAdd(&cam->target, &ofs, &cam->target);
+}
+
+/* Moves the camera to the point t of the way from a to b, keeping the view direction. */
+void fn_1_FF58(M702_CAMERA *cam, HuVecF *a, HuVecF *b, float t)
+{
+    HuVecF va;
+    HuVecF pos;
+    HuVecF ofs;
+    PSVECScale(a, &va, 1.0f - t);
+    PSVECScale(b, &pos, t);
+    PSVECAdd(&va, &pos, &pos);
+    PSVECSubtract(&pos, &cam->pos, &ofs);
+    cam->pos.x = pos.x;
+    cam->pos.y = pos.y;
+    cam->pos.z = pos.z;
+    PSVECAdd(&cam->target, &ofs, &cam->target);
+}
+
+void fn_1_10010(M702_CAMERA *cam, u16 bit)
+{
+    Hu3DCameraPosSetV(bit, &cam->pos, &cam->up, &cam->target);
+}
+
+void fn_1_10050(M702_CAMERA *cam, u16 bit)
+{
+    Hu3DCameraPosGet(bit, &cam->pos, &cam->up, &cam->target);
+}
+
+void fn_1_10090(M702_CAMERA *cam)
+{
+    Hu3DShadowPosSet(&cam->pos, &cam->up, &cam->target);
+}
+
+/* ---- camera_ut0.cpp ---- */
+
+void fn_1_105DC(M702_CAMFIT *fit, M702_CAMERA *cam, M702_FITVIEW *view, M702_VECTOR *targets);
+void *fn_1_11BE8(M702_VECTOR *vec, s16 del);
+void fn_1_1270(M702_VECTOR *vec, s32 num, void *value);
+void fn_1_11B8C(M702_VECTOR *vec);
+void fn_1_11968(M702_VECTOR *vec, u32 num);
+void fn_1_A56C(M702_VECTOR *vec, u32 num);
+void fn_1_11374(M702_VECTOR *vec, HuVecF *pos, s32 num, HuVecF *value);
+void fn_1_1368(M702_VECTOR *vec, float *pos, s32 num, float *value);
+
+static inline void M702_CamFitInit(M702_CAMFIT *fit)
+{
+    fit->pts.cap = 0;
+    fit->pts.size = 0;
+    fit->pts.data = NULL;
+    fit->rad.cap = 0;
+    fit->rad.size = 0;
+    fit->rad.data = NULL;
+}
+
+static inline void M702_CamFitKill(M702_CAMFIT *fit)
+{
+    if (fit->rad.data) {
+        fn_1_F4B0(fit->rad.data);
+    }
+    fn_1_11BE8(&fit->pts, 0);
+}
+
+/* Moves cam so that every target sphere fits in the view; returns the distance. */
+float fn_1_100C8(M702_CAMERA *cam, M702_FITVIEW *view, M702_VECTOR *targets)
+{
+    M702_CAMFIT fit;
+    float dist;
+    M702_CamFitInit(&fit);
+    fn_1_105DC(&fit, cam, view, targets);
+    dist = fit.dist;
+    M702_CamFitKill(&fit);
+    return dist;
+}
+
+M702_CAMFIT *fn_1_10194(M702_CAMFIT *fit, s16 del)
+{
+    if (fit) {
+        if (&fit->rad && &fit->rad && &fit->rad && fit->rad.data) {
+            fn_1_F4B0(fit->rad.data);
+        }
+        if (&fit->pts && &fit->pts) {
+            fn_1_11BE8(&fit->pts, 0);
+        }
+        if (del > 0) {
+            fn_1_F4B0(fit);
+        }
+    }
+    return fit;
+}
+
+M702_VECTOR *fn_1_10260(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && vec->data) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_VECTOR *fn_1_102F4(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec->data) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+/* As fn_1_100C8 for one target. */
+float fn_1_10380(M702_CAMERA *cam, M702_FITVIEW *view, M702_FITTARGET *target)
+{
+    M702_VECTOR targets;
+    M702_CAMFIT fit;
+    float dist;
+    targets.cap = 0;
+    targets.size = 0;
+    targets.data = NULL;
+    fn_1_1270(&targets, 1, &target);
+    M702_CamFitInit(&fit);
+    fn_1_105DC(&fit, cam, view, &targets);
+    dist = fit.dist;
+    M702_CamFitKill(&fit);
+    if (targets.data) {
+        fn_1_F4B0(targets.data);
+    }
+    return dist;
+}
+
+M702_VECTOR *fn_1_104BC(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && vec->data) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_VECTOR *fn_1_10550(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec->data) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+s32 fn_1_1066C(M702_CAMFIT *fit, M702_CAMERA *cam, M702_VECTOR *targets);
+void fn_1_10834(M702_CAMFIT *fit, M702_FITVIEW *view);
+void fn_1_109D4(M702_CAMFIT *fit);
+void fn_1_10CAC(M702_CAMFIT *fit);
+void fn_1_10D80(M702_CAMFIT *fit, M702_FITVIEW *view);
+void fn_1_11090(M702_CAMFIT *fit, M702_CAMERA *cam);
+
+void fn_1_105DC(M702_CAMFIT *fit, M702_CAMERA *cam, M702_FITVIEW *view, M702_VECTOR *targets)
+{
+    if (fn_1_1066C(fit, cam, targets) > 0) {
+        fn_1_10834(fit, view);
+        fn_1_109D4(fit);
+        fn_1_10CAC(fit);
+        fn_1_10D80(fit, view);
+        fn_1_11090(fit, cam);
+    }
+}
+
+/* Collects the targets with a radius, in view space. */
+s32 fn_1_1066C(M702_CAMFIT *fit, M702_CAMERA *cam, M702_VECTOR *targets)
+{
+    s32 num = targets->size;
+    s32 i;
+    if (num <= 0) {
+        return 0;
+    }
+    C_MTXLookAt(fit->view, &cam->pos, &cam->up, &cam->target);
+    fn_1_11B8C(&fit->pts);
+    fit->rad.size = 0;
+    fn_1_11968(&fit->pts, num);
+    fn_1_A56C(&fit->rad, num);
+    for (i = 0; i < num; i++) {
+        M702_FITTARGET *target = ((M702_FITTARGET **)targets->data)[i];
+        float radius = target->radius;
+        if (!(radius <= 0.0f)) {
+            fn_1_11374(&fit->pts, (HuVecF *)fit->pts.data + fit->pts.size, 1, &target->pos);
+            fn_1_1368(&fit->rad, (float *)fit->rad.data + fit->rad.size, 1, &radius);
+        }
+    }
+    num = fit->pts.size;
+    if (num <= 0) {
+        return 0;
+    }
+    if (num > 1) {
+        PSMTXMultVecArraySR(fit->view, fit->pts.data, fit->pts.data, num);
+    }
+    else {
+        PSMTXMultVecSR(fit->view, fit->pts.data, fit->pts.data);
+    }
+    return num;
+}
+
+void fn_1_10834(M702_CAMFIT *fit, M702_FITVIEW *view)
+{
+    s32 num = fit->pts.size;
+    HuVecF *pts = fit->pts.data;
+    float *rad = fit->rad.data;
+    s32 i;
+    fit->minDepth = pts[0].z - rad[0];
+    for (i = 1; i < num; i++) {
+        float depth = ((HuVecF *)fit->pts.data)[i].z - ((float *)fit->rad.data)[i];
+        fit->minDepth = (fit->minDepth < depth) ? fit->minDepth : depth;
+    }
+    fit->aspect = view->w / view->h;
+    fit->tanHalf = tan(view->fov * 0.5f);
+    fit->scaleX = fit->aspect * (fit->tanHalf * ((view->w - (view->left + view->right)) / view->w));
+    fit->scaleY = fit->tanHalf * ((view->h - (view->top + view->bottom)) / view->h);
+}
+
+/* Bounds of the spheres projected onto the nearest depth. */
+void fn_1_109D4(M702_CAMFIT *fit)
+{
+    s32 num = fit->pts.size;
+    s32 i;
+    fit->minX = ((HuVecF *)fit->pts.data)[0].x;
+    fit->maxX = ((HuVecF *)fit->pts.data)[0].x;
+    fit->maxY = ((HuVecF *)fit->pts.data)[0].y;
+    fit->minY = ((HuVecF *)fit->pts.data)[0].y;
+    for (i = 0; i < num; i++) {
+        HuVecF *pt = &((HuVecF *)fit->pts.data)[i];
+        float dz = pt->z - fit->minDepth;
+        float hx, hy, v;
+        if (dz < 0.0f) {
+            continue;
+        }
+        hx = fit->scaleX * dz + ((float *)fit->rad.data)[i];
+        hy = fit->scaleY * dz + ((float *)fit->rad.data)[i];
+        v = pt->x - hx;
+        fit->minX = (fit->minX < v) ? fit->minX : v;
+        v = pt->x + hx;
+        fit->maxX = (fit->maxX > v) ? fit->maxX : v;
+        v = pt->y + hy;
+        fit->maxY = (fit->maxY > v) ? fit->maxY : v;
+        v = pt->y - hy;
+        fit->minY = (fit->minY < v) ? fit->minY : v;
+    }
+}
+
+void fn_1_10CAC(M702_CAMFIT *fit)
+{
+    fit->halfW = (fit->maxX - fit->minX) * 0.5f / fit->scaleX;
+    fit->halfH = (fit->maxY - fit->minY) * 0.5f / fit->scaleY;
+    fit->dist = (fit->halfW > fit->halfH) ? fit->halfW : fit->halfH;
+}
+
+/* Widens the bounds to the view's aspect ratio and adds the margins. */
+void fn_1_10D80(M702_CAMFIT *fit, M702_FITVIEW *view)
+{
+    float innerW = view->w - (view->left + view->right);
+    float innerH = view->h - (view->top + view->bottom);
+    float extra;
+    float align;
+    if (fit->halfW > fit->halfH) {
+        fit->halfW = fit->maxX - fit->minX;
+        fit->halfH = fit->halfW * (innerH / innerW);
+        extra = fit->halfH - (fit->maxY - fit->minY);
+        align = view->alignY;
+        if (align < 0.0f) {
+            align = 0.0f;
+        }
+        else if (align > 1.0f) {
+            align = 1.0f;
+        }
+        fit->maxY = fit->maxY + (1.0 - align) * extra;
+        fit->minY -= align * extra;
+    }
+    else if (fit->halfH > fit->halfW) {
+        fit->halfH = fit->maxY - fit->minY;
+        fit->halfW = fit->halfH * (innerW / innerH);
+        extra = fit->halfW - (fit->maxX - fit->minX);
+        align = view->alignX;
+        if (align < 0.0f) {
+            align = 0.0f;
+        }
+        else if (align > 1.0f) {
+            align = 1.0f;
+        }
+        fit->minX -= align * extra;
+        fit->maxX = fit->maxX + (1.0 - align) * extra;
+    }
+    fit->minX -= fit->halfW * (view->left / innerW);
+    fit->maxX += fit->halfW * (view->right / innerW);
+    fit->maxY += fit->halfH * (view->top / innerH);
+    fit->minY -= fit->halfH * (view->bottom / innerH);
+}
+
+void fn_1_11090(M702_CAMFIT *fit, M702_CAMERA *cam)
+{
+    cam->target.x = (fit->minX + fit->maxX) * 0.5f;
+    cam->target.y = (fit->maxY + fit->minY) * 0.5f;
+    cam->target.z = fit->minDepth;
+    cam->pos.x = cam->target.x;
+    cam->pos.y = cam->target.y;
+    cam->pos.z = cam->target.z + fit->dist;
+    PSMTXTranspose(fit->view, fit->view);
+    PSMTXMultVecSR(fit->view, &cam->target, &cam->target);
+    PSMTXMultVecSR(fit->view, &cam->pos, &cam->pos);
+}
