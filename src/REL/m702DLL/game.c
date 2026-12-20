@@ -448,3 +448,426 @@ void fn_1_1720(void)
     lbl_1_data_10[2] = 60.0f;
     lbl_1_data_10[3] = 80.0f;
 }
+
+/* ---- effect.cpp: sparks that fly out, fall and fade past a radius ---- */
+
+
+
+extern void *lbl_1_data_C8[];
+extern void *lbl_1_data_EC[];
+
+s32 lbl_1_bss_28;
+float lbl_1_bss_2C;
+float lbl_1_bss_30;
+float lbl_1_bss_34;
+u8 lbl_1_bss_38;
+M702_EFFECT *lbl_1_bss_3C;
+
+static const HuVecF lbl_1_rodata_E0 = { 0.0f, 0.0f, 0.0f };
+
+static const u32 lbl_1_rodata_128[] = { GX_VA_POS, GX_INDEX8, GX_VA_CLR0, GX_INDEX8, GX_VA_NULL, 0 };
+static const GXVtxAttrFmtList lbl_1_rodata_140[] = {
+    { GX_VA_POS, GX_POS_XYZ, GX_S16, 6 },
+    { GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0 },
+    { GX_VA_NULL, 0, 0, 0 },
+};
+/* A star of 13 points in s16 with 6 fraction bits. */
+static const s16 lbl_1_rodata_180[32] ATTRIBUTE_ALIGN(32) = {
+    0x0000, 0x0000, 0x0000, 0x4000, 0x2037, 0x0037, 0x2000, 0x4000,
+    0x0037, 0xE000, 0x20C9, 0x0000, 0xC000, 0xE0C9, 0x00C9, 0xE000,
+    0xC000, 0x00C9, 0x2000, 0xE037, 0x0000, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+};
+static const u8 lbl_1_rodata_1C0[32] ATTRIBUTE_ALIGN(32) = { 0, 0, 0, 0x0F };
+static const u8 lbl_1_rodata_1E0[32] ATTRIBUTE_ALIGN(32) = {
+    0xA0, 0x00, 0x0E, 0x00, 0x00, 0x01, 0x01, 0x02, 0x01, 0x03, 0x01, 0x04, 0x01, 0x05, 0x01, 0x06,
+    0x01, 0x07, 0x01, 0x08, 0x01, 0x09, 0x01, 0x0A, 0x01, 0x0B, 0x01, 0x0C, 0x01, 0x01, 0x01, 0x00,
+};
+
+static const char lbl_1_data_10C[] = "Memory allocation failure";
+
+s32 fn_1_17F8(M702_PARTICLE *p)
+{
+    HuVecF center;
+    HuVecF diff;
+    float dist;
+
+    p->vel.y += 0.5 * lbl_1_bss_2C;
+    p->vel.x *= fn_1_20BCC(0.8f, 1.2f);
+    p->vel.y *= fn_1_20BCC(0.8f, 1.2f);
+    p->vel.z *= fn_1_20BCC(0.8f, 1.2f);
+    PSVECAdd(&p->vel, &p->pos, &p->pos);
+    center = lbl_1_rodata_E0;
+    center.y = lbl_1_bss_30 + lbl_1_bss_34;
+    PSVECSubtract(&p->pos, &center, &diff);
+    dist = PSVECMag(&diff);
+    return dist > lbl_1_bss_30;
+}
+
+void fn_1_1958(M702_PARTICLE *p, Mtx view, Mtx inv)
+{
+    Mtx m;
+    Mtx scale;
+    float s = p->scale;
+
+    PSMTXTransApply(inv, m, p->pos.x, p->pos.y, p->pos.z);
+    PSMTXScale(scale, s, s, s);
+    PSMTXConcat(m, scale, m);
+    PSMTXConcat(view, m, m);
+    GXLoadPosMtxImm(m, GX_PNMTX0);
+}
+
+M702_EFFECT *fn_1_19F4(M702_EFFECT *effect)
+{
+    M702_DLNODE *first;
+    M702_DLNODE *last;
+    M702_DLNODE *result;
+
+    lbl_1_bss_3C = effect;
+    fn_1_18D44(&effect->base, 5);
+    fn_1_1B2D8(&effect->hook);
+    effect->base.vtbl = lbl_1_data_EC;
+    effect->hook.vtbl = lbl_1_data_EC + 4;
+    effect->base.vtbl = lbl_1_data_C8;
+    effect->hook.vtbl = lbl_1_data_C8 + 4;
+    fn_1_27B8(&effect->list);
+    fn_1_1D28C(&effect->hook.model, 2);
+    fn_1_1D254(&effect->hook.model, 3);
+    last = &effect->list.head;
+    first = effect->list.head.next;
+    fn_1_2498(&result, &effect->list, &first, &last);
+    return effect;
+}
+
+M702_DLIST *fn_1_1AE0(M702_DLIST *list, s16 del)
+{
+    M702_DLNODE *first;
+    M702_DLNODE *last;
+    M702_DLNODE *result;
+
+    if (list != NULL) {
+        if (list != NULL && list != NULL) {
+            last = &list->head;
+            first = list->head.next;
+            fn_1_2498(&result, list, &first, &last);
+        }
+        if (del > 0) {
+            fn_1_F4B0(list);
+        }
+    }
+    return list;
+}
+
+M702_DLIST *fn_1_1B78(M702_DLIST *list, s16 del)
+{
+    M702_DLNODE *first;
+    M702_DLNODE *last;
+    M702_DLNODE *result;
+
+    if (list != NULL) {
+        if (list != NULL) {
+            last = &list->head;
+            first = list->head.next;
+            fn_1_2498(&result, list, &first, &last);
+        }
+        if (del > 0) {
+            fn_1_F4B0(list);
+        }
+    }
+    return list;
+}
+
+M702_EFFECT *fn_1_1C08(M702_EFFECT *effect, s16 del)
+{
+    M702_DLNODE *first;
+    M702_DLNODE *last;
+    M702_DLNODE *result;
+
+    if (effect != NULL) {
+        effect->base.vtbl = lbl_1_data_C8;
+        effect->hook.vtbl = lbl_1_data_C8 + 4;
+        if (&effect->list != NULL && &effect->list != NULL && &effect->list != NULL) {
+            last = &effect->list.head;
+            first = effect->list.head.next;
+            fn_1_2498(&result, &effect->list, &first, &last);
+        }
+        if (effect != NULL) {
+            effect->base.vtbl = lbl_1_data_EC;
+            effect->hook.vtbl = lbl_1_data_EC + 4;
+            fn_1_1B32C(&effect->hook, 0);
+            fn_1_18E20(&effect->base, 0);
+        }
+        if (effect != NULL) {
+            lbl_1_bss_3C = NULL;
+        }
+        if (del > 0) {
+            fn_1_F4B0(effect);
+        }
+    }
+    return effect;
+}
+
+void fn_1_1D24(Vec *pos, s32 count)
+{
+    M702_EFFECT *effect = lbl_1_bss_3C;
+    M702_PARTICLE p;
+    Mtx rot;
+    HuVecF dir;
+    M702_DLNODE *where;
+    M702_DLNODE *result;
+    float speed;
+    s32 num;
+    s32 i;
+
+    if (effect == NULL) {
+        return;
+    }
+    num = fn_1_20BCC(1.0f, count);
+    for (i = 0; i < num; i++) {
+        p.pos = *(HuVecF *)pos;
+        p.scale = 100.0f * fn_1_20BCC(0.01f, 0.05f);
+        dir.x = 1.0f;
+        dir.y = 0.0f;
+        dir.z = 0.0f;
+        PSMTXRotRad(rot, 'y', fn_1_20B94(6.2831855f));
+        PSMTXMultVecSR(rot, &dir, &dir);
+        PSMTXRotRad(rot, 'x', fn_1_20B94(6.2831855f));
+        PSMTXMultVecSR(rot, &dir, &dir);
+        speed = fn_1_2940(fn_1_20BCC(0.5f, 1.0f));
+        PSVECScale(&dir, &p.vel, speed);
+        PSVECScale(&dir, &dir, 40.0f);
+        PSVECAdd(&dir, &p.pos, &p.pos);
+        where = &effect->list.head;
+        fn_1_25FC(&result, &effect->list, &where, &p);
+    }
+}
+
+void fn_1_1F68(M702_EFFECT *effect)
+{
+    M702_DLNODE *it;
+    M702_DLNODE *result;
+    M702_PARTICLE *p;
+    HuVecF center;
+    HuVecF diff;
+
+    if (effect->list.size == 0) {
+        return;
+    }
+    it = effect->list.head.next;
+    while (it != &effect->list.head) {
+        p = &((M702_PNODE *)it)->p;
+        p->vel.y += 0.5 * lbl_1_bss_2C;
+        p->vel.x *= fn_1_20BCC(0.8f, 1.2f);
+        p->vel.y *= fn_1_20BCC(0.8f, 1.2f);
+        p->vel.z *= fn_1_20BCC(0.8f, 1.2f);
+        PSVECAdd(&p->vel, &p->pos, &p->pos);
+        center = lbl_1_rodata_E0;
+        center.y = lbl_1_bss_30 + lbl_1_bss_34;
+        PSVECSubtract(&p->pos, &center, &diff);
+        if (PSVECMag(&diff) > lbl_1_bss_30) {
+            fn_1_2574(&result, &effect->list, &it);
+            it = result;
+        }
+        else {
+            it = it->next;
+        }
+    }
+}
+
+void fn_1_2150(M702_EFFECT *effect, Mtx view)
+{
+    Mtx inv;
+    Mtx m;
+    Mtx scale;
+    M702_DLNODE *it;
+    M702_PARTICLE *p;
+    float s;
+
+    if (effect->list.size == 0) {
+        return;
+    }
+    fn_1_2270(effect);
+    PSMTXTranspose(view, inv);
+    for (it = effect->list.head.next; it != &effect->list.head; it = it->next) {
+        p = &((M702_PNODE *)it)->p;
+        s = p->scale;
+        PSMTXTransApply(inv, m, p->pos.x, p->pos.y, p->pos.z);
+        PSMTXScale(scale, s, s, s);
+        PSMTXConcat(m, scale, m);
+        PSMTXConcat(view, m, m);
+        GXLoadPosMtxImm(m, GX_PNMTX0);
+        fn_1_23E4(effect);
+    }
+}
+
+void fn_1_2270(M702_EFFECT *effect)
+{
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumTexGens(0);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_RASA);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0xFF);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXClearVtxDesc();
+    GXSetVtxDescv((GXVtxDescList *)lbl_1_rodata_128);
+    GXSetVtxAttrFmtv(GX_VTXFMT0, (GXVtxAttrFmtList *)lbl_1_rodata_140);
+    GXSetArray(GX_VA_POS, (void *)lbl_1_rodata_180, 3 * sizeof(s16));
+    GXSetArray(GX_VA_CLR0, (void *)lbl_1_rodata_1C0, 2);
+}
+
+void fn_1_23E4(M702_EFFECT *effect)
+{
+    GXCallDisplayList((void *)lbl_1_rodata_1E0, 0x20);
+}
+
+M702_DLIST *fn_1_2410(M702_DLIST *list, s16 del)
+{
+    M702_DLNODE *first;
+    M702_DLNODE *last;
+    M702_DLNODE *result;
+
+    if (list != NULL) {
+        last = &list->head;
+        first = list->head.next;
+        fn_1_2498(&result, list, &first, &last);
+        if (del > 0) {
+            fn_1_F4B0(list);
+        }
+    }
+    return list;
+}
+
+M702_DLNODE **fn_1_2498(M702_DLNODE **result, M702_DLIST *list, M702_DLNODE **first, M702_DLNODE **last)
+{
+    M702_DLNODE *tail;
+    M702_DLNODE *head;
+    M702_DLNODE *node;
+
+    if (*first == *last) {
+        *result = *last;
+        return result;
+    }
+    tail = (*last)->prev;
+    head = *first;
+    head->prev->next = tail->next;
+    tail->next->prev = head->prev;
+    while (*first != *last) {
+        node = *first;
+        *first = node->next;
+        fn_1_F4B0(node);
+        list->size--;
+    }
+    *result = *last;
+    return result;
+}
+
+M702_DLNODE **fn_1_2574(M702_DLNODE **result, M702_DLIST *list, M702_DLNODE **pos)
+{
+    M702_DLNODE *node = *pos;
+
+    *pos = node->next;
+    node->prev->next = node->next;
+    node->next->prev = node->prev;
+    fn_1_F4B0(node);
+    list->size--;
+    *result = *pos;
+    return result;
+}
+
+M702_DLNODE **fn_1_25FC(M702_DLNODE **result, M702_DLIST *list, M702_DLNODE **pos, M702_PARTICLE *value)
+{
+    M702_PNODE *node;
+    M702_DLNODE *at;
+
+    node = fn_1_F3B0(sizeof(M702_PNODE));
+    if (node == NULL) {
+        fprintf(M702_STDERR, lbl_1_data_10C);
+        fn_800F6464();
+    }
+    if (&node->p != NULL) {
+        node->p = *value;
+    }
+    at = *pos;
+    at->prev->next = &node->link;
+    node->link.prev = at->prev;
+    at->prev = &node->link;
+    node->link.next = at;
+    list->size++;
+    *result = &node->link;
+    return result;
+}
+
+M702_DLIST *fn_1_27B8(M702_DLIST *list)
+{
+    list->size = 0;
+    list->head.next = &list->head;
+    list->head.prev = &list->head;
+    return list;
+}
+
+void fn_1_27EC(void)
+{
+    lbl_1_bss_28 = fn_1_75C(60);
+    lbl_1_bss_2C = 0.27240694f;
+    lbl_1_bss_30 = 500.0f;
+    lbl_1_bss_34 = 180.0f;
+}
+
+M702_EFFECT *fn_1_2864(M702_EFFECT *effect, s16 del)
+{
+    if (effect != NULL) {
+        effect->base.vtbl = lbl_1_data_EC;
+        effect->hook.vtbl = lbl_1_data_EC + 4;
+        fn_1_1B32C(&effect->hook, 0);
+        fn_1_18E20(&effect->base, 0);
+        if (del > 0) {
+            fn_1_F4B0(effect);
+        }
+    }
+    return effect;
+}
+
+void *fn_1_28E4(void *obj, s16 del)
+{
+    if (obj != NULL) {
+        lbl_1_bss_3C = NULL;
+        if (del > 0) {
+            fn_1_F4B0(obj);
+        }
+    }
+    return obj;
+}
+
+float fn_1_2940(float speed)
+{
+    float perSec = 100.0f * speed;
+    return (1.0 / 60.0) * perSec;
+}
+
+M702_EFFECT *fn_1_2980(M702_HOOKOBJ *hook, s16 del)
+{
+    return fn_1_2864((M702_EFFECT *)((u8 *)hook - 0x10), del);
+}
+
+void fn_1_2988(M702_HOOKOBJ *hook, Mtx view)
+{
+    fn_1_2150((M702_EFFECT *)((u8 *)hook - 0x10), view);
+}
+
+M702_EFFECT *fn_1_2990(M702_HOOKOBJ *hook, s16 del)
+{
+    return fn_1_1C08((M702_EFFECT *)((u8 *)hook - 0x10), del);
+}
+
+void *lbl_1_data_C8[] = { NULL, NULL, fn_1_1C08, fn_1_1F68, NULL, NULL, fn_1_2990, fn_1_2988, fn_1_2150 };
+void *lbl_1_data_EC[] = { NULL, NULL, fn_1_2864, NULL, NULL, NULL, fn_1_2980, NULL };

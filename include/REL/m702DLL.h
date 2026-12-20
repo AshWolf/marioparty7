@@ -405,6 +405,34 @@ typedef struct M702_CTRL_s {
     s32 timer; /* 0x1C */
 } M702_CTRL;
 
+/* effect.cpp: sparks in a std::list<particle>. */
+typedef struct M702_PARTICLE_s {
+    HuVecF pos; /* 0x00 */
+    HuVecF vel; /* 0x0C */
+    float scale; /* 0x18 */
+} M702_PARTICLE;
+
+typedef struct M702_DLNODE_s {
+    struct M702_DLNODE_s *prev; /* 0x00 */
+    struct M702_DLNODE_s *next; /* 0x04 */
+} M702_DLNODE;
+
+typedef struct M702_PNODE_s {
+    M702_DLNODE link; /* 0x00 */
+    M702_PARTICLE p; /* 0x08 */
+} M702_PNODE;
+
+typedef struct M702_DLIST_s {
+    u32 size; /* 0x00 */
+    M702_DLNODE head; /* 0x04 */
+} M702_DLIST;
+
+typedef struct M702_EFFECT_s {
+    M702_LISTENER base; /* 0x00 */
+    M702_HOOKOBJ hook; /* 0x10 */
+    M702_DLIST list; /* 0x18 */
+} M702_EFFECT;
+
 HU3D_CAMERA *fn_1_AF0C(u16 mask);
 M702_PANINFO *fn_1_AF70(u16 mask);
 float fn_1_AFD4(HuVecF *pos, HuVecF *out, HU3D_CAMERA *cam, M702_PANINFO *info);
@@ -844,36 +872,6 @@ float fn_1_20B6C(void);
 float fn_1_20B94(float max);
 float fn_1_20BCC(float min, float max);
 void fn_1_20C1C(void);
-M702_GAMECAM *fn_1_0(M702_GAMECAM *cam);
-M702_GAMECAM *fn_1_1C8(M702_GAMECAM *cam, s16 del);
-void fn_1_244(M702_GAMECAM *cam, float sec);
-void fn_1_2A0(M702_GAMECAM *cam, float sec);
-u8 fn_1_444(M702_GAMECAM *cam);
-void fn_1_464(M702_GAMECAM *cam);
-M702_GAMECAM *fn_1_51C(M702_GAMECAM *cam, s16 del);
-float fn_1_578(M702_LERP *lerp);
-void fn_1_658(M702_LERP *lerp, float to, s32 max);
-void fn_1_69C(M702_LERP *lerp, float from, float to, s32 max);
-float fn_1_6D0(float sec);
-void fn_1_6E4(void);
-s32 fn_1_75C(s32 sec);
-M702_CTRL *fn_1_764(M702_CTRL *ctrl, s16 del);
-void fn_1_7D0(M702_CTRL *ctrl);
-M702_CTRL *fn_1_84C(M702_CTRL *ctrl, M702_GPLAYER *player);
-M702_CTRL *fn_1_8DC(M702_CTRL *ctrl, s16 del);
-void fn_1_948(M702_CTRL *ctrl);
-void fn_1_A20(M702_CTRL *ctrl);
-void fn_1_A68(M702_CTRL *ctrl);
-M702_VECTOR *fn_1_C30(M702_VECTOR *vec, s16 del);
-M702_VECTOR *fn_1_CC4(M702_VECTOR *vec, s16 del);
-void fn_1_D50(M702_CTRL *ctrl);
-void fn_1_FB8(M702_CTRL *ctrl);
-M702_CTRL *fn_1_1190(M702_CTRL *ctrl, s16 del);
-void fn_1_11E8(M702_CTRL *ctrl);
-M702_VECTOR *fn_1_11EC(M702_VECTOR *vec, s16 del);
-void fn_1_1270(M702_VECTOR *vec, s32 num, void *value);
-void fn_1_1368(M702_VECTOR *vec, u32 *pos, s32 num, u32 *value);
-void fn_1_1720(void);
 void fn_1_21C58(void);
 s32 fn_1_21C5C(void);
 M702_THREAD *fn_1_21C80(M702_THREAD *th, u32 stackSize);
@@ -907,4 +905,57 @@ void fn_1_22794(M702_TIMER *timer, u8 r, u8 g, u8 b);
 BOOL fn_1_2168C(M702_SPHERE *a, M702_SPHERE *b);
 BOOL fn_1_21734(M702_SPHERE *a, M702_SPHERE *b, float ratio, float push);
 BOOL fn_1_21904(float *t, HuVecF *a0, M702_SPHERE *a1, HuVecF *b0, M702_SPHERE *b1);
+M702_GAMECAM *fn_1_0(M702_GAMECAM *cam);
+M702_GAMECAM *fn_1_1C8(M702_GAMECAM *cam, s16 del);
+void fn_1_244(M702_GAMECAM *cam, float sec);
+void fn_1_2A0(M702_GAMECAM *cam, float sec);
+u8 fn_1_444(M702_GAMECAM *cam);
+void fn_1_464(M702_GAMECAM *cam);
+M702_GAMECAM *fn_1_51C(M702_GAMECAM *cam, s16 del);
+float fn_1_578(M702_LERP *lerp);
+void fn_1_658(M702_LERP *lerp, float to, s32 max);
+void fn_1_69C(M702_LERP *lerp, float from, float to, s32 max);
+float fn_1_6D0(float sec);
+void fn_1_6E4(void);
+s32 fn_1_75C(s32 sec);
+M702_CTRL *fn_1_764(M702_CTRL *ctrl, s16 del);
+void fn_1_7D0(M702_CTRL *ctrl);
+M702_CTRL *fn_1_84C(M702_CTRL *ctrl, M702_GPLAYER *player);
+M702_CTRL *fn_1_8DC(M702_CTRL *ctrl, s16 del);
+void fn_1_948(M702_CTRL *ctrl);
+void fn_1_A20(M702_CTRL *ctrl);
+void fn_1_A68(M702_CTRL *ctrl);
+M702_VECTOR *fn_1_C30(M702_VECTOR *vec, s16 del);
+M702_VECTOR *fn_1_CC4(M702_VECTOR *vec, s16 del);
+void fn_1_D50(M702_CTRL *ctrl);
+void fn_1_FB8(M702_CTRL *ctrl);
+M702_CTRL *fn_1_1190(M702_CTRL *ctrl, s16 del);
+void fn_1_11E8(M702_CTRL *ctrl);
+M702_VECTOR *fn_1_11EC(M702_VECTOR *vec, s16 del);
+void fn_1_1270(M702_VECTOR *vec, s32 num, void *value);
+void fn_1_1368(M702_VECTOR *vec, u32 *pos, s32 num, u32 *value);
+void fn_1_1720(void);
+s32 fn_1_17F8(M702_PARTICLE *p);
+void fn_1_1958(M702_PARTICLE *p, Mtx view, Mtx inv);
+M702_EFFECT *fn_1_19F4(M702_EFFECT *effect);
+M702_DLIST *fn_1_1AE0(M702_DLIST *list, s16 del);
+M702_DLIST *fn_1_1B78(M702_DLIST *list, s16 del);
+M702_EFFECT *fn_1_1C08(M702_EFFECT *effect, s16 del);
+void fn_1_1D24(Vec *pos, s32 count);
+void fn_1_1F68(M702_EFFECT *effect);
+void fn_1_2150(M702_EFFECT *effect, Mtx view);
+void fn_1_2270(M702_EFFECT *effect);
+void fn_1_23E4(M702_EFFECT *effect);
+M702_DLIST *fn_1_2410(M702_DLIST *list, s16 del);
+M702_DLNODE **fn_1_2498(M702_DLNODE **result, M702_DLIST *list, M702_DLNODE **first, M702_DLNODE **last);
+M702_DLNODE **fn_1_2574(M702_DLNODE **result, M702_DLIST *list, M702_DLNODE **pos);
+M702_DLNODE **fn_1_25FC(M702_DLNODE **result, M702_DLIST *list, M702_DLNODE **pos, M702_PARTICLE *value);
+M702_DLIST *fn_1_27B8(M702_DLIST *list);
+void fn_1_27EC(void);
+M702_EFFECT *fn_1_2864(M702_EFFECT *effect, s16 del);
+void *fn_1_28E4(void *obj, s16 del);
+float fn_1_2940(float speed);
+M702_EFFECT *fn_1_2980(M702_HOOKOBJ *hook, s16 del);
+void fn_1_2988(M702_HOOKOBJ *hook, Mtx view);
+M702_EFFECT *fn_1_2990(M702_HOOKOBJ *hook, s16 del);
 #endif
