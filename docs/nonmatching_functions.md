@@ -43,13 +43,12 @@ runs). Note anything about behaviour that should be tested in game.
 | m733dll | main | fn_1_7124 | 0x334 | 99.95 | frame 0x10 bigger in the target (an unused local) |
 | m733dll | main | fn_1_7458 | 0x108C | 99.02 | register and stack only |
 | m733dll | main | fn_1_84E4 | 0x63C | 97.83 | register and stack only |
-| m733dll | main | fn_1_8B20 | 0x298 | 89.94 | debug camera (pad 1 moves it); constant load order. Needs an in-game test |
+| m733dll | main | fn_1_8B20 | 0x298 | 92.53 | debug camera (pad 1 moves it); constant load order. Needs an in-game test |
 | m733dll | main | fn_1_8DB8 | 0x160 | 99.32 | one conversion |
 | m733dll | main | fn_1_8F18 | 0xA5C | 95.09 | runner 0 control (one template for 8F18/9974/A3B8); float register and stack slots |
 | m733dll | main | fn_1_9974 | 0xA44 | 95.00 | runner 1, same template as fn_1_8F18 |
 | m733dll | main | fn_1_A3B8 | 0xA44 | 95.00 | runner 2, same template as fn_1_8F18 |
 | m733dll | main | fn_1_ADFC | 0x718 | 99.08 | fabs spills under FPR pressure differ |
-| m733dll | main | fn_1_C138 | 0x104 | 89.54 | pan expression constant order. Needs an in-game test |
 | m733dll | main | fn_1_C3EC | 0x138 | 99.62 | stack slots only |
 | m733dll | main | fn_1_C524 | 0x540 | 95.03 | COM path pick; register and stack only |
 | m734dll | game | fn_1_2114 | 0x10D4 | 98.62 |  |
@@ -64,6 +63,21 @@ runs). Note anything about behaviour that should be tested in game.
 | m742Dll | c | fn_1_96B4 | 0xBB8 | 97.97 | CPU control; registers and stack only, logicchk 35/35 calls, same jumptable |
 | m744Dll | main | fn_1_43CC | 0xD18 | 100.00 | COM AI. Only two inline stack slots swapped (sqrt and atan2 volatile temps at 0xC/0x10); scoping, helper order and explicit locals did not help. Moving either inline's volatile y to the top or into the if block did not change the slots |
 | m746dll | game | fn_1_1FB4 | 0x1A74 | 98.69 |  |
+| m747dll | main | fn_1_15D0 | 0x598 | 99.97 | temps on other stack slots only (intro camera lerp return temps) |
+| m747dll | main | fn_1_3EC | 0x48 | 99.17 | C++ virtual call through r3 (lwz r12,4(r3)) written as a C call; same logic |
+| m747dll | sub1 | fn_1_4C74 | 0x2A0 | 99.93 | quake: return temps on other stack slots only |
+| m747dll | sub1 | fn_1_5758 | 0x588 | 99.92 | two saved registers swapped (inline pointer vs inlined camera pointer) |
+| m747dll | sub1 | fn_1_5D20 | 0xFE8 | 99.99 | quake inline: return temps on other stack slots only |
+| m747dll | sub3 | fn_1_9190 | 0x48 | 49.11 | Needs an in-game test; PTMF call written in C instead of fn_1_EF18 (__ptmf_scall) |
+| m747dll | sub3 | fn_1_A180 | 0x888 | 97.56 | state switch: target uses a jump table, ours compiles to compares; same logic |
+| m747dll | sub3 | fn_1_AAAC | 0x520 | 97.66 | atan2 inline takes one register less (x not held in f26); same logic |
+| m747dll | sub3 | fn_1_B4E8 | 0x5A4 | 93.84 | Needs an in-game test; inline nesting (fabs chains, held-ball check) gives other registers; logic checked against asm |
+| m747dll | sub4 | fn_1_C1B8 | 0x80 | 31.00 | Needs an in-game test; the target copies the body member by member (C++ copy constructor), ours is one struct return |
+| m747dll | sub4 | fn_1_C238 | 0xF8 | 96.53 | inline pointer chain uses 3 registers in the target |
+| m747dll | sub4 | fn_1_CAC8 | 0x68 | 86.92 | Needs an in-game test; PTMF call written in C instead of fn_1_EF18 (__ptmf_scall) |
+| m747dll | sub4 | fn_1_DF08 | 0x714 | 96.75 | every float register in use: target spills inline returns to the stack in other slots; logic checked against asm |
+| m747dll | sub4 | fn_1_E61C | 0x3C0 | 97.67 | float register spills on other slots only |
+| m747dll | sub4 | fn_1_E9DC | 0x468 | 99.54 | float register spills on other slots only |
 | m754dll | main | fn_1_1498 | 0x9AC | 99.91 | lerp temps on other stack slots only |
 | m754dll | main | fn_1_41C | 0x48 | 99.17 | C++ virtual call through r3 (lwz r12,4(r3)) written as a C call; same logic |
 | m754dll | main | fn_1_550 | 0x50 | 99.25 | C++ virtual call through r3 written as a C call; same logic |

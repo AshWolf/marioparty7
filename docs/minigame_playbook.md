@@ -1165,6 +1165,25 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
+- C++ REL lessons from m747 (Dec 20):
+  - Twins: m754's main lib (1B68..3224, alloc 40F4..41A4), sub1 camera and sub2 collision port
+    with libmatch+libport; check the struct sizes (m747's COLOBJ is 0x50 with s16 flags,
+    its camera work has one camera of 0x70).
+  - A sound helper that takes `HuVecF *pos` in the callee is really `HuVecF pos` by value when
+    callers copy the vector to a stack temp and pass its address (m747 34BC/3850/3B24/3EC8).
+  - Params used once stay on the stack (`stw r3,0x8(r1)`), so a camNo or seNo read once is not
+    a missing register.
+  - `(127 * (1 + x)) / 2.0f` is the target's `fmuls 0.5` loaded after the left side; `* 0.5f`
+    loads 0.5 first (also fixed m733 C138).
+  - `if ((t -= 1/60.0f) < 0)` reuses the result register; separate statements reload it.
+  - A one-element `s16 mdl[1] = {0}; mdl[0] = x;` is the target's lhz/sth from rodata then store.
+  - Inline setter for a PTMF (`static inline void StateSet(T *this, M747_PTMF s)`) puts the
+    copy below the case's block temps (m747 91D8).
+  - Struct copy through a pointer chain (`addi rA; mr rB,rA; lwz/stw`) as an inline
+    `{ HuVecF *p = src; *dst = *p; }` gave the target's register order where a block local did not.
+  - A local struct initialised from rodata and then overwritten (`axis = {0,-50,0}; axis.x = ..`)
+    matched as a named const global assigned at that point when slot order needed it (m747 C838).
+
 - m774Dll: all-C. d.c NonMatching (A728/ABD8/B260, register only); rest Matching.
   M774_OBJWORK in the header is d.c's object work (0x2B8); d.c's M774_BLOCK is a trap door.
 
@@ -1178,8 +1197,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll and m733dll are all-C; leftovers in nonmatching_functions.md.
-  Next: smallest first per tools/rel_queue.py (m747dll, m750dll, m713dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll and m747dll are all-C; leftovers in nonmatching_functions.md.
+  Next: smallest first per tools/rel_queue.py (m750dll, m713dll, m724dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
