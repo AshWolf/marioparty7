@@ -364,8 +364,52 @@ typedef struct M717_MES_s {
     M717_MESWORK w; // 0x1C
 } M717_MES;
 
-typedef struct M717_OBJ2C_s M717_OBJ2C; // size 0x24, sub5.c
-typedef struct M717_OBJ34_s M717_OBJ34; // size 0x60, sub5.c
+/* One particle set of the dart trail (sub5.c). */
+typedef struct M717_TRAIL_s {
+    HU3D_PARTICLE *particle; // 0x0
+    s16 mdl; // 0x4
+    s16 next; // 0x6, next particle to use
+} M717_TRAIL;
+
+typedef struct M717_TRAILWORK_s {
+    ANIMDATA *anim; // 0x0
+    M717_TRAIL set[2]; // 0x4
+} M717_TRAILWORK; // size 0x14
+
+/* The sparkles behind a flying dart (size 0x24), sub5.c. */
+typedef struct M717_OBJ2C_s {
+    M717_BASE base; // 0x0
+    M717_TRAILWORK w; // 0x10
+} M717_OBJ2C;
+
+/* The host's script step: the same walk script as a player's (sub5.c). */
+typedef struct M717_HOSTSCRIPT_s {
+    s32 step; // 0x0
+    s32 stepTime; // 0x4
+    s32 itemNo; // 0x8, what the host holds up, -1 nothing
+    M717_PTMF stepFunc; // 0xC
+} M717_HOSTSCRIPT; // size 0x18
+
+typedef struct M717_HOSTWORK_s {
+    s16 mdl; // 0x0
+    s16 itemMdl; // 0x2, -1 nothing held
+    s16 motId[7]; // 0x4
+    s16 curMot; // 0x12
+    HuVecF pos; // 0x14
+    float rotY; // 0x20
+    s16 mode; // 0x24
+    u8 pad26[2];
+    M717_HOSTSCRIPT script; // 0x28
+    s16 debugMot; // 0x40
+    u8 pad42[2];
+} M717_HOSTWORK; // size 0x44
+
+/* The host who shows how many darts are left (size 0x60), sub5.c. */
+typedef struct M717_OBJ34_s {
+    M717_BASE base; // 0x0
+    M717_PTMF state; // 0x10
+    M717_HOSTWORK w; // 0x1C
+} M717_OBJ34;
 
 typedef struct M717_WORK_s {
     OMOBJMAN *objman; // 0x0
@@ -384,10 +428,6 @@ typedef struct M717_WORK_s {
 extern M717_WORK lbl_1_bss_0;
 
 /* Functions of files not yet written (move to addprotos output as each file is done). */
-M717_OBJ34 *fn_1_E878(M717_OBJ34 *this, s16 mdl, s16 *motId);
-M717_OBJ34 *fn_1_E934(M717_OBJ34 *this, s16 del);
-M717_OBJ2C *fn_1_10B18(M717_OBJ2C *this);
-M717_OBJ2C *fn_1_10B7C(M717_OBJ2C *this, s16 del);
 
 /* Prototypes (tools/addprotos.py appends here). */
 
@@ -573,4 +613,35 @@ void fn_1_D0A4(M717_MES *this);
 void fn_1_D0EC(M717_MES *this);
 void fn_1_D15C(M717_MES *this);
 void fn_1_D1C8(M717_MES *this);
+M717_OBJ34 *fn_1_E878(M717_OBJ34 *this, s32 mdl, s16 *motId);
+M717_OBJ34 *fn_1_E934(M717_OBJ34 *this, s16 del);
+void fn_1_E998(M717_OBJ34 *this);
+void fn_1_EB1C(M717_OBJ34 *this, u32 mot, u8 forceF, u8 noLoopF, float shift, u32 attr);
+u8 fn_1_EBD8(M717_OBJ34 *this, HuVecF *target, float speed, float radius);
+void fn_1_EE6C(M717_OBJ34 *this, float angle, float rate);
+void fn_1_EF80(M717_OBJ34 *this, s32 itemNo);
+void fn_1_F054(M717_OBJ34 *this);
+void fn_1_F114(M717_OBJ34 *this);
+u8 fn_1_F148(M717_OBJ34 *this, const M717_ACTION *list, s32 num);
+u8 fn_1_F3D0(M717_OBJ34 *this, const M717_ACTION *act);
+u8 fn_1_F788(M717_OBJ34 *this, const M717_ACTION *act);
+u8 fn_1_FB40(M717_OBJ34 *this, const M717_ACTION *act);
+u8 fn_1_FD00(M717_OBJ34 *this, const M717_ACTION *act);
+u8 fn_1_FD28(M717_OBJ34 *this, const M717_ACTION *act);
+u8 fn_1_FDA0(M717_OBJ34 *this, const M717_ACTION *act);
+u8 fn_1_FE70(M717_OBJ34 *this, const M717_ACTION *act);
+u8 fn_1_FFA8(M717_OBJ34 *this, const M717_ACTION *act);
+u8 fn_1_100E4(M717_OBJ34 *this, const M717_ACTION *act);
+void fn_1_10114(M717_OBJ34 *this);
+void fn_1_1015C(M717_OBJ34 *this);
+void fn_1_10494(M717_OBJ34 *this);
+void fn_1_108C8(M717_OBJ34 *this);
+void fn_1_10B14(void);
+M717_OBJ2C *fn_1_10B18(M717_OBJ2C *this);
+M717_OBJ2C *fn_1_10B7C(M717_OBJ2C *this, s16 del);
+void fn_1_10C20(M717_OBJ2C *this);
+void fn_1_10D84(M717_OBJ2C *this, HuVecF pos, HuVecF vel, float size);
+void fn_1_10F94(M717_OBJ2C *this);
+void fn_1_10F98(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+void fn_1_113E0(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
 #endif
