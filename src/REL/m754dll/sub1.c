@@ -199,7 +199,7 @@ static inline void M754_VecCopy(HuVecF *dst, HuVecF *src)
 }
 
 /* One frame of the camera quake. */
-inline void fn_1_4334(s32 camNo)
+void fn_1_4334(s32 camNo)
 {
     M754_CAM *cam = &lbl_1_bss_28.cam[camNo];
     s32 bit = 1 << camNo;
@@ -218,27 +218,28 @@ inline void fn_1_4334(s32 camNo)
         tmp1 = fn_1_57BC(cam->basePos, cam->baseTarget);
         M754_VecCopy(&up, &tmp1);
         Hu3DCameraPosSetV(bit, &cam->basePos, &up, &cam->baseTarget);
-        return;
     }
-    cam->quakeScale += cam->quakeSpeed;
-    if (cam->quakeScale > 1.0f) {
-        cam->quakeScale = 1.0f;
+    else {
+        cam->quakeScale += cam->quakeSpeed;
+        if (cam->quakeScale > 1.0f) {
+            cam->quakeScale = 1.0f;
+        }
+        ofs.x = -cam->quakePower + (cam->quakePower - -cam->quakePower) * frandf();
+        ofs.y = -cam->quakePower + (cam->quakePower - -cam->quakePower) * frandf();
+        ofs.z = 0.0f;
+        PSVECScale(&ofs, &ofs, cam->quakeScale);
+        PSVECAdd(&cam->basePos, &ofs, &cam->pos);
+        PSVECAdd(&cam->baseTarget, &ofs, &cam->target);
+        PSVECSubtract(&cam->pos, &pos, &posDiff);
+        PSVECSubtract(&cam->target, &target, &targetDiff);
+        PSVECScale(&posDiff, &posDiff, 0.5f);
+        PSVECScale(&targetDiff, &targetDiff, 0.5f);
+        PSVECAdd(&posDiff, &pos, &pos);
+        PSVECAdd(&targetDiff, &target, &target);
+        tmp2 = fn_1_57BC(pos, target);
+        M754_VecCopy(&up, &tmp2);
+        Hu3DCameraPosSetV(bit, &pos, &up, &target);
     }
-    ofs.x = -cam->quakePower + (cam->quakePower - -cam->quakePower) * frandf();
-    ofs.y = -cam->quakePower + (cam->quakePower - -cam->quakePower) * frandf();
-    ofs.z = 0.0f;
-    PSVECScale(&ofs, &ofs, cam->quakeScale);
-    PSVECAdd(&cam->basePos, &ofs, &cam->pos);
-    PSVECAdd(&cam->baseTarget, &ofs, &cam->target);
-    PSVECSubtract(&cam->pos, &pos, &posDiff);
-    PSVECSubtract(&cam->target, &target, &targetDiff);
-    PSVECScale(&posDiff, &posDiff, 0.5f);
-    PSVECScale(&targetDiff, &targetDiff, 0.5f);
-    PSVECAdd(&posDiff, &pos, &pos);
-    PSVECAdd(&targetDiff, &target, &target);
-    tmp2 = fn_1_57BC(pos, target);
-    M754_VecCopy(&up, &tmp2);
-    Hu3DCameraPosSetV(bit, &pos, &up, &target);
 }
 
 /* Starts the camera sway. */
@@ -369,13 +370,12 @@ static inline float M754_Acosf(float x)
     return acos(x);
 }
 
-static inline float M754_VecAngle(HuVecF a, HuVecF b)
+static inline float M754_VecDot(HuVecF a, HuVecF b)
 {
-    float dot = PSVECDotProduct(&a, &b);
-    float rad = M754_Acosf(dot);
-
-    return 57.29578f * rad;
+    return PSVECDotProduct(&a, &b);
 }
+
+const HuVecF lbl_1_rodata_6CC = { 0.0f, 1.0f, 0.0f };
 
 /* Copies camNo's camera position into CRotM, CenterM and CZoomM. */
 inline void fn_1_4BA4(s32 camNo)
@@ -386,6 +386,8 @@ inline void fn_1_4BA4(s32 camNo)
     HuVecF up;
     HuVecF dir;
     float rotZ;
+    float dot;
+    float rad;
 
     Hu3DCameraPosGet(1 << camNo, &pos, &up, &target);
     CenterM[camNo].x = target.x;
@@ -395,9 +397,47 @@ inline void fn_1_4BA4(s32 camNo)
     CRotM[camNo].x = HuAtan(-dir.y, sqrtf(dir.x * dir.x + dir.z * dir.z));
     CRotM[camNo].y = HuAtan(dir.x, dir.z);
     if (cam->motNo != -1) {
-        HuVecF yAxis = { 0.0f, 1.0f, 0.0f };
+        HuVecF a = lbl_1_rodata_6CC;
+        HuVecF b = up;
 
-        rotZ = M754_VecAngle(yAxis, up);
+        dot = PSVECDotProduct(&a, &b);
+        rad = acos(dot);
+        rotZ = 57.29578f * rad;
+        if (up.y < 0.0f) {
+            rotZ = 360.0f - rotZ;
+        }
+        CRotM[camNo].z = rotZ;
+    }
+    else {
+        CRotM[camNo].z = 0.0f;
+    }
+    CZoomM[camNo] = sqrtf(dir.x * dir.x + dir.y * dir.y + dir.z * dir.z);
+}
+
+/* fn_1_4BA4 as inlined into fn_1_5878 and fn_1_5F04. */
+static inline void M754_CamRotGet(s32 camNo)
+{
+    M754_CAM *cam = &lbl_1_bss_28.cam[camNo];
+    HuVecF pos;
+    HuVecF target;
+    HuVecF up;
+    HuVecF dir;
+    float rotZ;
+    float dot;
+
+    Hu3DCameraPosGet(1 << camNo, &pos, &up, &target);
+    CenterM[camNo].x = target.x;
+    CenterM[camNo].y = target.y;
+    CenterM[camNo].z = target.z;
+    PSVECSubtract(&pos, &target, &dir);
+    CRotM[camNo].x = HuAtan(-dir.y, sqrtf(dir.x * dir.x + dir.z * dir.z));
+    CRotM[camNo].y = HuAtan(dir.x, dir.z);
+    if (cam->motNo != -1) {
+        HuVecF a = lbl_1_rodata_6CC;
+        HuVecF b = up;
+
+        dot = PSVECDotProduct(&a, &b);
+        rotZ = 57.29578f * M754_Acosf(dot);
         if (up.y < 0.0f) {
             rotZ = 360.0f - rotZ;
         }
@@ -475,7 +515,7 @@ void fn_1_5878(HuVecF pos, HuVecF target, s32 camNo)
     cam->baseTarget.x = target.x;
     cam->baseTarget.y = target.y;
     cam->baseTarget.z = target.z;
-    fn_1_4BA4(camNo);
+    M754_CamRotGet(camNo);
 }
 
 /* fn_1_57BC as inlined into fn_1_5D50: the original kept an unused pointer to pos. */
@@ -511,6 +551,50 @@ void fn_1_5D50(HuVecF pos, HuVecF target, s32 camNo)
     fn_1_5878(pos, target, camNo);
 }
 
+/* fn_1_4334 as inlined into fn_1_5F04 (fn_1_57BC inlined too). */
+static inline void M754_CamQuake(s32 camNo)
+{
+    M754_CAM *cam = &lbl_1_bss_28.cam[camNo];
+    s32 bit = 1 << camNo;
+    HuVecF pos;
+    HuVecF target;
+    HuVecF up;
+    HuVecF ofs;
+    HuVecF posDiff;
+    HuVecF targetDiff;
+    HuVecF tmp1;
+    HuVecF tmp2;
+
+    Hu3DCameraPosGet(bit, &pos, &up, &target);
+    if (--cam->quakeTime < 0) {
+        cam->mode = 0;
+        tmp1 = fn_1_57BC(cam->basePos, cam->baseTarget);
+        M754_VecCopy(&up, &tmp1);
+        Hu3DCameraPosSetV(bit, &cam->basePos, &up, &cam->baseTarget);
+    }
+    else {
+        cam->quakeScale += cam->quakeSpeed;
+        if (cam->quakeScale > 1.0f) {
+            cam->quakeScale = 1.0f;
+        }
+        ofs.x = -cam->quakePower + (cam->quakePower - -cam->quakePower) * frandf();
+        ofs.y = -cam->quakePower + (cam->quakePower - -cam->quakePower) * frandf();
+        ofs.z = 0.0f;
+        PSVECScale(&ofs, &ofs, cam->quakeScale);
+        PSVECAdd(&cam->basePos, &ofs, &cam->pos);
+        PSVECAdd(&cam->baseTarget, &ofs, &cam->target);
+        PSVECSubtract(&cam->pos, &pos, &posDiff);
+        PSVECSubtract(&cam->target, &target, &targetDiff);
+        PSVECScale(&posDiff, &posDiff, 0.5f);
+        PSVECScale(&targetDiff, &targetDiff, 0.5f);
+        PSVECAdd(&posDiff, &pos, &pos);
+        PSVECAdd(&targetDiff, &target, &target);
+        tmp2 = fn_1_57BC(pos, target);
+        M754_VecCopy(&up, &tmp2);
+        Hu3DCameraPosSetV(bit, &pos, &up, &target);
+    }
+}
+
 /* Camera object: runs fn_1_5F04 for both cameras. */
 void fn_1_5EC4(OMOBJ *obj)
 {
@@ -526,14 +610,14 @@ void fn_1_5F04(s32 camNo)
     M754_CAM *cam = &lbl_1_bss_28.cam[camNo];
 
     if (cam->motNo != -1) {
-        fn_1_4BA4(camNo);
+        M754_CamRotGet(camNo);
     }
     switch (cam->mode) {
         case 0:
             fn_1_5008(camNo);
             break;
         case 1:
-            fn_1_4334(camNo);
+            M754_CamQuake(camNo);
             break;
         case 2:
             fn_1_4680(camNo);
