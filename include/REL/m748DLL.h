@@ -449,6 +449,16 @@ typedef struct M748_BACKDROP_s {
     u8 pad15[3];
 } M748_BACKDROP;
 
+/* The score pie: a sprite function draws each player's share as a coloured fan. */
+typedef struct M748_PIE_s {
+    M748_LISTENER listener; /* 0x00 */
+    s16 group; /* 0x10 */
+    s16 func; /* 0x12 */
+    u8 shown; /* 0x14 */
+    u8 pad15[3];
+    float alpha; /* 0x18 */
+} M748_PIE;
+
 /* An item floating over the field (0x40, in the list at lbl_1_bss_C). */
 typedef struct M748_ITEM_s {
     M748_LINKNODE node; /* 0x00 */
@@ -1010,4 +1020,10 @@ void fn_1_7B40(M748_BACKDROP *back);
 void fn_1_7BB4(M748_BACKDROP *back);
 void fn_1_7C64(M748_BACKDROP *back, s32 ch);
 void *fn_1_7C8C(void *obj, s16 del);
+M748_PIE *fn_1_7CE8(M748_PIE *pie);
+M748_PIE *fn_1_82C8(M748_PIE *pie, s16 del);
+void fn_1_836C(M748_PIE *pie, s32 ch);
+void fn_1_83D0(M748_PIE *pie);
+void fn_1_84D4(HUSPRITE *sp);
+void fn_1_8510(M748_PIE *pie);
 #endif

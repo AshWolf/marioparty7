@@ -419,7 +419,6 @@ void fn_1_2418C(M748_TIMER *timer);
 u8 fn_1_24224(M748_TIMER *timer);
 void *fn_1_D56C(void *obj);
 void *fn_1_8EB8(void *obj, s32 no);
-void *fn_1_7CE8(void *obj);
 void fn_1_96FC(void);
 void fn_1_97F8(void);
 void fn_1_9EAC(void);
@@ -2480,3 +2479,152 @@ void *fn_1_7C8C(void *obj, s16 del)
 
 void *lbl_1_data_120[6] = { NULL, NULL, fn_1_76C4, fn_1_7864, fn_1_7788, NULL };
 void *lbl_1_data_138[6] = { NULL, NULL, fn_1_7A5C, fn_1_7C64, fn_1_7BB4, NULL };
+
+M748_PIE *lbl_1_bss_30;
+float lbl_1_bss_F0[66];
+float lbl_1_bss_1F8[66];
+float lbl_1_bss_300[28];
+float lbl_1_bss_370[28];
+float lbl_1_bss_3E0;
+s8 lbl_1_bss_3E4;
+
+extern void *lbl_1_data_150[];
+void fn_1_85F0(M748_PIE *pie, HuVecF *center, float share, u8 r, u8 g, u8 b, s32 alpha);
+void fn_1_87A0(M748_PIE *pie, s32 alpha);
+void fn_1_8AF8(M748_PIE *pie);
+void fn_1_965C(HuVecF *center, float *share);
+
+M748_PIE *fn_1_7CE8(M748_PIE *pie)
+{
+    u8 *base;
+    s32 n;
+    s32 i;
+    s32 j;
+    s32 k;
+    float angle;
+    float rad;
+    float y;
+    float x;
+
+    M748_ListenerInit(&pie->listener);
+    base = (u8 *)&pie->group;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_30 = (M748_PIE *)base;
+    pie->listener.vtbl = lbl_1_data_150;
+    pie->group = HuSprGrpCreate(1);
+    pie->shown = 0;
+    pie->alpha = 0.0f;
+    pie->func = HuSprFuncCreate(fn_1_84D4, 99);
+    HuSprGrpMemberSet(pie->group, 0, pie->func);
+    HuSprData[pie->func].data3D = (HUSPR_3DDATA *)pie;
+    n = 0;
+    for (i = 0; i < 33; i++) {
+        angle = 360.0f * ((i & 31) * 0.03125f) - 180.0f;
+        angle += 90.0f;
+        if (angle > 180.0f) {
+            angle -= 360.0f;
+        }
+        rad = 3.141592653589793 * angle / 180.0;
+        lbl_1_bss_F0[n] = 1.2000000476837158 * cos(rad);
+        lbl_1_bss_1F8[n] = 1.2000000476837158 * sin(rad);
+        n++;
+        lbl_1_bss_F0[n] = cos(rad);
+        lbl_1_bss_1F8[n] = sin(rad);
+        n++;
+    }
+    for (j = 0; j < 7; j++) {
+        y = 40.0 * ((j - 3) * 0.25);
+        x = sqrt(1600.0 - y * y);
+        lbl_1_bss_300[j * 2] = -x;
+        lbl_1_bss_300[j * 2 + 1] = x;
+        lbl_1_bss_370[j * 2] = y;
+        lbl_1_bss_370[j * 2 + 1] = y;
+    }
+    for (k = 0; k < 14; k++) {
+        lbl_1_bss_300[k + 14] = lbl_1_bss_370[k];
+        lbl_1_bss_370[k + 14] = lbl_1_bss_300[k];
+    }
+    return pie;
+}
+
+M748_PIE *fn_1_82C8(M748_PIE *pie, s16 del)
+{
+    if (pie) {
+        pie->listener.vtbl = lbl_1_data_150;
+        HuSprGrpKill(pie->group);
+        if (&pie->group) {
+            lbl_1_bss_30 = NULL;
+        }
+        if (pie) {
+            pie->listener.vtbl = lbl_1_data_94;
+            if (pie) {
+                fn_1_1E61C(&pie->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_1371C(pie);
+        }
+    }
+    return pie;
+}
+
+void fn_1_836C(M748_PIE *pie, s32 ch)
+{
+    pie->listener.eventId &= ~(1 << ch);
+    switch (ch) {
+        case 0:
+        case 1:
+        case 4:
+            break;
+        case 2:
+            pie->shown = 1;
+            break;
+        case 3:
+            pie->shown = 0;
+            break;
+    }
+    pie->listener.eventId &= ~(1 << ch);
+}
+
+/* Fades the pie in or out over half a second. */
+void fn_1_83D0(M748_PIE *pie)
+{
+    if (lbl_1_bss_3E4 == 0) {
+        lbl_1_bss_3E0 = 255.0f / fn_1_1CC8(0.5f);
+        lbl_1_bss_3E4 = 1;
+    }
+    if (pie->shown) {
+        if ((pie->alpha += lbl_1_bss_3E0) > 255.0f) {
+            pie->alpha = 255.0f;
+        }
+    } else {
+        if ((pie->alpha -= lbl_1_bss_3E0) < 0.0f) {
+            pie->alpha = 0.0f;
+        }
+    }
+}
+
+
+void fn_1_84D4(HUSPRITE *sp)
+{
+    M748_PIE *pie = (M748_PIE *)sp->data3D;
+    fn_1_8510(pie);
+}
+
+void fn_1_8510(M748_PIE *pie)
+{
+    float share[4];
+    HuVecF center[4];
+    s32 alpha;
+
+    fn_1_8AF8(pie);
+    alpha = pie->alpha;
+    fn_1_87A0(pie, alpha);
+    fn_1_965C(center, share);
+    fn_1_85F0(pie, &center[0], share[0], 255, 0, 0, alpha);
+    fn_1_85F0(pie, &center[1], share[1], 128, 128, 255, alpha);
+    fn_1_85F0(pie, &center[2], share[2], 0, 255, 0, alpha);
+    fn_1_85F0(pie, &center[3], share[3], 255, 255, 0, alpha);
+}
