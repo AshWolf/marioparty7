@@ -318,3 +318,306 @@ void fn_1_1294(void)
     lbl_1_bss_8 = 48.0f;
     lbl_1_bss_C = 80.0f;
 }
+
+void fn_1_1300(void);
+void fn_1_1308(void);
+void fn_1_1310(void);
+void fn_1_1318(void);
+
+#ifdef __MWERKS__
+asm void fn_1_12F8(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_1210
+}
+
+asm void fn_1_1300(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_8AC
+}
+
+asm void fn_1_1308(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_2E8
+}
+
+asm void fn_1_1310(void)
+{
+    nofralloc
+    subi r3, r3, 0x18
+    b fn_1_3F0
+}
+
+asm void fn_1_1318(void)
+{
+    nofralloc
+    subi r3, r3, 0x18
+    b fn_1_2E8
+}
+#else
+void fn_1_12F8(void) { }
+void fn_1_1300(void) { }
+void fn_1_1308(void) { }
+void fn_1_1310(void) { }
+void fn_1_1318(void) { }
+#endif
+
+void *lbl_1_data_30[14] = { NULL, NULL, fn_1_2E8, fn_1_3A8, NULL, NULL, fn_1_1308, fn_1_1300, NULL, NULL, fn_1_1318, fn_1_1310,
+    fn_1_8AC, fn_1_3F0 };
+void *lbl_1_data_68[8] = { NULL, NULL, fn_1_1210, NULL, NULL, NULL, fn_1_12F8, NULL };
+
+/* ---- the camera director (second file) ---- */
+
+float lbl_1_bss_20;
+float lbl_1_bss_24;
+M784_STAGEW *lbl_1_bss_28;
+M784_CAMDIR *lbl_1_bss_2C;
+
+extern void *lbl_1_data_EC[];
+M784_PTMF lbl_1_data_88 = { 0, -1, fn_1_1820 };
+M784_PTMF lbl_1_data_94 = { 0, -1, fn_1_1820 };
+M784_PTMF lbl_1_data_A0 = { 0, -1, fn_1_1970 };
+M784_PTMF lbl_1_data_AC = { 0, -1, fn_1_1820 };
+M784_PTMF lbl_1_data_B8 = { 0, -1, fn_1_1868 };
+M784_PTMF lbl_1_data_C4 = { 0, -1, fn_1_1824 };
+/* A debug line, in Shift JIS: the motion has finished. */
+char lbl_1_data_D0[] = "\x83\x82\x81\x5B\x83\x56\x83\x87\x83\x93\x82\xAA\x8F\x49\x97\xB9\x82\xB5\x82\xDC\x82\xB5\x82\xBD\n";
+
+const u32 lbl_1_rodata_140[4] = { 1, 2, 4, 8 };
+const M784_CAMQUAT lbl_1_rodata_1C8[6] = {
+    { { 18.4034729f, 584.553589f, 1205.9762f }, { -0.432801306f, 0.00102969189f, 0.000494351261f, 0.901488721f } },
+    { { -3.95633101f, 1772.7356f, 1566.03015f }, { -0.440014094f, 0.00102525391f, 0.000502373266f, 0.897990167f } },
+    { { -3.95633101f, 1772.7356f, 1566.03015f }, { -0.440014094f, 0.00102525391f, 0.000502373266f, 0.897990167f } },
+    { { 140.666687f, 178.638718f, 2362.07471f }, { -0.10987585f, -0.0554940365f, -0.00614429824f, 0.99237597f } },
+    { { 140.666687f, 178.638718f, 2362.07471f }, { -0.10987585f, -0.0554940365f, -0.00614429824f, 0.99237597f } },
+    { { 13.27001f, 793.181885f, 736.445129f }, { -0.228643253f, 0.00939308293f, 0.00220621214f, 0.973462522f } },
+};
+const s32 lbl_1_rodata_270[16] = { 0, 0, 640, 640, -80, 640, 640, 0, 80, 640, 640, 0, 240, 640, 640, 0 };
+const s32 lbl_1_rodata_2B0[16] = { -240, 1, 640, 158, -80, 161, 640, 158, 80, 321, 640, 158, 240, 481, 640, 158 };
+const s32 lbl_1_rodata_2F0[8] = { 0, 168, 320, 472, 0, 0, 0, 0 };
+const s32 lbl_1_rodata_310[8] = { 168, 152, 152, 168, 0, 0, 0, 0 };
+
+ANIMDATA *fn_1_1320(u32 dataNum)
+{
+    ANIMDATA *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+    HuSprAnimLock(anim);
+    return anim;
+}
+
+M784_CAMDIR *fn_1_136C(M784_CAMDIR *dir)
+{
+    M784_STAGEW *stage;
+    s32 views[16];
+    s32 views2[16];
+    s32 xs[8];
+    s32 ws[8];
+    s32 i;
+    u8 *base;
+
+    fn_1_1AE5C(&dir->listener, 7);
+    fn_1_165A0(&dir->recv);
+    base = (u8 *)&dir->recv + 4;
+    if (base) {
+        base -= 0x14;
+    }
+    lbl_1_bss_2C = (M784_CAMDIR *)base;
+    dir->listener.vtbl = lbl_1_data_EC;
+    dir->recv.vtbl = lbl_1_data_EC + 4;
+    fn_1_15720(&dir->dbg);
+    dir->timer = 0;
+    dir->sliding = 0;
+    fn_1_166A8(&dir->recv, 0);
+    stage = lbl_1_bss_28;
+    fn_1_166A8(&dir->recv, 0);
+    Hu3DCameraCreate(15);
+    Hu3DBGColorSet(0, 0, 0);
+    memcpy(views, lbl_1_rodata_270, sizeof(views));
+    memcpy(views2, lbl_1_rodata_2B0, sizeof(views2));
+    memcpy(xs, lbl_1_rodata_2F0, sizeof(xs));
+    memcpy(ws, lbl_1_rodata_310, sizeof(ws));
+    dir->split[0] = 640;
+    dir->split[1] = 640;
+    dir->split[2] = 640;
+    fn_1_F580(TRUE);
+    fn_1_F714(2);
+    fn_1_F7F4(dir->split, 3);
+    fn_1_F600(0.8333333f);
+    for (i = 0; i < 4; i++) {
+        M784_MODEL *model;
+        fn_1_F5BC(lbl_1_rodata_140[i]);
+        model = stage->models[i];
+        Hu3DCameraMotionOn(model->id, lbl_1_rodata_140[i]);
+        Hu3DModelAttrSet(model->id, 0x40000002);
+        Hu3DCameraPerspectiveSet(lbl_1_rodata_140[i], 45.0f, 1.0f, 6000.0f, 1.2f);
+    }
+    M784_SETSTATE(dir, lbl_1_data_88);
+    fn_1_13DA4((M784_CAMERA *)&dir->dbg, (M784_CAMQUAT *)lbl_1_rodata_1C8);
+    return dir;
+}
+
+M784_CAMDIR *fn_1_173C(M784_CAMDIR *dir, s16 del)
+{
+    if (dir) {
+        dir->listener.vtbl = lbl_1_data_EC;
+        dir->recv.vtbl = lbl_1_data_EC + 4;
+        if ((u8 *)&dir->recv + 4) {
+            lbl_1_bss_2C = NULL;
+        }
+        fn_1_165BC(&dir->recv, 0);
+        fn_1_1AF38(&dir->listener, 0);
+        if (del > 0) {
+            fn_1_1139C(dir);
+        }
+    }
+    return dir;
+}
+
+void fn_1_17D8(M784_CAMDIR *dir)
+{
+    if (fn_1_11154(&dir->state)) {
+        M784_CALLPTMF1(dir->state, dir);
+    }
+}
+
+void fn_1_1820(M784_CAMDIR *dir) { }
+
+void fn_1_1824(M784_CAMDIR *dir)
+{
+    M784_SETSTATE(dir, lbl_1_data_94);
+}
+
+/* After the wait, plays the four stage camera motions at double speed. */
+void fn_1_1868(M784_CAMDIR *dir)
+{
+    M784_STAGEW *stage = lbl_1_bss_28;
+    u8 done = 0;
+    s32 i;
+    if (dir->timer > 0 && --dir->timer == 0) {
+        done = 1;
+    }
+    if (done) {
+        for (i = 0; i < 4; i++) {
+            M784_MODEL *model = stage->models[i];
+            Hu3DMotionSpeedSet(model->id, 2.0f);
+            Hu3DModelAttrReset(model->id, 0x40000002);
+        }
+        M784_SETSTATE(dir, lbl_1_data_A0);
+    }
+}
+
+void fn_1_1970(M784_CAMDIR *dir)
+{
+    if (dir->sliding) {
+        fn_1_1AF8(dir);
+    }
+    if (fn_1_1B70(dir)) {
+        M784_SETSTATE(dir, lbl_1_data_AC);
+    }
+}
+
+void fn_1_19F8(M784_CAMDIR *dir) { }
+
+void fn_1_19FC(M784_CAMDIR *dir, M784_EVMSG *msg)
+{
+    switch (msg->p1) {
+        case 0:
+            dir->timer = fn_1_1F40(2.0f);
+            dir->sliding = 1;
+            M784_SETSTATE(dir, lbl_1_data_B8);
+            break;
+        case 3:
+            M784_SETSTATE(dir, lbl_1_data_C4);
+            break;
+        case 5:
+            break;
+    }
+}
+
+/* Stops sliding once the first stage camera motion has ended. */
+void fn_1_1AF8(M784_CAMDIR *dir)
+{
+    M784_STAGEW *stage = lbl_1_bss_28;
+    M784_MODEL *model = stage->models[0];
+    if (fn_1_202DC(model)) {
+        printf(lbl_1_data_D0);
+        dir->sliding = 0;
+    }
+}
+
+const s32 lbl_1_rodata_348[3] = { 167, 319, 472 };
+const float lbl_1_rodata_354[5] = { 0.0f, 0.0f, 0.0f, 0.0f, 640.0f };
+const float lbl_1_rodata_368[4] = { 16.0f, 0.0f, 0.0f, 16.0f };
+
+/* Slides the view borders toward their final places and fixes each view's aspect. TRUE when all
+ * have arrived. */
+u8 fn_1_1B70(M784_CAMDIR *dir)
+{
+    s32 goal[3];
+    float edge[5];
+    float pad[4];
+    s32 arrived;
+    s32 i;
+    s32 j;
+    memcpy(goal, lbl_1_rodata_348, sizeof(goal));
+    memcpy(edge, lbl_1_rodata_354, sizeof(edge));
+    edge[1] = dir->split[0];
+    edge[2] = dir->split[1];
+    edge[3] = dir->split[2];
+    memcpy(pad, lbl_1_rodata_368, sizeof(pad));
+    arrived = 0;
+    for (i = 0; i < 4; i++) {
+        if (dir->split[i] >= goal[i] + (3 - i) * 3) {
+            dir->split[i] -= (3 - i) * 3;
+        }
+        else {
+            dir->split[i] = goal[i];
+            arrived++;
+        }
+    }
+    fn_1_F7F4(dir->split, 3);
+    for (j = 0; j < 4; j++) {
+        float w = 640.0f * ((edge[j + 1] - edge[j]) / 152.0f);
+        float h = 4.0f * (480.0f * ((edge[j + 1] - edge[j]) / 152.0f));
+        switch (j) {
+            case 1:
+            case 2:
+                Hu3DCamera[j].aspect = w / h / 1.2f;
+                break;
+            case 3:
+                Hu3DCamera[j].aspect = w / h;
+                break;
+        }
+    }
+    if (arrived < 7) {
+        return 0;
+    }
+    Hu3DCamera[0].aspect = (640.0f * ((edge[1] - edge[0]) / 152.0f)) / (4.0f * (480.0f * ((edge[1] - edge[0]) / 152.0f)));
+    return 1;
+}
+
+void *fn_1_1EE4(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_2C = NULL;
+        if (del > 0) {
+            fn_1_1139C(obj);
+        }
+    }
+    return obj;
+}
+
+float fn_1_1F40(float sec)
+{
+    return 60.0f * sec;
+}
+
+void fn_1_1F54(void)
+{
+    lbl_1_bss_20 = 0.27240694f;
+    lbl_1_bss_24 = 100.0f;
+}

@@ -421,6 +421,26 @@ typedef struct M784_WORLD_s {
     M784_SPOT spots[2][6]; /* 0x19C */
 } M784_WORLD;
 
+/* The second world object (lbl_1_bss_28): the four player stage models at 0x18. */
+typedef struct M784_STAGEW_s {
+    u8 pad0[0x18];
+    M784_MODEL *models[4]; /* 0x18 */
+} M784_STAGEW;
+
+/* The camera director (0x20C, lbl_1_bss_2C): splits the screen into four views. */
+typedef struct M784_CAMDIR_s {
+    M784_LISTENER listener; /* 0x000 */
+    M784_EVRECV recv; /* 0x010 */
+    u8 pad14[0x1A0];
+    M784_DEBUGCAM dbg; /* 0x1B4 */
+    s32 timer; /* 0x1DC */
+    s32 split[3]; /* 0x1E0: where the views meet */
+    u8 pad1EC[0x10];
+    u8 sliding; /* 0x1FC */
+    u8 pad1FD[3];
+    M784_PTMF state; /* 0x200 */
+} M784_CAMDIR;
+
 /* The sign over a player that shows the picture under them (0x78). */
 typedef struct M784_SIGN_s {
     M784_LISTENER listener; /* 0x00 */
@@ -914,4 +934,24 @@ void fn_1_8AC(M784_SIGN *sign, Mtx *view);
 M784_SIGN *fn_1_1210(M784_SIGN *sign, s16 del);
 void fn_1_1290(M784_SIGN *sign);
 void fn_1_1294(void);
+void fn_1_12F8(void);
+void fn_1_1300(void);
+void fn_1_1308(void);
+void fn_1_1310(void);
+void fn_1_1318(void);
+ANIMDATA *fn_1_1320(u32 dataNum);
+M784_CAMDIR *fn_1_136C(M784_CAMDIR *dir);
+M784_CAMDIR *fn_1_173C(M784_CAMDIR *dir, s16 del);
+void fn_1_17D8(M784_CAMDIR *dir);
+void fn_1_1820(M784_CAMDIR *dir);
+void fn_1_1824(M784_CAMDIR *dir);
+void fn_1_1868(M784_CAMDIR *dir);
+void fn_1_1970(M784_CAMDIR *dir);
+void fn_1_19F8(M784_CAMDIR *dir);
+void fn_1_19FC(M784_CAMDIR *dir, M784_EVMSG *msg);
+void fn_1_1AF8(M784_CAMDIR *dir);
+u8 fn_1_1B70(M784_CAMDIR *dir);
+void *fn_1_1EE4(void *obj, s16 del);
+float fn_1_1F40(float sec);
+void fn_1_1F54(void);
 #endif
