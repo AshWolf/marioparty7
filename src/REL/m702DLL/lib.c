@@ -1684,15 +1684,33 @@ void fn_1_12320(M702_CAMMOTION *cam)
     }
 }
 
+#ifdef __MWERKS__
+asm void fn_1_12380(M702_LISTENER *listener)
+{
+    nofralloc
+    subi r3, r3, 4
+    b fn_1_12320
+}
+#else
 void fn_1_12380(M702_LISTENER *listener)
 {
     fn_1_12320((M702_CAMMOTION *)((u8 *)listener - 4));
 }
+#endif
 
+#ifdef __MWERKS__
+asm M702_CAMMOTION *fn_1_12388(M702_LISTENER *listener, s16 del)
+{
+    nofralloc
+    subi r3, r3, 4
+    b fn_1_120A8
+}
+#else
 M702_CAMMOTION *fn_1_12388(M702_LISTENER *listener, s16 del)
 {
     return fn_1_120A8((M702_CAMMOTION *)((u8 *)listener - 4), del);
 }
+#endif
 
 M702_MODEL *fn_1_12390(M702_MODEL *model, s16 del)
 {

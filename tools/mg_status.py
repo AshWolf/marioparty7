@@ -22,6 +22,23 @@ m754 m756 m761 m775 m777 m779 m781 m782 m783 m784""".split())
 NM_PATH = "docs/nonmatching_functions.md"
 
 
+_C_DEFS = {}
+
+
+def defined_in_c(rel, name):
+    """True if a .c file of the REL defines the function (a body, not a prototype)."""
+    if rel not in _C_DEFS:
+        names = set()
+        d = "src/REL/%s" % rel
+        if os.path.isdir(d):
+            for f in os.listdir(d):
+                if f.endswith(".c"):
+                    t = open(os.path.join(d, f)).read()
+                    names.update(re.findall(r"^[A-Za-z_][^;\n(]*?\b(\w+)\([^;{]*\)\s*\{", t, re.M))
+        _C_DEFS[rel] = names
+    return name in _C_DEFS[rel]
+
+
 def data_in_c(rel):
     d = "src/REL/%s" % rel
     if not os.path.isdir(d):
@@ -56,7 +73,10 @@ def main():
             r[1] += 1
             fz = f.get("fuzzy_match_percent")
             if fz is None:
-                continue
+                # objdiff's JSON leaves out a 0% match; count it if the function is defined in C.
+                if not defined_in_c(rel, f["name"]):
+                    continue
+                fz = 0.0
             r[0] += 1
             if float(fz) < 100 and len(parts) == 4:
                 nm_rows.append((rel, parts[3], f["name"], int(f["size"]), float(fz)))

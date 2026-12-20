@@ -6,512 +6,546 @@ runs). Note anything about behaviour that should be tested in game.
 
 | REL | File | Function | Size | Fuzzy % | Notes |
 |---|---|---|---|---|---|
-| m702DLL | game | ObjectSetup | 0x60 | 80.33 |  |
-| m702DLL | game | fn_1_11EC | 0x84 | 72.03 |  |
-| m702DLL | game | fn_1_1270 | 0xF8 | 63.05 |  |
-| m702DLL | game | fn_1_1368 | 0x3B8 | 36.07 |  |
-| m702DLL | game | fn_1_19F4 | 0xEC | 75.41 |  |
-| m702DLL | game | fn_1_1AE0 | 0x98 | 52.92 |  |
-| m702DLL | game | fn_1_1B78 | 0x90 | 58.53 |  |
-| m702DLL | game | fn_1_1C08 | 0x11C | 72.39 |  |
-| m702DLL | game | fn_1_1D24 | 0x244 | 76.88 |  |
-| m702DLL | game | fn_1_1F68 | 0x1E8 | 80.31 |  |
-| m702DLL | game | fn_1_2150 | 0x120 | 64.29 |  |
-| m702DLL | game | fn_1_2270 | 0x174 | 99.99 |  |
-| m702DLL | game | fn_1_2410 | 0x88 | 56.68 |  |
-| m702DLL | game | fn_1_2498 | 0xDC | 80.76 |  |
-| m702DLL | game | fn_1_2574 | 0x88 | 48.35 |  |
-| m702DLL | game | fn_1_25FC | 0x1BC | 47.04 |  |
-| m702DLL | game | fn_1_27B8 | 0x34 | 42.54 |  |
-| m702DLL | game | fn_1_2864 | 0x80 | 95.00 |  |
-| m702DLL | game | fn_1_28E4 | 0x5C | 93.04 |  |
-| m702DLL | game | fn_1_2998 | 0x98 | 49.18 |  |
-| m702DLL | game | fn_1_2A0 | 0x1A4 | 74.30 |  |
-| m702DLL | game | fn_1_2A40 | 0x64 | 87.20 |  |
-| m702DLL | game | fn_1_2AA4 | 0x44 | 90.59 |  |
-| m702DLL | game | fn_1_2AE8 | 0x44 | 90.59 |  |
-| m702DLL | game | fn_1_2B4C | 0x44 | 90.59 |  |
-| m702DLL | game | fn_1_2B90 | 0x44 | 90.59 |  |
-| m702DLL | game | fn_1_2BD4 | 0x5C | 93.04 |  |
-| m702DLL | game | fn_1_2C30 | 0xAC | 74.07 |  |
-| m702DLL | game | fn_1_2CDC | 0xCC | 90.45 |  |
-| m702DLL | game | fn_1_2DA8 | 0x8C | 93.34 |  |
-| m702DLL | game | fn_1_2E68 | 0x238 | 92.30 |  |
-| m702DLL | game | fn_1_30A0 | 0x50 | 88.65 |  |
-| m702DLL | game | fn_1_30F4 | 0x8C | 90.86 |  |
-| m702DLL | game | fn_1_3358 | 0x294 | 54.67 |  |
-| m702DLL | game | fn_1_35EC | 0x94 | 91.35 |  |
-| m702DLL | game | fn_1_3684 | 0x7C | 84.52 |  |
-| m702DLL | game | fn_1_3700 | 0x2C | 66.73 |  |
-| m702DLL | game | fn_1_3734 | 0x5C | 93.04 |  |
-| m702DLL | game | fn_1_37EC | 0xE0 | 71.71 |  |
-| m702DLL | game | fn_1_38CC | 0x50 | 84.45 |  |
-| m702DLL | game | fn_1_391C | 0x114 | 60.52 |  |
-| m702DLL | game | fn_1_3A30 | 0x50 | 84.45 |  |
-| m702DLL | game | fn_1_3A80 | 0x50 | 84.45 |  |
-| m702DLL | game | fn_1_3AD0 | 0xF8 | 73.81 |  |
-| m702DLL | game | fn_1_3BC8 | 0x38 | 38.57 |  |
-| m702DLL | game | fn_1_3C00 | 0xC0 | 79.85 |  |
-| m702DLL | game | fn_1_3CC0 | 0x110 | 47.75 |  |
-| m702DLL | game | fn_1_3DE0 | 0x2F0 | 90.17 |  |
-| m702DLL | game | fn_1_40D0 | 0xBC | 87.23 |  |
-| m702DLL | game | fn_1_418C | 0x40 | 88.75 |  |
-| m702DLL | game | fn_1_41CC | 0xC0 | 62.06 |  |
-| m702DLL | game | fn_1_428C | 0x94 | 50.59 |  |
-| m702DLL | game | fn_1_4320 | 0x8C | 58.37 |  |
-| m702DLL | game | fn_1_43AC | 0xB0 | 61.95 |  |
-| m702DLL | game | fn_1_444 | 0x20 | 85.38 |  |
-| m702DLL | game | fn_1_445C | 0x228 | 73.93 |  |
-| m702DLL | game | fn_1_464 | 0xB8 | 97.50 |  |
-| m702DLL | game | fn_1_4688 | 0xD4 | 87.91 |  |
-| m702DLL | game | fn_1_475C | 0x238 | 45.24 |  |
-| m702DLL | game | fn_1_4994 | 0x240 | 45.93 |  |
-| m702DLL | game | fn_1_4BD4 | 0x124 | 90.45 |  |
-| m702DLL | game | fn_1_4CF8 | 0x48 | 75.39 |  |
-| m702DLL | game | fn_1_4D40 | 0x84 | 80.94 |  |
-| m702DLL | game | fn_1_4DC4 | 0x148 | 79.54 |  |
-| m702DLL | game | fn_1_4F0C | 0x17C | 90.92 |  |
-| m702DLL | game | fn_1_5088 | 0x14C | 79.04 |  |
-| m702DLL | game | fn_1_51D4 | 0x34C | 64.24 |  |
-| m702DLL | game | fn_1_5520 | 0x42C | 83.63 |  |
-| m702DLL | game | fn_1_578 | 0xE0 | 92.50 |  |
-| m702DLL | game | fn_1_594C | 0x100 | 77.91 |  |
-| m702DLL | game | fn_1_5A4C | 0x1C8 | 89.74 |  |
-| m702DLL | game | fn_1_5C14 | 0x90 | 84.72 |  |
-| m702DLL | game | fn_1_5CA4 | 0x324 | 89.86 |  |
-| m702DLL | game | fn_1_5FC8 | 0x58 | 97.27 |  |
-| m702DLL | game | fn_1_6020 | 0xE4 | 83.35 |  |
-| m702DLL | game | fn_1_6104 | 0xE4 | 88.70 |  |
-| m702DLL | game | fn_1_61E8 | 0xA4 | 80.63 |  |
-| m702DLL | game | fn_1_628C | 0x7C | 85.00 |  |
-| m702DLL | game | fn_1_6308 | 0x6A8 | 20.40 |  |
-| m702DLL | game | fn_1_69B0 | 0x5C | 13.04 |  |
-| m702DLL | game | fn_1_6A0C | 0xA4 | 48.02 |  |
-| m702DLL | game | fn_1_6AB0 | 0x47C | 91.40 |  |
-| m702DLL | game | fn_1_6F74 | 0x58 | 69.32 |  |
-| m702DLL | game | fn_1_6FCC | 0x94 | 50.59 |  |
-| m702DLL | game | fn_1_7060 | 0x8C | 58.37 |  |
-| m702DLL | game | fn_1_70FC | 0xA8 | 80.40 |  |
-| m702DLL | game | fn_1_7260 | 0xF0 | 75.20 |  |
-| m702DLL | game | fn_1_7350 | 0x23C | 91.25 |  |
-| m702DLL | game | fn_1_758C | 0xBC | 86.74 |  |
-| m702DLL | game | fn_1_7648 | 0x3A0 | 88.29 |  |
-| m702DLL | game | fn_1_79E8 | 0x5C4 | 61.80 |  |
-| m702DLL | game | fn_1_7D0 | 0x7C | 92.90 |  |
-| m702DLL | game | fn_1_7FAC | 0x9C | 49.31 |  |
-| m702DLL | game | fn_1_8048 | 0x94 | 50.59 |  |
-| m702DLL | game | fn_1_80DC | 0x8C | 58.37 |  |
-| m702DLL | game | fn_1_8168 | 0x2A8 | 28.49 |  |
-| m702DLL | game | fn_1_8410 | 0x408 | 74.53 |  |
-| m702DLL | game | fn_1_84C | 0x90 | 97.08 |  |
-| m702DLL | game | fn_1_8818 | 0x344 | 49.61 |  |
-| m702DLL | game | fn_1_8B74 | 0x60 | 86.67 |  |
-| m702DLL | game | fn_1_8BD4 | 0x58 | 92.73 |  |
-| m702DLL | game | fn_1_8C44 | 0x57C | 86.57 |  |
-| m702DLL | game | fn_1_91C0 | 0x160 | 99.99 |  |
-| m702DLL | game | fn_1_9320 | 0xEC | 72.54 |  |
-| m702DLL | game | fn_1_940C | 0x2EC | 92.15 |  |
-| m702DLL | game | fn_1_948 | 0xD8 | 84.35 |  |
-| m702DLL | game | fn_1_96F8 | 0x1A8 | 84.58 |  |
-| m702DLL | game | fn_1_98A0 | 0x100 | 68.55 |  |
-| m702DLL | game | fn_1_9A74 | 0x104 | 77.34 |  |
-| m702DLL | game | fn_1_9B78 | 0xEC | 99.90 |  |
-| m702DLL | game | fn_1_9C64 | 0x298 | 90.30 |  |
-| m702DLL | game | fn_1_9FA8 | 0x258 | 97.97 |  |
-| m702DLL | game | fn_1_A20 | 0x48 | 66.06 |  |
-| m702DLL | game | fn_1_A200 | 0x1F0 | 52.81 |  |
-| m702DLL | game | fn_1_A3F0 | 0x84 | 54.48 |  |
-| m702DLL | game | fn_1_A474 | 0xF8 | 76.48 |  |
-| m702DLL | game | fn_1_A56C | 0x134 | 59.52 |  |
-| m702DLL | game | fn_1_A68 | 0x1C8 | 77.47 |  |
-| m702DLL | game | fn_1_A75C | 0xD4 | 57.98 |  |
-| m702DLL | game | fn_1_A830 | 0x94 | 50.59 |  |
-| m702DLL | game | fn_1_A8C4 | 0x8C | 58.37 |  |
-| m702DLL | game | fn_1_A950 | 0x3E0 | 91.23 |  |
-| m702DLL | game | fn_1_AD30 | 0x120 | 83.47 |  |
-| m702DLL | game | fn_1_AE50 | 0xBC | 86.81 |  |
-| m702DLL | game | fn_1_C30 | 0x94 | 75.05 |  |
-| m702DLL | game | fn_1_CC4 | 0x8C | 73.63 |  |
-| m702DLL | game | fn_1_D50 | 0x268 | 71.56 |  |
-| m702DLL | game | fn_1_FB8 | 0x1D8 | 77.56 |  |
-| m702DLL | lib | fn_1_10010 | 0x40 | 75.69 |  |
-| m702DLL | lib | fn_1_10050 | 0x40 | 75.69 |  |
-| m702DLL | lib | fn_1_10090 | 0x38 | 70.29 |  |
-| m702DLL | lib | fn_1_100C8 | 0xCC | 50.55 |  |
-| m702DLL | lib | fn_1_10194 | 0xCC | 67.00 |  |
-| m702DLL | lib | fn_1_10260 | 0x94 | 68.57 |  |
-| m702DLL | lib | fn_1_102F4 | 0x8C | 69.63 |  |
-| m702DLL | lib | fn_1_10380 | 0x13C | 47.71 |  |
-| m702DLL | lib | fn_1_104BC | 0x94 | 68.57 |  |
-| m702DLL | lib | fn_1_10550 | 0x8C | 69.63 |  |
-| m702DLL | lib | fn_1_105DC | 0x90 | 89.86 |  |
-| m702DLL | lib | fn_1_1066C | 0x1C8 | 61.91 |  |
-| m702DLL | lib | fn_1_10834 | 0x1A0 | 39.99 |  |
-| m702DLL | lib | fn_1_10CAC | 0xD4 | 42.70 |  |
-| m702DLL | lib | fn_1_10D80 | 0x310 | 58.89 |  |
-| m702DLL | lib | fn_1_11090 | 0xC8 | 76.08 |  |
-| m702DLL | lib | fn_1_11158 | 0x94 | 75.68 |  |
-| m702DLL | lib | fn_1_111EC | 0x78 | 90.17 |  |
-| m702DLL | lib | fn_1_11264 | 0x58 | 82.86 |  |
-| m702DLL | lib | fn_1_112BC | 0x60 | 71.21 |  |
-| m702DLL | lib | fn_1_1131C | 0x58 | 73.14 |  |
-| m702DLL | lib | fn_1_11374 | 0x5F4 | 23.05 |  |
-| m702DLL | lib | fn_1_11968 | 0x224 | 33.97 |  |
-| m702DLL | lib | fn_1_11B8C | 0x5C | 13.04 |  |
-| m702DLL | lib | fn_1_11BE8 | 0xA4 | 45.37 |  |
-| m702DLL | lib | fn_1_11C8C | 0xA0 | 97.75 |  |
-| m702DLL | lib | fn_1_11D2C | 0x64 | 96.00 |  |
-| m702DLL | lib | fn_1_11D90 | 0x110 | 97.19 |  |
-| m702DLL | lib | fn_1_11EA0 | 0x170 | 95.05 |  |
-| m702DLL | lib | fn_1_12010 | 0x98 | 67.34 |  |
-| m702DLL | lib | fn_1_120A8 | 0x90 | 78.03 |  |
-| m702DLL | lib | fn_1_12138 | 0x8C | 84.09 |  |
-| m702DLL | lib | fn_1_121C4 | 0x5C | 85.74 |  |
-| m702DLL | lib | fn_1_12220 | 0x54 | 74.71 |  |
-| m702DLL | lib | fn_1_12274 | 0x34 | 36.15 |  |
-| m702DLL | lib | fn_1_122A8 | 0x78 | 86.30 |  |
-| m702DLL | lib | fn_1_12320 | 0x60 | 76.00 |  |
-| m702DLL | lib | fn_1_12390 | 0x58 | 73.14 |  |
-| m702DLL | lib | fn_1_123E8 | 0x8C | 64.14 |  |
-| m702DLL | lib | fn_1_12474 | 0x60 | 71.21 |  |
-| m702DLL | lib | fn_1_124D4 | 0x58 | 73.14 |  |
-| m702DLL | lib | fn_1_1252C | 0x60 | 71.21 |  |
-| m702DLL | lib | fn_1_1258C | 0x58 | 35.32 |  |
-| m702DLL | lib | fn_1_125E4 | 0x114 | 56.84 |  |
-| m702DLL | lib | fn_1_126F8 | 0x44 | 62.88 |  |
-| m702DLL | lib | fn_1_1273C | 0x90 | 62.47 |  |
-| m702DLL | lib | fn_1_127CC | 0xB8 | 53.26 |  |
-| m702DLL | lib | fn_1_12884 | 0xD0 | 53.17 |  |
-| m702DLL | lib | fn_1_12954 | 0xF0 | 49.30 |  |
-| m702DLL | lib | fn_1_12A44 | 0x3C | 64.33 |  |
-| m702DLL | lib | fn_1_12A80 | 0x3C | 65.73 |  |
-| m702DLL | lib | fn_1_12B28 | 0x34 | 76.08 |  |
-| m702DLL | lib | fn_1_12B5C | 0x44 | 75.88 |  |
-| m702DLL | lib | fn_1_12BA0 | 0x3C | 79.27 |  |
-| m702DLL | lib | fn_1_12BDC | 0x54 | 65.67 |  |
-| m702DLL | lib | fn_1_12CC0 | 0x14 | 79.00 |  |
-| m702DLL | lib | fn_1_12CD4 | 0x194 | 45.82 |  |
-| m702DLL | lib | fn_1_12E68 | 0x78 | 74.83 |  |
-| m702DLL | lib | fn_1_12EE0 | 0x638 | 19.55 |  |
-| m702DLL | lib | fn_1_13518 | 0x8C | 69.63 |  |
-| m702DLL | lib | fn_1_135A4 | 0x5C | 13.04 |  |
-| m702DLL | lib | fn_1_13608 | 0x64 | 91.00 |  |
-| m702DLL | lib | fn_1_13670 | 0x60 | 60.38 |  |
-| m702DLL | lib | fn_1_136D0 | 0xB8 | 71.76 |  |
-| m702DLL | lib | fn_1_13788 | 0x68 | 69.58 |  |
-| m702DLL | lib | fn_1_137F0 | 0x60 | 71.21 |  |
-| m702DLL | lib | fn_1_13850 | 0x58 | 73.14 |  |
-| m702DLL | lib | fn_1_138A8 | 0x84 | 53.94 |  |
-| m702DLL | lib | fn_1_1392C | 0xCC | 60.69 |  |
-| m702DLL | lib | fn_1_139F8 | 0x1AC | 52.92 |  |
-| m702DLL | lib | fn_1_13BA4 | 0x94 | 55.81 |  |
-| m702DLL | lib | fn_1_13C38 | 0x94 | 55.81 |  |
-| m702DLL | lib | fn_1_13CCC | 0x90 | 53.42 |  |
-| m702DLL | lib | fn_1_13D5C | 0xD4 | 70.91 |  |
-| m702DLL | lib | fn_1_13E30 | 0x104 | 62.77 |  |
-| m702DLL | lib | fn_1_13F34 | 0xD0 | 79.13 |  |
-| m702DLL | lib | fn_1_14004 | 0x1C8 | 26.42 |  |
-| m702DLL | lib | fn_1_141CC | 0x40 | 74.38 |  |
-| m702DLL | lib | fn_1_1420C | 0x27C | 34.52 |  |
-| m702DLL | lib | fn_1_144A4 | 0xEC | 46.71 |  |
-| m702DLL | lib | fn_1_14590 | 0x54 | 53.62 |  |
-| m702DLL | lib | fn_1_145E4 | 0x2C4 | 32.85 |  |
-| m702DLL | lib | fn_1_148A8 | 0x2B8 | 33.70 |  |
-| m702DLL | lib | fn_1_14B60 | 0x7C | 54.19 |  |
-| m702DLL | lib | fn_1_14BDC | 0x7C | 54.19 |  |
-| m702DLL | lib | fn_1_14C58 | 0x9C | 57.59 |  |
-| m702DLL | lib | fn_1_14CF4 | 0x10C | 32.60 |  |
-| m702DLL | lib | fn_1_14E00 | 0xB8 | 37.37 |  |
-| m702DLL | lib | fn_1_14EB8 | 0x7C8 | 5.19 |  |
-| m702DLL | lib | fn_1_15698 | 0x154 | 45.94 |  |
-| m702DLL | lib | fn_1_157EC | 0x40 | 49.00 |  |
-| m702DLL | lib | fn_1_1582C | 0x460 | 7.97 |  |
-| m702DLL | lib | fn_1_15C8C | 0x13C | 49.42 |  |
-| m702DLL | lib | fn_1_15DC8 | 0x104 | 51.32 |  |
-| m702DLL | lib | fn_1_15ECC | 0x40 | 36.44 |  |
-| m702DLL | lib | fn_1_15F0C | 0xE8 | 37.64 |  |
-| m702DLL | lib | fn_1_15FF4 | 0x140 | 75.15 |  |
-| m702DLL | lib | fn_1_16134 | 0x14C | 77.59 |  |
-| m702DLL | lib | fn_1_16280 | 0x6F0 | 12.24 |  |
-| m702DLL | lib | fn_1_16970 | 0x2C | 94.55 |  |
-| m702DLL | lib | fn_1_1699C | 0x2C | 94.55 |  |
-| m702DLL | lib | fn_1_169C8 | 0x30 | 48.33 |  |
-| m702DLL | lib | fn_1_16A0C | 0x13C | 37.27 |  |
-| m702DLL | lib | fn_1_16B48 | 0xDE0 | 25.03 |  |
-| m702DLL | lib | fn_1_17928 | 0x58 | 63.77 |  |
-| m702DLL | lib | fn_1_17980 | 0x84 | 53.94 |  |
-| m702DLL | lib | fn_1_17A04 | 0x5C | 87.57 |  |
-| m702DLL | lib | fn_1_17A60 | 0x58 | 87.45 |  |
-| m702DLL | lib | fn_1_17AE4 | 0x28 | 84.00 |  |
-| m702DLL | lib | fn_1_17B10 | 0x28 | 84.00 |  |
-| m702DLL | lib | fn_1_17B38 | 0x2C | 85.45 |  |
-| m702DLL | lib | fn_1_17B64 | 0x54 | 53.38 |  |
-| m702DLL | lib | fn_1_17BB8 | 0x4C | 82.84 |  |
-| m702DLL | lib | fn_1_17C04 | 0x3C | 79.60 |  |
-| m702DLL | lib | fn_1_17C40 | 0x34 | 32.23 |  |
-| m702DLL | lib | fn_1_17C74 | 0x64 | 91.56 |  |
-| m702DLL | lib | fn_1_17CD8 | 0x8C | 69.63 |  |
-| m702DLL | lib | fn_1_17D64 | 0x5C | 13.04 |  |
-| m702DLL | lib | fn_1_17F40 | 0x704 | 17.86 |  |
-| m702DLL | lib | fn_1_18644 | 0x84 | 54.52 |  |
-| m702DLL | lib | fn_1_186C8 | 0x94 | 53.57 |  |
-| m702DLL | lib | fn_1_1875C | 0xE4 | 47.04 |  |
-| m702DLL | lib | fn_1_18840 | 0x128 | 46.84 |  |
-| m702DLL | lib | fn_1_18968 | 0x124 | 44.68 |  |
-| m702DLL | lib | fn_1_18A8C | 0x188 | 54.56 |  |
-| m702DLL | lib | fn_1_18C14 | 0xEC | 38.46 |  |
-| m702DLL | lib | fn_1_18D08 | 0x3C | 89.33 |  |
-| m702DLL | lib | fn_1_18D44 | 0x84 | 70.67 |  |
-| m702DLL | lib | fn_1_18DC8 | 0x58 | 73.14 |  |
-| m702DLL | lib | fn_1_18E20 | 0x6C | 73.85 |  |
-| m702DLL | lib | fn_1_18E8C | 0x8C | 70.40 |  |
-| m702DLL | lib | fn_1_18F18 | 0x84 | 53.94 |  |
-| m702DLL | lib | fn_1_18F9C | 0x22C | 48.70 |  |
-| m702DLL | lib | fn_1_191C8 | 0xE8 | 54.29 |  |
-| m702DLL | lib | fn_1_192B0 | 0x34 | 83.85 |  |
-| m702DLL | lib | fn_1_192E4 | 0x16C | 46.00 |  |
-| m702DLL | lib | fn_1_19450 | 0x1B0 | 23.44 |  |
-| m702DLL | lib | fn_1_19600 | 0x108 | 46.70 |  |
-| m702DLL | lib | fn_1_19708 | 0x108 | 46.70 |  |
-| m702DLL | lib | fn_1_19810 | 0x8C | 61.46 |  |
-| m702DLL | lib | fn_1_1989C | 0xF4 | 51.93 |  |
-| m702DLL | lib | fn_1_19990 | 0x130 | 52.55 |  |
-| m702DLL | lib | fn_1_19AC0 | 0x7C | 54.19 |  |
-| m702DLL | lib | fn_1_19B3C | 0x84 | 53.94 |  |
-| m702DLL | lib | fn_1_19BC0 | 0x7C | 54.19 |  |
-| m702DLL | lib | fn_1_19C3C | 0x10C | 32.60 |  |
-| m702DLL | lib | fn_1_19D48 | 0x128 | 41.03 |  |
-| m702DLL | lib | fn_1_19E70 | 0x144 | 45.67 |  |
-| m702DLL | lib | fn_1_19FB4 | 0x10C | 32.60 |  |
-| m702DLL | lib | fn_1_1A0C0 | 0x460 | 7.97 |  |
-| m702DLL | lib | fn_1_1A52C | 0x154 | 37.94 |  |
-| m702DLL | lib | fn_1_1A680 | 0x40 | 49.00 |  |
-| m702DLL | lib | fn_1_1A6C0 | 0x460 | 7.97 |  |
-| m702DLL | lib | fn_1_1AB2C | 0x154 | 37.94 |  |
-| m702DLL | lib | fn_1_1AC80 | 0x40 | 49.00 |  |
-| m702DLL | lib | fn_1_1ACC0 | 0x168 | 73.59 |  |
-| m702DLL | lib | fn_1_1AE28 | 0x168 | 73.59 |  |
-| m702DLL | lib | fn_1_1AF90 | 0x13C | 37.28 |  |
-| m702DLL | lib | fn_1_1B0CC | 0x5C | 87.57 |  |
-| m702DLL | lib | fn_1_1B128 | 0xF0 | 44.03 |  |
-| m702DLL | lib | fn_1_1B218 | 0x58 | 73.14 |  |
-| m702DLL | lib | fn_1_1B280 | 0x28 | 84.00 |  |
-| m702DLL | lib | fn_1_1B2AC | 0x28 | 84.00 |  |
-| m702DLL | lib | fn_1_1B2D8 | 0x54 | 18.33 |  |
-| m702DLL | lib | fn_1_1B32C | 0x74 | 17.93 |  |
-| m702DLL | lib | fn_1_1B3A0 | 0x44 | 68.82 |  |
-| m702DLL | lib | fn_1_1B3E4 | 0xC | 99.33 |  |
-| m702DLL | lib | fn_1_1B3F0 | 0x64 | 88.32 |  |
-| m702DLL | lib | fn_1_1B454 | 0x24 | 99.11 |  |
-| m702DLL | lib | fn_1_1B478 | 0x30 | 56.17 |  |
-| m702DLL | lib | fn_1_1B4A8 | 0x30 | 56.17 |  |
-| m702DLL | lib | fn_1_1B4D8 | 0x88 | 42.91 |  |
-| m702DLL | lib | fn_1_1B560 | 0xB8 | 66.07 |  |
-| m702DLL | lib | fn_1_1B618 | 0x6A8 | 8.00 |  |
-| m702DLL | lib | fn_1_1BCC0 | 0x54 | 73.19 |  |
-| m702DLL | lib | fn_1_1BD14 | 0xAC | 91.21 |  |
-| m702DLL | lib | fn_1_1BDC0 | 0x84 | 79.03 |  |
-| m702DLL | lib | fn_1_1BE44 | 0x108 | 75.42 |  |
-| m702DLL | lib | fn_1_1BF4C | 0x84 | 71.94 |  |
-| m702DLL | lib | fn_1_1BFD0 | 0x68 | 83.04 |  |
-| m702DLL | lib | fn_1_1C04C | 0xA4 | 84.61 |  |
-| m702DLL | lib | fn_1_1C0F0 | 0x6C | 82.93 |  |
-| m702DLL | lib | fn_1_1C15C | 0xFC | 71.92 |  |
-| m702DLL | lib | fn_1_1C258 | 0x74 | 43.03 |  |
-| m702DLL | lib | fn_1_1C340 | 0x60 | 74.33 |  |
-| m702DLL | lib | fn_1_1C3A0 | 0x60 | 74.33 |  |
-| m702DLL | lib | fn_1_1C400 | 0x7C | 61.32 |  |
-| m702DLL | lib | fn_1_1C65C | 0x80 | 82.91 |  |
-| m702DLL | lib | fn_1_1C734 | 0x24 | 88.89 |  |
-| m702DLL | lib | fn_1_1C75C | 0x60 | 88.67 |  |
-| m702DLL | lib | fn_1_1C7BC | 0x60 | 88.67 |  |
-| m702DLL | lib | fn_1_1C81C | 0x5C | 87.57 |  |
-| m702DLL | lib | fn_1_1C8FC | 0x7C | 3.23 |  |
-| m702DLL | lib | fn_1_1C978 | 0x9C | 33.95 |  |
-| m702DLL | lib | fn_1_1CA14 | 0x44 | 17.35 |  |
-| m702DLL | lib | fn_1_1CA58 | 0xA0 | 2.50 |  |
-| m702DLL | lib | fn_1_1CAF8 | 0x9C | 33.95 |  |
-| m702DLL | lib | fn_1_1CB94 | 0x6C | 83.89 |  |
-| m702DLL | lib | fn_1_1CC00 | 0x114 | 50.93 |  |
-| m702DLL | lib | fn_1_1CD14 | 0xB0 | 31.23 |  |
-| m702DLL | lib | fn_1_1CDC4 | 0xB4 | 30.31 |  |
-| m702DLL | lib | fn_1_1CE78 | 0x48 | 64.11 |  |
-| m702DLL | lib | fn_1_1CEC0 | 0x38 | 63.29 |  |
-| m702DLL | lib | fn_1_1CEF8 | 0x38 | 63.29 |  |
-| m702DLL | lib | fn_1_1CF30 | 0x34 | 68.00 |  |
-| m702DLL | lib | fn_1_1CF64 | 0x7C | 87.52 |  |
-| m702DLL | lib | fn_1_1CFE0 | 0x48 | 65.22 |  |
-| m702DLL | lib | fn_1_1D028 | 0x48 | 49.44 |  |
-| m702DLL | lib | fn_1_1D070 | 0x48 | 65.22 |  |
-| m702DLL | lib | fn_1_1D0B8 | 0x48 | 49.44 |  |
-| m702DLL | lib | fn_1_1D100 | 0x50 | 63.30 |  |
-| m702DLL | lib | fn_1_1D150 | 0x3C | 72.27 |  |
-| m702DLL | lib | fn_1_1D18C | 0x48 | 65.22 |  |
-| m702DLL | lib | fn_1_1D1D4 | 0x48 | 59.50 |  |
-| m702DLL | lib | fn_1_1D21C | 0x38 | 63.29 |  |
-| m702DLL | lib | fn_1_1D254 | 0x38 | 62.86 |  |
-| m702DLL | lib | fn_1_1D28C | 0x38 | 63.29 |  |
-| m702DLL | lib | fn_1_1D2C4 | 0x4C | 62.16 |  |
-| m702DLL | lib | fn_1_1D310 | 0x68 | 52.96 |  |
-| m702DLL | lib | fn_1_1D378 | 0x44 | 68.59 |  |
-| m702DLL | lib | fn_1_1D3BC | 0x44 | 75.29 |  |
-| m702DLL | lib | fn_1_1D400 | 0x20 | 83.75 |  |
-| m702DLL | lib | fn_1_1D420 | 0x20 | 97.50 |  |
-| m702DLL | lib | fn_1_1D440 | 0x68 | 60.23 |  |
-| m702DLL | lib | fn_1_1D4A8 | 0x44 | 51.82 |  |
-| m702DLL | lib | fn_1_1D4EC | 0x4C | 46.63 |  |
-| m702DLL | lib | fn_1_1D538 | 0xAC | 63.26 |  |
-| m702DLL | lib | fn_1_1D5E4 | 0x98 | 36.61 |  |
-| m702DLL | lib | fn_1_1D67C | 0x94 | 2.70 |  |
-| m702DLL | lib | fn_1_1D710 | 0x8C | 2.86 |  |
-| m702DLL | lib | fn_1_1D79C | 0x17C | 13.78 |  |
-| m702DLL | lib | fn_1_1D918 | 0x30 | 74.08 |  |
-| m702DLL | lib | fn_1_1D948 | 0x64 | 50.64 |  |
-| m702DLL | lib | fn_1_1D9AC | 0x64 | 50.64 |  |
-| m702DLL | lib | fn_1_1DA10 | 0x30 | 74.08 |  |
-| m702DLL | lib | fn_1_1DA40 | 0x30 | 74.08 |  |
-| m702DLL | lib | fn_1_1DA70 | 0x38 | 63.29 |  |
-| m702DLL | lib | fn_1_1DAA8 | 0x30 | 74.08 |  |
-| m702DLL | lib | fn_1_1DAD8 | 0x64 | 50.64 |  |
-| m702DLL | lib | fn_1_1DB3C | 0x60 | 49.00 |  |
-| m702DLL | lib | fn_1_1DB9C | 0x60 | 49.00 |  |
-| m702DLL | lib | fn_1_1DBFC | 0x94 | 46.97 |  |
-| m702DLL | lib | fn_1_1DC90 | 0x94 | 46.97 |  |
-| m702DLL | lib | fn_1_1DD24 | 0x50 | 44.30 |  |
-| m702DLL | lib | fn_1_1DD74 | 0x38 | 63.29 |  |
-| m702DLL | lib | fn_1_1DDAC | 0x38 | 63.29 |  |
-| m702DLL | lib | fn_1_1DDE4 | 0x38 | 63.29 |  |
-| m702DLL | lib | fn_1_1DE94 | 0x84 | 71.85 |  |
-| m702DLL | lib | fn_1_1DF18 | 0x34 | 68.00 |  |
-| m702DLL | lib | fn_1_1DF4C | 0x34 | 68.00 |  |
-| m702DLL | lib | fn_1_1DF80 | 0x34 | 68.00 |  |
-| m702DLL | lib | fn_1_1DFB4 | 0x34 | 68.00 |  |
-| m702DLL | lib | fn_1_1DFE8 | 0x34 | 68.00 |  |
-| m702DLL | lib | fn_1_1E01C | 0x108 | 64.11 |  |
-| m702DLL | lib | fn_1_1E124 | 0xA0 | 47.77 |  |
-| m702DLL | lib | fn_1_1E1C4 | 0x68 | 90.77 |  |
-| m702DLL | lib | fn_1_1E22C | 0x128 | 72.69 |  |
-| m702DLL | lib | fn_1_1E354 | 0x44 | 69.71 |  |
-| m702DLL | lib | fn_1_1E398 | 0x30 | 74.08 |  |
-| m702DLL | lib | fn_1_1E3C8 | 0x30 | 74.08 |  |
-| m702DLL | lib | fn_1_1E3F8 | 0x40 | 55.38 |  |
-| m702DLL | lib | fn_1_1E438 | 0x40 | 55.00 |  |
-| m702DLL | lib | fn_1_1E478 | 0x30 | 74.08 |  |
-| m702DLL | lib | fn_1_1E4A8 | 0x54 | 81.90 |  |
-| m702DLL | lib | fn_1_1E5B4 | 0x74 | 52.55 |  |
-| m702DLL | lib | fn_1_1E628 | 0x1C4 | 31.81 |  |
-| m702DLL | lib | fn_1_1F5B4 | 0x68 | 3.85 |  |
-| m702DLL | lib | fn_1_1F61C | 0x58 | 4.55 |  |
-| m702DLL | lib | fn_1_1F67C | 0x68 | 67.65 |  |
-| m702DLL | lib | fn_1_1F6E4 | 0x1C | 74.29 |  |
-| m702DLL | lib | fn_1_1F700 | 0x1C | 39.29 |  |
-| m702DLL | lib | fn_1_1F71C | 0x2C | 50.91 |  |
-| m702DLL | lib | fn_1_1F748 | 0x1C | 39.29 |  |
-| m702DLL | lib | fn_1_1F764 | 0xD0 | 67.81 |  |
-| m702DLL | lib | fn_1_1F834 | 0x1B8 | 36.11 |  |
-| m702DLL | lib | fn_1_1F9EC | 0x94 | 2.70 |  |
-| m702DLL | lib | fn_1_1FA80 | 0x8C | 2.86 |  |
-| m702DLL | lib | fn_1_1FB0C | 0xB0 | 40.11 |  |
-| m702DLL | lib | fn_1_1FBBC | 0xB0 | 40.11 |  |
-| m702DLL | lib | fn_1_1FC6C | 0xB0 | 40.11 |  |
-| m702DLL | lib | fn_1_1FD1C | 0xC8 | 30.40 |  |
-| m702DLL | lib | fn_1_1FDE4 | 0xC8 | 30.40 |  |
-| m702DLL | lib | fn_1_1FEAC | 0xC8 | 30.40 |  |
-| m702DLL | lib | fn_1_1FF74 | 0xC8 | 30.40 |  |
-| m702DLL | lib | fn_1_2003C | 0xC8 | 30.40 |  |
-| m702DLL | lib | fn_1_20104 | 0xC8 | 30.40 |  |
-| m702DLL | lib | fn_1_201CC | 0xAC | 38.95 |  |
-| m702DLL | lib | fn_1_20278 | 0xAC | 38.95 |  |
-| m702DLL | lib | fn_1_20324 | 0xAC | 38.95 |  |
-| m702DLL | lib | fn_1_203D0 | 0xAC | 51.42 |  |
-| m702DLL | lib | fn_1_2047C | 0xAC | 51.42 |  |
-| m702DLL | lib | fn_1_20528 | 0x50 | 60.95 |  |
-| m702DLL | lib | fn_1_20588 | 0x84 | 3.03 |  |
-| m702DLL | lib | fn_1_2060C | 0xFC | 32.65 |  |
-| m702DLL | lib | fn_1_20708 | 0x3B0 | 33.70 |  |
-| m702DLL | lib | fn_1_20AB8 | 0x30 | 8.33 |  |
-| m702DLL | lib | fn_1_20AE8 | 0x28 | 10.00 |  |
-| m702DLL | lib | fn_1_20B10 | 0x5C | 85.39 |  |
-| m702DLL | lib | fn_1_20B6C | 0x28 | 10.00 |  |
-| m702DLL | lib | fn_1_20B94 | 0x38 | 7.14 |  |
-| m702DLL | lib | fn_1_20BCC | 0x50 | 63.60 |  |
-| m702DLL | lib | fn_1_20C1C | 0x2C | 9.09 |  |
-| m702DLL | lib | fn_1_AFD4 | 0x154 | 54.19 |  |
-| m702DLL | lib | fn_1_B128 | 0xF4 | 66.82 |  |
-| m702DLL | lib | fn_1_B21C | 0xF0 | 39.75 |  |
-| m702DLL | lib | fn_1_B30C | 0x28 | 80.00 |  |
-| m702DLL | lib | fn_1_B334 | 0x28 | 80.00 |  |
-| m702DLL | lib | fn_1_B35C | 0x2C | 60.45 |  |
-| m702DLL | lib | fn_1_B814 | 0x184 | 21.69 |  |
-| m702DLL | lib | fn_1_BC30 | 0x3E0 | 12.29 |  |
-| m702DLL | lib | fn_1_C598 | 0x3F8 | 6.75 |  |
-| m702DLL | lib | fn_1_C990 | 0x400 | 11.32 |  |
-| m702DLL | lib | fn_1_D320 | 0x1A0 | 13.70 |  |
-| m702DLL | lib | fn_1_D4C0 | 0x198 | 12.01 |  |
-| m702DLL | lib | fn_1_D658 | 0x44C | 1.02 |  |
-| m702DLL | lib | fn_1_DAA4 | 0x38 | 71.43 |  |
-| m702DLL | lib | fn_1_DADC | 0x80 | 70.97 |  |
-| m702DLL | lib | fn_1_DB5C | 0x84 | 53.94 |  |
-| m702DLL | lib | fn_1_DBE0 | 0x9C | 63.97 |  |
-| m702DLL | lib | fn_1_DC7C | 0xC0 | 60.65 |  |
-| m702DLL | lib | fn_1_DD3C | 0x80 | 70.97 |  |
-| m702DLL | lib | fn_1_DDBC | 0x9C | 63.97 |  |
-| m702DLL | lib | fn_1_DE58 | 0xF0 | 62.87 |  |
-| m702DLL | lib | fn_1_DF48 | 0xDC | 56.51 |  |
-| m702DLL | lib | fn_1_E024 | 0x148 | 60.99 |  |
-| m702DLL | lib | fn_1_E16C | 0x7C | 55.48 |  |
-| m702DLL | lib | fn_1_E1E8 | 0x128 | 48.97 |  |
-| m702DLL | lib | fn_1_E310 | 0x10C | 32.55 |  |
-| m702DLL | lib | fn_1_E41C | 0x460 | 10.51 |  |
-| m702DLL | lib | fn_1_E888 | 0x40 | 49.00 |  |
-| m702DLL | lib | fn_1_E8C8 | 0x168 | 73.59 |  |
-| m702DLL | lib | fn_1_EA30 | 0x440 | 37.88 |  |
-| m702DLL | lib | fn_1_EE70 | 0xC8 | 65.76 |  |
-| m702DLL | lib | fn_1_EF38 | 0xC8 | 65.76 |  |
-| m702DLL | lib | fn_1_F000 | 0x5C | 87.57 |  |
-| m702DLL | lib | fn_1_F064 | 0x28 | 84.00 |  |
-| m702DLL | lib | fn_1_F090 | 0x84 | 63.18 |  |
-| m702DLL | lib | fn_1_F114 | 0xCC | 71.82 |  |
-| m702DLL | lib | fn_1_F1E0 | 0x28 | 80.00 |  |
-| m702DLL | lib | fn_1_F208 | 0x60 | 73.33 |  |
-| m702DLL | lib | fn_1_F3B0 | 0x80 | 86.38 |  |
-| m702DLL | lib | fn_1_F430 | 0x80 | 86.38 |  |
-| m702DLL | lib | fn_1_F4B0 | 0x64 | 79.12 |  |
-| m702DLL | lib | fn_1_F514 | 0x64 | 79.12 |  |
-| m702DLL | lib | fn_1_F578 | 0x94 | 76.08 |  |
-| m702DLL | lib | fn_1_F60C | 0x50 | 69.70 |  |
-| m702DLL | lib | fn_1_F65C | 0xE4 | 77.39 |  |
-| m702DLL | lib | fn_1_F740 | 0x44 | 62.94 |  |
-| m702DLL | lib | fn_1_F784 | 0x78 | 48.00 |  |
-| m702DLL | lib | fn_1_F7FC | 0x68 | 78.35 |  |
-| m702DLL | lib | fn_1_F864 | 0x58 | 58.64 |  |
-| m702DLL | lib | fn_1_F8BC | 0xC4 | 71.78 |  |
-| m702DLL | lib | fn_1_F980 | 0x258 | 48.77 |  |
-| m702DLL | lib | fn_1_FBD8 | 0x6C | 76.19 |  |
-| m702DLL | lib | fn_1_FC44 | 0x5C | 95.65 |  |
-| m702DLL | lib | fn_1_FCA0 | 0xA8 | 94.62 |  |
-| m702DLL | lib | fn_1_FD48 | 0x54 | 89.24 |  |
-| m702DLL | lib | fn_1_FD9C | 0x68 | 78.62 |  |
-| m702DLL | lib | fn_1_FE04 | 0x54 | 95.48 |  |
-| m702DLL | lib | fn_1_FE58 | 0x94 | 50.27 |  |
-| m702DLL | lib | fn_1_FEEC | 0x6C | 95.74 |  |
-| m702DLL | lib | fn_1_FF58 | 0xB8 | 79.52 |  |
-| m702DLL | math | fn_1_2168C | 0xA8 | 68.02 |  |
-| m702DLL | math | fn_1_21734 | 0x1D0 | 79.92 |  |
-| m702DLL | math | fn_1_21904 | 0x2B0 | 81.73 |  |
-| m702DLL | post | __exec_table | 0x50 | 92.00 |  |
-| m702DLL | post | fn_1_21C80 | 0x7C | 99.97 |  |
-| m702DLL | post | fn_1_21D60 | 0x48 | 82.22 |  |
-| m702DLL | post | fn_1_21DA8 | 0x84 | 71.52 |  |
-| m702DLL | post | fn_1_21E2C | 0x60 | 73.79 |  |
-| m702DLL | post | fn_1_21E8C | 0x5C | 85.48 |  |
-| m702DLL | post | fn_1_21EE8 | 0x88 | 99.97 |  |
-| m702DLL | post | fn_1_21F70 | 0x7C | 64.13 |  |
-| m702DLL | post | fn_1_21FEC | 0xC4 | 84.00 |  |
-| m702DLL | post | fn_1_220B0 | 0x118 | 98.56 |  |
-| m702DLL | post | fn_1_221C8 | 0xA0 | 84.62 |  |
-| m702DLL | post | fn_1_22328 | 0x98 | 97.37 |  |
-| m702DLL | post | fn_1_225BC | 0x84 | 96.97 |  |
+| m702DLL | game | ObjectSetup | 0x60 | 80.33 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_11EC | 0x84 | 72.03 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_1270 | 0xF8 | 63.05 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_1368 | 0x3B8 | 36.07 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_19F4 | 0xEC | 75.41 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_1AE0 | 0x98 | 52.92 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_1B78 | 0x90 | 58.53 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_1C08 | 0x11C | 72.39 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_1D24 | 0x244 | 76.88 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_1F68 | 0x1E8 | 80.31 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2150 | 0x120 | 64.29 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2270 | 0x174 | 99.99 | Registers or stack order differ; same calls and constants |
+| m702DLL | game | fn_1_2410 | 0x88 | 56.68 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2498 | 0xDC | 80.76 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2574 | 0x88 | 48.35 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_25FC | 0x1BC | 47.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_27B8 | 0x34 | 42.54 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2864 | 0x80 | 95.00 | Registers or stack order differ; same calls and constants |
+| m702DLL | game | fn_1_28E4 | 0x5C | 93.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2980 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2988 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2990 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2998 | 0x98 | 49.18 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2A0 | 0x1A4 | 74.30 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2A40 | 0x64 | 87.20 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2AA4 | 0x44 | 90.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2AE8 | 0x44 | 90.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2B4C | 0x44 | 90.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2B90 | 0x44 | 90.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2BD4 | 0x5C | 93.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2C30 | 0xAC | 74.07 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2CDC | 0xCC | 90.45 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2DA8 | 0x8C | 93.34 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2E68 | 0x238 | 92.30 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_30A0 | 0x50 | 88.65 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_30F4 | 0x8C | 90.86 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3268 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3270 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3358 | 0x294 | 54.67 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_35EC | 0x94 | 91.35 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3684 | 0x7C | 84.52 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3700 | 0x2C | 66.73 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3734 | 0x5C | 93.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_37EC | 0xE0 | 71.71 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_38CC | 0x50 | 84.45 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_391C | 0x114 | 60.52 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3A30 | 0x50 | 84.45 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3A80 | 0x50 | 84.45 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3AD0 | 0xF8 | 73.81 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3BC8 | 0x38 | 38.57 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3C00 | 0xC0 | 79.85 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3CC0 | 0x110 | 47.75 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3DE0 | 0x2F0 | 90.17 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_40D0 | 0xBC | 87.23 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_418C | 0x40 | 88.75 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_41CC | 0xC0 | 62.06 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_428C | 0x94 | 50.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_4320 | 0x8C | 58.37 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_43AC | 0xB0 | 61.95 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_444 | 0x20 | 85.38 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_445C | 0x228 | 73.93 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_464 | 0xB8 | 97.50 | Registers or stack order differ; same calls and constants |
+| m702DLL | game | fn_1_4688 | 0xD4 | 87.91 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_475C | 0x238 | 45.24 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_4994 | 0x240 | 45.93 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_4BD4 | 0x124 | 90.45 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_4CF8 | 0x48 | 75.39 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_4D40 | 0x84 | 80.94 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_4DC4 | 0x148 | 79.54 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_4F0C | 0x17C | 90.92 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_5088 | 0x14C | 79.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_51D4 | 0x34C | 64.24 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_5520 | 0x42C | 83.63 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_578 | 0xE0 | 92.50 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_594C | 0x100 | 77.91 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_5A4C | 0x1C8 | 89.74 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_5C14 | 0x90 | 84.72 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_5CA4 | 0x324 | 89.86 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_5FC8 | 0x58 | 97.27 | Registers or stack order differ; same calls and constants |
+| m702DLL | game | fn_1_6020 | 0xE4 | 83.35 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_6104 | 0xE4 | 88.70 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_61E8 | 0xA4 | 80.63 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_628C | 0x7C | 85.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_6308 | 0x6A8 | 20.40 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_69B0 | 0x5C | 13.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_6A0C | 0xA4 | 48.02 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_6AB0 | 0x47C | 91.40 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_6F74 | 0x58 | 69.32 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_6FCC | 0x94 | 50.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_7060 | 0x8C | 58.37 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_70EC | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_70F4 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_70FC | 0xA8 | 80.40 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_7260 | 0xF0 | 75.20 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_7350 | 0x23C | 91.25 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_758C | 0xBC | 86.74 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_7648 | 0x3A0 | 88.29 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_79E8 | 0x5C4 | 61.80 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_7D0 | 0x7C | 92.90 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_7FAC | 0x9C | 49.31 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_8048 | 0x94 | 50.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_80DC | 0x8C | 58.37 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_8168 | 0x2A8 | 28.49 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_8410 | 0x408 | 74.53 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_84C | 0x90 | 97.08 | Registers or stack order differ; same calls and constants |
+| m702DLL | game | fn_1_8818 | 0x344 | 49.61 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_8B74 | 0x60 | 86.67 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_8BD4 | 0x58 | 92.73 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_8C44 | 0x57C | 86.57 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_91C0 | 0x160 | 99.99 | Registers or stack order differ; same calls and constants |
+| m702DLL | game | fn_1_9320 | 0xEC | 72.54 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_940C | 0x2EC | 92.15 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_948 | 0xD8 | 84.35 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_96F8 | 0x1A8 | 84.58 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_98A0 | 0x100 | 68.55 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_9A74 | 0x104 | 77.34 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_9B78 | 0xEC | 99.90 | Registers or stack order differ; same calls and constants |
+| m702DLL | game | fn_1_9C64 | 0x298 | 90.30 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_9FA8 | 0x258 | 97.97 | Registers or stack order differ; same calls and constants |
+| m702DLL | game | fn_1_A20 | 0x48 | 66.06 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A200 | 0x1F0 | 52.81 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A3F0 | 0x84 | 54.48 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A474 | 0xF8 | 76.48 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A56C | 0x134 | 59.52 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A68 | 0x1C8 | 77.47 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A73C | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A744 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A74C | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A754 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A75C | 0xD4 | 57.98 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A830 | 0x94 | 50.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A8C4 | 0x8C | 58.37 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A950 | 0x3E0 | 91.23 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_AD30 | 0x120 | 83.47 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_AE50 | 0xBC | 86.81 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_C30 | 0x94 | 75.05 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_CC4 | 0x8C | 73.63 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_D50 | 0x268 | 71.56 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_FB8 | 0x1D8 | 77.56 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | lib | fn_1_10010 | 0x40 | 75.69 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_10050 | 0x40 | 75.69 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_10090 | 0x38 | 70.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_100C8 | 0xCC | 50.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_10194 | 0xCC | 67.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_10260 | 0x94 | 68.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_102F4 | 0x8C | 69.63 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_10380 | 0x13C | 47.71 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_104BC | 0x94 | 68.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_10550 | 0x8C | 69.63 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_105DC | 0x90 | 89.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1066C | 0x1C8 | 61.91 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_10834 | 0x1A0 | 39.99 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_109D4 | 0x2D8 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_10CAC | 0xD4 | 42.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_10D80 | 0x310 | 58.89 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_11090 | 0xC8 | 76.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_11158 | 0x94 | 75.68 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_111EC | 0x78 | 90.17 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_11264 | 0x58 | 82.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_112BC | 0x60 | 71.21 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1131C | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_11374 | 0x5F4 | 23.05 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_11968 | 0x224 | 33.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_11B8C | 0x5C | 13.04 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_11BE8 | 0xA4 | 45.37 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_11C8C | 0xA0 | 97.75 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ |
+| m702DLL | lib | fn_1_11D2C | 0x64 | 96.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ |
+| m702DLL | lib | fn_1_11D90 | 0x110 | 97.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ |
+| m702DLL | lib | fn_1_11EA0 | 0x170 | 95.05 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ |
+| m702DLL | lib | fn_1_12010 | 0x98 | 67.34 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_120A8 | 0x90 | 78.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12138 | 0x8C | 84.09 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_121C4 | 0x5C | 85.74 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12220 | 0x54 | 74.71 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12274 | 0x34 | 36.15 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_122A8 | 0x78 | 86.30 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12320 | 0x60 | 76.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12380 | 0x8 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12388 | 0x8 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12390 | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_123E8 | 0x8C | 64.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12474 | 0x60 | 71.21 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_124D4 | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1252C | 0x60 | 71.21 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1258C | 0x58 | 35.32 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_125E4 | 0x114 | 56.84 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_126F8 | 0x44 | 62.88 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1273C | 0x90 | 62.47 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_127CC | 0xB8 | 53.26 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12884 | 0xD0 | 53.17 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12954 | 0xF0 | 49.30 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12A44 | 0x3C | 64.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12A80 | 0x3C | 65.73 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12B28 | 0x34 | 76.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12B5C | 0x44 | 75.88 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12BA0 | 0x3C | 79.27 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12BDC | 0x54 | 65.67 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12CC0 | 0x14 | 79.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12CD4 | 0x194 | 45.82 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12E68 | 0x78 | 74.83 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_12EE0 | 0x638 | 19.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_13518 | 0x8C | 69.63 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_135A4 | 0x5C | 13.04 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_13608 | 0x64 | 91.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_13670 | 0x60 | 60.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_136D0 | 0xB8 | 71.76 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_13788 | 0x68 | 69.58 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_137F0 | 0x60 | 71.21 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_13850 | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_138A8 | 0x84 | 53.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1392C | 0xCC | 60.69 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_139F8 | 0x1AC | 52.92 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_13BA4 | 0x94 | 55.81 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_13C38 | 0x94 | 55.81 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_13CCC | 0x90 | 53.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_13D5C | 0xD4 | 70.91 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_13E30 | 0x104 | 62.77 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_13F34 | 0xD0 | 79.13 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_14004 | 0x1C8 | 26.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_141CC | 0x40 | 74.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1420C | 0x27C | 34.52 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_144A4 | 0xEC | 46.71 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_14590 | 0x54 | 53.62 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_145E4 | 0x2C4 | 32.85 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_148A8 | 0x2B8 | 33.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_14B60 | 0x7C | 54.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_14BDC | 0x7C | 54.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_14C58 | 0x9C | 57.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_14CF4 | 0x10C | 32.60 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_14E00 | 0xB8 | 37.37 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_14EB8 | 0x7C8 | 5.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_15698 | 0x154 | 45.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_157EC | 0x40 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1582C | 0x460 | 7.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_15C8C | 0x13C | 49.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_15DC8 | 0x104 | 51.32 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_15ECC | 0x40 | 36.44 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_15F0C | 0xE8 | 37.64 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_15FF4 | 0x140 | 75.15 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_16134 | 0x14C | 77.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_16280 | 0x6F0 | 12.24 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_16970 | 0x2C | 94.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1699C | 0x2C | 94.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_169C8 | 0x30 | 48.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_16A0C | 0x13C | 37.27 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_16B48 | 0xDE0 | 25.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17928 | 0x58 | 63.77 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17980 | 0x84 | 53.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17A04 | 0x5C | 87.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17A60 | 0x58 | 87.45 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17AE4 | 0x28 | 84.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17B10 | 0x28 | 84.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17B38 | 0x2C | 85.45 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17B64 | 0x54 | 53.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17BB8 | 0x4C | 82.84 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17C04 | 0x3C | 79.60 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17C40 | 0x34 | 32.23 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17C74 | 0x64 | 91.56 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17CD8 | 0x8C | 69.63 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17D64 | 0x5C | 13.04 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17DC0 | 0x180 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_17F40 | 0x704 | 17.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18644 | 0x84 | 54.52 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_186C8 | 0x94 | 53.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1875C | 0xE4 | 47.04 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18840 | 0x128 | 46.84 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18968 | 0x124 | 44.68 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18A8C | 0x188 | 54.56 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18C14 | 0xEC | 38.46 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18D08 | 0x3C | 89.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18D44 | 0x84 | 70.67 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18DC8 | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18E20 | 0x6C | 73.85 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18E8C | 0x8C | 70.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18F18 | 0x84 | 53.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_18F9C | 0x22C | 48.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_191C8 | 0xE8 | 54.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_192B0 | 0x34 | 83.85 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_192E4 | 0x16C | 46.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19450 | 0x1B0 | 23.44 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19600 | 0x108 | 46.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19708 | 0x108 | 46.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19810 | 0x8C | 61.46 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1989C | 0xF4 | 51.93 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19990 | 0x130 | 52.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19AC0 | 0x7C | 54.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19B3C | 0x84 | 53.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19BC0 | 0x7C | 54.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19C3C | 0x10C | 32.60 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19D48 | 0x128 | 41.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19E70 | 0x144 | 45.67 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_19FB4 | 0x10C | 32.60 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1A0C0 | 0x460 | 7.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1A52C | 0x154 | 37.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1A680 | 0x40 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1A6C0 | 0x460 | 7.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1AB2C | 0x154 | 37.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1AC80 | 0x40 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1ACC0 | 0x168 | 73.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1AE28 | 0x168 | 73.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1AF90 | 0x13C | 37.28 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B0CC | 0x5C | 87.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B128 | 0xF0 | 44.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B218 | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B280 | 0x28 | 84.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B2AC | 0x28 | 84.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B2D8 | 0x54 | 18.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B32C | 0x74 | 17.93 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B3A0 | 0x44 | 68.82 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B3E4 | 0xC | 99.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ |
+| m702DLL | lib | fn_1_1B3F0 | 0x64 | 88.32 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B454 | 0x24 | 99.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ |
+| m702DLL | lib | fn_1_1B478 | 0x30 | 56.17 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B4A8 | 0x30 | 56.17 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B4D8 | 0x88 | 42.91 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B560 | 0xB8 | 66.07 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1B618 | 0x6A8 | 8.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1BCC0 | 0x54 | 73.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1BD14 | 0xAC | 91.21 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1BDC0 | 0x84 | 79.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1BE44 | 0x108 | 75.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1BF4C | 0x84 | 71.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1BFD0 | 0x68 | 83.04 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C04C | 0xA4 | 84.61 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C0F0 | 0x6C | 82.93 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C15C | 0xFC | 71.92 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C258 | 0x74 | 43.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C2CC | 0x74 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C340 | 0x60 | 74.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C3A0 | 0x60 | 74.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C400 | 0x7C | 61.32 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C47C | 0x1E0 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C65C | 0x80 | 82.91 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C734 | 0x24 | 88.89 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C75C | 0x60 | 88.67 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C7BC | 0x60 | 88.67 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C81C | 0x5C | 87.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C8FC | 0x7C | 3.23 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1C978 | 0x9C | 33.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CA14 | 0x44 | 17.35 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CA58 | 0xA0 | 2.50 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CAF8 | 0x9C | 33.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CB94 | 0x6C | 83.89 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CC00 | 0x114 | 50.93 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CD14 | 0xB0 | 31.23 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CDC4 | 0xB4 | 30.31 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CE78 | 0x48 | 64.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CEC0 | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CEF8 | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CF30 | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CF64 | 0x7C | 87.52 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1CFE0 | 0x48 | 65.22 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D028 | 0x48 | 49.44 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D070 | 0x48 | 65.22 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D0B8 | 0x48 | 49.44 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D100 | 0x50 | 63.30 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D150 | 0x3C | 72.27 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D18C | 0x48 | 65.22 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D1D4 | 0x48 | 59.50 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D21C | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D254 | 0x38 | 62.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D28C | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D2C4 | 0x4C | 62.16 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D310 | 0x68 | 52.96 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D378 | 0x44 | 68.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D3BC | 0x44 | 75.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D400 | 0x20 | 83.75 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D420 | 0x20 | 97.50 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ |
+| m702DLL | lib | fn_1_1D440 | 0x68 | 60.23 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D4A8 | 0x44 | 51.82 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D4EC | 0x4C | 46.63 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D538 | 0xAC | 63.26 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D5E4 | 0x98 | 36.61 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D67C | 0x94 | 2.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D710 | 0x8C | 2.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D79C | 0x17C | 13.78 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D918 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D948 | 0x64 | 50.64 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1D9AC | 0x64 | 50.64 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DA10 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DA40 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DA70 | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DAA8 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DAD8 | 0x64 | 50.64 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DB3C | 0x60 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DB9C | 0x60 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DBFC | 0x94 | 46.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DC90 | 0x94 | 46.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DD24 | 0x50 | 44.30 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DD74 | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DDAC | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DDE4 | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DE94 | 0x84 | 71.85 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DF18 | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DF4C | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DF80 | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DFB4 | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1DFE8 | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E01C | 0x108 | 64.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E124 | 0xA0 | 47.77 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E1C4 | 0x68 | 90.77 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E22C | 0x128 | 72.69 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E354 | 0x44 | 69.71 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E398 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E3C8 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E3F8 | 0x40 | 55.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E438 | 0x40 | 55.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E478 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E4A8 | 0x54 | 81.90 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E524 | 0x90 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E5B4 | 0x74 | 52.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E628 | 0x1C4 | 31.81 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E7EC | 0x18C | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1E978 | 0x198 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1EB10 | 0x1C4 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1ECD4 | 0x1C4 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1EE98 | 0x1D4 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F06C | 0x378 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F3E4 | 0x1D0 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F5B4 | 0x68 | 3.85 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F61C | 0x58 | 4.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F67C | 0x68 | 67.65 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F6E4 | 0x1C | 74.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F700 | 0x1C | 39.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F71C | 0x2C | 50.91 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F748 | 0x1C | 39.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F764 | 0xD0 | 67.81 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F834 | 0x1B8 | 36.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1F9EC | 0x94 | 2.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1FA80 | 0x8C | 2.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1FB0C | 0xB0 | 40.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1FBBC | 0xB0 | 40.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1FC6C | 0xB0 | 40.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1FD1C | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1FDE4 | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1FEAC | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_1FF74 | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_2003C | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20104 | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_201CC | 0xAC | 38.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20278 | 0xAC | 38.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20324 | 0xAC | 38.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_203D0 | 0xAC | 51.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_2047C | 0xAC | 51.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20528 | 0x50 | 60.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20588 | 0x84 | 3.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_2060C | 0xFC | 32.65 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20708 | 0x3B0 | 33.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20AB8 | 0x30 | 8.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20AE8 | 0x28 | 10.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20B10 | 0x5C | 85.39 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20B6C | 0x28 | 10.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20B94 | 0x38 | 7.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20BCC | 0x50 | 63.60 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_20C1C | 0x2C | 9.09 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_AF0C | 0x64 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_AF70 | 0x64 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_AFD4 | 0x154 | 54.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_B128 | 0xF4 | 66.82 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_B21C | 0xF0 | 39.75 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_B30C | 0x28 | 80.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_B334 | 0x28 | 80.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_B35C | 0x2C | 60.45 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_B38C | 0x60 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_B3EC | 0x428 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_B814 | 0x184 | 21.69 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_B998 | 0x298 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_BC30 | 0x3E0 | 12.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_C010 | 0x2C0 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_C2D0 | 0x2C8 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_C598 | 0x3F8 | 6.75 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_C990 | 0x400 | 11.32 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_CD90 | 0x2D0 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_D060 | 0x2C0 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_D320 | 0x1A0 | 13.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_D4C0 | 0x198 | 12.01 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_D658 | 0x44C | 1.02 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_DAA4 | 0x38 | 71.43 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_DADC | 0x80 | 70.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_DB5C | 0x84 | 53.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_DBE0 | 0x9C | 63.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_DC7C | 0xC0 | 60.65 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_DD3C | 0x80 | 70.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_DDBC | 0x9C | 63.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_DE58 | 0xF0 | 62.87 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_DF48 | 0xDC | 56.51 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_E024 | 0x148 | 60.99 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_E16C | 0x7C | 55.48 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_E1E8 | 0x128 | 48.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_E310 | 0x10C | 32.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_E41C | 0x460 | 10.51 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_E888 | 0x40 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_E8C8 | 0x168 | 73.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_EA30 | 0x440 | 37.88 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_EE70 | 0xC8 | 65.76 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_EF38 | 0xC8 | 65.76 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F000 | 0x5C | 87.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F064 | 0x28 | 84.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F090 | 0x84 | 63.18 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F114 | 0xCC | 71.82 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F1E0 | 0x28 | 80.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F208 | 0x60 | 73.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F3B0 | 0x80 | 86.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F430 | 0x80 | 86.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F4B0 | 0x64 | 79.12 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F514 | 0x64 | 79.12 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F578 | 0x94 | 76.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F60C | 0x50 | 69.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F65C | 0xE4 | 77.39 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F740 | 0x44 | 62.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F784 | 0x78 | 48.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F7FC | 0x68 | 78.35 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F864 | 0x58 | 58.64 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F8BC | 0xC4 | 71.78 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_F980 | 0x258 | 48.77 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_FBD8 | 0x6C | 76.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_FC44 | 0x5C | 95.65 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ |
+| m702DLL | lib | fn_1_FCA0 | 0xA8 | 94.62 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_FD48 | 0x54 | 89.24 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_FD9C | 0x68 | 78.62 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_FE04 | 0x54 | 95.48 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ |
+| m702DLL | lib | fn_1_FE58 | 0x94 | 50.27 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | lib | fn_1_FEEC | 0x6C | 95.74 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ |
+| m702DLL | lib | fn_1_FF58 | 0xB8 | 79.52 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m702DLL | math | fn_1_2168C | 0xA8 | 68.02 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | math | fn_1_21734 | 0x1D0 | 79.92 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | math | fn_1_21904 | 0x2B0 | 81.73 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | post | __exec_table | 0x50 | 92.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | post | fn_1_21C80 | 0x7C | 99.97 | Registers or stack order differ; same calls and constants |
+| m702DLL | post | fn_1_21D60 | 0x48 | 82.22 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | post | fn_1_21DA8 | 0x84 | 71.52 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | post | fn_1_21E2C | 0x60 | 73.79 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | post | fn_1_21E8C | 0x5C | 85.48 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | post | fn_1_21EE8 | 0x88 | 99.97 | Registers or stack order differ; same calls and constants |
+| m702DLL | post | fn_1_21F70 | 0x7C | 64.13 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | post | fn_1_21FEC | 0xC4 | 84.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | post | fn_1_220B0 | 0x118 | 98.56 | Registers or stack order differ; same calls and constants |
+| m702DLL | post | fn_1_221C8 | 0xA0 | 84.62 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | post | fn_1_22328 | 0x98 | 97.37 | Registers or stack order differ; same calls and constants |
+| m702DLL | post | fn_1_225BC | 0x84 | 96.97 | Registers or stack order differ; same calls and constants |
 | m703Dll | main | fn_1_5FC | 0xA50 | 99.95 |  |
 | m704dll | dust | fn_1_11734 | 0x138 | 99.74 | Register order only; logic checked |
 | m704dll | dust | fn_1_11C18 | 0x1A4 | 94.96 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |

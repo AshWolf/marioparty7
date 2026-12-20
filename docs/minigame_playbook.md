@@ -1165,6 +1165,31 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
+- Engine REL lessons from m702 (Dec 20):
+  - m702 (four players knock each other off a round stage; a blob rises through 720 bubbles that
+    warp the screen) is the first of the 34 "engine" C++ RELs. About 465 functions are a shared
+    library (heap, new, camera, camera_ut0/ut1, chara_motion, debug, event, game_object(_man),
+    linknode, minigame_core, mt19937, random, sphere, startup, subthread, thread, timer). Each
+    library .cpp's rodata starts with its RCS `$Id: file.cpp,v ...` string, which shows where one
+    file ends. All of it is in src/REL/m702DLL/lib.c (one file for now), math.c and post.c.
+  - No compiler flag set reproduces the library (tried -O0 to -O4,p/s, nounroll, GC/2.6). lib.c
+    uses cflags_rel_opt; the game file uses the default -O0 and matches about a third as is.
+  - std::map/set (MSL __tree), std::vector, std::list and the priority queue are written once
+    as generic C helpers; include/REL/m702DLL_vec.h holds the vector grow/reserve/insert inlines.
+  - Game files are delimited by the static inits in .ctors. Each file starts with the same four
+    constants (3600, 0.27240694, 500, 180) in its own bss.
+  - this-adjust thunks (`subi r3, r3, ofs; b fn`) are asm with nofralloc under __MWERKS__ and
+    plain C otherwise; they match exactly.
+  - objdiff's report.json leaves out fuzzy_match_percent when it is 0, so mg_status.py now counts
+    a function with no percentage as written if a .c file of the REL defines it.
+  - WARNING: a script that drops duplicate local prototypes must only match top-level lines
+    (regex starting `^[A-Za-z_]`). An earlier version also matched indented calls such as
+    `    fn_1_F4B0(ptr);` and silently deleted 240 of them from lib.c (fixed in this run).
+  - tools/addprotos.py mangles header lines shaped like `x = fn_1_...(...);`, so keep inline
+    helpers out of the REL header (that is why m702DLL_vec.h exists).
+  - GX enums: read them from the raw numbers (GX_CC_* C0=2, RASC=0xA, RASA=0xB, ONE=0xC,
+    KONST=0xE, ZERO=0xF; GX_SRC_VTX=1; compare LEQUAL=3, GREATER=4, ALWAYS=7; GX_LO_NOOP=5).
+
 - C++ REL lessons from m704 (Dec 20):
   - m704 (running on four turning drums: gaps, sliding barriers, lifts and pop-up blocks come
     round from behind) is the m717/m723 framework: sub1, sub6 and sub8 libraries matched as is;
@@ -1310,8 +1335,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll and m704dll are all-C; leftovers in nonmatching_functions.md.
-  Next: smallest first per tools/rel_queue.py (m702DLL, then m782DLL...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll, m704dll and m702DLL are all-C; leftovers in nonmatching_functions.md.
+  Next: m782DLL (smallest left per tools/rel_queue.py; an engine REL like m702, so start by porting
+  m702's lib.c to it), then m701, m784, m748 (shares 484 functions with m702)... Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
