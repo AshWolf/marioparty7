@@ -1339,12 +1339,12 @@ config.libs = [
         "m717dll",  # Minigame
         objects=[
             Object(NonMatching, "REL/m717dll/main.c"),
-            Object(NonMatching, "REL/m717dll/sub1.c"),
+            Object(Matching, "REL/m717dll/sub1.c"),
             Object(NonMatching, "REL/m717dll/sub2.c"),
             Object(NonMatching, "REL/m717dll/sub3.c"),
-            Object(NonMatching, "REL/m717dll/sub4.c"),
+            Object(Matching, "REL/m717dll/sub4.c"),
             Object(NonMatching, "REL/m717dll/sub5.c"),
-            Object(NonMatching, "REL/m717dll/sub6.c"),
+            Object(Matching, "REL/m717dll/sub6.c"),
             Object(
                 Matching,
                 "REL/m717dll/runtime.c",
