@@ -6,6 +6,13 @@ runs). Note anything about behaviour that should be tested in game.
 
 | REL | File | Function | Size | Fuzzy % | Notes |
 |---|---|---|---|---|---|
+| m702DLL | lib | fn_1_AFD4 | 0x154 | 54.19 |  |
+| m702DLL | lib | fn_1_B128 | 0xF4 | 66.82 |  |
+| m702DLL | lib | fn_1_B21C | 0xF0 | 39.75 |  |
+| m702DLL | lib | fn_1_B30C | 0x28 | 80.00 |  |
+| m702DLL | lib | fn_1_B334 | 0x28 | 80.00 |  |
+| m702DLL | lib | fn_1_B35C | 0x2C | 60.45 |  |
+| m702DLL | lib | fn_1_B814 | 0x184 | 21.69 |  |
 | m703Dll | main | fn_1_5FC | 0xA50 | 99.95 |  |
 | m704dll | dust | fn_1_11734 | 0x138 | 99.74 | Register order only; logic checked |
 | m704dll | dust | fn_1_11C18 | 0x1A4 | 94.96 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |

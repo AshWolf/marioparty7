@@ -2071,6 +2071,19 @@ M702_VECTOR *fn_1_6FCC(M702_VECTOR *vec, s16 del)
     return vec;
 }
 
+M702_VECTOR *fn_1_7060(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL && vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
 void fn_1_70EC(M702_LISTENER *base)
 {
     fn_1_418C((M702_GPLAYER *)((u8 *)base - 0x18));
@@ -2192,18 +2205,6 @@ static const u8 lbl_1_rodata_780[96] ATTRIBUTE_ALIGN(32) = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 };
 
-M702_VECTOR *fn_1_7060(M702_VECTOR *vec, s16 del)
-{
-    if (vec != NULL) {
-        if (vec != NULL && vec->data != NULL) {
-            fn_1_F4B0(vec->data);
-        }
-        if (del > 0) {
-            fn_1_F4B0(vec);
-        }
-    }
-    return vec;
-}
 
 M702_BUBBLE *fn_1_71A4(M702_BUBBLE *bubble, HuVecF *pos)
 {
