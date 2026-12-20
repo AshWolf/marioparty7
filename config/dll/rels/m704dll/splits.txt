@@ -2,6 +2,60 @@ Sections:
 	.text       type:code align:4
 	.ctors      type:rodata align:4
 	.dtors      type:rodata align:4
-	.rodata     type:rodata align:8
+	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m704dll/main.c:
+	.text       start:0x000000A0 end:0x00002940
+	.rodata     start:0x00000000 end:0x000009D0
+	.data       start:0x00000000 end:0x000001A0
+	.bss        start:0x00000000 end:0x00000070
+
+REL/m704dll/sub1.c:
+	.text       start:0x00002940 end:0x00004858
+	.ctors      start:0x00000000 end:0x00000004
+	.rodata     start:0x000009D0 end:0x00000A18
+	.data       start:0x000001A0 end:0x000001A8
+	.bss        start:0x00000070 end:0x00000078
+
+REL/m704dll/sub2.c:
+	.text       start:0x00004858 end:0x00007380
+	.rodata     start:0x00000A18 end:0x00000B48
+	.bss        start:0x00000078 end:0x00000260
+
+REL/m704dll/sub3.c:
+	.text       start:0x00007380 end:0x0000EA14
+	.ctors      start:0x00000004 end:0x00000008
+	.rodata     start:0x00000B48 end:0x00000E70
+	.data       start:0x000001A8 end:0x00000340
+	.bss        start:0x00000260 end:0x00000264
+
+REL/m704dll/sub4.c:
+	.text       start:0x0000EA14 end:0x00012B30
+	.rodata     start:0x00000E70 end:0x00001490
+	.data       start:0x00000340 end:0x000003F8
+
+REL/m704dll/sub5.c:
+	.text       start:0x00012B30 end:0x000182F0
+	.rodata     start:0x00001490 end:0x00001610
+	.data       start:0x000003F8 end:0x000005B8
+
+REL/m704dll/sub6.c:
+	.text       start:0x000182F0 end:0x000196AC
+	.rodata     start:0x00001610 end:0x00001628
+
+REL/m704dll/sub7.c:
+	.text       start:0x000196AC end:0x0001A02C
+	.rodata     start:0x00001628 end:0x00001780
+	.data       start:0x000005B8 end:0x0000060C
+
+REL/m704dll/sub8.c:
+	.text       start:0x0001A02C end:0x0001A174
+
+REL/m704dll/runtime.c:
+	.text       start:0x0001A174 end:0x0001ABB8
+	.rodata     start:0x00001780 end:0x00001798

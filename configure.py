@@ -1374,6 +1374,26 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m704dll",  # Minigame m704
+        objects=[
+            Object(NonMatching, "REL/m704dll/main.c"),
+            Object(NonMatching, "REL/m704dll/sub1.c"),
+            Object(NonMatching, "REL/m704dll/sub2.c"),
+            Object(NonMatching, "REL/m704dll/sub3.c"),
+            Object(NonMatching, "REL/m704dll/sub4.c"),
+            Object(NonMatching, "REL/m704dll/sub5.c"),
+            Object(NonMatching, "REL/m704dll/sub6.c"),
+            Object(NonMatching, "REL/m704dll/sub7.c"),
+            Object(NonMatching, "REL/m704dll/sub8.c"),
+            Object(
+                Matching,
+                "REL/m704dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
