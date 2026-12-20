@@ -253,28 +253,64 @@ typedef struct M754_PLAYER_s {
     M754_PLAYERB b; // 0x108
 } M754_PLAYER; // size 0x1B0
 
-/* One tile of the stage floor (size 0x98). */
+/* One turning tile of the stage floor (size 0x98). */
 typedef struct M754_TILE_s {
-    u8 pad0[0xC];
-    HuVecF center; // 0xC
-    float rot; // 0x18
-    u8 pad1C[0xC];
-    float rotOfs; // 0x28
-    u8 pad2C[0xC];
+    s16 mdlId[3]; // 0x0, two display models and the collision model
+    s16 colNo; // 0x6, collision map model number
+    s16 type; // 0x8, 0 still, 1 swings and returns, 2 turns all the way round
+    u8 padA[2];
+    HuVecF pos; // 0xC
+    float baseRot; // 0x18
+    s32 state; // 0x1C
+    s32 prevState; // 0x20
+    float speed; // 0x24
+    float rot; // 0x28, turn added to baseRot
+    s32 quarter; // 0x2C
+    float timer; // 0x30
+    float waitTime; // 0x34
     M754_COLOBJ col; // 0x38
-    u8 pad68[0x30];
+    u8 pad68[0x2C];
+    s16 colObjNo; // 0x94
+    u8 pad96[2];
 } M754_TILE; // size 0x98
+
+typedef struct M754_RAIL_s {
+    s16 mdlId[2]; // 0x0
+    HuVecF pos; // 0x4
+    float rot; // 0x10
+} M754_RAIL; // size 0x14
+
+typedef struct M754_POST_s {
+    s16 mdlId; // 0x0
+    u8 pad2[2];
+    HuVecF pos; // 0x4
+    float rot; // 0x10
+} M754_POST; // size 0x14
+
+typedef struct M754_CELL_s {
+    s16 mdlId; // 0x0
+    s16 colNo; // 0x2
+    HuVecF pos; // 0x4
+} M754_CELL; // size 0x10
+
+/* The stage's state (0x1C..0x11C4 of M754_STAGE). */
+typedef struct M754_STAGEWORK_s {
+    s16 tmplMdl[7]; // 0x1C
+    u8 seF; // 0x2A, a tile sound played this frame
+    u8 pad2B;
+    M754_TILE tile[20]; // 0x2C
+    M754_RAIL rail[33]; // 0xC0C
+    M754_POST post[16]; // 0xEA0
+    M754_CELL cell[30]; // 0xFE0
+    s16 route; // 0x11C0
+    u8 pad11C2[2];
+} M754_STAGEWORK; // size 0x11A8
 
 /* The stage (size 0x11C4), made by fn_1_AB8C. */
 typedef struct M754_STAGE_s {
     M754_BASE base; // 0x0
     M754_PTMF state; // 0x10
-    s16 colMdl[7]; // 0x1C
-    u8 pad2A[2];
-    M754_TILE tile[20]; // 0x2C
-    u8 padC0C[0x5B4];
-    s16 route; // 0x11C0
-    u8 pad11C2[2];
+    M754_STAGEWORK w; // 0x1C
 } M754_STAGE; // size 0x11C4
 
 typedef struct M754_WORK_s {
@@ -345,8 +381,6 @@ extern const M754_VIEW lbl_1_rodata_4C4[2];
 
 /* sub1.c / sub2.c */
 
-M754_STAGE *fn_1_AB8C(M754_STAGE *this, s16 *colMdl);
-M754_STAGE *fn_1_AD54(M754_STAGE *this, s16 del);
 
 u8 fn_1_675C(M754_COLOBJ *a, M754_COLOBJ *b);
 u8 fn_1_6838(M754_COLOBJ *a, M754_COLOBJ *b);
@@ -424,4 +458,18 @@ void fn_1_A1AC(M754_PLAYER *this);
 void fn_1_A5CC(M754_PLAYER *this);
 void fn_1_AAE0(M754_PLAYER *this);
 void fn_1_AB04(void);
+void *fn_1_AB40(void *this, s16 del);
+M754_STAGE *fn_1_AB8C(M754_STAGE *this, s16 *tmplMdl);
+M754_STAGEWORK *fn_1_AC5C(M754_STAGEWORK *this, s16 del);
+M754_TILE *fn_1_ACC0(M754_TILE *this, s16 del);
+M754_TILE *fn_1_AD18(M754_TILE *this);
+M754_STAGE *fn_1_AD54(M754_STAGE *this, s16 del);
+void fn_1_AE60(M754_STAGE *this);
+void fn_1_B510(M754_STAGE *this, s32 type, s32 col, s32 row);
+void fn_1_B9FC(M754_STAGE *this, s32 railNo, s32 postNo, float x, float z, float rot);
+void fn_1_BBC8(M754_STAGE *this, s32 no, float x, float z, float rot);
+void fn_1_BD18(M754_STAGE *this);
+void fn_1_C5E8(M754_STAGE *this);
+void fn_1_C630(M754_STAGE *this);
+void fn_1_C6A4(M754_STAGE *this);
 #endif

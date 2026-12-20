@@ -265,7 +265,7 @@ static inline void M754_MotSet(M754_PLAYER *this, u32 motNo, u8 forceF, u8 noLoo
 
 static inline float M754_TileAngle(M754_STAGE *stage, s32 no)
 {
-    float angle = stage->tile[no].rot + stage->tile[no].rotOfs;
+    float angle = stage->w.tile[no].baseRot + stage->w.tile[no].rot;
 
     fn_1_2B80(&angle);
     return angle;
@@ -417,7 +417,7 @@ static inline void M754_WallClamp(M754_PLAYER *this)
 
 static inline HuVecF M754_TileCenter(M754_STAGE *stage, s32 no)
 {
-    return stage->tile[no].center;
+    return stage->w.tile[no].pos;
 }
 
 static inline void M754_VecCopy(HuVecF *dst, HuVecF *src)
@@ -648,7 +648,7 @@ static inline void M754_GameReadySet(M754_GAME *game, s32 camNo)
 
 static inline s32 M754_GameRouteGet(M754_STAGE *stage)
 {
-    return stage->route;
+    return stage->w.route;
 }
 
 /* State: the walk onto the course at the start. */
