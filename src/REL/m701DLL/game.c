@@ -27,6 +27,14 @@ void MgActorColNormalSet(MGACTOR *actorP, HuVecF *normal);
 
 /* Functions of later files. */
 s32 fn_1_8914(M701_WORLD *world, s32 slot);
+void *fn_1_C9E4(void *obj);
+void *fn_1_B564(void *obj, s32 no);
+void *fn_1_6F64(void *obj, s32 no, s32 kind, u32 mask);
+void *fn_1_CFC0(void *obj);
+void *fn_1_D224(void *obj);
+void *fn_1_9410(void *obj, s32 no, u32 dataNum);
+void *fn_1_9F54(void *obj, s32 no, u32 dataNum);
+void *fn_1_A744(void *obj, u32 dataNum);
 
 /* ---- controllers (first file) ---- */
 
@@ -886,3 +894,389 @@ void fn_1_34F8(void)
 
 void *lbl_1_data_154[6] = { NULL, NULL, fn_1_2EA0, fn_1_2F2C, fn_1_34EC, fn_1_3058 };
 void *lbl_1_data_16C[7] = { NULL, NULL, fn_1_279C, fn_1_34F0, fn_1_34EC, fn_1_34F4, NULL };
+
+/* ---- the stage and the sprite cache (third file) ---- */
+
+M701_VECTOR *lbl_1_bss_20;
+s32 lbl_1_bss_28;
+float lbl_1_bss_2C;
+M701_STAGE *lbl_1_bss_3C;
+
+const u32 lbl_1_rodata_1B0[6] = { 0x50001B, 0x50001F, 0x50001D, 0x50001E, 0x50001C, 0x500020 };
+const u32 lbl_1_rodata_1C8[12] = { 0x50000F, 0x500010, 0x500011, 0x500012, 0x500013, 0x500014,
+    0x500015, 0x500016, 0x500017, 0x500018, 0x500019, 0x50001A };
+const HuVecF lbl_1_rodata_1F8 = { 0.0f, 4500.0f, 0.0f };
+const HuVecF lbl_1_rodata_204 = { 0.0f, 0.0f, -300.0f };
+const s16 lbl_1_rodata_210[2] = { 0, 0 };
+
+static inline void M701_VecInit(M701_VECTOR *vec)
+{
+    vec->cap = 0;
+    vec->size = 0;
+    vec->data = NULL;
+}
+
+static inline u32 *M701_VecEnd(M701_VECTOR *vec)
+{
+    u32 **p = (u32 **)&vec->data;
+    return *p + vec->size;
+}
+
+ANIMDATA *fn_1_3540(u32 dataNum)
+{
+    ANIMDATA *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+    HuSprAnimLock(anim);
+    return anim;
+}
+
+M701_VECTOR *fn_1_358C(M701_VECTOR *cache)
+{
+    s32 i;
+    lbl_1_bss_20 = cache;
+    M701_VecInit(cache);
+    for (i = 0; i < 6; i++) {
+        u32 dataNum = lbl_1_rodata_1B0[i];
+        ANIMDATA *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+        HuSprAnimLock(anim);
+        {
+            ANIMDATA *item = anim;
+            fn_1_3970(cache, M701_VecEnd(cache), 1, (u32 *)&item);
+        }
+    }
+    return cache;
+}
+
+M701_VECTOR *fn_1_3668(M701_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M701_VecData(vec)) {
+            M701_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1216C(vec);
+        }
+    }
+    return vec;
+}
+
+M701_VECTOR *fn_1_36FC(M701_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M701_VecData(vec)) {
+            M701_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1216C(vec);
+        }
+    }
+    return vec;
+}
+
+M701_VECTOR *fn_1_3788(M701_VECTOR *cache, s16 del)
+{
+    if (cache) {
+        if (cache && cache && cache && M701_VecData(cache)) {
+            M701_VecFree(cache);
+        }
+        if (cache) {
+            lbl_1_bss_20 = NULL;
+        }
+        if (del > 0) {
+            fn_1_1216C(cache);
+        }
+    }
+    return cache;
+}
+
+void fn_1_383C(M701_VECTOR *cache, HuVecF *pos, s32 max, s32 layer, s32 unk7C, float life, s32 color, s32 kind)
+{
+    M701_SPARKLE *sparkle = fn_1_1206C(sizeof(M701_SPARKLE));
+    if (sparkle) {
+        ANIMDATA **anims = (ANIMDATA **)cache->data;
+        ANIMDATA **at = &anims[5];
+        sparkle = fn_1_281C(sparkle, *at, pos, max, layer, unk7C, life, color, kind);
+    }
+}
+
+M701_VECTOR *fn_1_38EC(M701_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (M701_VecData(vec)) {
+            M701_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1216C(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_3970(M701_VECTOR *vec, u32 *pos, s32 num, u32 *value)
+{
+    M701_VectorInsert(vec, pos, num, value, sizeof(u32), 0x3FFFFFFF);
+}
+
+void *fn_1_3D28(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_20 = NULL;
+        if (del > 0) {
+            fn_1_1216C(obj);
+        }
+    }
+    return obj;
+}
+
+ANIMDATA *fn_1_3D84(u32 dataNum)
+{
+    ANIMDATA *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+    return anim;
+}
+
+M701_STAGE *fn_1_3DC8(M701_STAGE *stage)
+{
+    lbl_1_bss_3C = stage;
+    M701_VecInit(&stage->a);
+    M701_VecInit(&stage->models);
+    fn_1_41AC(stage);
+    return stage;
+}
+
+M701_VECTOR *fn_1_3E40(M701_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M701_VecData(vec)) {
+            M701_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1216C(vec);
+        }
+    }
+    return vec;
+}
+
+M701_VECTOR *fn_1_3ED4(M701_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M701_VecData(vec)) {
+            M701_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1216C(vec);
+        }
+    }
+    return vec;
+}
+
+M701_VECTOR *fn_1_3F60(M701_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M701_VecData(vec)) {
+            M701_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1216C(vec);
+        }
+    }
+    return vec;
+}
+
+M701_VECTOR *fn_1_3FF4(M701_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M701_VecData(vec)) {
+            M701_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_1216C(vec);
+        }
+    }
+    return vec;
+}
+
+M701_STAGE *fn_1_4080(M701_STAGE *stage, s16 del)
+{
+    if (stage) {
+        if (&stage->models && &stage->models && &stage->models && M701_VecData(&stage->models)) {
+            M701_VecFree(&stage->models);
+        }
+        if (stage && stage && stage && M701_VecData(&stage->a)) {
+            M701_VecFree(&stage->a);
+        }
+        if (stage) {
+            lbl_1_bss_3C = NULL;
+        }
+        if (del > 0) {
+            fn_1_1216C(stage);
+        }
+    }
+    return stage;
+}
+
+void fn_1_4168(void)
+{
+    void *obj = fn_1_1206C(0x9C);
+    if (obj) {
+        obj = fn_1_C9E4(obj);
+    }
+}
+
+static inline M701_MODEL *M701_StageModel(u32 dataNum)
+{
+    M701_MODEL *model = fn_1_1206C(sizeof(M701_MODEL));
+    if (model) {
+        model = fn_1_1F1A0(model, dataNum);
+    }
+    return model;
+}
+
+void fn_1_41AC(M701_STAGE *stage)
+{
+    M701_MODEL *model0;
+    M701_MODEL *model1;
+    M701_MODEL *model2;
+    M701_MODEL *model3;
+    HuVecF target;
+    HuVecF eye;
+    HuVecF dir;
+    HuVecF pos;
+    HuVecF up;
+    HU3D_MODELID mdlId[2];
+    COL_ATTRPARAM param;
+
+    model0 = M701_StageModel(0x500003);
+    model1 = M701_StageModel(0x500004);
+    model2 = M701_StageModel(0x500001);
+    model3 = M701_StageModel(0x500002);
+    fn_1_3970(&stage->models, M701_VecEnd(&stage->models), 1, (u32 *)&model0);
+    fn_1_3970(&stage->models, M701_VecEnd(&stage->models), 1, (u32 *)&model1);
+    fn_1_3970(&stage->models, M701_VecEnd(&stage->models), 1, (u32 *)&model2);
+    fn_1_3970(&stage->models, M701_VecEnd(&stage->models), 1, (u32 *)&model3);
+    fn_1_1F9E0(model0, 1);
+    fn_1_1FA18(model0, 1);
+    fn_1_201CC(model0);
+    fn_1_1FB04(model0, 0);
+    fn_1_1F9E0(model1, 1);
+    fn_1_1FA18(model1, 1);
+    fn_1_1FB04(model1, 0);
+    fn_1_1F64C(model0, 0x40000041);
+    fn_1_1F64C(model1, 0x40000041);
+    fn_1_1F64C(model2, 1);
+    fn_1_1F64C(model3, 1);
+    fn_1_1F9A8(model2, 0.5f);
+    fn_1_1F9E0(model2, 1);
+    fn_1_1FA18(model2, 1);
+    fn_1_1F9E0(model3, 3);
+    target = lbl_1_rodata_1F8;
+    eye = lbl_1_rodata_204;
+    PSVECSubtract(&eye, &target, &dir);
+    PSVECNormalize(&dir, &dir);
+    Hu3DShadowCreate(30.0f, 1000.0f, 8000.0f);
+    PSVECScale(&dir, &pos, -2500.0f);
+    PSVECAdd(&pos, &eye, &pos);
+    up.x = 0.0f;
+    up.y = 1.0f;
+    up.z = 0.0f;
+    Hu3DShadowPosSet(&pos, &up, &eye);
+    Hu3DShadowColSet(0, 0, 0x40);
+    Hu3DShadowSizeSet(0x100);
+    Hu3DShadowTPLvlSet(0.3f);
+    {
+        mdlId[0] = lbl_1_rodata_210[0];
+        mdlId[1] = lbl_1_rodata_210[1];
+        mdlId[0] = model2->id;
+        mdlId[1] = model3->id;
+    }
+    MgActorColMapInit(mdlId, 2, 40);
+    MgActorColMapMaskSet(0, 0x1111);
+    MgActorColMapMaskSet(1, 0x11110000);
+    param.type = 1;
+    param.speed = 1.0f;
+    param.yDeviate = 0.0f;
+    param.maxDot = 1.0f;
+    param.attr = 0;
+    MgActorColMapAttrParamSet(&param, 1);
+}
+
+void fn_1_45CC(void)
+{
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        void *obj = fn_1_1206C(0x88);
+        if (obj) {
+            obj = fn_1_B564(obj, i);
+        }
+    }
+}
+
+void fn_1_4630(void)
+{
+    M701_VECTOR *cache = fn_1_1206C(sizeof(M701_VECTOR));
+    if (cache) {
+        cache = fn_1_358C(cache);
+    }
+}
+
+static inline void M701_NewNote(s32 no, s32 kind, u32 mask)
+{
+    void *obj = fn_1_1206C(0x98);
+    if (obj) {
+        obj = fn_1_6F64(obj, no, kind, mask);
+    }
+}
+
+void fn_1_4674(void)
+{
+    s32 i;
+    for (i = 0; i < 2; i++) {
+        M701_NewNote(i * 5, 1, 1);
+        M701_NewNote(i * 5 + 1, 2, 0x10);
+        M701_NewNote(i * 5 + 2, 3, 0x100);
+        M701_NewNote(i * 5 + 3, 4, 0x1000);
+        M701_NewNote(i * 5 + 4, 5, 0x10000);
+    }
+}
+
+void fn_1_47A0(void)
+{
+    void *obj;
+    void *obj2;
+    obj = fn_1_1206C(0xC);
+    if (obj) {
+        obj = fn_1_CFC0(obj);
+    }
+    obj2 = fn_1_1206C(0x74);
+    if (obj2) {
+        obj2 = fn_1_D224(obj2);
+    }
+}
+
+void fn_1_480C(void)
+{
+    s32 i;
+    void *obj;
+    for (i = 0; i < 12; i++) {
+        obj = fn_1_1206C(0x5C);
+        if (obj) {
+            obj = fn_1_9410(obj, i, lbl_1_rodata_1C8[i]);
+        }
+    }
+    obj = fn_1_1206C(0x48);
+    if (obj) {
+        obj = fn_1_9F54(obj, 0, 0x50000D);
+    }
+    obj = fn_1_1206C(0x48);
+    if (obj) {
+        obj = fn_1_9F54(obj, 1, 0x50000E);
+    }
+    obj = fn_1_1206C(0x154);
+    if (obj) {
+        obj = fn_1_A744(obj, 0x50000A);
+    }
+}
+
+void fn_1_4904(void)
+{
+    lbl_1_bss_28 = fn_1_2680(30);
+    lbl_1_bss_2C = 0.27240694f;
+}

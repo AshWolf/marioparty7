@@ -386,6 +386,12 @@ typedef struct M701_SCOREBOX_s {
 
 /* ---- The game (game.c) ---- */
 
+/* The stage: a vector at 0 and the four stage models at 0xC (lbl_1_bss_3C). */
+typedef struct M701_STAGE_s {
+    M701_VECTOR a; /* 0x00 */
+    M701_VECTOR models; /* 0x0C */
+} M701_STAGE;
+
 /* A member-function pointer: called through __ptmf_scall when func is set. */
 typedef struct M701_PTMF_s {
     s32 thisOfs;
@@ -1012,4 +1018,28 @@ void fn_1_34EC(M701_EFFECT *effect);
 void fn_1_34F0(M701_EFFECT *effect);
 void fn_1_34F4(M701_EFFECT *effect);
 void fn_1_34F8(void);
+ANIMDATA *fn_1_3540(u32 dataNum);
+M701_VECTOR *fn_1_358C(M701_VECTOR *cache);
+M701_VECTOR *fn_1_3668(M701_VECTOR *vec, s16 del);
+M701_VECTOR *fn_1_36FC(M701_VECTOR *vec, s16 del);
+M701_VECTOR *fn_1_3788(M701_VECTOR *cache, s16 del);
+void fn_1_383C(M701_VECTOR *cache, HuVecF *pos, s32 max, s32 layer, s32 unk7C, float life, s32 color, s32 kind);
+M701_VECTOR *fn_1_38EC(M701_VECTOR *vec, s16 del);
+void fn_1_3970(M701_VECTOR *vec, u32 *pos, s32 num, u32 *value);
+void *fn_1_3D28(void *obj, s16 del);
+ANIMDATA *fn_1_3D84(u32 dataNum);
+M701_STAGE *fn_1_3DC8(M701_STAGE *stage);
+M701_VECTOR *fn_1_3E40(M701_VECTOR *vec, s16 del);
+M701_VECTOR *fn_1_3ED4(M701_VECTOR *vec, s16 del);
+M701_VECTOR *fn_1_3F60(M701_VECTOR *vec, s16 del);
+M701_VECTOR *fn_1_3FF4(M701_VECTOR *vec, s16 del);
+M701_STAGE *fn_1_4080(M701_STAGE *stage, s16 del);
+void fn_1_4168(void);
+void fn_1_41AC(M701_STAGE *stage);
+void fn_1_45CC(void);
+void fn_1_4630(void);
+void fn_1_4674(void);
+void fn_1_47A0(void);
+void fn_1_480C(void);
+void fn_1_4904(void);
 #endif
