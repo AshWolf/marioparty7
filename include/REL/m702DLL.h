@@ -250,6 +250,12 @@ typedef struct M702_MGCORE_s {
     s32 timer; /* 0x2C */
 } M702_MGCORE;
 
+/* mt19937.cpp: Mersenne Twister state. */
+typedef struct M702_MT_s {
+    u32 mt[624]; /* 0x000 */
+    u32 index; /* 0x9C0 */
+} M702_MT;
+
 /* minigame_core.cpp: a Hu3D model handle. */
 typedef struct M702_MODEL_s {
     s16 id; /* 0x00 */
@@ -288,6 +294,12 @@ typedef struct M702_CHARMODEL_s {
     s32 charNo; /* 0x04 */
     M702_VECTOR motions; /* 0x08: M702_CHARMOT */
 } M702_CHARMODEL;
+
+/* A player: index into GwPlayerConf, and the character model. */
+typedef struct M702_PLAYER_s {
+    s32 playerNo; /* 0x00 */
+    M702_CHARMODEL chr; /* 0x04 */
+} M702_PLAYER;
 
 typedef struct M702_CHARMOTFUNC_s {
     void (*func)(s16 charNo, unsigned int motId);
@@ -580,10 +592,10 @@ void fn_1_1B280(void *alloc, void *ptr);
 void fn_1_1B2A8(void *alloc);
 void fn_1_1B2AC(void *alloc, void *ptr);
 void fn_1_1B2D4(void *alloc);
-void fn_1_1B3E4(M702_LINKNODE *node);
 M702_HOOKOBJ *fn_1_1B2D8(M702_HOOKOBJ *obj);
 M702_HOOKOBJ *fn_1_1B32C(M702_HOOKOBJ *obj, s16 del);
 void fn_1_1B3A0(HU3D_MODEL *model, Mtx *mtx);
+void fn_1_1B3E4(M702_LINKNODE *node);
 M702_LINKNODE *fn_1_1B3F0(M702_LINKNODE *node, s16 del);
 void fn_1_1B454(M702_LINKNODE *node);
 void fn_1_1B478(M702_LINKNODE *node, M702_LINKNODE *head);
@@ -693,4 +705,51 @@ void fn_1_1E4A8(M702_MODEL *model, char *objName, s16 id);
 void fn_1_1E4FC(void);
 void fn_1_1E510(void);
 char **fn_1_1E524(M702_VECTOR *vec, char **pos);
+void fn_1_1E5B4(M702_MT *mt, u32 seed);
+void fn_1_1E628(M702_MT *mt, u32 *key, u32 keyLen);
+u32 fn_1_1E7EC(M702_MT *mt);
+s32 fn_1_1E978(M702_MT *mt);
+float fn_1_1EB10(M702_MT *mt);
+float fn_1_1ECD4(M702_MT *mt);
+float fn_1_1EE98(M702_MT *mt);
+double fn_1_1F06C(M702_MT *mt);
+float fn_1_1F3E4(M702_MT *mt);
+M702_PLAYER *fn_1_1F5B4(M702_PLAYER *player, s32 playerNo, s32 type);
+M702_PLAYER *fn_1_1F61C(M702_PLAYER *player, s16 del);
+void fn_1_1F674(M702_PLAYER *player, s32 playerNo);
+s32 fn_1_1F67C(M702_PLAYER *player);
+s16 fn_1_1F6E4(M702_PLAYER *player);
+s16 fn_1_1F700(M702_PLAYER *player);
+u8 fn_1_1F71C(M702_PLAYER *player);
+s16 fn_1_1F748(M702_PLAYER *player);
+void fn_1_1F764(M702_PLAYER *player, s32 kind, s16 time);
+BOOL fn_1_1F834(void);
+M702_VECTOR *fn_1_1F9EC(M702_VECTOR *vec, s16 del);
+M702_VECTOR *fn_1_1FA80(M702_VECTOR *vec, s16 del);
+u16 fn_1_1FB0C(M702_PLAYER *player);
+u16 fn_1_1FBBC(M702_PLAYER *player);
+u16 fn_1_1FC6C(M702_PLAYER *player);
+float fn_1_1FD1C(M702_PLAYER *player);
+float fn_1_1FDE4(M702_PLAYER *player);
+float fn_1_1FEAC(M702_PLAYER *player);
+float fn_1_1FF74(M702_PLAYER *player);
+float fn_1_2003C(M702_PLAYER *player);
+float fn_1_20104(M702_PLAYER *player);
+u8 fn_1_201CC(M702_PLAYER *player);
+u8 fn_1_20278(M702_PLAYER *player);
+u8 fn_1_20324(M702_PLAYER *player);
+u16 fn_1_203D0(M702_PLAYER *player);
+u16 fn_1_2047C(M702_PLAYER *player);
+float fn_1_20528(M702_PLAYER *player);
+void fn_1_20578(u8 on);
+M702_VECTOR *fn_1_20588(M702_VECTOR *vec, s16 del);
+void fn_1_2060C(M702_VECTOR *vec, u32 num, u16 *value);
+void fn_1_20708(M702_VECTOR *vec, s16 *pos, s32 num, s16 *value);
+void fn_1_20AB8(u32 seed);
+s32 fn_1_20AE8(void);
+s32 fn_1_20B10(s32 max);
+float fn_1_20B6C(void);
+float fn_1_20B94(float max);
+float fn_1_20BCC(float min, float max);
+void fn_1_20C1C(void);
 #endif

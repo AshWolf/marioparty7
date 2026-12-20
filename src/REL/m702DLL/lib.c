@@ -4515,3 +4515,442 @@ char **fn_1_1E524(M702_VECTOR *vec, char **pos)
     vec->size--;
     return pos;
 }
+
+/* ---- mt19937.cpp ---- */
+
+static const u32 lbl_1_rodata_C88[2] = { 0, 0x9908B0DF };
+
+void fn_1_1E5B4(M702_MT *mt, u32 seed)
+{
+    mt->mt[0] = seed;
+    for (mt->index = 1; mt->index < 624; mt->index++) {
+        mt->mt[mt->index] = 1812433253 * (mt->mt[mt->index - 1] ^ (mt->mt[mt->index - 1] >> 30)) + mt->index;
+    }
+}
+
+void fn_1_1E628(M702_MT *mt, u32 *key, u32 keyLen)
+{
+    u32 i;
+    u32 j;
+    u32 k;
+    i = 1;
+    j = 0;
+    k = (keyLen < 624) ? 624 : keyLen;
+    for (; k; k--) {
+        mt->mt[i] = (mt->mt[i] ^ ((mt->mt[i - 1] ^ (mt->mt[i - 1] >> 30)) * 1664525)) + key[j] + j;
+        i++;
+        j++;
+        if (i >= 624) {
+            mt->mt[0] = mt->mt[623];
+            i = 1;
+        }
+        if (j >= keyLen) {
+            j = 0;
+        }
+    }
+    for (k = 623; k; k--) {
+        mt->mt[i] = (mt->mt[i] ^ ((mt->mt[i - 1] ^ (mt->mt[i - 1] >> 30)) * 1566083941)) - i;
+        i++;
+        if (i >= 624) {
+            mt->mt[0] = mt->mt[623];
+            i = 1;
+        }
+    }
+    mt->mt[0] = 0x80000000;
+}
+
+static inline u32 M702_MTNext(M702_MT *mt)
+{
+    u32 y;
+    if (mt->index >= 624) {
+        u32 kk;
+        for (kk = 0; kk < 624 - 397; kk++) {
+            y = (mt->mt[kk] & 0x80000000) | (mt->mt[kk + 1] & 0x7FFFFFFF);
+            mt->mt[kk] = mt->mt[kk + 397] ^ (y >> 1) ^ lbl_1_rodata_C88[y & 1];
+        }
+        for (; kk < 623; kk++) {
+            y = (mt->mt[kk] & 0x80000000) | (mt->mt[kk + 1] & 0x7FFFFFFF);
+            mt->mt[kk] = mt->mt[kk + (397 - 624)] ^ (y >> 1) ^ lbl_1_rodata_C88[y & 1];
+        }
+        y = (mt->mt[623] & 0x80000000) | (mt->mt[0] & 0x7FFFFFFF);
+        mt->mt[623] = mt->mt[396] ^ (y >> 1) ^ lbl_1_rodata_C88[y & 1];
+        mt->index = 0;
+    }
+    y = mt->mt[mt->index++];
+    y ^= (y >> 11);
+    y ^= (y << 7) & 0x9D2C5680;
+    y ^= (y << 15) & 0xEFC60000;
+    y ^= (y >> 18);
+    return y;
+}
+
+u32 fn_1_1E7EC(M702_MT *mt)
+{
+    return M702_MTNext(mt);
+}
+
+s32 fn_1_1E978(M702_MT *mt)
+{
+    return M702_MTNext(mt) >> 1;
+}
+
+/* [0, 1] */
+float fn_1_1EB10(M702_MT *mt)
+{
+    return 2.3283064e-10f * (float)M702_MTNext(mt);
+}
+
+/* [0, 1) */
+float fn_1_1ECD4(M702_MT *mt)
+{
+    return 2.3283064e-10f * (float)M702_MTNext(mt);
+}
+
+/* (0, 1) */
+float fn_1_1EE98(M702_MT *mt)
+{
+    return 2.3283064e-10f * (0.5f + (float)M702_MTNext(mt));
+}
+
+/* [0, 1) with 53-bit resolution */
+double fn_1_1F06C(M702_MT *mt)
+{
+    u32 a = M702_MTNext(mt) >> 5;
+    u32 b = M702_MTNext(mt) >> 6;
+    return 1.1102230246251565e-16 * (67108864.0 * a + b);
+}
+
+/* [0, 1) with 23-bit resolution */
+float fn_1_1F3E4(M702_MT *mt)
+{
+    return 1.1920929e-07f * (float)(M702_MTNext(mt) >> 9);
+}
+
+/* ---- the player object (random.cpp holds the rest) ---- */
+
+
+M702_PLAYER *fn_1_1F5B4(M702_PLAYER *player, s32 playerNo, s32 type)
+{
+    return player;
+}
+
+M702_PLAYER *fn_1_1F61C(M702_PLAYER *player, s16 del)
+{
+    if (player) {
+        if (del > 0) {
+        }
+    }
+    return player;
+}
+
+void fn_1_1F674(M702_PLAYER *player, s32 playerNo)
+{
+    player->playerNo = playerNo;
+}
+
+
+/* Pad number, or -1 for a computer player. */
+static inline s32 M702_PlayerPad(M702_PLAYER *player)
+{
+    s32 pad;
+    if (GwPlayerConf[player->playerNo].type != 0) {
+        pad = -1;
+    }
+    else {
+        pad = GwPlayerConf[player->playerNo].padNo;
+    }
+    return pad;
+}
+
+s32 fn_1_1F67C(M702_PLAYER *player)
+{
+    s32 pad;
+    if (fn_1_1F71C(player)) {
+        pad = -1;
+    }
+    else {
+        pad = GwPlayerConf[player->playerNo].padNo;
+    }
+    return pad;
+}
+
+s16 fn_1_1F6E4(M702_PLAYER *player)
+{
+    return GwPlayerConf[player->playerNo].charNo;
+}
+
+s16 fn_1_1F700(M702_PLAYER *player)
+{
+    return GwPlayerConf[player->playerNo].grpNo;
+}
+
+u8 fn_1_1F71C(M702_PLAYER *player)
+{
+    return GwPlayerConf[player->playerNo].type != 0;
+}
+
+s16 fn_1_1F748(M702_PLAYER *player)
+{
+    return GwPlayerConf[player->playerNo].comDif;
+}
+
+u8 lbl_1_data_1360 = TRUE;
+s16 lbl_1_data_1362 = 0;
+
+void fn_1_1F764(M702_PLAYER *player, s32 kind, s16 time)
+{
+    if (lbl_1_data_1360) {
+        s32 no = player->playerNo;
+        if (no >= 0) {
+            switch (kind) {
+                case 0:
+                    omVibrate(no, time, 4, 4);
+                    break;
+                case 1:
+                    omVibrate(no, time, 7, 3);
+                    break;
+                case 2:
+                    omVibrate(no, time, 20, 0);
+                    break;
+            }
+        }
+    }
+}
+
+
+static const u32 lbl_1_rodata_CC0[4] = { 0x80000000, 0x40000000, 0x20000000, 0x10000000 };
+
+/* TRUE when every human player's pad is unplugged or has rumble on. */
+BOOL fn_1_1F834(void)
+{
+    M702_VECTOR pads;
+    s32 i;
+    s32 num;
+    s32 count;
+    BOOL result;
+    if (!GwCommon.vibrateF) {
+        return FALSE;
+    }
+    pads.cap = 0;
+    pads.size = 0;
+    pads.data = NULL;
+    pads.size = 0;
+    for (i = 0; i < 4; i++) {
+        if (GwPlayerConf[i].type == 0) {
+        }
+    }
+    num = pads.size;
+    if (num <= 0) {
+        if (pads.data) {
+        }
+        return TRUE;
+    }
+    count = 0;
+    for (i = 0; i < num; i++) {
+        s16 pad = ((s16 *)pads.data)[i];
+        if (HuPadStatGet(pad) != 0 || (HuPadRumbleGet() & lbl_1_rodata_CC0[pad])) {
+            count++;
+        }
+    }
+    result = (num == count);
+    if (pads.data) {
+    }
+    return result;
+}
+
+M702_VECTOR *fn_1_1F9EC(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && vec->data) {
+        }
+        if (del > 0) {
+        }
+    }
+    return vec;
+}
+
+M702_VECTOR *fn_1_1FA80(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec->data) {
+        }
+        if (del > 0) {
+        }
+    }
+    return vec;
+}
+
+u16 fn_1_1FB0C(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadBtn[pad];
+}
+
+u16 fn_1_1FBBC(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadBtnDown[pad];
+}
+
+u16 fn_1_1FC6C(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadBtnRep[pad];
+}
+
+float fn_1_1FD1C(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadStkXf[pad];
+}
+
+float fn_1_1FDE4(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadStkYf[pad];
+}
+
+float fn_1_1FEAC(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadSubStkXf[pad];
+}
+
+float fn_1_1FF74(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadSubStkYf[pad];
+}
+
+float fn_1_2003C(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadTrigLf[pad];
+}
+
+float fn_1_20104(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0.0f : HuPadTrigRf[pad];
+}
+
+u8 fn_1_201CC(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadDStk[pad];
+}
+
+u8 fn_1_20278(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadDStkRep[pad];
+}
+
+u8 fn_1_20324(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadDStkDown[pad];
+}
+
+u16 fn_1_203D0(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadStkDirGet(pad);
+}
+
+u16 fn_1_2047C(M702_PLAYER *player)
+{
+    s32 pad = M702_PlayerPad(player);
+    return (pad < 0) ? 0 : HuPadSubStkDirGet(pad);
+}
+
+float fn_1_20528(M702_PLAYER *player)
+{
+    return CharModelHeightGet(GwPlayerConf[player->playerNo].charNo);
+}
+
+void fn_1_20578(u8 on)
+{
+    lbl_1_data_1360 = on;
+}
+
+M702_VECTOR *fn_1_20588(M702_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec->data) {
+        }
+        if (del > 0) {
+        }
+    }
+    return vec;
+}
+
+/* vector<u16>(num, value) */
+void fn_1_2060C(M702_VECTOR *vec, u32 num, u16 *value)
+{
+    if (num) {
+        u16 *data;
+        if (num > 0x7FFFFFFF) {
+            fprintf(M702_STDERR, "vector length error\n");
+            fn_800F6464();
+        }
+        data = fn_1_F3B0(num * 2);
+        if (data == NULL) {
+            fprintf(M702_STDERR, "Memory allocation failure");
+            fn_800F6464();
+        }
+        vec->data = data;
+        vec->size = num;
+        vec->cap = num;
+        while (num--) {
+            *data++ = *value;
+        }
+    }
+}
+
+void fn_1_20708(M702_VECTOR *vec, s16 *pos, s32 num, s16 *value)
+{
+    M702_VectorInsert(vec, pos, num, value, sizeof(s16), 0x7FFFFFFF);
+}
+
+/* ---- random.cpp ---- */
+
+M702_MT lbl_1_bss_138;
+
+void fn_1_20AB8(u32 seed)
+{
+}
+
+s32 fn_1_20AE8(void)
+{
+}
+
+/* [0, max) */
+s32 fn_1_20B10(s32 max)
+{
+    s32 value;
+    if (max == 0) {
+        value = 0;
+    }
+    else {
+        value = fn_1_1E978(&lbl_1_bss_138) % max;
+    }
+    return value;
+}
+
+float fn_1_20B6C(void)
+{
+}
+
+float fn_1_20B94(float max)
+{
+}
+
+float fn_1_20BCC(float min, float max)
+{
+    return min + (max - min) * fn_1_1EB10(&lbl_1_bss_138);
+}
+
+void fn_1_20C1C(void)
+{
+}
