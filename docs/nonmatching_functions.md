@@ -1313,6 +1313,466 @@ runs). Note anything about behaviour that should be tested in game.
 | m747dll | sub4 | fn_1_DF08 | 0x714 | 96.75 | every float register in use: target spills inline returns to the stack in other slots; logic checked against asm |
 | m747dll | sub4 | fn_1_E61C | 0x3C0 | 97.67 | float register spills on other slots only |
 | m747dll | sub4 | fn_1_E9DC | 0x468 | 99.54 | float register spills on other slots only |
+| m748DLL | game | fn_1_105C | 0x134 | 95.81 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_1190 | 0x100 | 95.62 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_1290 | 0x2C | 99.91 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_149C | 0x204 | 95.95 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_16F8 | 0xEC | 93.03 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_1814 | 0x98 | 95.26 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_1AB0 | 0x14C | 91.11 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_1BFC | 0xCC | 95.47 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_1D9C | 0x58 | 85.86 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_1FF0 | 0x3A4 | 98.77 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_208 | 0xEC | 93.03 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_250C | 0x244 | 28.52 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_2750 | 0x4A4 | 64.87 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_2BF4 | 0xE74 | 10.73 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_324 | 0x98 | 95.26 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_3A8C | 0x68 | 86.15 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_3C20 | 0x254 | 99.66 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_3E74 | 0x1C8 | 93.18 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_403C | 0x810 | 88.09 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_4914 | 0x10C | 59.12 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_4A20 | 0x10C | 59.12 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_4B2C | 0x13C | 67.19 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_4C68 | 0x13C | 67.19 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_4DA4 | 0x90 | 85.28 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_4E34 | 0x298 | 83.01 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_50CC | 0x194 | 99.60 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_5260 | 0x414 | 97.21 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_5674 | 0x46C | 94.35 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_5B30 | 0xCC | 87.45 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_5BFC | 0x48 | 66.06 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_5C44 | 0x74 | 92.86 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_5D4 | 0x44 | 90.59 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_5F64 | 0x38 | 56.36 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_5F9C | 0x18 | 73.33 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_5FDC | 0xE0 | 95.98 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_617C | 0xD0 | 93.65 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_61C | 0x10C | 89.07 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_6300 | 0x268 | 97.95 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_6568 | 0xF8 | 96.37 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_6720 | 0xD0 | 93.65 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_68A4 | 0x2BC | 95.83 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_6B60 | 0xF8 | 96.37 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_6D18 | 0xD0 | 93.65 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_6E9C | 0x2C4 | 90.79 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_728 | 0xF4 | 92.36 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_73FC | 0xB0 | 81.61 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_75F0 | 0xD4 | 80.49 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_7788 | 0xDC | 93.53 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_7864 | 0x68 | 93.85 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_7928 | 0x134 | 83.88 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_7BB4 | 0xB0 | 96.36 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_7C64 | 0x28 | 84.00 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_7CE8 | 0x5E0 | 64.17 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_81C | 0x140 | 90.85 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_836C | 0x64 | 87.20 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_85F0 | 0x1B0 | 96.59 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_87A0 | 0x358 | 92.28 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_8AF8 | 0x11C | 95.70 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_8C80 | 0x194 | 99.60 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_8E14 | 0xA4 | 82.54 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_8EB8 | 0x4F0 | 97.44 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_93A8 | 0x94 | 75.05 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_943C | 0x8C | 73.63 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_94C8 | 0x104 | 84.18 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_95C | 0x9C | 94.08 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_95CC | 0x90 | 59.67 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_965C | 0xA0 | 60.15 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_96FC | 0xAC | 85.67 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_97F8 | 0x458 | 84.14 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_9C50 | 0xA8 | 58.83 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_9D3C | 0xAC | 99.88 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_9EAC | 0x68 | 76.50 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_9F14 | 0x15C | 80.06 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_9F8 | 0xDC | 95.80 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_A070 | 0x15C | 80.06 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_A1CC | 0x68 | 92.88 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_A2E4 | 0x5C | 93.91 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_A44C | 0x2B0 | 96.42 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_A6FC | 0x3EC | 56.61 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_AAE8 | 0xC84 | 63.40 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_AD4 | 0x54 | 97.14 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_B28 | 0x130 | 93.68 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_B7D8 | 0x25C | 94.11 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_BCD8 | 0x8C | 93.71 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_BD64 | 0x760 | 78.10 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_C4C4 | 0x708 | 54.60 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_CC90 | 0x338 | 97.37 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_CFC8 | 0xE4 | 97.89 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_D0AC | 0x240 | 35.26 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_D18 | 0x58 | 85.86 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_D2EC | 0x84 | 72.03 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_D4E0 | 0x8C | 91.11 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_D56C | 0xD8 | 99.07 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_D644 | 0x210 | 92.52 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_D854 | 0x33C | 94.65 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_DC8 | 0x74 | 99.93 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_DDF0 | 0x60 | 93.33 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | game | fn_1_E3C | 0x98 | 99.95 | Written from asm; logic checked, register or order differences only. |
+| m748DLL | game | fn_1_ED4 | 0x14C | 91.40 | Needs an in-game test. Written from asm at -O0; logic checked by hand. |
+| m748DLL | lib | fn_1_1009C | 0x2C0 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1035C | 0x1A0 | 13.70 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_104FC | 0x198 | 12.01 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_10694 | 0x44C | 1.02 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_10AE0 | 0x38 | 71.43 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_10B18 | 0x124 | 12.14 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_10C3C | 0xCC | 17.18 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_10D08 | 0x114 | 16.75 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_10E1C | 0x19C | 5.37 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_10FB8 | 0x784 | 28.60 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1173C | 0x100 | 94.89 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1183C | 0x3C | 70.33 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11878 | 0x3C | 70.33 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_118B4 | 0x20 | 75.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_118D4 | 0x24 | 77.78 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11908 | 0x28 | 99.00 | Shared engine code ported from m702/m784; same logic as there. |
+| m748DLL | lib | fn_1_11930 | 0xDC | 53.40 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11A2C | 0x44 | 84.71 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11A70 | 0x44 | 84.71 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11AEC | 0x48 | 65.22 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11B34 | 0x48 | 69.67 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11B7C | 0x1CC | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11D48 | 0x80 | 70.97 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11DC8 | 0x84 | 53.94 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11E4C | 0x9C | 63.97 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11EE8 | 0xC0 | 60.65 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_11FA8 | 0x80 | 70.97 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_12028 | 0x9C | 63.97 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_120C4 | 0xF0 | 62.87 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_121B4 | 0xDC | 56.51 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_12290 | 0x148 | 60.99 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_123D8 | 0x7C | 55.48 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_12454 | 0x128 | 48.97 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1257C | 0x10C | 32.55 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_12688 | 0x460 | 10.51 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_12AF4 | 0x40 | 49.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_12B34 | 0x168 | 73.59 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_12C9C | 0x440 | 37.88 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_130DC | 0xC8 | 65.76 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_131A4 | 0xC8 | 65.76 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1326C | 0x5C | 87.57 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_132D0 | 0x28 | 84.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_132FC | 0x84 | 63.18 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_13380 | 0xCC | 71.82 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1344C | 0x28 | 80.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_13474 | 0x60 | 73.33 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1361C | 0x80 | 86.38 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1369C | 0x80 | 86.38 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1371C | 0x64 | 79.12 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_13780 | 0x64 | 79.12 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_137E4 | 0x94 | 76.08 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_13878 | 0x50 | 69.70 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_138C8 | 0xE4 | 77.39 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_139AC | 0x44 | 62.94 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_139F0 | 0x78 | 48.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_13A68 | 0x68 | 78.35 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_13AD0 | 0x58 | 58.64 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_13B28 | 0xC4 | 71.78 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_13BEC | 0x258 | 48.77 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_13E44 | 0x6C | 76.19 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_13EB0 | 0x5C | 95.65 | Shared engine code ported from m702/m784; same logic as there. |
+| m748DLL | lib | fn_1_13F0C | 0xA8 | 94.62 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_13FB4 | 0x54 | 89.24 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14008 | 0x68 | 78.62 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14070 | 0x54 | 95.48 | Shared engine code ported from m702/m784; same logic as there. |
+| m748DLL | lib | fn_1_140C4 | 0x94 | 50.27 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14158 | 0x6C | 95.74 | Shared engine code ported from m702/m784; same logic as there. |
+| m748DLL | lib | fn_1_141C4 | 0xB8 | 79.52 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1427C | 0x40 | 75.69 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_142BC | 0x40 | 75.69 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_142FC | 0x38 | 70.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14334 | 0xCC | 50.55 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14400 | 0xCC | 67.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_144CC | 0x94 | 68.57 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14560 | 0x8C | 69.63 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_145EC | 0x13C | 47.71 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14728 | 0x94 | 68.57 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_147BC | 0x8C | 69.63 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14848 | 0x90 | 89.86 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_148D8 | 0x1C8 | 61.91 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14AA0 | 0x1A0 | 39.99 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14C40 | 0x2D8 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14F18 | 0xD4 | 42.70 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_14FEC | 0x310 | 58.89 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_152FC | 0xC8 | 76.08 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_153C4 | 0x94 | 75.68 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_15458 | 0x78 | 90.17 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_154D0 | 0x58 | 82.86 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_15528 | 0x84 | 70.82 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_155AC | 0x60 | 71.21 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1560C | 0x58 | 73.14 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_15664 | 0xF8 | 30.44 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1575C | 0x3B8 | 31.08 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_15B14 | 0x134 | 59.65 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_15C48 | 0x5F4 | 23.05 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1623C | 0x224 | 33.97 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16460 | 0x5C | 13.04 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_164BC | 0xA4 | 45.37 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16560 | 0x98 | 67.34 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_165F8 | 0x90 | 78.03 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16688 | 0x8C | 84.09 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16714 | 0x5C | 85.74 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16770 | 0x54 | 74.71 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_167C4 | 0x34 | 36.15 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_167F8 | 0x78 | 86.30 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16870 | 0x60 | 76.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_168E0 | 0x58 | 73.14 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16940 | 0x64 | 91.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_169A8 | 0x60 | 60.38 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16A08 | 0xB8 | 71.76 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16AC0 | 0x68 | 69.58 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16B28 | 0x60 | 71.21 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16B88 | 0x58 | 73.14 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16BE0 | 0x84 | 53.94 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16C64 | 0xCC | 60.69 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16D30 | 0x1AC | 52.92 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16EDC | 0x94 | 55.81 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_16F70 | 0x94 | 55.81 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_17004 | 0x90 | 53.42 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_17094 | 0xD4 | 70.91 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_17168 | 0x104 | 62.77 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1726C | 0xD0 | 79.13 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1733C | 0x1C8 | 26.42 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_17504 | 0x40 | 74.38 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_17544 | 0x27C | 34.52 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_177DC | 0xEC | 46.71 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_178C8 | 0x54 | 53.62 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1791C | 0x2C4 | 32.85 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_17BE0 | 0x2B8 | 33.70 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_17E98 | 0x7C | 54.19 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_17F14 | 0x7C | 54.19 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_17F90 | 0x9C | 57.59 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1802C | 0x10C | 32.60 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_18138 | 0xB8 | 37.37 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_181F0 | 0x7C8 | 5.19 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_189D0 | 0x154 | 45.94 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_18B24 | 0x40 | 49.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_18B64 | 0x460 | 7.97 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_18FC4 | 0x13C | 49.42 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_19100 | 0x104 | 51.32 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_19204 | 0x40 | 36.44 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_19244 | 0xE8 | 37.64 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1932C | 0x140 | 75.15 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1946C | 0x14C | 77.59 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_195B8 | 0x6F0 | 12.24 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_19CA8 | 0x2C | 94.55 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_19CD4 | 0x2C | 94.55 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_19D00 | 0x30 | 48.33 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_19D44 | 0x13C | 37.27 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_19E80 | 0xDE0 | 25.03 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1AC60 | 0x58 | 63.77 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1ACB8 | 0x84 | 53.94 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1AD3C | 0x5C | 87.57 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1AD98 | 0x58 | 87.45 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1AE1C | 0x28 | 84.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1AE48 | 0x28 | 84.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1AE70 | 0x2C | 85.45 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1AE9C | 0x54 | 53.38 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1AEF0 | 0x4C | 82.84 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1AF3C | 0x3C | 79.60 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1AF78 | 0x34 | 32.23 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1AFAC | 0x64 | 91.56 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1B010 | 0x8C | 69.63 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1B09C | 0x5C | 13.04 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1B0F8 | 0x180 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1B278 | 0x704 | 17.86 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1B97C | 0x84 | 54.52 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1BA00 | 0x94 | 53.57 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1BA94 | 0xE4 | 47.04 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1BB78 | 0x128 | 46.84 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1BCA0 | 0x124 | 44.68 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1BDC4 | 0x188 | 54.56 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1BF4C | 0xEC | 38.46 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C040 | 0x3C | 89.33 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C07C | 0x84 | 70.67 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C100 | 0x58 | 73.14 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C158 | 0x6C | 73.85 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C1C4 | 0x8C | 70.40 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C250 | 0x84 | 53.94 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C2D4 | 0x22C | 48.70 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C500 | 0xE8 | 54.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C5E8 | 0x34 | 83.85 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C61C | 0x16C | 46.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C788 | 0x1B0 | 23.44 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1C938 | 0x108 | 46.70 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1CA40 | 0x108 | 46.70 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1CB48 | 0x8C | 61.46 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1CBD4 | 0xF4 | 51.93 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1CCC8 | 0x130 | 52.55 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1CDF8 | 0x7C | 54.19 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1CE74 | 0x84 | 53.94 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1CEF8 | 0x7C | 54.19 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1CF74 | 0x10C | 32.60 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1D080 | 0x128 | 41.03 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1D1A8 | 0x144 | 45.67 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1D2EC | 0x10C | 32.60 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1D3F8 | 0x460 | 7.97 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1D864 | 0x154 | 37.94 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1D9B8 | 0x40 | 49.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1D9F8 | 0x460 | 7.97 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1DE64 | 0x154 | 37.94 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1DFB8 | 0x40 | 49.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1DFF8 | 0x168 | 73.59 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E160 | 0x168 | 73.59 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E2C8 | 0x13C | 37.28 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E404 | 0x5C | 87.57 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E460 | 0xF0 | 44.03 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E550 | 0x58 | 73.14 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E5B8 | 0x28 | 84.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E5E4 | 0x28 | 84.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E610 | 0xC | 99.33 | Shared engine code ported from m702/m784; same logic as there. |
+| m748DLL | lib | fn_1_1E61C | 0x64 | 88.32 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E680 | 0x24 | 99.11 | Shared engine code ported from m702/m784; same logic as there. |
+| m748DLL | lib | fn_1_1E6A4 | 0x30 | 56.17 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E6D4 | 0x30 | 56.17 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E704 | 0x88 | 42.91 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E78C | 0xB8 | 66.07 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1E844 | 0x6A8 | 8.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1EEEC | 0x54 | 73.19 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1EF40 | 0xAC | 91.21 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1EFEC | 0x98 | 49.32 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F084 | 0x8C | 40.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F110 | 0x70 | 61.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F180 | 0xC8 | 57.28 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F258 | 0x58 | 57.50 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F2B0 | 0x58 | 73.14 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F308 | 0x84 | 79.03 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F38C | 0x108 | 75.42 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F494 | 0x84 | 71.94 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F518 | 0x68 | 83.04 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F594 | 0xA4 | 84.61 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F638 | 0x6C | 82.93 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F6A4 | 0xFC | 71.92 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F7A0 | 0x74 | 43.03 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F814 | 0x74 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F888 | 0x60 | 74.33 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F8E8 | 0x60 | 74.33 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F948 | 0x7C | 61.32 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1F9C4 | 0x1E0 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1FBA4 | 0x80 | 82.91 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1FC7C | 0x24 | 88.89 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1FCA4 | 0x60 | 88.67 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1FD04 | 0x60 | 88.67 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1FD64 | 0x5C | 87.57 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1FDC0 | 0x80 | 79.56 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1FE44 | 0x7C | 96.13 | Shared engine code ported from m702/m784; same logic as there. |
+| m748DLL | lib | fn_1_1FEC0 | 0x9C | 87.79 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1FF5C | 0x44 | 82.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_1FFA0 | 0xA0 | 95.85 | Shared engine code ported from m702/m784; same logic as there. |
+| m748DLL | lib | fn_1_20040 | 0x9C | 87.79 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_200DC | 0x6C | 83.89 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20148 | 0x114 | 81.14 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2025C | 0xB0 | 78.95 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2030C | 0xB4 | 76.98 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_203C0 | 0x48 | 64.11 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20408 | 0x38 | 63.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20440 | 0x38 | 63.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20478 | 0x34 | 68.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_204AC | 0x7C | 87.52 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20528 | 0x48 | 65.22 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20570 | 0x48 | 49.44 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_205B8 | 0x48 | 65.22 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20600 | 0x48 | 49.44 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20648 | 0x50 | 63.30 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20698 | 0x3C | 72.27 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_206D4 | 0x48 | 65.22 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2071C | 0x48 | 59.50 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20764 | 0x38 | 63.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2079C | 0x38 | 62.86 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_207D4 | 0x38 | 63.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2080C | 0x4C | 62.16 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20858 | 0x68 | 52.96 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_208C0 | 0x44 | 68.59 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20904 | 0x44 | 75.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20948 | 0x20 | 83.75 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20968 | 0x20 | 97.50 | Shared engine code ported from m702/m784; same logic as there. |
+| m748DLL | lib | fn_1_20988 | 0x68 | 60.23 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_209F0 | 0x44 | 51.82 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20A34 | 0x4C | 46.63 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20A80 | 0xAC | 63.26 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20B2C | 0x98 | 65.55 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20BC4 | 0x94 | 68.57 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20C58 | 0x8C | 69.63 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20CE4 | 0x17C | 13.78 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20E60 | 0x30 | 74.08 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20E90 | 0x64 | 50.64 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20EF4 | 0x64 | 50.64 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20F58 | 0x30 | 74.08 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20F88 | 0x30 | 74.08 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20FB8 | 0x38 | 63.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_20FF0 | 0x30 | 74.08 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21020 | 0x64 | 50.64 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21084 | 0x60 | 49.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_210E4 | 0x60 | 49.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21144 | 0x94 | 46.97 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_211D8 | 0x94 | 46.97 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2126C | 0x50 | 44.30 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_212BC | 0x38 | 63.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_212F4 | 0x38 | 63.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2132C | 0x38 | 63.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_213DC | 0x84 | 71.85 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21460 | 0x34 | 68.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21494 | 0x34 | 68.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_214C8 | 0x34 | 68.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_214FC | 0x34 | 68.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21530 | 0x34 | 68.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21564 | 0x108 | 64.11 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2166C | 0xA0 | 47.77 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2170C | 0x68 | 90.77 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21774 | 0x128 | 72.69 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2189C | 0x44 | 69.71 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_218E0 | 0x30 | 74.08 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21910 | 0x30 | 74.08 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21940 | 0x40 | 55.38 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21980 | 0x40 | 55.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_219C0 | 0x30 | 74.08 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_219F0 | 0x54 | 81.90 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21A6C | 0x90 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21AFC | 0x74 | 52.55 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21B70 | 0x1C4 | 31.81 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21D34 | 0x18C | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_21EC0 | 0x198 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_22058 | 0x1C4 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2221C | 0x1C4 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_223E0 | 0x1D4 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_225B4 | 0x378 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_2292C | 0x1D0 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_22AFC | 0x30 | 86.67 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_22B54 | 0x5C | 85.39 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_22BD8 | 0x38 | 59.36 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_22C10 | 0x50 | 63.60 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_DF48 | 0x64 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_DFAC | 0x64 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_E010 | 0x154 | 54.19 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_E164 | 0xF4 | 66.82 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_E258 | 0xF0 | 39.75 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_E348 | 0x28 | 80.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_E370 | 0x28 | 80.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_E398 | 0x2C | 60.45 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_E3C8 | 0x60 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_E428 | 0x428 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_E850 | 0x184 | 21.69 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_E9D4 | 0x298 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_EC6C | 0x3E0 | 12.29 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_F04C | 0x2C0 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_F30C | 0x2C8 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_F5D4 | 0x3F8 | 6.75 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_F9CC | 0x400 | 11.32 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | lib | fn_1_FDCC | 0x2D0 | 0.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
+| m748DLL | post | fn_1_2379C | 0x7C | 99.97 | Thread and timer code ported from m701 by order; same logic. |
+| m748DLL | post | fn_1_2387C | 0x48 | 82.22 | Needs an in-game test. Thread and timer code ported from m701 by order. |
+| m748DLL | post | fn_1_238C4 | 0x84 | 71.52 | Needs an in-game test. Thread and timer code ported from m701 by order. |
+| m748DLL | post | fn_1_23948 | 0x60 | 73.79 | Needs an in-game test. Thread and timer code ported from m701 by order. |
+| m748DLL | post | fn_1_239A8 | 0x5C | 85.48 | Needs an in-game test. Thread and timer code ported from m701 by order. |
+| m748DLL | post | fn_1_23A04 | 0x88 | 99.97 | Thread and timer code ported from m701 by order; same logic. |
+| m748DLL | post | fn_1_23A8C | 0x7C | 64.13 | Needs an in-game test. Thread and timer code ported from m701 by order. |
+| m748DLL | post | fn_1_23B08 | 0xC4 | 84.00 | Needs an in-game test. Thread and timer code ported from m701 by order. |
+| m748DLL | post | fn_1_23BCC | 0x118 | 98.56 | Thread and timer code ported from m701 by order; same logic. |
+| m748DLL | post | fn_1_23CE4 | 0xA0 | 84.62 | Needs an in-game test. Thread and timer code ported from m701 by order. |
+| m748DLL | post | fn_1_23E44 | 0x98 | 97.37 | Thread and timer code ported from m701 by order; same logic. |
+| m748DLL | post | fn_1_240D8 | 0x84 | 96.97 | Thread and timer code ported from m701 by order; same logic. |
 | m750dll | main | fn_1_460 | 0x48 | 99.17 | C++ virtual call: the target loads the vtable through r3 (same as m747 fn_1_3EC) |
 | m750dll | main | fn_1_594 | 0x50 | 99.25 | C++ virtual call form, as fn_1_460 |
 | m750dll | main | fn_1_FD4 | 0x8CC | 97.82 | Game loop; registers run out (table inlines spill) and one s16 store gets an extsh |

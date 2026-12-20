@@ -1173,6 +1173,26 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   `python3 tools/callcnt.py <Rel> <file> [lo hi]`: it lists functions whose C calls something
   fewer times than the asm (unrolled tree recursion also shows up; an empty body is the alarm).
 
+- Engine REL lessons from m748 (Dec 20):
+  - m748 (four players on rides on a round field catch floating items for points while
+    flyers drop feathers that knock them back; a pie of the scores shows the standings) is the
+    fifth engine REL. No math.c; .ctors 0x28 (six game sinits, three lib sinits).
+  - Library: libmatch against m702 maps 484 functions; port it, drop the 63 m702-only ones,
+    then graft camera layout from m784 and two vector helpers from m782. Grafts can carry a
+    wrong call: three vector inserts came over as fn_1_1368 (a game function in m748) and only
+    broke once game.c's prototypes reached the header, so grep the original lib asm for each
+    callee of a grafted function before trusting it.
+  - The game file has no partner REL; write it from asm. At -O0 most helpers are inline
+    copies, so write the inline once (M748_PushApart, M748_RotZXY, M748_ScoreLayout) and call
+    it from both the out-of-line function and its users.
+  - A const table copied into a local (lwz/stw pairs from a rodata label) is a struct copy:
+    wrap the array in a one-field struct (M748_F4, M748_S4, M748_HITPTS).
+  - mg_status's "Data in C" needs every lbl_1_data_ symbol defined somewhere; a forward
+    `extern M748_PTMF lbl_1_data_N;` with no definition keeps the REL off the all-C list.
+  - post.c's rodata starts with the three engine $Id strings (startup, subthread, thread);
+    keep them as one 0xB0 char array at the top of post.c.
+  - Whole REL all-C in about 85 minutes (game 204 functions, 105 match; post 31, 19 match).
+
 - Engine REL lessons from m784 (Dec 20):
   - m784 (four boards of six pictures on a split screen; two players per board walk along it
     and press the button shown on the spot they stand by; the first board to clear all its
@@ -1397,8 +1417,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll, m704dll, m702DLL, m782DLL, m701DLL and m784DLL are all-C; leftovers in nonmatching_functions.md.
-  Next: m748 (shares 484 functions with m702), then the other engine RELs by size... Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll, m704dll, m702DLL, m782DLL, m701DLL, m784DLL and m748DLL are all-C; leftovers in nonmatching_functions.md.
+  Next: m775dll (67 functions), then the engine RELs by size (m756, m716, m777, m727, m711, m731)... Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
