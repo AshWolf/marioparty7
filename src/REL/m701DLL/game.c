@@ -902,7 +902,6 @@ s32 lbl_1_bss_28;
 float lbl_1_bss_2C;
 void *lbl_1_bss_30;
 void *lbl_1_bss_34;
-s32 lbl_1_bss_38;
 M701_STAGE *lbl_1_bss_3C;
 
 const u32 lbl_1_rodata_1B0[6] = { 0x50001B, 0x50001F, 0x50001D, 0x50001E, 0x50001C, 0x500020 };
@@ -2402,7 +2401,171 @@ void fn_1_8B64(void)
     lbl_1_bss_7C = 0.27240694f;
 }
 
-void fn_1_8C08(void);
 void fn_1_8C10(void);
 
 void *lbl_1_data_31C[9] = { NULL, NULL, fn_1_7FE4, fn_1_8110, NULL, NULL, fn_1_8C10, fn_1_8C08, fn_1_8A90 };
+
+void *fn_1_8BAC(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_8 = NULL;
+        if (del > 0) {
+            fn_1_1216C(obj);
+        }
+    }
+    return obj;
+}
+
+#ifdef __MWERKS__
+asm void fn_1_8C08(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_8A90
+}
+
+asm void fn_1_8C10(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_7FE4
+}
+#else
+void fn_1_8C08(void) { }
+void fn_1_8C10(void) { }
+#endif
+
+/* ---- a game object holding one model (seventh file) ---- */
+
+extern void *lbl_1_data_398[];
+
+M701_MODELOBJ *fn_1_8C18(M701_MODELOBJ *obj, M701_MODEL *src)
+{
+    M701_MODEL *model;
+    fn_1_1B4D0(&obj->listener, 4);
+    obj->listener.vtbl = lbl_1_data_398;
+    model = fn_1_1206C(sizeof(M701_MODEL));
+    if (model) {
+        model = fn_1_1F4A0(model, src);
+    }
+    obj->model = model;
+    return obj;
+}
+
+M701_MODELOBJ *fn_1_8C90(M701_MODELOBJ *obj, s16 del)
+{
+    if (obj) {
+        obj->listener.vtbl = lbl_1_data_398;
+        fn_1_1B5AC(&obj->listener, 0);
+        if (del > 0) {
+            fn_1_1216C(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_8CF4(M701_MODELOBJ *obj)
+{
+    M701_CALLPTMF1(obj->state, obj);
+}
+
+void fn_1_8D2C(M701_MODELOBJ *obj) { }
+
+void fn_1_8D30(M701_MODELOBJ *obj) { }
+
+s32 lbl_1_bss_80;
+float lbl_1_bss_84;
+
+void fn_1_8D34(void)
+{
+    lbl_1_bss_80 = fn_1_2680(30);
+    lbl_1_bss_84 = 0.27240694f;
+}
+
+void *lbl_1_data_398[4] = { NULL, NULL, fn_1_8C90, fn_1_8CF4 };
+
+/* ---- the entry point (eighth file) ---- */
+
+void ObjectSetup(void)
+{
+    M701_GAME *game = fn_1_1206C(0x378);
+    M701_GAME *made;
+    if (game) {
+        game = fn_1_75E8(game);
+    }
+    made = game;
+    fn_1_1E75C(&made->core);
+}
+
+s32 lbl_1_bss_88;
+s32 lbl_1_bss_8C;
+s32 lbl_1_bss_90;
+
+void fn_1_8DD4(void)
+{
+    lbl_1_bss_88 = fn_1_2680(2);
+    lbl_1_bss_8C = fn_1_2658(3.5);
+    lbl_1_bss_90 = fn_1_2658(3.5);
+}
+
+/* ---- the stage floor model (ninth file) ---- */
+
+M701_MODEL *lbl_1_bss_38;
+
+M701_MODEL *fn_1_8E54(M701_MODEL *model)
+{
+    lbl_1_bss_38 = model;
+    fn_1_1F1A0(model, 0x500003);
+    fn_1_1F9E0(model, 1);
+    fn_1_1FB04(model, 0);
+    return model;
+}
+
+M701_MODEL *fn_1_8EB4(M701_MODEL *model, s16 del)
+{
+    if (model) {
+        if (model) {
+            fn_1_1F604(model, -1);
+        }
+        if (del > 0) {
+            fn_1_1216C(model);
+        }
+    }
+    return model;
+}
+
+M701_MODEL *fn_1_8F14(M701_MODEL *model, s16 del)
+{
+    if (model) {
+        if (model && model) {
+            fn_1_1F604(model, -1);
+        }
+        if (model) {
+            lbl_1_bss_38 = NULL;
+        }
+        if (del > 0) {
+            fn_1_1216C(model);
+        }
+    }
+    return model;
+}
+
+void *fn_1_8F94(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_38 = NULL;
+        if (del > 0) {
+            fn_1_1216C(obj);
+        }
+    }
+    return obj;
+}
+
+s32 lbl_1_bss_98;
+float lbl_1_bss_9C;
+
+void fn_1_8FF0(void)
+{
+    lbl_1_bss_98 = fn_1_2680(30);
+    lbl_1_bss_9C = 0.27240694f;
+}

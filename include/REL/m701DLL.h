@@ -479,6 +479,13 @@ typedef struct M701_SCENE_s {
     M701_STAGE stage; /* 0x34 */
 } M701_SCENE;
 
+/* A game object holding one model. */
+typedef struct M701_MODELOBJ_s {
+    M701_LISTENER listener; /* 0x00 */
+    M701_MODEL *model; /* 0x10 */
+    M701_PTMF state; /* 0x14 */
+} M701_MODELOBJ;
+
 /* The minigame object: the core, the script thread and an event receiver. */
 typedef struct M701_GAME_s {
     M701_MGCORE core; /* 0x000 */
@@ -1162,4 +1169,19 @@ void fn_1_8A70(M701_WORLD *world);
 void fn_1_8A90(M701_WORLD *world, M701_EVMSG *msg);
 s32 *fn_1_8AEC(M701_VECTOR *vec, u32 i);
 void fn_1_8B64(void);
+void *fn_1_8BAC(void *obj, s16 del);
+void fn_1_8C08(void);
+void fn_1_8C10(void);
+M701_MODELOBJ *fn_1_8C18(M701_MODELOBJ *obj, M701_MODEL *src);
+M701_MODELOBJ *fn_1_8C90(M701_MODELOBJ *obj, s16 del);
+void fn_1_8CF4(M701_MODELOBJ *obj);
+void fn_1_8D2C(M701_MODELOBJ *obj);
+void fn_1_8D30(M701_MODELOBJ *obj);
+void fn_1_8D34(void);
+void fn_1_8DD4(void);
+M701_MODEL *fn_1_8E54(M701_MODEL *model);
+M701_MODEL *fn_1_8EB4(M701_MODEL *model, s16 del);
+M701_MODEL *fn_1_8F14(M701_MODEL *model, s16 del);
+void *fn_1_8F94(void *obj, s16 del);
+void fn_1_8FF0(void);
 #endif
