@@ -19,10 +19,6 @@ static inline void M782_VecFree(M782_VECTOR *vec)
 
 struct M782_TABLE_s *lbl_1_bss_0; /* the card table */
 
-s32 fn_1_71E8(void *stage, s32 slot, s32 side);
-void fn_1_7230(void *stage, s32 slot, s32 side, s32 *vals);
-void fn_1_72A4(void *stage, s32 slot, s32 *wants);
-s32 fn_1_72E8(void *stage, s32 slot, s32 side);
 
 extern void *lbl_1_data_60[];
 extern void *lbl_1_data_70[];
@@ -424,9 +420,7 @@ void *lbl_1_data_A0[4] = { NULL, NULL, fn_1_1124, NULL };
 extern void *lbl_1_data_B0[];
 extern void *lbl_1_data_C0[];
 
-void *fn_1_7B00(void *card, s32 no, s32 value);
 void fn_1_8F00(s32 *deck);
-u8 fn_1_71A0(void *stage);
 
 M782_FACTORY *lbl_1_bss_8;
 s32 lbl_1_bss_10;
@@ -1371,13 +1365,10 @@ ANIMDATA *fn_1_3B10(s32 dataNum)
     return anim;
 }
 
-void fn_1_7580(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
-void fn_1_76E0(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
-u32 *fn_1_7874(M782_VECTOR *vec, s32 i);
-void fn_1_88CC(void *card);
-void fn_1_6BDC(M782_TABLE *table, M782_EVMSG *msg);
+extern void *lbl_1_data_31C[];
+extern void *lbl_1_data_32C[];
+extern void *lbl_1_data_33C[];
 extern void *lbl_1_data_2CC[];
-void fn_1_7630(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
 extern void *lbl_1_data_2DC[];
 extern void *lbl_1_data_2EC[];
 
@@ -2132,7 +2123,7 @@ void fn_1_5FD8(M782_TABLE *table)
     HuAudFXPlay(lbl_1_rodata_180[4]);
     HuAudFXPlay(lbl_1_rodata_180[6]);
     for (i = 0; i < 8; i++) {
-        fn_1_88CC(*(void **)fn_1_7874(&roster->a, i));
+        fn_1_88CC(*(M782_GPLAYER **)fn_1_7874(&roster->a, i));
     }
     {
         M782_PTMF next = lbl_1_data_290;
@@ -2279,4 +2270,683 @@ void fn_1_6B70(M782_TABLE *table, M782_EVMSG *msg)
         M782_PTMF next = lbl_1_data_2B4;
         table->state = next;
     }
+}
+
+typedef struct M782_WINNERS_s {
+    s32 v[4];
+} M782_WINNERS;
+
+const s32 lbl_1_rodata_290[4] = { -1, -1, -1, -1 };
+
+/* At the end: one of the players who found all three picks wins, and both of their characters cheer. */
+void fn_1_6BDC(M782_TABLE *table, M782_EVMSG *msg)
+{
+    s32 winners[4];
+    M782_ROSTER *roster;
+    M782_GPLAYER *gp;
+    s32 i;
+    s32 a;
+    s32 b;
+    s32 tmp;
+
+    *(M782_WINNERS *)winners = *(M782_WINNERS *)lbl_1_rodata_290;
+    for (i = 0; i < 4; i++) {
+        if (table->found[i] >= 3) {
+            winners[i] = i;
+        }
+    }
+    for (i = 0; i < 20; i++) {
+        a = fn_1_20E24() % 4;
+        b = fn_1_20E24() % 4;
+        tmp = winners[a];
+        winners[a] = winners[b];
+        winners[b] = tmp;
+    }
+    for (i = 0; i < 4; i++) {
+        if (winners[i] != -1) {
+            roster = lbl_1_bss_24;
+            gp = *(M782_GPLAYER **)fn_1_7874(&roster->a, winners[i] * 2);
+            gp->win = TRUE;
+            gp = *(M782_GPLAYER **)fn_1_7874(&roster->a, winners[i] * 2 + 1);
+            gp->win = TRUE;
+            break;
+        }
+    }
+    table->unk18 = TRUE;
+}
+
+/* A press on one of a player's rows: a spinning row slows to the nearest face, a still row starts spinning. */
+void fn_1_6DA0(M782_TABLE *table, s32 playerNo, s32 which)
+{
+    M782_CARDROW *row;
+    M782_STATION *station;
+    float ang;
+
+    if (which == 0) {
+        row = &table->rowA[playerNo];
+    }
+    else {
+        row = &table->rowB[playerNo];
+    }
+    if (fn_1_EFF8(&table->state, &lbl_1_data_2C0)) {
+        return;
+    }
+    if (row->cooldown > 0) {
+        return;
+    }
+    station = *(M782_STATION **)fn_1_7874(&lbl_1_bss_24->b, playerNo);
+    switch (row->moving) {
+        case 1:
+            ang = (s32)(0.5 + row->rotY / 72.0f) * 72;
+            row->stopAt = 360.0f + ang;
+            row->moving = 2;
+            if (which == 0) {
+                M782_DoorOpen(station->door0);
+            }
+            else {
+                M782_DoorOpen(station->door1);
+            }
+            break;
+        case 0:
+            row->speed = 3.0f;
+            row->moving = 1;
+            row->cooldown = 30;
+            table->done[playerNo] = 1;
+            if (which == 0) {
+                M782_DoorOpen(station->door0);
+            }
+            else {
+                M782_DoorOpen(station->door1);
+            }
+            if (which == 0) {
+                table->seA[playerNo] = HuAudFXPlay(lbl_1_rodata_180[0]);
+            }
+            else {
+                table->seB[playerNo] = HuAudFXPlay(lbl_1_rodata_180[1]);
+            }
+            break;
+    }
+}
+
+/* TRUE once a player has found all three picks. */
+u8 fn_1_71A0(M782_TABLE *table)
+{
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (table->found[i] == 3) {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static inline M782_CARDROW *M782_TableRow(M782_TABLE *table, s32 playerNo, s32 which)
+{
+    M782_CARDROW *row;
+
+    if (which == 0) {
+        row = &table->rowA[playerNo];
+    }
+    else {
+        row = &table->rowB[playerNo];
+    }
+    return row;
+}
+
+s32 fn_1_71E8(M782_TABLE *table, s32 playerNo, s32 which)
+{
+    M782_CARDROW *row = M782_TableRow(table, playerNo, which);
+    return row->moving;
+}
+
+void fn_1_7230(M782_TABLE *table, s32 playerNo, s32 which, s32 *cards)
+{
+    M782_CARDROW *row = M782_TableRow(table, playerNo, which);
+    s32 i;
+
+    for (i = 0; i < 5; i++) {
+        cards[i] = row->cards[i];
+    }
+}
+
+void fn_1_72A4(M782_TABLE *table, s32 playerNo, s32 *hand)
+{
+    s32 i;
+
+    for (i = 0; i < 3; i++) {
+        hand[i] = table->hands[playerNo][i];
+    }
+}
+
+/* The face of the row that is in front. */
+s32 fn_1_72E8(M782_TABLE *table, s32 playerNo, s32 which)
+{
+    M782_CARDROW *row = M782_TableRow(table, playerNo, which);
+    s32 face;
+
+    if (which == 0) {
+        face = 0.5 + table->rowA[playerNo].rotY / 72.0f;
+    }
+    else {
+        face = 0.5 + (360.0f - table->rowB[playerNo].rotY) / 72.0f;
+    }
+    face %= 5;
+    return face;
+}
+
+/* TRUE while the row will take a press. */
+s32 fn_1_73DC(M782_TABLE *table, s32 playerNo, s32 which)
+{
+    s32 ok = TRUE;
+    M782_CARDROW *row = M782_TableRow(table, playerNo, which);
+
+    if (row->cooldown > 0) {
+        ok = FALSE;
+    }
+    if (row->moving == 2) {
+        ok = FALSE;
+    }
+    return ok;
+}
+
+M782_SCOREBOX **fn_1_7450(M782_SCOREBOX **slot, s16 del)
+{
+    if (slot) {
+        M782_SCOREBOX *box = *slot;
+        if (box) {
+            ((M782_SCOREBOX *(*)(M782_SCOREBOX *, s16))box->vtbl[2])(box, 1);
+        }
+        if (del > 0) {
+            fn_1_F210(slot);
+        }
+    }
+    return slot;
+}
+
+M782_MODEL *fn_1_74CC(M782_MODEL *model, s16 del)
+{
+    if (model) {
+        fn_1_1D1B4(model, -1);
+        if (del > 0) {
+            fn_1_F210(model);
+        }
+    }
+    return model;
+}
+
+void *fn_1_7524(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_0 = NULL;
+        if (del > 0) {
+            fn_1_F210(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_7580(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key)
+{
+    M782_PTMFHANDLER *handler = fn_1_F110(sizeof(M782_PTMFHANDLER));
+
+    if (handler) {
+        handler->vtbl = lbl_1_data_A0;
+        handler->vtbl = lbl_1_data_33C;
+        handler->ptmf = bound->ptmf;
+        handler->obj = bound->obj;
+    }
+    fn_1_18690(disp, (M782_EVHANDLER *)handler, key);
+}
+
+void fn_1_7630(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key)
+{
+    M782_PTMFHANDLER *handler = fn_1_F110(sizeof(M782_PTMFHANDLER));
+
+    if (handler) {
+        handler->vtbl = lbl_1_data_A0;
+        handler->vtbl = lbl_1_data_32C;
+        handler->ptmf = bound->ptmf;
+        handler->obj = bound->obj;
+    }
+    fn_1_18690(disp, (M782_EVHANDLER *)handler, key);
+}
+
+void fn_1_76E0(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key)
+{
+    M782_PTMFHANDLER *handler = fn_1_F110(sizeof(M782_PTMFHANDLER));
+
+    if (handler) {
+        handler->vtbl = lbl_1_data_A0;
+        handler->vtbl = lbl_1_data_31C;
+        handler->ptmf = bound->ptmf;
+        handler->obj = bound->obj;
+    }
+    fn_1_18690(disp, (M782_EVHANDLER *)handler, key);
+}
+
+void fn_1_7790(M782_PTMFHANDLER *handler, M782_EVMSG *msg)
+{
+    M782_CALLPTMF2(handler->ptmf, handler->obj, msg);
+}
+
+void fn_1_77DC(M782_PTMFHANDLER *handler, M782_EVMSG *msg)
+{
+    M782_CALLPTMF2(handler->ptmf, handler->obj, msg);
+}
+
+void fn_1_7828(M782_PTMFHANDLER *handler, M782_EVMSG *msg)
+{
+    M782_CALLPTMF2(handler->ptmf, handler->obj, msg);
+}
+
+/* vector::at */
+u32 *fn_1_7874(M782_VECTOR *vec, s32 i)
+{
+    if ((u32)i >= vec->size) {
+        fprintf(M782_STDERR, "vector::at index out of range");
+        fn_800F6464();
+    }
+    return (u32 *)M782_VecData(vec) + i;
+}
+
+M782_PTMFHANDLER *fn_1_78EC(M782_PTMFHANDLER *handler, s16 del)
+{
+    if (handler) {
+        handler->vtbl = lbl_1_data_31C;
+        if (handler) {
+            handler->vtbl = lbl_1_data_A0;
+        }
+        if (del > 0) {
+            fn_1_F210(handler);
+        }
+    }
+    return handler;
+}
+
+M782_PTMFHANDLER *fn_1_7958(M782_PTMFHANDLER *handler, s16 del)
+{
+    if (handler) {
+        handler->vtbl = lbl_1_data_32C;
+        if (handler) {
+            handler->vtbl = lbl_1_data_A0;
+        }
+        if (del > 0) {
+            fn_1_F210(handler);
+        }
+    }
+    return handler;
+}
+
+M782_PTMFHANDLER *fn_1_79C4(M782_PTMFHANDLER *handler, s16 del)
+{
+    if (handler) {
+        handler->vtbl = lbl_1_data_33C;
+        if (handler) {
+            handler->vtbl = lbl_1_data_A0;
+        }
+        if (del > 0) {
+            fn_1_F210(handler);
+        }
+    }
+    return handler;
+}
+
+static inline M782_CTRL *M782_CtrlNew(M782_GPLAYER *gp, s32 no, s32 playerNo)
+{
+    if (GwPlayerConf[playerNo].type) {
+        M782_COMCTRL *com;
+        s32 side;
+        gp->com = TRUE;
+        side = no & 1;
+        com = fn_1_F110(sizeof(M782_COMCTRL));
+        if (com) {
+            com = fn_1_1F4(com, gp, GwPlayerConf[playerNo].comDif, side);
+        }
+        return (M782_CTRL *)com;
+    }
+    else {
+        M782_CTRL *ctrl = fn_1_F110(sizeof(M782_CTRL));
+        if (ctrl) {
+            ctrl = fn_1_BC(ctrl, gp);
+        }
+        return ctrl;
+    }
+}
+
+/* A computer controller for a computer player, a pad controller otherwise. */
+M782_CTRL *fn_1_7A30(M782_GPLAYER *gp, s32 no, s32 unused, s32 playerNo)
+{
+    return M782_CtrlNew(gp, no, playerNo);
+}
+
+static inline void M782_CtrlReset(M782_CTRL **slot, M782_CTRL *ctrl)
+{
+    if (*slot != ctrl) {
+        M782_CTRL *old = *slot;
+        if (old) {
+            ((M782_CTRL *(*)(M782_CTRL *, s16))old->vtbl[2])(old, 1);
+        }
+        *slot = ctrl;
+    }
+}
+
+static inline void M782_GpBind(M782_EVDISPATCH *disp, M782_PTMF *ptmf, void *obj, s32 key)
+{
+    M782_BOUND bound;
+
+    bound.ptmf = *ptmf;
+    bound.obj = obj;
+    fn_1_89D0(disp, &bound, key);
+}
+
+static inline void M782_GpMotion(M782_GPLAYER *gp, u32 motId, u32 attr)
+{
+    if (gp->motId != motId) {
+        fn_1_12124(&gp->player.chr, motId, 8.0f, 0.0f, attr);
+        gp->motId = motId;
+    }
+}
+
+const u16 lbl_1_rodata_2A8[4] = { 1, 2, 4, 8 };
+const u32 lbl_1_rodata_2B0[6] = { 0xB00000, 0xAA009E, 0xAA004C, 0xB0001D, 0xB0002A, 0xAA0031 };
+
+char lbl_1_data_2FC[] = "vector::at index out of range";
+void *lbl_1_data_31C[4] = { NULL, NULL, fn_1_78EC, fn_1_7790 };
+void *lbl_1_data_32C[4] = { NULL, NULL, fn_1_7958, fn_1_77DC };
+void *lbl_1_data_33C[5] = { NULL, NULL, fn_1_79C4, fn_1_7828, NULL };
+M782_PTMF lbl_1_data_350 = { 0, -1, fn_1_8650 };
+M782_PTMF lbl_1_data_35C = { 0, -1, fn_1_8694 };
+M782_PTMF lbl_1_data_368 = { 0, -1, fn_1_86D8 };
+M782_PTMF lbl_1_data_374 = { 0, -1, fn_1_871C };
+M782_PTMF lbl_1_data_380 = { 0, -1, fn_1_881C };
+M782_PTMF lbl_1_data_38C = { 0, -1, fn_1_8364 };
+M782_PTMF lbl_1_data_398 = { 0, -1, fn_1_8364 };
+M782_PTMF lbl_1_data_3A4 = { 0, -1, fn_1_8364 };
+M782_PTMF lbl_1_data_3B0 = { 0, -1, fn_1_8364 };
+M782_PTMF lbl_1_data_3BC = { 0, -1, fn_1_8368 };
+M782_PTMF lbl_1_data_3C8 = { 0, -1, fn_1_8428 };
+M782_PTMF lbl_1_data_3D4 = { 0, -1, fn_1_84D8 };
+void *lbl_1_data_3E0[4] = { NULL, NULL, fn_1_8114, fn_1_826C };
+void *lbl_1_data_3F0[4] = { NULL, NULL, fn_1_8A80, fn_1_8AEC };
+
+/* A character beside a card row: player no / 2's station, the second row when no is odd. */
+M782_GPLAYER *fn_1_7B00(M782_GPLAYER *gp, s32 no, s32 playerNo)
+{
+    M782_PTMF ptmf;
+    M782_CTRL *ctrl;
+
+    fn_1_1918C(&gp->listener, 3);
+    fn_1_1F8F0(&gp->player, playerNo, 4);
+    gp->listener.vtbl = lbl_1_data_3E0;
+    gp->playerNo = playerNo;
+    gp->slot = no / 2;
+    gp->no = no;
+    gp->motId = -1;
+    gp->win = FALSE;
+    gp->com = FALSE;
+    gp->ctrl = NULL;
+    fn_1_184BC(&gp->disp0, 0);
+    fn_1_184BC(&gp->disp1, 1);
+    ptmf = lbl_1_data_350;
+    M782_GpBind(&gp->disp0, &ptmf, gp, 0);
+    ptmf = lbl_1_data_35C;
+    M782_GpBind(&gp->disp0, &ptmf, gp, 2);
+    ptmf = lbl_1_data_368;
+    M782_GpBind(&gp->disp0, &ptmf, gp, 3);
+    ptmf = lbl_1_data_374;
+    M782_GpBind(&gp->disp0, &ptmf, gp, 4);
+    ptmf = lbl_1_data_380;
+    M782_GpBind(&gp->disp1, &ptmf, gp, 2);
+    gp->motData = fn_1_1FA20(&gp->player);
+    gp->modelId = gp->player.chr.model.id;
+    fn_1_11F9C(&gp->player.chr, (u32 *)lbl_1_rodata_2B0, 6);
+    CharMotionDataClose(gp->motData);
+    ctrl = M782_CtrlNew(gp, no, playerNo);
+    M782_CtrlReset(&gp->ctrl, ctrl);
+    if ((no & 1) == 0) {
+        gp->pos.x = -338.0f;
+        gp->pos.y = -180.0f;
+        gp->pos.z = 70.0f;
+        gp->rotY = 30.0f;
+    }
+    else {
+        gp->pos.x = 338.0f;
+        gp->pos.y = -41.0f;
+        gp->pos.z = 70.0f;
+        gp->rotY = -30.0f;
+    }
+    gp->wait = 30;
+    fn_1_1D31C(&gp->player.chr.model, &gp->pos);
+    fn_1_1D43C(&gp->player.chr.model, gp->rotY);
+    fn_1_1D5C8(&gp->player.chr.model, lbl_1_rodata_2A8[gp->slot]);
+    Hu3DModelLayerSet(gp->modelId, 4);
+    fn_1_81D8(gp, 0xB00000, TRUE, 8.0f);
+    {
+        M782_PTMF next = lbl_1_data_38C;
+        gp->state = next;
+    }
+    return gp;
+}
+
+M782_GPLAYER *fn_1_8114(M782_GPLAYER *gp, s16 del)
+{
+    if (gp) {
+        gp->listener.vtbl = lbl_1_data_3E0;
+        fn_1_18550(&gp->disp1, -1);
+        fn_1_18550(&gp->disp0, -1);
+        if (&gp->ctrl) {
+            M782_CTRL *ctrl = gp->ctrl;
+            if (ctrl) {
+                ((M782_CTRL *(*)(M782_CTRL *, s16))ctrl->vtbl[2])(ctrl, 1);
+            }
+        }
+        fn_1_1F958(&gp->player, 0);
+        fn_1_19268(&gp->listener, 0);
+        if (del > 0) {
+            fn_1_F210(gp);
+        }
+    }
+    return gp;
+}
+
+void fn_1_81D8(M782_GPLAYER *gp, u32 motId, u8 loop, float shift)
+{
+    u32 attr;
+
+    if (gp->motId != motId) {
+        if (loop) {
+            attr = 0x40000001;
+        }
+        else {
+            attr = 0;
+        }
+        fn_1_12124(&gp->player.chr, motId, 8.0f, 0.0f, attr);
+        gp->motId = motId;
+    }
+}
+
+void fn_1_826C(M782_GPLAYER *gp)
+{
+    if (fn_1_EFC8(&gp->state)) {
+        M782_CALLPTMF1(gp->state, gp);
+    }
+    if (gp->motId == 0xAA004C || gp->motId == 0xB0001D) {
+        if (CharMotionEndCheck(gp->motData)) {
+            fn_1_1E358(&gp->player.chr.model, 1.0f, TRUE);
+            M782_GpMotion(gp, 0xAA009E, 0x40000001);
+        }
+    }
+    fn_1_1D43C(&gp->player.chr.model, gp->rotY);
+    fn_1_1D31C(&gp->player.chr.model, &gp->pos);
+}
+
+void fn_1_8364(M782_GPLAYER *gp) { }
+
+/* After the wait: the ready pose. */
+void fn_1_8368(M782_GPLAYER *gp)
+{
+    if (--gp->wait > 0) {
+        return;
+    }
+    M782_GpMotion(gp, 0xAA009E, 0x40000001);
+    {
+        M782_PTMF next = lbl_1_data_398;
+        gp->state = next;
+    }
+}
+
+/* Play: a press of this character's button turns its row. */
+void fn_1_8428(M782_GPLAYER *gp)
+{
+    M782_CTRL *ctrl = gp->ctrl;
+    M782_TABLE *table;
+    s32 which;
+    u8 press;
+
+    fn_1_6C(ctrl);
+    which = gp->no & 1;
+    if (which == 0) {
+        press = ctrl->input[0];
+    }
+    else {
+        press = ctrl->input[1];
+    }
+    if (press == 1) {
+        table = lbl_1_bss_0;
+        if (fn_1_73DC(table, gp->slot, which)) {
+            fn_1_88CC(gp);
+        }
+        fn_1_6DA0(table, gp->slot, which);
+    }
+}
+
+/* Time up: back to the idle pose once a cheer has finished. */
+void fn_1_84D8(M782_GPLAYER *gp)
+{
+    if (gp->motId == 0xB0001D) {
+        if (CharMotionEndCheck(gp->motData)) {
+            fn_1_1E358(&gp->player.chr.model, 1.0f, TRUE);
+            M782_GpMotion(gp, 0xB00000, 0x40000001);
+            {
+                M782_PTMF next = lbl_1_data_3A4;
+                gp->state = next;
+            }
+        }
+    }
+    else {
+        fn_1_1E358(&gp->player.chr.model, 1.0f, TRUE);
+        M782_GpMotion(gp, 0xB00000, 0x40000001);
+        {
+            M782_PTMF next = lbl_1_data_3B0;
+            gp->state = next;
+        }
+    }
+}
+
+void fn_1_8650(M782_GPLAYER *gp, M782_EVMSG *msg)
+{
+    M782_PTMF next = lbl_1_data_3BC;
+    gp->state = next;
+}
+
+void fn_1_8694(M782_GPLAYER *gp, M782_EVMSG *msg)
+{
+    M782_PTMF next = lbl_1_data_3C8;
+    gp->state = next;
+}
+
+void fn_1_86D8(M782_GPLAYER *gp, M782_EVMSG *msg)
+{
+    M782_PTMF next = lbl_1_data_3D4;
+    gp->state = next;
+}
+
+/* The result: the winners cheer, the rest look disappointed. */
+void fn_1_871C(M782_GPLAYER *gp, M782_EVMSG *msg)
+{
+    if (gp->win) {
+        fn_1_1E358(&gp->player.chr.model, 1.0f, TRUE);
+        M782_GpMotion(gp, 0xB0002A, 0);
+        fn_1_1C594(gp->playerNo);
+    }
+    else {
+        fn_1_1E358(&gp->player.chr.model, 1.0f, TRUE);
+        M782_GpMotion(gp, 0xAA0031, 0);
+    }
+}
+
+/* A pick found by this character's station: a little cheer. */
+void fn_1_881C(M782_GPLAYER *gp, M782_EVMSG *msg)
+{
+    s32 slot = *(s32 *)msg->p2;
+
+    if (slot == gp->slot) {
+        fn_1_1E358(&gp->player.chr.model, 1.0f, TRUE);
+        M782_GpMotion(gp, 0xB0001D, 0);
+    }
+}
+
+/* The button press motion. */
+void fn_1_88CC(M782_GPLAYER *gp)
+{
+    fn_1_1E358(&gp->player.chr.model, 1.0f, TRUE);
+    M782_GpMotion(gp, 0xAA004C, 0);
+}
+
+M782_CTRL **fn_1_8954(M782_CTRL **slot, s16 del)
+{
+    if (slot) {
+        M782_CTRL *ctrl = *slot;
+        if (ctrl) {
+            ((M782_CTRL *(*)(M782_CTRL *, s16))ctrl->vtbl[2])(ctrl, 1);
+        }
+        if (del > 0) {
+            fn_1_F210(slot);
+        }
+    }
+    return slot;
+}
+
+void fn_1_89D0(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key)
+{
+    M782_PTMFHANDLER *handler = fn_1_F110(sizeof(M782_PTMFHANDLER));
+
+    if (handler) {
+        handler->vtbl = lbl_1_data_A0;
+        handler->vtbl = lbl_1_data_3F0;
+        handler->ptmf = bound->ptmf;
+        handler->obj = bound->obj;
+    }
+    fn_1_18690(disp, (M782_EVHANDLER *)handler, key);
+}
+
+M782_PTMFHANDLER *fn_1_8A80(M782_PTMFHANDLER *handler, s16 del)
+{
+    if (handler) {
+        handler->vtbl = lbl_1_data_3F0;
+        if (handler) {
+            handler->vtbl = lbl_1_data_A0;
+        }
+        if (del > 0) {
+            fn_1_F210(handler);
+        }
+    }
+    return handler;
+}
+
+void fn_1_8AEC(M782_PTMFHANDLER *handler, M782_EVMSG *msg)
+{
+    M782_CALLPTMF2(handler->ptmf, handler->obj, msg);
+}
+
+s32 lbl_1_bss_50;
+s32 lbl_1_bss_54;
+s32 lbl_1_bss_58;
+
+void fn_1_8B38(void)
+{
+    lbl_1_bss_50 = fn_1_232C(2);
+    lbl_1_bss_54 = fn_1_2318(3.5);
+    lbl_1_bss_58 = fn_1_2318(3.5);
 }

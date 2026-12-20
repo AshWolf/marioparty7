@@ -906,10 +906,24 @@ typedef struct M782_BOUND_s {
 
 /* A game player (written with the player class; only what the controllers read so far). */
 typedef struct M782_GPLAYER_s {
-    u8 pad0[0x10];
+    M782_LISTENER listener; /* 0x00 */
     M782_PLAYER player; /* 0x10 */
-    u8 pad28[0xC];
-    s32 slot; /* 0x34 */
+    s32 playerNo; /* 0x28 */
+    s32 modelId; /* 0x2C */
+    s32 motData; /* 0x30 */
+    s32 slot; /* 0x34: the station whose rows this character turns */
+    s32 no; /* 0x38: 0 to 7; odd ones turn the second row */
+    u32 motId; /* 0x3C */
+    HuVecF pos; /* 0x40 */
+    float rotY; /* 0x4C */
+    u8 win; /* 0x50 */
+    u8 com; /* 0x51 */
+    u8 pad52[2];
+    s32 wait; /* 0x54 */
+    struct M782_CTRL_s *ctrl; /* 0x58 */
+    M782_EVDISPATCH disp0; /* 0x5C */
+    M782_EVDISPATCH disp1; /* 0x64 */
+    M782_PTMF state; /* 0x6C */
 } M782_GPLAYER;
 
 /* A controller: fills input each frame (vtbl[3]). */
@@ -1175,4 +1189,45 @@ void fn_1_6338(M782_TABLE *table, M782_CARDROW *row, s32 playerNo, s32 which);
 void fn_1_6524(M782_TABLE *table, s32 playerNo);
 void fn_1_67B0(M782_TABLE *table, M782_EVMSG *msg);
 void fn_1_6B70(M782_TABLE *table, M782_EVMSG *msg);
+void fn_1_6BDC(M782_TABLE *table, M782_EVMSG *msg);
+void fn_1_6DA0(M782_TABLE *table, s32 playerNo, s32 which);
+u8 fn_1_71A0(M782_TABLE *table);
+s32 fn_1_71E8(M782_TABLE *table, s32 playerNo, s32 which);
+void fn_1_7230(M782_TABLE *table, s32 playerNo, s32 which, s32 *cards);
+void fn_1_72A4(M782_TABLE *table, s32 playerNo, s32 *hand);
+s32 fn_1_72E8(M782_TABLE *table, s32 playerNo, s32 which);
+s32 fn_1_73DC(M782_TABLE *table, s32 playerNo, s32 which);
+M782_SCOREBOX **fn_1_7450(M782_SCOREBOX **slot, s16 del);
+M782_MODEL *fn_1_74CC(M782_MODEL *model, s16 del);
+void *fn_1_7524(void *obj, s16 del);
+void fn_1_7580(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
+void fn_1_7630(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
+void fn_1_76E0(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
+void fn_1_7790(M782_PTMFHANDLER *handler, M782_EVMSG *msg);
+void fn_1_77DC(M782_PTMFHANDLER *handler, M782_EVMSG *msg);
+void fn_1_7828(M782_PTMFHANDLER *handler, M782_EVMSG *msg);
+u32 *fn_1_7874(M782_VECTOR *vec, s32 i);
+M782_PTMFHANDLER *fn_1_78EC(M782_PTMFHANDLER *handler, s16 del);
+M782_PTMFHANDLER *fn_1_7958(M782_PTMFHANDLER *handler, s16 del);
+M782_PTMFHANDLER *fn_1_79C4(M782_PTMFHANDLER *handler, s16 del);
+M782_CTRL *fn_1_7A30(M782_GPLAYER *gp, s32 no, s32 unused, s32 playerNo);
+M782_GPLAYER *fn_1_7B00(M782_GPLAYER *gp, s32 no, s32 playerNo);
+M782_GPLAYER *fn_1_8114(M782_GPLAYER *gp, s16 del);
+void fn_1_81D8(M782_GPLAYER *gp, u32 motId, u8 loop, float shift);
+void fn_1_826C(M782_GPLAYER *gp);
+void fn_1_8364(M782_GPLAYER *gp);
+void fn_1_8368(M782_GPLAYER *gp);
+void fn_1_8428(M782_GPLAYER *gp);
+void fn_1_84D8(M782_GPLAYER *gp);
+void fn_1_8650(M782_GPLAYER *gp, M782_EVMSG *msg);
+void fn_1_8694(M782_GPLAYER *gp, M782_EVMSG *msg);
+void fn_1_86D8(M782_GPLAYER *gp, M782_EVMSG *msg);
+void fn_1_871C(M782_GPLAYER *gp, M782_EVMSG *msg);
+void fn_1_881C(M782_GPLAYER *gp, M782_EVMSG *msg);
+void fn_1_88CC(M782_GPLAYER *gp);
+M782_CTRL **fn_1_8954(M782_CTRL **slot, s16 del);
+void fn_1_89D0(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
+M782_PTMFHANDLER *fn_1_8A80(M782_PTMFHANDLER *handler, s16 del);
+void fn_1_8AEC(M782_PTMFHANDLER *handler, M782_EVMSG *msg);
+void fn_1_8B38(void);
 #endif
