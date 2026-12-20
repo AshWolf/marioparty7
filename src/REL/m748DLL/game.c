@@ -2467,8 +2467,6 @@ void *fn_1_7C8C(void *obj, s16 del)
     return obj;
 }
 
-void *lbl_1_data_120[6] = { NULL, NULL, fn_1_76C4, fn_1_7864, fn_1_7788, NULL };
-void *lbl_1_data_138[6] = { NULL, NULL, fn_1_7A5C, fn_1_7C64, fn_1_7BB4, NULL };
 
 M748_PIE *lbl_1_bss_30;
 float lbl_1_bss_F0[66];
@@ -4085,3 +4083,14 @@ void *fn_1_DEEC(void *obj, s16 del)
     return obj;
 }
 
+
+/* ---- data for part 6 ---- */
+
+void *lbl_1_data_120[6] = { NULL, NULL, fn_1_76C4, fn_1_7864, fn_1_7788, NULL };
+void *lbl_1_data_138[6] = { NULL, NULL, fn_1_7A5C, fn_1_7C64, fn_1_7BB4, NULL };
+void *lbl_1_data_150[6] = { NULL, NULL, fn_1_82C8, fn_1_836C, fn_1_83D0, NULL };
+M748_PTMF lbl_1_data_168 = { 0, -1, fn_1_B76C };
+M748_PTMF lbl_1_data_190 = { 0, -1, fn_1_9D3C };
+M748_PTMF lbl_1_data_19C = { 0, -1, fn_1_9E2C };
+M748_PTMF lbl_1_data_1A8 = { 0, -1, fn_1_B7D8 };
+void *lbl_1_data_1B8[6] = { NULL, NULL, fn_1_DE50, fn_1_DDF0, fn_1_DC50, NULL };
