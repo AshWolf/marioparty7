@@ -247,11 +247,26 @@ typedef struct M750_RESULT_s {
     M750_RESULTLINE player[4]; // 0x1C
 } M750_RESULT; // size 0x9C
 
-/* The score display (fn_1_EF3C). */
-typedef struct M750_SCORE_s {
+/* A sparkle colour set (fn_1_F1A8). */
+typedef struct M750_SPARKCOLOR_s {
+    GXColor start; // 0x0
+    GXColor end; // 0x4
+    float speed; // 0x8
+} M750_SPARKCOLOR; // size 0xC
+
+/* One particle model of the sparkles. */
+typedef struct M750_SPARKPART_s {
+    HU3D_PARTICLE *particle; // 0x0
+    s16 mdlId; // 0x4
+    s16 next; // 0x6, next particle to use
+} M750_SPARKPART; // size 0x8
+
+/* The sparkles (fn_1_EF3C). */
+typedef struct M750_SPARK_s {
     M750_BASE base; // 0x0
-    u8 pad10[0x14];
-} M750_SCORE; // size 0x24
+    ANIMDATA *anim; // 0x10
+    M750_SPARKPART part[2]; // 0x14
+} M750_SPARK; // size 0x24
 
 typedef struct M750_WORK_s {
     OMOBJMAN *objman; // 0x0
@@ -262,7 +277,7 @@ typedef struct M750_WORK_s {
     M750_TABLE *table; // 0x20
     M750_HAND *hand; // 0x24
     M750_RESULT *result; // 0x28
-    M750_SCORE *score; // 0x2C
+    M750_SPARK *spark; // 0x2C
 } M750_WORK; // size 0x30
 
 extern M750_WORK lbl_1_bss_0;
@@ -285,8 +300,6 @@ void fn_1_B9C8(M750_TABLE *this, s16 from, s16 to);
 M750_HAND *fn_1_E89C(M750_HAND *this, s16 mdlId);
 M750_HAND *fn_1_E910(M750_HAND *this, s16 del);
 void fn_1_EB2C(M750_HAND *this);
-M750_SCORE *fn_1_EF3C(M750_SCORE *this);
-M750_SCORE *fn_1_EFA0(M750_SCORE *this, s16 del);
 void fn_1_B970(M750_TABLE *this);
 void fn_1_C100(M750_TABLE *this, s32 ofs);
 
@@ -401,4 +414,11 @@ void fn_1_A438(M750_RESULT *this);
 void fn_1_A480(M750_RESULT *this);
 void fn_1_A5E0(M750_RESULT *this);
 void fn_1_A6EC(void);
+M750_SPARK *fn_1_EF3C(M750_SPARK *this);
+M750_SPARK *fn_1_EFA0(M750_SPARK *this, s16 del);
+void fn_1_F044(M750_SPARK *this);
+void fn_1_F1A8(M750_SPARK *this, HuVecF *pos, HuVecF *vel, float scale);
+void fn_1_F3B8(M750_SPARK *this);
+void fn_1_F3BC(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+void fn_1_F804(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
 #endif

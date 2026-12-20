@@ -94,7 +94,7 @@ void fn_1_200(s16 mode, s16 time)
 {
     s32 i;
 
-    fn_1_EFA0(lbl_1_bss_0.score, 1);
+    fn_1_EFA0(lbl_1_bss_0.spark, 1);
     fn_1_9D2C(lbl_1_bss_0.result, 1);
     fn_1_E910(lbl_1_bss_0.hand, 1);
     fn_1_A794(lbl_1_bss_0.table, 1);
@@ -261,7 +261,7 @@ void fn_1_7D8(M750_GAME *this)
     M750_TABLE *table;
     M750_HAND *hand;
     M750_RESULT *result;
-    M750_SCORE *score;
+    M750_SPARK *spark;
     HuVecF pos;
     HuVecF up;
     HuVecF target;
@@ -360,11 +360,11 @@ void fn_1_7D8(M750_GAME *this)
         result = fn_1_9CC8(result);
     }
     lbl_1_bss_0.result = result;
-    score = fn_1_4DF8(sizeof(M750_SCORE));
-    if (score) {
-        score = fn_1_EF3C(score);
+    spark = fn_1_4DF8(sizeof(M750_SPARK));
+    if (spark) {
+        spark = fn_1_EF3C(spark);
     }
-    lbl_1_bss_0.score = score;
+    lbl_1_bss_0.spark = spark;
     {
         s32 teamOrder[4] = { 3, 2, 1, 0 };
         s32 list[4];
