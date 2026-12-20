@@ -1165,6 +1165,29 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
+- C++ REL lessons from m704 (Dec 20):
+  - m704 (running on four turning drums: gaps, sliding barriers, lifts and pop-up blocks come
+    round from behind) is the m717/m723 framework: sub1, sub6 and sub8 libraries matched as is;
+    main, camera, players, drums, track and the flying item written from asm.
+  - The splits hid a file: secdiff .rodata of sub4 showed 0.0f, pi, 180.0 and the int magic a
+    second time, so resplit.py made dust.c (the two dust particle classes plus the lane tables
+    that sub5 reads).
+  - Track pieces with two vtables: the piece's own at +0x4 and an interface at +0x10 whose
+    slots point at `subi r3, r3, 0x10; b fn` thunks. Write the thunks as `asm` functions with
+    nofralloc (exact match) and a plain C version under `#ifndef __MWERKS__`. Keep the
+    combined vtable as one `void *x[10]` array and point the interface at `&x[3]`.
+  - A class with a member object: its ctor runs the member's ctor first (here a 4-byte memset
+    of a collision body), then the body's memset of the whole member; the dtor shows
+    `addi r0, r31, ofs; cmplwi; beq` pairs for the member and its own member. Nest the member
+    as a struct and give it a static inline dtor taking del 0.
+  - The deleting dtor is also inlined into the update that deletes the piece; write the body as
+    a static inline taking del and call it with 1 there.
+  - A getter chain of three float registers (load, copy, local) and the s16 two-stack-slot
+    model getter did not come out exactly with any inline shape tried; they leave a few lines
+    per function and are noted in the Notes column.
+  - `if (scale > 0.0f)` loads the literal first; the target's `cror; beq skip` form with the
+    field loaded first is `if (!(scale <= 0.0f)) { ... }`. `if (data->scale)` for `!= 0.0f`.
+
 - C++ REL lessons from m723 (Dec 20):
   - m723 (boat on a river: one player steers, three fire water cannons at its barrels) is the
     m717/m747 framework: sub1 math and sound from m717 sub1, sub3 collision from m747 sub2 with
@@ -1287,8 +1310,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll and m723dll are all-C; leftovers in nonmatching_functions.md.
-  Next: smallest first per tools/rel_queue.py (m704dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll and m704dll are all-C; leftovers in nonmatching_functions.md.
+  Next: smallest first per tools/rel_queue.py (m702DLL, then m782DLL...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;

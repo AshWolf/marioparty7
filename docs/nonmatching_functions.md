@@ -7,6 +7,92 @@ runs). Note anything about behaviour that should be tested in game.
 | REL | File | Function | Size | Fuzzy % | Notes |
 |---|---|---|---|---|---|
 | m703Dll | main | fn_1_5FC | 0xA50 | 99.95 |  |
+| m704dll | dust | fn_1_11734 | 0x138 | 99.74 | Register order only; logic checked |
+| m704dll | dust | fn_1_11C18 | 0x1A4 | 94.96 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | dust | fn_1_11DBC | 0x1B4 | 95.15 | Registers and stack order; same calls and constants |
+| m704dll | dust | fn_1_1211C | 0x164 | 99.78 | Register order only; logic checked |
+| m704dll | dust | fn_1_12420 | 0x198 | 94.81 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | dust | fn_1_125B8 | 0x198 | 94.81 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | main | fn_1_65C | 0x48 | 99.17 | Virtual call through the interface at +0x10; same calls |
+| m704dll | main | fn_1_990 | 0xBB0 | 99.87 | Register order only; logic checked |
+| m704dll | sub2 | fn_1_52EC | 0x2A0 | 99.93 | Register order only; logic checked |
+| m704dll | sub2 | fn_1_5DD0 | 0x588 | 91.37 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub2 | fn_1_6398 | 0xFE8 | 98.51 | Registers and stack order; same calls and constants |
+| m704dll | sub3 | fn_1_756C | 0x444 | 91.55 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_7A68 | 0x130 | 97.37 | Registers and stack order; same calls and constants |
+| m704dll | sub3 | fn_1_7B98 | 0x1C8 | 88.55 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_7D6C | 0x74 | 93.79 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_7DE0 | 0x364 | 94.31 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_84B4 | 0xCC8 | 99.41 | Register order only; logic checked |
+| m704dll | sub3 | fn_1_92F4 | 0x5D4 | 94.02 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_9BF0 | 0x3C4 | 91.97 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_A070 | 0x1AC | 88.84 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_A3BC | 0x710 | 99.40 | Register order only; logic checked |
+| m704dll | sub3 | fn_1_ACA8 | 0x26C | 97.28 | Registers and stack order; same calls and constants |
+| m704dll | sub3 | fn_1_AF14 | 0x340 | 93.94 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_B3E4 | 0x2E4 | 97.61 | Registers and stack order; same calls and constants |
+| m704dll | sub3 | fn_1_B6C8 | 0x264 | 93.98 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_B92C | 0xE8 | 91.66 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_BA14 | 0xB0 | 91.75 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_BAC4 | 0x1F0 | 94.36 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_BCB4 | 0x440 | 93.19 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_C0F4 | 0x350 | 86.44 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_C444 | 0x3F8 | 91.85 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_C9C0 | 0x330 | 96.20 | Registers and stack order; same calls and constants |
+| m704dll | sub3 | fn_1_CCF0 | 0x3A8 | 96.78 | Registers and stack order; same calls and constants |
+| m704dll | sub3 | fn_1_D254 | 0x128 | 83.03 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_D37C | 0xF70 | 93.20 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub3 | fn_1_E2EC | 0x6E8 | 92.31 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub4 | fn_1_1007C | 0x48 | 66.06 | Member-pointer state call; target calls fn_1_1A100 (known compiler difference) |
+| m704dll | sub4 | fn_1_100C4 | 0x21C | 99.78 | Register order only; logic checked |
+| m704dll | sub4 | fn_1_10EA4 | 0x48 | 66.06 | Member-pointer state call; target calls fn_1_1A100 (known compiler difference) |
+| m704dll | sub4 | fn_1_10EEC | 0xF4 | 97.79 | Registers and stack order; same calls and constants |
+| m704dll | sub4 | fn_1_11480 | 0x48 | 66.06 | Member-pointer state call; target calls fn_1_1A100 (known compiler difference) |
+| m704dll | sub4 | fn_1_114C8 | 0x134 | 99.48 | Register order only; logic checked |
+| m704dll | sub4 | fn_1_EC14 | 0x704 | 97.40 | Registers and stack order; same calls and constants |
+| m704dll | sub4 | fn_1_F4B8 | 0xB64 | 89.13 | Drum turn and light fade; register order differs, same calls. Needs an in-game test |
+| m704dll | sub5 | fn_1_12C94 | 0x3DC | 91.48 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_130B8 | 0x2B4 | 91.16 | Switch compiles as compares, target uses a jump table; same logic. Needs an in-game test |
+| m704dll | sub5 | fn_1_1354C | 0x58 | 89.55 | Range check compiles without the extra branch block; same logic |
+| m704dll | sub5 | fn_1_135A4 | 0x5C | 90.00 | Range check compiles without the extra branch block; same logic |
+| m704dll | sub5 | fn_1_13600 | 0xA0 | 88.85 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_136A0 | 0x110 | 92.82 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_137B0 | 0x48 | 66.06 | Member-pointer state call; target calls fn_1_1A100 (known compiler difference) |
+| m704dll | sub5 | fn_1_137F8 | 0x9A8 | 73.59 | Track reader; inlined helpers keep many values on the stack. Same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_141A0 | 0x1BC | 98.92 | Registers and stack order; same calls and constants |
+| m704dll | sub5 | fn_1_14360 | 0x100 | 89.31 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_144B8 | 0x14C | 88.45 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_14604 | 0x22C | 95.79 | Registers and stack order; same calls and constants |
+| m704dll | sub5 | fn_1_14830 | 0xC8 | 93.70 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_148F8 | 0x1D4 | 84.76 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_14CBC | 0x1F8 | 90.96 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_14EB4 | 0x1E8 | 85.25 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_1509C | 0x138 | 87.71 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_151D8 | 0x10C | 89.79 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_1533C | 0x14C | 88.45 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_15488 | 0x26C | 98.55 | Registers and stack order; same calls and constants |
+| m704dll | sub5 | fn_1_156F4 | 0xC8 | 93.70 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_157BC | 0x124 | 95.01 | Registers and stack order; same calls and constants |
+| m704dll | sub5 | fn_1_15AEC | 0x1EC | 90.74 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_15CD8 | 0x298 | 90.62 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_15F70 | 0x138 | 87.71 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_160A8 | 0x16C | 95.82 | Registers and stack order; same calls and constants |
+| m704dll | sub5 | fn_1_16214 | 0x114 | 98.17 | Registers and stack order; same calls and constants |
+| m704dll | sub5 | fn_1_16328 | 0x14C | 88.45 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_16610 | 0xA4 | 91.59 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_16820 | 0x1D4 | 90.26 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_169F4 | 0x1F0 | 96.94 | Registers and stack order; same calls and constants |
+| m704dll | sub5 | fn_1_16BE4 | 0x138 | 87.71 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_16D20 | 0x15C | 86.21 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_16E7C | 0x17C | 95.99 | Registers and stack order; same calls and constants |
+| m704dll | sub5 | fn_1_172F4 | 0xA4 | 91.59 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_17664 | 0x6E4 | 90.25 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_17D48 | 0x2CC | 96.50 | Registers and stack order; same calls and constants |
+| m704dll | sub5 | fn_1_18014 | 0xDC | 93.09 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub5 | fn_1_180F0 | 0x168 | 95.04 | Registers and stack order; same calls and constants |
+| m704dll | sub7 | fn_1_196AC | 0xAC | 82.58 | Registers, stack order or inlined copies differ; same calls and constants. Needs an in-game test |
+| m704dll | sub7 | fn_1_198F0 | 0xAC | 95.81 | Registers and stack order; same calls and constants |
+| m704dll | sub7 | fn_1_19A94 | 0x508 | 99.81 | Register order only; logic checked |
 | m707Dll | main | fn_1_79C | 0x474 | 99.96 |  |
 | m707Dll | player | fn_1_45AC | 0x2C | 81.82 | logicchk.py clean. Needs an in-game test. |
 | m710Dll | group | fn_1_460C | 0x650 | 98.53 |  |
