@@ -419,18 +419,45 @@ typedef struct M701_PADIN_s {
     u32 btn; /* 0x10 */
 } M701_PADIN;
 
-/* The minigame's player object (placeholder until its own file is written). */
+/* The minigame's player object (0x88): the MgPlayer actor, its controller and motions. */
 typedef struct M701_GPLAYER_s {
-    u8 pad0[0x18];
+    M701_LISTENER listener; /* 0x00 */
+    M701_EVRECV recv; /* 0x10 */
+    s16 model; /* 0x14 */
+    s16 charNo; /* 0x16 */
     s32 playerNo; /* 0x18 */
-    u8 pad1C[0x18];
+    s32 grpNo; /* 0x1C */
+    u32 pad20;
+    s32 jumpEvery; /* 0x24: jumps before the next flag */
+    u8 pad28[8];
+    float rotY; /* 0x30 */
     u8 jumped; /* 0x34 */
     u8 com; /* 0x35 */
     u8 pad36[2];
     HuVecF pos; /* 0x38 */
-    u8 pad44[0x18];
+    HuVecF unk44; /* 0x44 */
+    u8 pad50[0xC];
     MGPLAYER *actor; /* 0x5C */
+    void **ctrl; /* 0x60: the pad or computer controller (vtbl at 0) */
+    s32 motNo; /* 0x64 */
+    M701_VECTOR mots; /* 0x68: vector<s16> of motion ids */
+    u8 unk74; /* 0x74 */
+    s32 jumps; /* 0x78 */
+    M701_PTMF state; /* 0x7C */
 } M701_GPLAYER;
+
+/* The camera object (0x9C). */
+typedef struct M701_CAMOBJ_s {
+    M701_LISTENER listener; /* 0x00 */
+    M701_EVRECV recv; /* 0x10 */
+    M701_CAMERA cam; /* 0x14 */
+    u8 pad38[0x24];
+    M701_DEBUGCAM dbg; /* 0x5C */
+    s32 unk84; /* 0x84 */
+    s32 motModel; /* 0x88 */
+    u32 pad8C;
+    M701_PTMF state; /* 0x90 */
+} M701_CAMOBJ;
 
 /* A player's entry in the world. */
 typedef struct M701_WPLAYER_s {
@@ -1253,4 +1280,53 @@ void fn_1_B3C8(M701_INSTR *instr);
 M701_INSTR *fn_1_B3CC(M701_INSTR *instr, s16 del);
 void fn_1_B4B0(M701_INSTR *instr);
 void fn_1_B4B4(void);
+void fn_1_B4FC(void);
+void fn_1_B504(void);
+void fn_1_B50C(void);
+void fn_1_B514(void);
+void fn_1_B51C(void);
+void fn_1_B524(void);
+void fn_1_B52C(void);
+void fn_1_B534(void);
+void fn_1_B53C(void);
+void fn_1_B544(void);
+void fn_1_B54C(void);
+void fn_1_B554(void);
+void fn_1_B55C(void);
+M701_GPLAYER *fn_1_B564(M701_GPLAYER *player, s32 playerNo);
+M701_GPLAYER *fn_1_B964(M701_GPLAYER *player, s16 del);
+void **fn_1_BA70(M701_GPLAYER *player, s32 playerNo);
+BOOL fn_1_BB3C(MGACTOR *actor, MGACTOR *other);
+void fn_1_BBB0(M701_GPLAYER *player);
+void fn_1_BC10(M701_GPLAYER *player);
+void fn_1_BC14(M701_GPLAYER *player);
+void fn_1_BC18(M701_GPLAYER *player);
+void fn_1_BC1C(M701_GPLAYER *player);
+void fn_1_BC20(M701_GPLAYER *player);
+void fn_1_BC24(M701_GPLAYER *player);
+void fn_1_BC8C(M701_GPLAYER *player, M701_EVMSG *msg);
+void fn_1_BDCC(M701_GPLAYER *player);
+void fn_1_C180(M701_GPLAYER *player, s32 no, u8 mode, u8 once, float shift);
+void fn_1_C26C(M701_GPLAYER *player, u32 dataNum);
+M701_VECTOR *fn_1_C2E0(M701_VECTOR *vec, s16 del);
+M701_VECTOR *fn_1_C374(M701_VECTOR *vec, s16 del);
+M701_VECTOR *fn_1_C400(M701_VECTOR *vec, s16 del);
+s16 *fn_1_C484(M701_VECTOR *vec, u32 i);
+void fn_1_C4FC(M701_VECTOR *vec, s16 *pos, u32 num, s16 *value);
+void fn_1_C8AC(void);
+void ***fn_1_C958(void ***slot, s16 del);
+void fn_1_C9D4(void);
+void fn_1_C9DC(void);
+M701_CAMOBJ *fn_1_C9E4(M701_CAMOBJ *obj);
+M701_CAMOBJ *fn_1_CB14(M701_CAMOBJ *obj, s16 del);
+void fn_1_CB94(M701_CAMOBJ *obj);
+void fn_1_CBD8(M701_CAMOBJ *obj);
+void fn_1_CBDC(M701_CAMOBJ *obj);
+void fn_1_CC20(M701_CAMOBJ *obj);
+void fn_1_CCF4(M701_CAMOBJ *obj);
+void fn_1_CCF8(M701_CAMOBJ *obj);
+void fn_1_CD6C(M701_CAMOBJ *obj, M701_EVMSG *msg);
+void fn_1_CEEC(M701_CAMOBJ *obj);
+void fn_1_CEF0(M701_CAMOBJ *obj);
+void fn_1_CF24(void);
 #endif
