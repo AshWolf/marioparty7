@@ -361,6 +361,14 @@ typedef struct M748_PTMF_s {
     void *func;
 } M748_PTMF;
 
+/* The minigame object: core, script thread, object manager and the timer. */
+typedef struct M748_GAME_s {
+    M748_MGCORE core; /* 0x000 */
+    M748_THREAD thread; /* 0x030 */
+    M748_GOBJMAN man; /* 0x368 */
+    M748_TIMER timer; /* 0x398 */
+} M748_GAME;
+
 /* An item floating over the field (0x40, in the list at lbl_1_bss_C). */
 typedef struct M748_ITEM_s {
     M748_LINKNODE node; /* 0x00 */
@@ -807,4 +815,18 @@ void fn_1_C58(M748_LINKNODE *head, void (*func)(void *));
 void fn_1_CB8(M748_LINKNODE *it, M748_LINKNODE *end, void (*func)(void *));
 void fn_1_D18(void);
 M748_LINKNODE *fn_1_D70(M748_LINKNODE *node, s16 del);
+M748_GAME *fn_1_DC8(M748_GAME *game);
+M748_GAME *fn_1_E3C(M748_GAME *game, s16 del);
+void fn_1_ED4(M748_GAME *game);
+void fn_1_1020(M748_GAME *game);
+void fn_1_105C(M748_GAME *game);
+void fn_1_1190(M748_GAME *game);
+u8 fn_1_1290(M748_GAME *game);
+void fn_1_12BC(M748_GAME *game);
+void fn_1_12C0(M748_GAME *game);
+s32 fn_1_12E4(s32 sec);
+void fn_1_12EC(void);
+double fn_1_1368(double sec);
+void fn_1_137C(void);
+void fn_1_1384(void);
 #endif
