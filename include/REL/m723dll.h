@@ -181,15 +181,144 @@ typedef struct M723_SCREEN_s {
     M723_SCREENWORK w; // 0x28
 } M723_SCREEN; // size 0x160
 
+/* The solo player's input (sub5.c). */
+typedef struct M723_PAD_s {
+    float stkX; // 0x0
+    float stkY; // 0x4
+    u16 btnDown; // 0x8
+    u16 btn; // 0xA
+} M723_PAD; // size 0xC
+
+/* The solo player's computer brain (sub5.c). */
+typedef struct M723_SOLOCOM_s {
+    u8 comF; // 0x0
+    u8 pad1;
+    s16 comDif; // 0x2
+    M723_PAD pad; // 0x4
+    HuVecF pos; // 0x10
+    float speed; // 0x1C
+    u8 moveF; // 0x20, heading for a route point
+    u8 pad21[3];
+    HuVecF target; // 0x24
+    s32 route; // 0x30
+    s32 point; // 0x34
+    s32 step; // 0x38, 1 or 3: which way round the route
+    u8 fleeF; // 0x3C
+    u8 pad3D[3];
+    HuVecF fleeTarget; // 0x40
+    u8 activeF; // 0x4C
+    u8 pad4D[3];
+    float time; // 0x50
+} M723_SOLOCOM; // size 0x54
+
+/* The solo player, who steers the boat (size 0xAC), sub5.c. */
+typedef struct M723_SOLO_s {
+    M723_BASE base; // 0x0
+    M723_PTMF state; // 0x10
+    s16 playerNo; // 0x1C
+    s16 grpNo; // 0x1E
+    s16 padNo; // 0x20
+    s16 charNo; // 0x22
+    s16 mdl; // 0x24
+    s16 stageMdl; // 0x26
+    s16 motId[5]; // 0x28
+    s16 curMot; // 0x32
+    s16 lightId; // 0x34
+    u8 pad36[2];
+    M723_PAD pad; // 0x38
+    HuVecF pos; // 0x44
+    float rotY; // 0x50
+    s16 mode2; // 0x54
+    s16 mode; // 0x56
+    M723_SOLOCOM com; // 0x58
+} M723_SOLO;
+
+/* A spot the team players aim for, one per team player (sub6.c); placeholder. */
+typedef struct M723_BOATSPOT_s {
+    u8 activeF; // 0x0
+    u8 pad1[0x13];
+    HuVecF pos; // 0x14
+    u8 pad20[0x50];
+} M723_BOATSPOT; // size 0x70
+
+/* The boat (sub6.c); placeholder until sub6 is written. */
+typedef struct M723_BOAT_s {
+    u8 pad0[0x30];
+    HuVecF comPos; // 0x30
+    HuVecF pos; // 0x3C
+    float velY; // 0x48
+    float velZ; // 0x4C
+    u8 pad50[0xD4];
+    M723_BOATSPOT spot[3]; // 0x124
+} M723_BOAT;
+
+/* A team player's computer brain (sub5.c). */
+typedef struct M723_TEAMCOM_s {
+    u8 comF; // 0x0
+    u8 pad1;
+    s16 comDif; // 0x2
+    M723_PAD pad; // 0x4
+    s32 target; // 0x10, boat spot aimed at, or -1
+    s32 prevTarget; // 0x14
+    float time; // 0x18, time left on this spot
+    u8 wanderF; // 0x1C
+    u8 pad1D[3];
+    HuVecF wanderPos; // 0x20
+    float jumpTime; // 0x2C
+    float dist; // 0x30, from the aim ball to the target
+    float speed; // 0x34, the boat's speed
+    float oldSpeed; // 0x38, last frame's
+    HuVecF vel; // 0x3C, the boat's velocity
+    HuVecF oldVel; // 0x48
+    float lead; // 0x54, how far ahead of the boat it aims
+} M723_TEAMCOM; // size 0x58
+
+/* A team player (size 0xE4), sub5.c: moves an aim ball over the pool with the stick
+   and dives in at it with A. */
+typedef struct M723_TEAM_s {
+    M723_BASE base; // 0x0
+    M723_PTMF state; // 0x10
+    s16 playerNo; // 0x1C
+    s16 grpNo; // 0x1E
+    s16 padNo; // 0x20
+    s16 charNo; // 0x22
+    s16 mdl; // 0x24
+    s16 stageMdl; // 0x26
+    s16 motId[5]; // 0x28
+    s16 curMot; // 0x32
+    s16 lightId; // 0x34
+    u8 pad36[2];
+    M723_PAD pad; // 0x38
+    HuVecF pos; // 0x44
+    HuVecF ballGoal; // 0x50, where the aim ball flies in to
+    HuVecF ballStart; // 0x5C
+    s16 mode; // 0x68
+    s16 time; // 0x6A
+    u8 outF; // 0x6C, on the stand (not swimming)
+    u8 pad6D;
+    u16 pad6E;
+    s16 ballMdl; // 0x70
+    s16 ballMode; // 0x72
+    HuVecF ballPos; // 0x74
+    HuVecF ballVel; // 0x80
+    M723_TEAMCOM com; // 0x8C
+} M723_TEAM;
+
+/* A team player's swimmer (sub6.c); placeholder. */
+typedef struct M723_SWIM_s {
+    u8 pad0[0x34];
+    HuVecF rot; // 0x34
+} M723_SWIM;
+
 typedef struct M723_WORK_s {
     OMOBJMAN *objman; // 0x0
     MGTIMER *timer; // 0x4
     struct M723_GAME_s *game; // 0x8
     struct M723_COLMAN_s *colman; // 0xC
-    void *obj10; // 0x10
-    void *obj14[3]; // 0x14
-    void *obj20; // 0x20
-    void *obj24[3]; // 0x24
+    M723_SOLO *solo; // 0x10
+    M723_TEAM *team[3]; // 0x14
+    M723_BOAT *boat; // 0x20
+    M723_SWIM *swim[3]; // 0x24
     void *obj30; // 0x30
     void *obj34; // 0x34
     void *obj38; // 0x38
@@ -197,6 +326,16 @@ typedef struct M723_WORK_s {
 } M723_WORK; // size 0x40
 
 extern M723_WORK lbl_1_bss_0;
+
+/* Functions of files not yet written. */
+M723_BASE *fn_1_3A0(M723_BASE *this, s16 prio, u16 mdlNum, u16 mtnNum);
+M723_BASE *fn_1_458(M723_BASE *this, s16 del);
+M723_HOOKMDL *fn_1_54C(M723_HOOKMDL *this, s16 layer);
+M723_HOOKMDL *fn_1_5E4(M723_HOOKMDL *this, s16 del);
+void fn_1_F654(M723_BOAT *this, HuVecF force);
+u8 fn_1_E244(M723_SWIM *this, HuVecF *pos);
+u8 fn_1_DFD0(M723_SWIM *this, HuVecF pos);
+u8 fn_1_E23C(M723_SWIM *this);
 
 /* Prototypes (tools/addprotos.py appends here). */
 
@@ -285,4 +424,45 @@ void fn_1_8D90(M723_SCREEN *this, GXIndTexStageID stage, GXTexMapID map, GXTexCo
 void fn_1_8DE0(M723_SCREEN *this, Mtx *mtx);
 void fn_1_9390(M723_SCREEN *this);
 asm void fn_1_9418(void);
+M723_SOLO *fn_1_9420(M723_SOLO *this, s32 playerNo, s16 grpNo);
+M723_SOLO *fn_1_94DC(M723_SOLO *this, s16 del);
+void fn_1_9554(M723_SOLO *this);
+void fn_1_97A8(M723_SOLO *this, u32 mot, u8 forceF, u8 noLoopF, float shift);
+void fn_1_985C(M723_SOLO *this);
+void fn_1_994C(M723_SOLO *this);
+void fn_1_9A60(M723_SOLO *this);
+void fn_1_9AD8(M723_SOLO *this);
+void fn_1_9B94(M723_SOLO *this);
+void fn_1_9E18(M723_SOLO *this);
+void fn_1_9E1C(M723_SOLO *this);
+void fn_1_A1F4(M723_SOLO *this);
+u8 fn_1_A258(M723_SOLO *this);
+void fn_1_A684(M723_SOLO *this);
+void fn_1_A728(M723_SOLO *this);
+void fn_1_A838(M723_SOLO *this);
+void fn_1_AD40(M723_SOLO *this);
+void fn_1_AD74(M723_SOLO *this);
+void fn_1_AD98(void);
+M723_TEAM *fn_1_B224(M723_TEAM *this, s32 playerNo, s16 grpNo);
+M723_TEAM *fn_1_B2E0(M723_TEAM *this, s16 del);
+void fn_1_B358(M723_TEAM *this);
+void fn_1_B86C(M723_TEAM *this, u32 mot, u8 forceF, u8 noLoopF, float shift);
+void fn_1_B920(M723_TEAM *this);
+void fn_1_BA10(M723_TEAM *this);
+void fn_1_BD54(M723_TEAM *this);
+void fn_1_BE38(M723_TEAM *this);
+void fn_1_BE80(M723_TEAM *this);
+void fn_1_C268(M723_TEAM *this);
+void fn_1_C5F8(M723_TEAM *this);
+void fn_1_C5FC(M723_TEAM *this);
+void fn_1_CA84(M723_TEAM *this);
+u8 fn_1_CAF0(M723_TEAM *this);
+u8 fn_1_CCB4(M723_TEAM *this, s32 no);
+void fn_1_CDD0(M723_TEAM *this);
+void fn_1_CF8C(M723_TEAM *this);
+void fn_1_D190(M723_TEAM *this);
+void fn_1_D51C(M723_TEAM *this);
+void fn_1_D8B8(M723_TEAM *this);
+void fn_1_D8EC(M723_TEAM *this);
+void fn_1_D910(void);
 #endif
