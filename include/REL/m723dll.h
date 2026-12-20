@@ -138,6 +138,49 @@ typedef struct M723_CAMWORK_s {
     M723_CAMERA cam[1]; // 0x24
 } M723_CAMWORK; // size 0x94
 
+/* A model whose draw hook calls a virtual function (main.c). */
+typedef struct M723_HOOKMDL_s {
+    HU3D_MODEL *model; // 0x0
+    s16 mdl; // 0x4
+    u8 pad6[2];
+    M723_VTBL *vtbl; // 0x8
+} M723_HOOKMDL; // size 0xC
+
+/* The game object (main.c); placeholder until main is written. */
+typedef struct M723_GAME_s {
+    M723_BASE base; // 0x0
+    u8 pad10[0xD];
+    u8 unk1D; // 0x1D
+    u8 unk1E; // 0x1E
+    u8 pad1F[0x21];
+} M723_GAME;
+
+/* The screen effect: copies the frame and draws it back through three scrolling
+   indirect textures (size 0x160), sub4.c. */
+typedef struct M723_SCREENWORK_s {
+    GXTexObj screenTex; // 0x0
+    GXTexObj indTex; // 0x20
+    void *screenBuf; // 0x40
+    ANIMDATA *anim[5]; // 0x44
+    void *indBuf; // 0x58
+    ANIMDATA *maskAnim; // 0x5C
+    Mtx mtx[4]; // 0x60
+    float scrollX; // 0x120
+    float speedX; // 0x124
+    float scrollZ; // 0x128
+    float speedZ; // 0x12C
+    s16 mode; // 0x130
+    u8 pad132[2];
+    s32 time; // 0x134
+} M723_SCREENWORK; // size 0x138
+
+typedef struct M723_SCREEN_s {
+    M723_BASE base; // 0x0
+    M723_HOOKMDL hook; // 0x10
+    M723_PTMF state; // 0x1C
+    M723_SCREENWORK w; // 0x28
+} M723_SCREEN; // size 0x160
+
 typedef struct M723_WORK_s {
     OMOBJMAN *objman; // 0x0
     MGTIMER *timer; // 0x4
@@ -225,4 +268,21 @@ HuVecF fn_1_5094(HuVecF pos, HuVecF target);
 void fn_1_5150(HuVecF pos, HuVecF target, s32 camNo);
 void fn_1_56D8(OMOBJ *obj);
 void fn_1_5718(s32 camNo);
+M723_SCREEN *fn_1_7B58(M723_SCREEN *this);
+M723_SCREEN *fn_1_7BD8(M723_SCREEN *this, s16 del);
+void fn_1_7CB0(M723_SCREEN *this);
+void fn_1_7DC4(M723_SCREEN *this);
+void fn_1_7F7C(HuVecF *pos, float *far);
+void fn_1_8008(M723_SCREEN *this);
+void fn_1_8284(M723_SCREEN *this);
+void fn_1_82CC(M723_SCREEN *this);
+void fn_1_8640(M723_SCREEN *this);
+void fn_1_8900(M723_SCREEN *this);
+void fn_1_8BF0(M723_SCREEN *this, GXTexMapID map, u32 texMtx, Mtx viewMtx);
+void fn_1_8CE4(M723_SCREEN *this, GXTexMapID map, u32 texMtx);
+void fn_1_8D30(M723_SCREEN *this, s32 map, u32 texMtx);
+void fn_1_8D90(M723_SCREEN *this, GXIndTexStageID stage, GXTexMapID map, GXTexCoordID coord);
+void fn_1_8DE0(M723_SCREEN *this, Mtx *mtx);
+void fn_1_9390(M723_SCREEN *this);
+asm void fn_1_9418(void);
 #endif
