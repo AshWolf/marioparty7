@@ -1465,3 +1465,146 @@ void fn_1_4E34(M748_CAMS *cams)
     fn_1_403C(cams, 640.0f - 320.0f * t / lbl_1_bss_90, 480.0f - 240.0f * t / lbl_1_bss_90);
     M748_FollowAll(cams);
 }
+
+extern M748_PTMF lbl_1_data_CC;
+const float lbl_1_rodata_220[4] = { 0.0f, 270.0f, 90.0f, 180.0f };
+const HuVecF lbl_1_rodata_258 = { 0.0f, 1.0f, 0.0f };
+const HuVecF lbl_1_rodata_264 = { 0.0f, 2000.0f, -2000.0f };
+float lbl_1_bss_98;
+s8 lbl_1_bss_9C;
+float lbl_1_bss_A0;
+s8 lbl_1_bss_A4;
+
+static inline float M748_StartPos(HuVecF *out, s32 no)
+{
+    float angles[4] = { 0.0f, 270.0f, 90.0f, 180.0f };
+    float r = 10000.0f;
+    float a = angles[no] - 45.0f;
+    float rad;
+    double s;
+    double c;
+
+    if (a > 180.0) {
+        a -= 360.0;
+    }
+    rad = 3.141592653589793 * a / 180.0;
+    s = r * sin(rad);
+    c = r * -cos(rad);
+    out->x = c;
+    out->y = 2000.0f;
+    out->z = s;
+    a += 90.0f;
+    if (a > 180.0) {
+        a -= 360.0;
+    }
+    return a;
+}
+
+/* Where player no starts, on a ring of 10000; returns the heading. */
+float fn_1_50CC(HuVecF *out, s32 no)
+{
+    return M748_StartPos(out, no);
+}
+
+/* The opening: each view swings round its player's start point over 2.5 seconds. */
+void fn_1_5260(M748_CAMS *cams)
+{
+    s32 i;
+    Mtx mtx;
+
+    if (lbl_1_bss_9C == 0) {
+        lbl_1_bss_98 = fn_1_1368(2.5);
+        lbl_1_bss_9C = 1;
+    }
+    cams->frame++;
+    if (cams->frame < lbl_1_bss_98) {
+        HuVecF up = lbl_1_rodata_258;
+        for (i = 0; i < 4; i++) {
+            HuVecF start;
+            HuVecF eye;
+            float angle;
+            M748_VIEW *view;
+
+            M748_StartPos(&start, i);
+            angle = -180.0f + 180.0f * cams->frame / lbl_1_bss_98;
+            PSMTXRotRad(mtx, 'y', 0.017453292f * angle);
+            PSMTXMultVec(mtx, &lbl_1_rodata_264, &eye);
+            eye.x += start.x;
+            eye.y += start.y;
+            eye.z += start.z;
+            view = &cams->views[i];
+            view->cam.pos.x = eye.x;
+            view->cam.pos.y = eye.y;
+            view->cam.pos.z = eye.z;
+            view->cam.up.x = up.x;
+            view->cam.up.y = up.y;
+            view->cam.up.z = up.z;
+            view->cam.target.x = start.x;
+            view->cam.target.y = start.y;
+            view->cam.target.z = start.z;
+            fn_1_1427C(&view->cam, lbl_1_rodata_1A8[i]);
+        }
+    }
+    else {
+        cams->frame = 0;
+        M748_SETSTATE(cams, lbl_1_data_CC);
+        fn_1_403C(cams, 640.0f, 480.0f);
+    }
+}
+
+/* Follows the players; once a winner is known, that player's view grows to fill the screen
+ * over two seconds while the others fade. */
+void fn_1_5674(M748_CAMS *cams)
+{
+    float t;
+    float w;
+    float h;
+    s32 i;
+
+    M748_FollowAll(cams);
+    if (cams->target < 0) {
+        return;
+    }
+    if (lbl_1_bss_A4 == 0) {
+        lbl_1_bss_A0 = fn_1_1CC8(2.0f);
+        lbl_1_bss_A4 = 1;
+    }
+    t = cams->frame++;
+    if (t > lbl_1_bss_A0) {
+        t = lbl_1_bss_A0;
+    }
+    t /= lbl_1_bss_A0;
+    w = 320.0f;
+    h = 240.0f;
+    fn_1_11878(FALSE);
+    switch (cams->target) {
+        case 0:
+            w = 320.0 + 320.0 * t;
+            h = 240.0 + 240.0 * t;
+            fn_1_118B4(1);
+            break;
+        case 1:
+            w = 320.0 - 320.0 * t;
+            h = 240.0 + 240.0 * t;
+            fn_1_118B4(2);
+            break;
+        case 2:
+            w = 320.0 + 320.0 * t;
+            h = 240.0 - 240.0 * t;
+            fn_1_118B4(4);
+            break;
+        case 3:
+            w = 320.0 - 320.0 * t;
+            h = 240.0 - 240.0 * t;
+            fn_1_118B4(8);
+            break;
+    }
+    fn_1_403C(cams, w, h);
+    for (i = 0; i < 4; i++) {
+        lbl_1_bss_80[i] = 1.0 - t;
+        if (lbl_1_bss_80[i] < 0.0f) {
+            lbl_1_bss_80[i] = 0.0f;
+        }
+    }
+    lbl_1_bss_80[cams->target] = 1.0f;
+}
