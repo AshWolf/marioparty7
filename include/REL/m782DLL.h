@@ -1062,6 +1062,12 @@ typedef struct M782_TABLE_s {
     M782_EVDISPATCH disp; /* 0x300 */
 } M782_TABLE;
 
+/* bind2nd(less<s32>(), *pivot) and its negation for the partitions. */
+typedef struct M782_PIVOT_s {
+    u8 op;
+    s32 *pivot;
+} M782_PIVOT;
+
 typedef struct M782_GAME_s {
     M782_MGCORE core; /* 0x000 */
     M782_THREAD thread; /* 0x030 */
@@ -1230,4 +1236,14 @@ void fn_1_89D0(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
 M782_PTMFHANDLER *fn_1_8A80(M782_PTMFHANDLER *handler, s16 del);
 void fn_1_8AEC(M782_PTMFHANDLER *handler, M782_EVMSG *msg);
 void fn_1_8B38(void);
+void fn_1_8BB8(s32 *order, s32 num);
+void fn_1_8C6C(s32 *out);
+void fn_1_8D48(s32 *out);
+void fn_1_8E24(s32 *out);
+void fn_1_8F00(s32 *order);
+void fn_1_8FBC(s32 *first, s32 *last);
+void fn_1_9220(s32 *a, s32 *b, s32 *c);
+s32 *fn_1_9310(s32 *first, s32 *last, M782_PIVOT *pred);
+s32 *fn_1_963C(s32 *first, s32 *last, M782_PIVOT *pred);
+void fn_1_9A24(s32 *first, s32 *last);
 #endif
