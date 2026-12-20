@@ -189,24 +189,64 @@ typedef struct M713_PUFF_s {
 typedef struct M713_SMOKE_s {
     u8 pad0[0x480];
     M713_PUFF *puff; // 0x480
-} M713_SMOKE;
+    u8 pad484[4];
+} M713_SMOKE; // size 0x488
+
+/* A shadow or glow sprite that follows an object (size 0x38), sub6.c. */
+typedef struct M713_SHADOW_s {
+    M713_BASE base; // 0x0
+    u8 pad4[0xE];
+    s16 mode; // 0x12
+    HuVecF pos; // 0x14
+    HuVecF rot; // 0x20
+    float scale; // 0x2C
+    float tpLvl; // 0x30
+    float size; // 0x34
+} M713_SHADOW; // size 0x38
 
 /* One of the five chimney objects (size 0x74), made by fn_1_6258. */
 typedef struct M713_CHIMNEY_s {
     M713_BASE base; // 0x0
-    u8 pad4[0x54];
-    float smokeSpeed; // 0x58
-    u8 pad5C[0x10];
+    u8 pad4[4];
+    M713_PTMF state; // 0x8
+    s16 srcMdl[3]; // 0x14, chimney, lid, lid open
+    s16 mdlId[3]; // 0x1A
+    s16 mtnId[3]; // 0x20
+    s16 no; // 0x26
+    HuVecF pos; // 0x28
+    HuVecF rot; // 0x34
+    HuVecF vel; // 0x40
+    s16 lightId; // 0x4C
+    u8 pad4E[2];
+    float tpLvl; // 0x50
+    float time; // 0x54
+    float smokeSpeed; // 0x58, seconds between puffs
+    ANIMDATA *anim[2]; // 0x5C
+    M713_SHADOW *shadow; // 0x64
+    u8 pad68[4];
     M713_SMOKE *smoke; // 0x6C
-    u8 pad70[4];
+    M713_VTBL *vtbl; // 0x70
 } M713_CHIMNEY; // size 0x74
 
-/* The object at lbl_1_bss_0.sub2Obj (sub2.c). */
+/* The ball that rolls around the roof (size 0xA4), lbl_1_bss_0.sub2Obj. */
 typedef struct M713_SUB2OBJ_s {
     M713_BASE base; // 0x0
-    u8 pad4[0x60];
+    u8 pad4[4];
+    M713_COLOBJ col; // 0x8
+    M713_PTMF state; // 0x58
     HuVecF pos; // 0x64
-} M713_SUB2OBJ;
+    HuVecF rot; // 0x70
+    HuVecF move; // 0x7C, y is the heading in degrees
+    float speed; // 0x88
+    s16 side; // 0x8C, which quarter of the edge it last bounced off
+    s16 srcMdl; // 0x8E
+    s16 mdlId; // 0x90
+    s16 mtnId[2]; // 0x92
+    s16 unk96; // 0x96
+    ANIMDATA *anim; // 0x98
+    M713_SHADOW *shadow; // 0x9C
+    M713_VTBL *vtbl; // 0xA0
+} M713_SUB2OBJ; // size 0xA4
 
 /* The collision manager (size 0xCC), sub4.c. */
 typedef struct M713_COLMAN_s {
@@ -262,9 +302,7 @@ void fn_1_2808(M713_GAME *this);
 extern float lbl_1_bss_120;
 
 /* sub2.c */
-M713_CHIMNEY *fn_1_6258(M713_CHIMNEY *this, s16 no, s16 *mdlId, s16 *mtnId, ANIMDATA * *anim, HuVecF *pos);
-M713_CHIMNEY *fn_1_63F0(M713_CHIMNEY *this, s16 del);
-M713_SUB2OBJ *fn_1_7534(M713_SUB2OBJ *this, s16 del);
+extern float lbl_1_bss_128;
 
 /* sub3.c */
 HuVecF fn_1_8E64(HuVecF start, HuVecF end, s32 time, s32 maxTime);
@@ -323,7 +361,46 @@ void fn_1_5DAC(M713_PLAYER *this);
 void fn_1_5FD8(M713_PLAYER *this);
 void fn_1_60F8(M713_PLAYER *this);
 void fn_1_61D0(void);
+/* sub6.c */
+M713_SHADOW *fn_1_D0C0(M713_SHADOW *this, ANIMDATA *anim, HuVecF *pos);
+M713_SHADOW *fn_1_D18C(M713_SHADOW *this, s16 del);
+M713_BASE *fn_1_DBC4(M713_BASE *this, ANIMDATA *anim, HuVecF pos);
+M713_SMOKE *fn_1_E034(M713_SMOKE *this, s16 no, s16 mdlId);
+M713_SMOKE *fn_1_E0E8(M713_SMOKE *this, s16 del);
+void fn_1_E4DC(M713_SMOKE *this);
+void fn_1_EBF8(M713_SMOKE *this, HuVecF *rot);
+
+/* sub3.c */
+float fn_1_8C9C(float start, float end, s32 time, s32 maxTime);
+
 /* sub7.c */
 s32 fn_1_FD40(void *ptmf);
 
+M713_BASE *fn_1_620C(M713_BASE *this, s16 del);
+M713_CHIMNEY *fn_1_6258(M713_CHIMNEY *this, s16 no, s16 *mdl, s16 *mtnId, ANIMDATA **anim, HuVecF *pos);
+M713_CHIMNEY *fn_1_63F0(M713_CHIMNEY *this, s16 del);
+void fn_1_6490(M713_CHIMNEY *this);
+void fn_1_6958(OMOBJ *obj);
+void fn_1_6994(M713_CHIMNEY *this);
+void fn_1_6A6C(M713_CHIMNEY *this);
+void fn_1_6B48(M713_CHIMNEY *this);
+void fn_1_6C34(M713_CHIMNEY *this);
+void fn_1_6CD8(M713_CHIMNEY *this);
+void fn_1_6E2C(M713_CHIMNEY *this);
+void fn_1_6F84(M713_CHIMNEY *this);
+void fn_1_72E0(M713_CHIMNEY *this);
+void fn_1_7494(M713_CHIMNEY *this);
+M713_SUB2OBJ *fn_1_7498(M713_SUB2OBJ *this, s16 mdl, ANIMDATA *anim);
+M713_SUB2OBJ *fn_1_7534(M713_SUB2OBJ *this, s16 del);
+void fn_1_75B8(M713_SUB2OBJ *this);
+void fn_1_7870(M713_SUB2OBJ *this, s16 no);
+void fn_1_78B4(OMOBJ *obj);
+void fn_1_78F0(M713_SUB2OBJ *this);
+void fn_1_7A4C(M713_SUB2OBJ *this);
+void fn_1_7B20(M713_SUB2OBJ *this);
+void fn_1_7B24(M713_SUB2OBJ *this);
+void fn_1_7CF0(M713_SUB2OBJ *this);
+void fn_1_7EF0(M713_SUB2OBJ *this);
+void fn_1_7EF4(M713_SUB2OBJ *this);
+void fn_1_8C60(void);
 #endif
