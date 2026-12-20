@@ -1322,7 +1322,7 @@ config.libs = [
             Object(NonMatching, "REL/m724dll/main.c"),
             Object(NonMatching, "REL/m724dll/sub1.c"),
             Object(NonMatching, "REL/m724dll/sub2.c"),
-            Object(NonMatching, "REL/m724dll/sub3.c"),
+            Object(Matching, "REL/m724dll/sub3.c"),
             Object(NonMatching, "REL/m724dll/sub4.c"),
             Object(NonMatching, "REL/m724dll/sub5.c"),
             Object(NonMatching, "REL/m724dll/sub6.c"),
