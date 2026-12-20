@@ -46,9 +46,13 @@ typedef struct M733_FIRE_s {
     s16 parMdl; // 0x4
 } M733_FIRE;
 
+/* A runner's character type and jump state. */
 typedef struct M733_SUBTYPE_s {
     s16 type; // 0x0
-    u8 pad[0x16];
+    s16 mode; // 0x2
+    s32 jumpF; // 0x4
+    s32 moveF; // 0x8
+    HuVecF vel; // 0xC
 } M733_SUBTYPE;
 
 /* The sub file's work (lbl_1_bss_88, size 0xBC). */
@@ -71,18 +75,31 @@ typedef struct M733_PLAYERMOT_s {
     s16 motId[6];
 } M733_PLAYERMOT;
 
-void fn_1_7458(OMOBJ *obj);
-void fn_1_84E4(void);
-void fn_1_8F18(void);
-void fn_1_9974(void);
-void fn_1_A3B8(void);
-s32 fn_1_C3EC(s32 no);
-s32 fn_1_C524(s32 no, s32 *nullNo, float *dist);
-void fn_1_C138(s32 seNo, HuVecF *pos);
-int fn_1_ADFC(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
-void fn_1_B900(OMOBJ *obj);
 
 void fn_1_CA64(OMOBJMAN *om, s32 *mdlList, s32 num, s16 *typeTbl);
 void fn_1_CF38(OMOBJ *obj);
 void fn_1_D124(OMOBJ *obj);
+void fn_1_3C4(s16 mode, s16 frameNo);
+void fn_1_3E4(void);
+void fn_1_1C34(s16 mode, s16 frameNo);
+void fn_1_2234(s16 mode, s16 frameNo);
+void fn_1_228C(s16 mode, s16 frameNo);
+void fn_1_6204(s16 mode, s16 frameNo);
+void fn_1_63E4(s16 mode, s16 frameNo);
+void fn_1_7124(s16 mode, s16 frameNo);
+void fn_1_7458(OMOBJ *obj);
+void fn_1_84E4(void);
+void fn_1_8B20(OMOBJ *obj);
+s32 fn_1_8DB8(HuVecF *vec, HuVecF *dir);
+void fn_1_8F18(void);
+void fn_1_9974(void);
+void fn_1_A3B8(void);
+int fn_1_ADFC(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+void fn_1_B514(void);
+void fn_1_B900(OMOBJ *obj);
+void fn_1_C0B8(MGACTOR *actor);
+void fn_1_C138(s32 seNo, HuVecF *pos);
+void fn_1_C23C(HuVecF *vec, HuVecF *dir);
+s32 fn_1_C3EC(s32 no);
+s32 fn_1_C524(s32 no, s32 *nullNo, float *dist);
 #endif
