@@ -1018,10 +1018,10 @@ typedef struct M782_CARDROW_s {
     HuVecF pos; /* 0x04 */
     float rotY; /* 0x10 */
     float speed; /* 0x14 */
-    float unk18; /* 0x18 */
+    float stopAt; /* 0x18 */
     s32 moving; /* 0x1C */
     s32 cards[5]; /* 0x20 */
-    s32 unk34; /* 0x34 */
+    s32 cooldown; /* 0x34 */
 } M782_CARDROW;
 
 /* The card table (bss_0): two rows of five cards per player, three picks each. */
@@ -1171,4 +1171,8 @@ void fn_1_5F8C(M782_TABLE *table);
 void fn_1_5FD4(M782_TABLE *table);
 void fn_1_5FD8(M782_TABLE *table);
 void fn_1_6280(M782_TABLE *table);
+void fn_1_6338(M782_TABLE *table, M782_CARDROW *row, s32 playerNo, s32 which);
+void fn_1_6524(M782_TABLE *table, s32 playerNo);
+void fn_1_67B0(M782_TABLE *table, M782_EVMSG *msg);
+void fn_1_6B70(M782_TABLE *table, M782_EVMSG *msg);
 #endif

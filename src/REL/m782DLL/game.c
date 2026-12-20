@@ -1375,10 +1375,6 @@ void fn_1_7580(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
 void fn_1_76E0(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
 u32 *fn_1_7874(M782_VECTOR *vec, s32 i);
 void fn_1_88CC(void *card);
-void fn_1_6338(M782_TABLE *table, M782_CARDROW *row, s32 playerNo, s32 which);
-void fn_1_6524(M782_TABLE *table, s32 playerNo);
-void fn_1_67B0(M782_TABLE *table, M782_EVMSG *msg);
-void fn_1_6B70(M782_TABLE *table, M782_EVMSG *msg);
 void fn_1_6BDC(M782_TABLE *table, M782_EVMSG *msg);
 extern void *lbl_1_data_2CC[];
 void fn_1_7630(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
@@ -1743,8 +1739,7 @@ const s32 lbl_1_rodata_210[2][5] = {
     { 0xA00019, 0xA0001A, 0xA0001B, 0xA0001C, 0xA0001D },
 };
 
-/* Makes the sprites of the three picks: each pick has an unlit and a lit sprite. */
-void fn_1_4BD8(M782_STATION *station, s32 *picks)
+static inline void M782_StationPicks(M782_STATION *station, s32 *picks)
 {
     s32 files[2][5];
     ANIMDATA *lit[3];
@@ -1769,6 +1764,12 @@ void fn_1_4BD8(M782_STATION *station, s32 *picks)
         HuSprAttrSet(station->grp, j, 1);
         HuSprAttrSet(station->grp, j, 4);
     }
+}
+
+/* Makes the sprites of the three picks: each pick has an unlit and a lit sprite. */
+void fn_1_4BD8(M782_STATION *station, s32 *picks)
+{
+    M782_StationPicks(station, picks);
 }
 
 M782_STATION *fn_1_4ED0(M782_STATION *station, s16 del)
@@ -1866,13 +1867,18 @@ void fn_1_5228(M782_STATION *station, s32 which)
     }
 }
 
-/* Swaps pick i from its lit sprite to its unlit one. */
-void fn_1_5384(M782_STATION *station, s32 i)
+static inline void M782_StationFound(M782_STATION *station, s32 i)
 {
     HuSprAttrReset(station->grp, i, 1);
     HuSprAttrReset(station->grp, i, 4);
     HuSprAttrSet(station->grp, i + 3, 1);
     HuSprAttrSet(station->grp, i + 3, 4);
+}
+
+/* Marks pick i as found. */
+void fn_1_5384(M782_STATION *station, s32 i)
+{
+    M782_StationFound(station, i);
 }
 
 static inline void M782_TableBind(M782_EVDISPATCH *disp, M782_PTMF *ptmf, void *obj, s32 key)
@@ -2071,7 +2077,7 @@ void fn_1_5E24(M782_TABLE *table, M782_CARDROW *row, s32 playerNo)
     fn_1_1D43C(row->model, row->rotY);
     row->speed = 0.0f;
     row->moving = 0;
-    row->unk34 = 0;
+    row->cooldown = 0;
 }
 
 M782_TABLE *fn_1_5F04(M782_TABLE *table, s16 del)
@@ -2146,5 +2152,131 @@ void fn_1_6280(M782_TABLE *table)
         if (rowA->moving == 0 && rowB->moving == 0) {
             fn_1_6524(table, i);
         }
+    }
+}
+
+/* Turns a card row: 1 spins freely, 2 slows down to stop on its target angle. */
+void fn_1_6338(M782_TABLE *table, M782_CARDROW *row, s32 playerNo, s32 which)
+{
+    switch (row->moving) {
+        case 2:
+            if (row->rotY > row->stopAt - 60.0) {
+                row->speed = row->speed - 0.07583333651224772;
+                if (row->speed < 0.08333333333333333) {
+                    row->speed = 0.083333336f;
+                }
+            }
+            if (row->rotY >= row->stopAt) {
+                row->speed = 0.0f;
+                row->rotY = fmod(row->stopAt, 360.0);
+                row->moving = 0;
+                row->cooldown = 30;
+                if (which == 0) {
+                    HuAudFXStop(table->seA[playerNo]);
+                }
+                else {
+                    HuAudFXStop(table->seB[playerNo]);
+                }
+            }
+            row->rotY += row->speed;
+            break;
+        case 1:
+            row->rotY += row->speed;
+            if (row->rotY >= 360.0f) {
+                row->rotY -= 360.0f;
+            }
+            break;
+    }
+    if (row->cooldown > 0) {
+        row->cooldown--;
+    }
+    if (which == 0) {
+        fn_1_1D43C(row->model, row->rotY);
+    }
+    else {
+        fn_1_1D43C(row->model, 360.0f - row->rotY);
+    }
+}
+
+/* With both rows stopped: when the front faces match a pick, it counts as found. */
+void fn_1_6524(M782_TABLE *table, s32 playerNo)
+{
+    M782_CARDROW *rowA;
+    M782_CARDROW *rowB;
+    M782_STATION *station;
+    u8 hit;
+    s32 faceA;
+    s32 faceB;
+    s32 i;
+
+    if (!table->done[playerNo] || table->unk18) {
+        return;
+    }
+    if (fn_1_EFF8(&table->state, &lbl_1_data_29C)) {
+        return;
+    }
+    table->done[playerNo] = 0;
+    rowA = &table->rowA[playerNo];
+    rowB = &table->rowB[playerNo];
+    hit = 0;
+    faceA = rowA->rotY / 72.0f;
+    faceB = fmod(360.0f - rowB->rotY, 360.0) / 72.0;
+    if (rowA->cards[faceA] == rowB->cards[faceB]) {
+        for (i = 0; i < 3; i++) {
+            if (table->picks[playerNo][i] == rowA->cards[faceA]) {
+                station = *(M782_STATION **)fn_1_7874(&lbl_1_bss_24->b, playerNo);
+                M782_StationFound(station, i);
+                table->picks[playerNo][i] = -1;
+                hit = 1;
+                rowA->cooldown = 120;
+                rowB->cooldown = 120;
+                if (playerNo == 0 || playerNo == 2) {
+                    HuAudFXPlay(lbl_1_rodata_180[2]);
+                }
+                else {
+                    HuAudFXPlay(lbl_1_rodata_180[3]);
+                }
+                break;
+            }
+        }
+    }
+    if (hit == 1) {
+        table->found[playerNo]++;
+        fn_1_13DB4(1, 2, (s32)&playerNo, 0.0f);
+    }
+}
+
+/* Gives every station the sprites of its three picks. */
+void fn_1_67B0(M782_TABLE *table, M782_EVMSG *msg)
+{
+    M782_ROSTER *roster = lbl_1_bss_24;
+    M782_STATION *station;
+    s32 picks[3];
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 4; i++) {
+        station = *(M782_STATION **)fn_1_7874(&roster->b, i);
+        for (j = 0; j < 3; j++) {
+            picks[j] = table->picks[i][j];
+        }
+        M782_StationPicks(station, picks);
+    }
+    {
+        M782_PTMF next = lbl_1_data_2A8;
+        table->state = next;
+    }
+}
+
+void fn_1_6B70(M782_TABLE *table, M782_EVMSG *msg)
+{
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        table->done[i] = 1;
+    }
+    {
+        M782_PTMF next = lbl_1_data_2B4;
+        table->state = next;
     }
 }
