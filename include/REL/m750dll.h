@@ -133,21 +133,55 @@ typedef struct M750_GAME_s {
     u8 pad4E[2];
 } M750_GAME; // size 0x50
 
-/* A player (0x9C), fn_1_7D90. */
+/* One direction's key repeat. */
+typedef struct M750_REPEAT_s {
+    s16 mode; // 0x0
+    u16 time; // 0x2
+} M750_REPEAT;
+
+/* A player (fn_1_7D90). */
 typedef struct M750_PLAYERA_s {
     s16 playerNo; // 0x1C
     s16 seatNo; // 0x1E
-    s16 charNo; // 0x20
-    u8 pad22[0x10];
-    s16 unk32; // 0x32
-    u8 pad34[0x40];
+    s16 padNo; // 0x20
+    s16 charNo; // 0x22
+    s16 mdlId; // 0x24
+    s16 chairMdl; // 0x26
+    s16 motId[5]; // 0x28
+    s16 curMot; // 0x32
+    s16 lightId; // 0x34
+    u8 pad36[2];
+    float stkX; // 0x38
+    float stkY; // 0x3C
+    u16 btnDown; // 0x40
+    u16 btn; // 0x42
+    u16 dir; // 0x44, 1 left, 2 right
+    u16 prevDir; // 0x46
+    u16 dirDown; // 0x48
+    u16 dirRepeat; // 0x4A
+    M750_REPEAT rep[2]; // 0x4C
+    HuVecF pos; // 0x54
+    HuVecF chairPos; // 0x60
+    float rotY; // 0x6C
+    s16 nameNo; // 0x70, which set of seat objects
+    s16 mode; // 0x72
 } M750_PLAYERA; // 0x1C..0x74
 
+/* The computer's side of a player. */
 typedef struct M750_PLAYERB_s {
     u8 comF; // 0x74
     u8 pad75;
     s16 comDif; // 0x76
-    u8 pad78[0x24];
+    float stkX; // 0x78
+    float stkY; // 0x7C
+    u16 btnDown; // 0x80
+    u16 btn; // 0x82
+    s32 comState; // 0x84
+    s32 target; // 0x88, card number it aims at
+    s32 targetIdx; // 0x8C, where that card is on the table
+    float stk; // 0x90
+    float wait; // 0x94
+    float waitBase; // 0x98
 } M750_PLAYERB; // 0x74..0x9C
 
 typedef struct M750_PLAYER_s {
@@ -163,14 +197,24 @@ typedef struct M750_DECK_s {
     u8 pad10[0x1C];
 } M750_DECK; // size 0x2C
 
+/* A card on the table. */
+typedef struct M750_CARD_s {
+    u8 pad0[4];
+    s16 no; // 0x4, 0 to 12
+    u8 pad6[2];
+} M750_CARD;
+
 /* The card table (fn_1_A6F0): the cards in play and the score of the turn. */
 typedef struct M750_TABLE_s {
     M750_BASE base; // 0x0
     M750_PTMF state; // 0x10
     s16 mode; // 0x1C
-    u8 pad1E[0x62];
+    u8 pad1E[0x5A];
+    s32 cardNum; // 0x78
+    s32 cursor; // 0x7C
     s32 score; // 0x80
-    u8 pad84[0x68C];
+    u8 pad84[0x650];
+    M750_CARD *card[15]; // 0x6D4
 } M750_TABLE; // size 0x710
 
 /* The hand that turns the cards over (fn_1_E89C). */
@@ -221,9 +265,6 @@ extern u32 lbl_1_data_A0[4];
 extern float lbl_1_data_B0[2];
 
 /* Defined in other files. */
-M750_PLAYER *fn_1_7D90(M750_PLAYER *this, s16 playerNo, s16 seatNo);
-M750_PLAYER *fn_1_7E4C(M750_PLAYER *this, s16 del);
-void fn_1_8380(M750_PLAYER *this);
 M750_DECK *fn_1_9630(M750_DECK *this, s16 mdlId, s16 *mtnId);
 M750_DECK *fn_1_96EC(M750_DECK *this, s16 del);
 M750_RESULT *fn_1_9CC8(M750_RESULT *this);
@@ -240,6 +281,8 @@ M750_HAND *fn_1_E910(M750_HAND *this, s16 del);
 void fn_1_EB2C(M750_HAND *this);
 M750_SCORE *fn_1_EF3C(M750_SCORE *this);
 M750_SCORE *fn_1_EFA0(M750_SCORE *this, s16 del);
+void fn_1_B970(M750_TABLE *this);
+void fn_1_C100(M750_TABLE *this, s32 ofs);
 
 void fn_1_180(void);
 void fn_1_1C4(s16 mode, s16 time);
@@ -315,4 +358,23 @@ void fn_1_6EAC(HuVecF pos, HuVecF target, s32 camNo);
 void fn_1_7384(HuVecF pos, HuVecF target, s32 camNo);
 void fn_1_74F8(OMOBJ *obj);
 void fn_1_7538(s32 camNo);
+M750_PLAYER *fn_1_7D90(M750_PLAYER *this, s16 playerNo, s16 seatNo);
+M750_PLAYER *fn_1_7E4C(M750_PLAYER *this, s16 del);
+void fn_1_7EC4(M750_PLAYER *this);
+void fn_1_81DC(M750_PLAYER *this, u32 motNo, u8 forceF, u8 noLoopF, float shift);
+void fn_1_8290(M750_PLAYER *this);
+void fn_1_8380(M750_PLAYER *this);
+void fn_1_8474(M750_PLAYER *this);
+void fn_1_84BC(M750_PLAYER *this);
+void fn_1_87D4(M750_PLAYER *this);
+void fn_1_8C94(M750_PLAYER *this);
+void fn_1_8D58(M750_PLAYER *this);
+void fn_1_8DCC(M750_PLAYER *this);
+void fn_1_9060(M750_PLAYER *this);
+void fn_1_9254(M750_PLAYER *this);
+s32 fn_1_93F4(M750_PLAYER *this, s32 group);
+void fn_1_9510(M750_PLAYER *this);
+void fn_1_959C(M750_PLAYER *this);
+void fn_1_95D0(M750_PLAYER *this);
+void fn_1_95F4(void);
 #endif
