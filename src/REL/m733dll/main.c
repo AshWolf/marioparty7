@@ -2114,7 +2114,7 @@ void fn_1_C138(s32 seNo, HuVecF *pos)
     fn_1_C23C(&dir, &local);
     C_MTXLookAt(mtx, &camPos, &camUp, &camTarget);
     PSMTXMultVecSR(mtx, &local, &local);
-    pan = 127.0f * (1.0f + local.x) * 0.5f;
+    pan = (127.0f * (1.0f + local.x)) / 2.0f;
     HuAudFXPlayVolPan(seNo, vol, pan);
 }
 
