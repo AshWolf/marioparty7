@@ -149,7 +149,8 @@ typedef struct M723_HOOKMDL_s {
 /* The game object (main.c); placeholder until main is written. */
 typedef struct M723_GAME_s {
     M723_BASE base; // 0x0
-    u8 pad10[0xD];
+    ANIMDATA *anim; // 0x10, the splash particle texture
+    u8 pad14[9];
     u8 unk1D; // 0x1D
     u8 unk1E; // 0x1E
     u8 pad1F[0x21];
@@ -232,6 +233,24 @@ typedef struct M723_SOLO_s {
     s16 mode; // 0x56
     M723_SOLOCOM com; // 0x58
 } M723_SOLO;
+
+/* The splash particles (size 0x2C), sub8.c. */
+typedef struct M723_SPLASH_s {
+    M723_BASE base; // 0x0
+    M723_PTMF state; // 0x10
+    ANIMDATA *anim; // 0x1C
+    HU3D_PARTICLE *particle; // 0x20
+    s16 mdl; // 0x24
+    s16 emitNo; // 0x26
+    s32 frame; // 0x28
+} M723_SPLASH;
+
+/* How a kind of splash particle fades. */
+typedef struct M723_SPLASHCOLOR_s {
+    GXColor start; // 0x0
+    GXColor end; // 0x4
+    float rate; // 0x8
+} M723_SPLASHCOLOR; // size 0xC
 
 /* A water-cannon shot (size 0xB0), sub7.c. */
 typedef struct M723_SHOTWORK_s {
@@ -665,4 +684,18 @@ void fn_1_11404(M723_BOAT *this);
 void fn_1_116A8(M723_BOAT *this);
 void fn_1_117A0(M723_BOAT *this);
 void fn_1_11AD4(M723_BOAT *this);
+void fn_1_145F4(M723_SPLASH *this);
+M723_SPLASH *fn_1_145F8(M723_SPLASH *this);
+M723_SPLASH *fn_1_1465C(M723_SPLASH *this, s16 del);
+void fn_1_146C8(M723_SPLASH *this);
+void fn_1_14940(M723_SPLASH *this, HuVecF *pos, HuVecF *vel, s32 kind, float scale, float alpha);
+void fn_1_14B38(M723_SPLASH *this, s32 side, s32 kind);
+void fn_1_15160(M723_SPLASH *this);
+void fn_1_15578(M723_SPLASH *this);
+void fn_1_155C0(M723_SPLASH *this);
+void fn_1_156A0(M723_SPLASH *this);
+void fn_1_15760(M723_SPLASH *this);
+void fn_1_157A0(M723_SPLASH *this);
+void fn_1_157A4(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+void fn_1_15C98(void);
 #endif
