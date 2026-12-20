@@ -1012,6 +1012,42 @@ typedef struct M782_STATION_s {
     M782_EVDISPATCH disp1; /* 0x4C */
 } M782_STATION;
 
+/* One of a player's two card rows on the table. */
+typedef struct M782_CARDROW_s {
+    M782_MODEL *model; /* 0x00 */
+    HuVecF pos; /* 0x04 */
+    float rotY; /* 0x10 */
+    float speed; /* 0x14 */
+    float unk18; /* 0x18 */
+    s32 moving; /* 0x1C */
+    s32 cards[5]; /* 0x20 */
+    s32 unk34; /* 0x34 */
+} M782_CARDROW;
+
+/* The card table (bss_0): two rows of five cards per player, three picks each. */
+typedef struct M782_TABLE_s {
+    M782_LISTENER listener; /* 0x000 */
+    void *animData; /* 0x014 */
+    u8 unk18; /* 0x018 */
+    s32 wait; /* 0x01C */
+    s32 seA[4]; /* 0x020 */
+    s32 seB[4]; /* 0x030 */
+    M782_MODEL *srcA; /* 0x040 */
+    M782_MODEL *srcB; /* 0x044 */
+    M782_CARDROW rowA[4]; /* 0x048 */
+    M782_CARDROW rowB[4]; /* 0x128 */
+    s32 picks[4][3]; /* 0x208 */
+    s32 hands[4][3]; /* 0x238 */
+    s32 found[4]; /* 0x268 */
+    u8 done[4]; /* 0x278 */
+    s32 order[5]; /* 0x27C */
+    s32 perm[5]; /* 0x290 */
+    s16 animA[4][5]; /* 0x2A4 */
+    s16 animB[4][5]; /* 0x2CC */
+    M782_PTMF state; /* 0x2F4 */
+    M782_EVDISPATCH disp; /* 0x300 */
+} M782_TABLE;
+
 typedef struct M782_GAME_s {
     M782_MGCORE core; /* 0x000 */
     M782_THREAD thread; /* 0x030 */
@@ -1128,4 +1164,11 @@ void fn_1_5114(M782_STATION *station, M782_EVMSG *msg);
 void fn_1_51A0(M782_STATION *station, M782_EVMSG *msg);
 void fn_1_5228(M782_STATION *station, s32 which);
 void fn_1_5384(M782_STATION *station, s32 i);
+M782_TABLE *fn_1_5400(M782_TABLE *table);
+void fn_1_5E24(M782_TABLE *table, M782_CARDROW *row, s32 playerNo);
+M782_TABLE *fn_1_5F04(M782_TABLE *table, s16 del);
+void fn_1_5F8C(M782_TABLE *table);
+void fn_1_5FD4(M782_TABLE *table);
+void fn_1_5FD8(M782_TABLE *table);
+void fn_1_6280(M782_TABLE *table);
 #endif

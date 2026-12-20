@@ -17,7 +17,7 @@ static inline void M782_VecFree(M782_VECTOR *vec)
 
 /* ---- controllers.cpp: the pad and the computer ---- */
 
-void *lbl_1_bss_0; /* the stage */
+struct M782_TABLE_s *lbl_1_bss_0; /* the card table */
 
 s32 fn_1_71E8(void *stage, s32 slot, s32 side);
 void fn_1_7230(void *stage, s32 slot, s32 side, s32 *vals);
@@ -167,7 +167,7 @@ void fn_1_614(M782_COMCTRL *ctrl, u8 *input)
     s32 slot = ctrl->base.player->slot;
     s32 side = ctrl->side;
     u8 *press = side == 0 ? input : input + 1;
-    void *stage = lbl_1_bss_0;
+    M782_TABLE *stage = lbl_1_bss_0;
     s32 mode = fn_1_71E8(stage, slot, side);
     s32 at = fn_1_72E8(stage, slot, side);
     BOOL found;
@@ -234,7 +234,7 @@ static inline s32 M782_TargetOf(M782_COMCTRL *ctrl, s32 want)
 /* Round start: reads the values and what it wants. */
 void fn_1_7C0(M782_COMCTRL *ctrl, M782_EVMSG *msg)
 {
-    void *stage = lbl_1_bss_0;
+    M782_TABLE *stage = lbl_1_bss_0;
     s32 slot = ctrl->base.player->slot;
     s32 side = ctrl->side;
 
@@ -424,7 +424,6 @@ void *lbl_1_data_A0[4] = { NULL, NULL, fn_1_1124, NULL };
 extern void *lbl_1_data_B0[];
 extern void *lbl_1_data_C0[];
 
-void *fn_1_5400(void *obj);
 void *fn_1_7B00(void *card, s32 no, s32 value);
 void fn_1_8F00(s32 *deck);
 u8 fn_1_71A0(void *stage);
@@ -1373,6 +1372,15 @@ ANIMDATA *fn_1_3B10(s32 dataNum)
 }
 
 void fn_1_7580(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
+void fn_1_76E0(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
+u32 *fn_1_7874(M782_VECTOR *vec, s32 i);
+void fn_1_88CC(void *card);
+void fn_1_6338(M782_TABLE *table, M782_CARDROW *row, s32 playerNo, s32 which);
+void fn_1_6524(M782_TABLE *table, s32 playerNo);
+void fn_1_67B0(M782_TABLE *table, M782_EVMSG *msg);
+void fn_1_6B70(M782_TABLE *table, M782_EVMSG *msg);
+void fn_1_6BDC(M782_TABLE *table, M782_EVMSG *msg);
+extern void *lbl_1_data_2CC[];
 void fn_1_7630(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
 extern void *lbl_1_data_2DC[];
 extern void *lbl_1_data_2EC[];
@@ -1865,4 +1873,278 @@ void fn_1_5384(M782_STATION *station, s32 i)
     HuSprAttrReset(station->grp, i, 4);
     HuSprAttrSet(station->grp, i + 3, 1);
     HuSprAttrSet(station->grp, i + 3, 4);
+}
+
+static inline void M782_TableBind(M782_EVDISPATCH *disp, M782_PTMF *ptmf, void *obj, s32 key)
+{
+    M782_BOUND bound;
+
+    bound.ptmf = *ptmf;
+    bound.obj = obj;
+    fn_1_76E0(disp, &bound, key);
+}
+
+M782_PTMF lbl_1_data_260 = { 0, -1, fn_1_67B0 };
+M782_PTMF lbl_1_data_26C = { 0, -1, fn_1_6B70 };
+M782_PTMF lbl_1_data_278 = { 0, -1, fn_1_6BDC };
+M782_PTMF lbl_1_data_284 = { 0, -1, fn_1_5FD4 };
+M782_PTMF lbl_1_data_290 = { 0, -1, fn_1_6280 };
+M782_PTMF lbl_1_data_29C = { 0, -1, fn_1_6280 };
+M782_PTMF lbl_1_data_2A8 = { 0, -1, fn_1_5FD8 };
+M782_PTMF lbl_1_data_2B4 = { 0, -1, fn_1_6280 };
+M782_PTMF lbl_1_data_2C0 = { 0, -1, fn_1_6280 };
+void *lbl_1_data_2CC[4] = { NULL, NULL, fn_1_5F04, fn_1_5F8C };
+void *lbl_1_data_2DC[4] = { NULL, NULL, fn_1_4ED0, fn_1_4FB4 };
+void *lbl_1_data_2EC[4] = { NULL, NULL, fn_1_3F60, fn_1_3FF4 };
+
+
+static inline void M782_ModelDelete(M782_MODEL *model)
+{
+    if (model) {
+        if (model) {
+            fn_1_1D1B4(model, -1);
+        }
+        fn_1_F210(model);
+    }
+}
+
+M782_TABLE *fn_1_5400(M782_TABLE *table)
+{
+    M782_PTMF ptmf;
+    M782_MODEL *model;
+    M782_MODEL srcA;
+    M782_MODEL srcB;
+    s16 idA;
+    s16 idB;
+    s32 i;
+    s32 j;
+    s32 n;
+    s32 a;
+    s32 b;
+    s32 tmp;
+    u8 dup;
+    M782_CARDROW *rowA;
+    M782_CARDROW *rowB;
+
+    lbl_1_bss_0 = table;
+    fn_1_1918C(&table->listener, 1);
+    table->listener.vtbl = lbl_1_data_2CC;
+    table->unk18 = 0;
+    table->wait = 90;
+    model = fn_1_F110(sizeof(M782_MODEL));
+    if (model) {
+        model = fn_1_1CD50(model, 0xA00012);
+    }
+    table->srcA = model;
+    model = fn_1_F110(sizeof(M782_MODEL));
+    if (model) {
+        model = fn_1_1CD50(model, 0xA00011);
+    }
+    table->srcB = model;
+    fn_1_184BC(&table->disp, 0);
+    ptmf = lbl_1_data_260;
+    M782_TableBind(&table->disp, &ptmf, table, 0);
+    ptmf = lbl_1_data_26C;
+    M782_TableBind(&table->disp, &ptmf, table, 2);
+    ptmf = lbl_1_data_278;
+    M782_TableBind(&table->disp, &ptmf, table, 3);
+    srcA = *table->srcA;
+    srcB = *table->srcB;
+    fn_1_1D1FC(table->srcA, 1);
+    fn_1_1D1FC(table->srcB, 1);
+    table->animData = HuDataSelHeapReadNum(0xA00013, 0x10000000, 2);
+
+    /* Shuffle the five card faces for the first row. */
+    for (i = 0; i < 5; i++) {
+        table->order[i] = i;
+    }
+    for (n = 0; n < 20; n++) {
+        a = fn_1_20E24() % 5;
+        b = fn_1_20E24() % 5;
+        tmp = table->order[a];
+        table->order[a] = table->order[b];
+        table->order[b] = tmp;
+    }
+    /* The second row keeps the first row's first face in front and shuffles the rest. */
+    table->perm[0] = table->order[0];
+    for (i = 1; i < 5; i++) {
+        table->perm[i] = i;
+        if (table->perm[i] == table->perm[0]) {
+            table->perm[i] = 0;
+        }
+    }
+    for (n = 0; n < 20; n++) {
+        a = fn_1_20E24() % 4 + 1;
+        b = fn_1_20E24() % 4 + 1;
+        tmp = table->perm[a];
+        table->perm[a] = table->perm[b];
+        table->perm[b] = tmp;
+    }
+    for (i = 0; i < 4; i++) {
+        rowA = &table->rowA[i];
+        rowB = &table->rowB[i];
+        model = fn_1_F110(sizeof(M782_MODEL));
+        if (model) {
+            model = fn_1_1D100(model, &srcA);
+        }
+        rowA->model = model;
+        model = fn_1_F110(sizeof(M782_MODEL));
+        if (model) {
+            model = fn_1_1D100(model, &srcB);
+        }
+        rowB->model = model;
+        fn_1_5E24(table, rowA, i);
+        fn_1_5E24(table, rowB, i);
+        idA = rowA->model->id;
+        idB = rowB->model->id;
+        for (j = 0; j < 5; j++) {
+            table->animA[i][j] = Hu3DAnimCreate(table->animData, idA, lbl_1_data_1C8[j]);
+            table->animB[i][j] = Hu3DAnimCreate(table->animData, idB, lbl_1_data_1C8[j]);
+            Hu3DAnimBankSet(table->animA[i][j], table->order[j]);
+            Hu3DAnimBankSet(table->animB[i][j], table->perm[j]);
+        }
+        for (j = 0; j < 5; j++) {
+            rowA->cards[j] = table->order[j];
+            rowB->cards[j] = table->perm[j];
+        }
+        table->done[i] = 0;
+        table->seA[i] = -1;
+        table->seB[i] = -1;
+    }
+    /* Three different faces to find, the same for every player. */
+    for (i = 0; i < 3; i++) {
+        do {
+            a = fn_1_20E24() % 5;
+            dup = 0;
+            if (i > 0) {
+                for (j = 0; j < i; j++) {
+                    if (table->picks[0][j] == a) {
+                        dup = 1;
+                    }
+                }
+            }
+        } while (dup == 1);
+        table->picks[0][i] = a;
+    }
+    table->found[0] = 0;
+    for (i = 1; i < 4; i++) {
+        for (j = 0; j < 3; j++) {
+            table->picks[i][j] = table->picks[0][j];
+        }
+        table->found[i] = 0;
+    }
+    for (i = 0; i < 4; i++) {
+        for (j = 0; j < 3; j++) {
+            table->hands[i][j] = table->picks[i][j];
+        }
+    }
+    for (i = 0; i < 4; i++) {
+        for (n = 0; n < 20; n++) {
+            a = fn_1_20E24() % 3;
+            b = fn_1_20E24() % 3;
+            tmp = table->hands[i][a];
+            table->hands[i][a] = table->hands[i][b];
+            table->hands[i][b] = tmp;
+        }
+    }
+    M782_ModelDelete(table->srcA);
+    M782_ModelDelete(table->srcB);
+    {
+        M782_PTMF next = lbl_1_data_284;
+        table->state = next;
+    }
+    fn_1_1D1B4(&srcB, -1);
+    fn_1_1D1B4(&srcA, -1);
+    return table;
+}
+
+void fn_1_5E24(M782_TABLE *table, M782_CARDROW *row, s32 playerNo)
+{
+    fn_1_1D234(row->model, 1);
+    fn_1_1D590(row->model, 2);
+    fn_1_1D5C8(row->model, lbl_1_rodata_148[playerNo]);
+    row->pos.x = 0.0f;
+    row->pos.y = 0.0f;
+    row->pos.z = 0.0f;
+    row->rotY = 0.0f;
+    fn_1_1D31C(row->model, &row->pos);
+    fn_1_1D43C(row->model, row->rotY);
+    row->speed = 0.0f;
+    row->moving = 0;
+    row->unk34 = 0;
+}
+
+M782_TABLE *fn_1_5F04(M782_TABLE *table, s16 del)
+{
+    if (table) {
+        table->listener.vtbl = lbl_1_data_2CC;
+        fn_1_18550(&table->disp, -1);
+        fn_1_19268(&table->listener, 0);
+        if (table) {
+            lbl_1_bss_0 = NULL;
+        }
+        if (del > 0) {
+            fn_1_F210(table);
+        }
+    }
+    return table;
+}
+
+void fn_1_5F8C(M782_TABLE *table)
+{
+    if (fn_1_EFC8(&table->state)) {
+        M782_CALLPTMF1(table->state, table);
+    }
+}
+
+void fn_1_5FD4(M782_TABLE *table) { }
+
+/* After the wait: every row starts moving, the doors open and the cards turn. */
+void fn_1_5FD8(M782_TABLE *table)
+{
+    M782_ROSTER *roster;
+    M782_STATION *station;
+    s32 i;
+
+    if (--table->wait > 0) {
+        return;
+    }
+    roster = lbl_1_bss_24;
+    for (i = 0; i < 4; i++) {
+        M782_CARDROW *rowA = &table->rowA[i];
+        M782_CARDROW *rowB = &table->rowB[i];
+        rowA->speed = 3.0f;
+        rowA->moving = 1;
+        rowB->speed = 3.0f;
+        rowB->moving = 1;
+        station = *(M782_STATION **)fn_1_7874(&roster->b, i);
+        M782_DoorOpen(station->door0);
+        M782_DoorOpen(station->door1);
+        table->seA[i] = HuAudFXPlay(lbl_1_rodata_180[0]);
+        table->seB[i] = HuAudFXPlay(lbl_1_rodata_180[1]);
+    }
+    HuAudFXPlay(lbl_1_rodata_180[4]);
+    HuAudFXPlay(lbl_1_rodata_180[6]);
+    for (i = 0; i < 8; i++) {
+        fn_1_88CC(*(void **)fn_1_7874(&roster->a, i));
+    }
+    {
+        M782_PTMF next = lbl_1_data_290;
+        table->state = next;
+    }
+}
+
+void fn_1_6280(M782_TABLE *table)
+{
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        M782_CARDROW *rowA = &table->rowA[i];
+        M782_CARDROW *rowB = &table->rowB[i];
+        fn_1_6338(table, rowA, i, 0);
+        fn_1_6338(table, rowB, i, 1);
+        if (rowA->moving == 0 && rowB->moving == 0) {
+            fn_1_6524(table, i);
+        }
+    }
 }
