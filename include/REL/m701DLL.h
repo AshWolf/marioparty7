@@ -351,172 +351,6 @@ typedef struct M701_DTORLINK_s {
 } M701_DTORLINK;
 
 
-/* ---- The game (game.c) ---- */
-
-/* A member-function pointer: called through __ptmf_scall when func is set. */
-typedef struct M701_PTMF_s {
-    s32 thisOfs;
-    s32 vtblOfs;
-    void *func;
-} M701_PTMF;
-
-/* Linear blend from one value to another over max + 1 steps. */
-typedef struct M701_LERP_s {
-    s32 max; /* 0x00 */
-    s32 cur; /* 0x04 */
-    float value; /* 0x08 */
-    float from; /* 0x0C */
-    float to; /* 0x10 */
-} M701_LERP;
-
-/* The game camera: moves from start to end over the lerp. */
-typedef struct M701_GAMECAM_s {
-    M701_LISTENER base; /* 0x00 */
-    M701_CAMERA cam; /* 0x10 */
-    M701_LERP lerp; /* 0x34 */
-    M701_CAMQUAT start; /* 0x48 */
-    M701_CAMQUAT end; /* 0x64 */
-    M701_DEBUGCAM dbg; /* 0x80 */
-} M701_GAMECAM;
-
-/* A game player: the player and model, a listener, and its state (a member function). */
-typedef struct M701_GPLAYER_s {
-    M701_PLAYER player; /* 0x00 */
-    M701_LISTENER base; /* 0x18 */
-    void **vtbl; /* 0x28 */
-    M701_PTMF state; /* 0x2C */
-    M701_PTMF next; /* 0x38 */
-    char *hook; /* 0x44 */
-    u8 out : 1; /* 0x48 bit 7 */
-    u8 active : 1; /* 0x48 bit 6 */
-    u8 flag5 : 1;
-    u8 flag4 : 1;
-    u8 flag3 : 1;
-    u8 flag2 : 1;
-    u8 flag1 : 1;
-    u8 flag0 : 1;
-    u8 pad49[3];
-    M701_SPHERE sphere; /* 0x4C */
-    HuVecF vel; /* 0x5C */
-    HuVecF rot; /* 0x68 */
-    M701_SPHERE attack; /* 0x74: radius 0 when not attacking */
-    s32 count; /* 0x84 */
-    M701_LERP lerp; /* 0x88 */
-    float speed; /* 0x9C */
-    float turn; /* 0xA0 */
-    struct M701_CTRL_s *ctrl; /* 0xA4 */
-} M701_GPLAYER;
-
-/* A player's controller: the pad, or the computer (state is a member function). */
-typedef struct M701_CTRL_s {
-    void **vtbl; /* 0x00 */
-    M701_GPLAYER *player; /* 0x04 */
-    s32 comDif; /* 0x08 */
-    M701_PTMF state; /* 0x0C */
-    s32 target; /* 0x18 */
-    s32 timer; /* 0x1C */
-} M701_CTRL;
-
-/* effect.cpp: sparks in a std::list<particle>. */
-typedef struct M701_PARTICLE_s {
-    HuVecF pos; /* 0x00 */
-    HuVecF vel; /* 0x0C */
-    float scale; /* 0x18 */
-} M701_PARTICLE;
-
-typedef struct M701_DLNODE_s {
-    struct M701_DLNODE_s *prev; /* 0x00 */
-    struct M701_DLNODE_s *next; /* 0x04 */
-} M701_DLNODE;
-
-typedef struct M701_PNODE_s {
-    M701_DLNODE link; /* 0x00 */
-    M701_PARTICLE p; /* 0x08 */
-} M701_PNODE;
-
-typedef struct M701_DLIST_s {
-    u32 size; /* 0x00 */
-    M701_DLNODE head; /* 0x04 */
-} M701_DLIST;
-
-typedef struct M701_EFFECT_s {
-    M701_LISTENER base; /* 0x00 */
-    M701_HOOKOBJ hook; /* 0x10 */
-    M701_DLIST list; /* 0x18 */
-} M701_EFFECT;
-
-/* game.cpp: the factory that builds the camera, players, stage and effect. */
-typedef struct M701_FACTORY_s {
-    u32 pad; /* 0x00 */
-} M701_FACTORY;
-
-/* game.cpp: the game world, with its object manager, timer and factory. */
-typedef struct M701_WORLD_s {
-    M701_GOBJMAN man; /* 0x00 */
-    M701_TIMER timer; /* 0x30 */
-    M701_FACTORY factory; /* 0x34 */
-} M701_WORLD;
-
-/* game.cpp: the minigame, a core with a thread that runs its script. */
-typedef struct M701_GAME_s {
-    M701_MGCORE core; /* 0x000 */
-    M701_THREAD thread; /* 0x030 */
-    M701_WORLD *world; /* 0x368 */
-    u32 pad36C; /* 0x36C */
-} M701_GAME;
-
-/* stage.cpp: the three stage models. */
-typedef struct M701_STAGE_s {
-    M701_LISTENER base; /* 0x00 */
-    M701_MODEL *model[3]; /* 0x10: auto_ptr<CModel>[3] */
-    u8 pad1C[0xC]; /* 0x1C */
-} M701_STAGE;
-
-/* bubble.cpp: one bubble, a sphere that wobbles. */
-typedef struct M701_BUBBLE_s {
-    M701_SPHERE sphere; /* 0x00 */
-    HuVecF prev; /* 0x10 */
-    HuVecF vel; /* 0x1C */
-    float phase; /* 0x28 */
-} M701_BUBBLE;
-
-/* A texture with its own buffer (a vector<u8>). */
-typedef struct M701_TEXBUF_s {
-    M701_VECTOR buf; /* 0x00 */
-    GXTexObj tex; /* 0x0C */
-} M701_TEXBUF;
-
-/* bubble.cpp: the bubble field and the blob that rises through it. */
-typedef struct M701_BUBBLES_s {
-    M701_LISTENER base; /* 0x00 */
-    M701_HOOKOBJ hook; /* 0x10 */
-    s32 state; /* 0x18 */
-    M701_LERP lerp; /* 0x1C */
-    s32 wait; /* 0x30 */
-    s32 se; /* 0x34 */
-    M701_SPHERE blob; /* 0x38 */
-    M701_VECTOR bubbles; /* 0x48: vector<M701_BUBBLE *> */
-    M701_TEXBUF color; /* 0x54 */
-    M701_TEXBUF alpha; /* 0x80 */
-} M701_BUBBLES;
-
-/* water.cpp: the screen seen through the bubbles, warped by them. */
-typedef struct M701_WATER_s {
-    M701_LISTENER base; /* 0x00 */
-    M701_HOOKOBJ hook; /* 0x10 */
-    M701_TEXBUF screen; /* 0x18 */
-    ANIMDATA *anim; /* 0x44 */
-    float scroll; /* 0x48 */
-} M701_WATER;
-
-typedef BOOL (*M701_LESS)(M701_BUBBLE *a, M701_BUBBLE *b);
-typedef void (*M701_PAIRFUNC)(void *a, void *b);
-
-typedef struct M701_OWNER_s {
-    u32 pad; /* 0x00 */
-    void *ptr; /* 0x04 */
-} M701_OWNER;
-
 /* An angle kept inside [min, max), wrapping around. */
 typedef struct M701_WRAPANGLE_s {
     float min; /* 0x00 */
@@ -550,53 +384,111 @@ typedef struct M701_SCOREBOX_s {
     float y; /* 0x28 */
 } M701_SCOREBOX;
 
-void fn_1_23310(void);
-s32 fn_1_23314(void);
-M701_THREAD *fn_1_23338(M701_THREAD *th, u32 stackSize);
-M701_THREAD *fn_1_233B4(M701_THREAD *th, s16 del);
-u8 fn_1_23418(M701_THREAD *th);
-s32 fn_1_23460(M701_THREAD *th, s32 value);
-s32 fn_1_234E4(M701_THREAD *th, s32 value);
-void *fn_1_23544(void *arg);
-M701_OSTHREAD *fn_1_235A0(M701_OSTHREAD *th, void *(*func)(void *), void *arg, u32 stackSize, s32 prio, u16 attr);
-M701_OSTHREAD *fn_1_23628(M701_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 stackSize, s32 prio, u16 attr);
-void fn_1_236A4(M701_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 words, s32 prio, u16 attr);
-M701_OSTHREAD *fn_1_23768(M701_OSTHREAD *th, s16 del);
-u32 fn_1_23880(M701_OSTHREAD *th);
-BOOL fn_1_23920(u32 *stack, s32 mode);
-void fn_1_23994(u32 *stack, u32 words);
-M701_TIMER *fn_1_239E0(M701_TIMER *timer, s32 type);
-M701_TIMER *fn_1_23A78(M701_TIMER *timer, s16 del);
-void fn_1_23ACC(M701_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
-s32 fn_1_23B14(M701_TIMER *timer);
-void fn_1_23B44(M701_TIMER *timer, float x, float y);
-void fn_1_23B84(M701_TIMER *timer, s32 x, s32 y);
-void fn_1_23C34(M701_TIMER *timer, float *x, float *y);
-void fn_1_23C74(M701_TIMER *timer, s32 offType);
-void fn_1_23CF8(M701_TIMER *timer);
-void fn_1_23D28(M701_TIMER *timer);
-void fn_1_23D54(M701_TIMER *timer);
-void fn_1_23D84(M701_TIMER *timer);
-u8 fn_1_23DC0(M701_TIMER *timer);
-void fn_1_23E00(M701_TIMER *timer, s32 recordTime);
-void fn_1_23E4C(M701_TIMER *timer, u8 r, u8 g, u8 b);
-M701_SCOREBOX *fn_1_22914(M701_SCOREBOX *box, s32 w, s32 h);
-M701_SCOREBOX *fn_1_229D0(M701_SCOREBOX *box, s32 w, s32 unused, s32 charNo);
-M701_SCOREBOX *fn_1_22A84(M701_SCOREBOX *box, s32 w, s32 unused, u8 *charTbl, s32 num);
-void fn_1_22B68(M701_SCOREBOX *box);
-M701_SCOREBOX *fn_1_22C00(M701_SCOREBOX *box, s16 del);
-float fn_1_22C64(M701_SCOREBOX *box);
-float fn_1_22C6C(M701_SCOREBOX *box);
-float fn_1_22D38(M701_SCOREBOX *box);
-s32 fn_1_22D90(M701_SCOREBOX *box);
-void fn_1_22E00(M701_SCOREBOX *box, float x, float y);
-void fn_1_23054(M701_SCOREBOX *box, s32 x0, s32 x1, s32 y0, s32 y1);
-void fn_1_230BC(M701_SCOREBOX *box, s32 x);
-void fn_1_230F8(M701_SCOREBOX *box, s32 x);
-void fn_1_23138(M701_SCOREBOX *box, s32 y);
-void fn_1_23178(M701_SCOREBOX *box, s32 y);
-void fn_1_231B8(M701_SCOREBOX *box, s32 charNo);
-void fn_1_231F8(M701_SCOREBOX *box, float tpLvl);
+/* ---- The game (game.c) ---- */
+
+/* A member-function pointer: called through __ptmf_scall when func is set. */
+typedef struct M701_PTMF_s {
+    s32 thisOfs;
+    s32 vtblOfs;
+    void *func;
+} M701_PTMF;
+
+/* std::list node and list as laid out by this MSL. */
+typedef struct M701_LNODE_s {
+    struct M701_LNODE_s *prev; /* 0x00 */
+    struct M701_LNODE_s *next; /* 0x04 */
+} M701_LNODE;
+
+typedef struct M701_LIST_s {
+    u32 size; /* 0x00 */
+    M701_LNODE head; /* 0x04 */
+} M701_LIST;
+
+/* A controller's reading of the pad. */
+typedef struct M701_PADIN_s {
+    float x; /* 0x00 */
+    float y; /* 0x04 */
+    float mag; /* 0x08 */
+    u32 btnDown; /* 0x0C */
+    u32 btn; /* 0x10 */
+} M701_PADIN;
+
+/* The minigame's player object (placeholder until its own file is written). */
+typedef struct M701_GPLAYER_s {
+    u8 pad0[0x18];
+    s32 playerNo; /* 0x18 */
+    u8 pad1C[0x40];
+    MGPLAYER *actor; /* 0x5C */
+} M701_GPLAYER;
+
+/* A player's entry in the world. */
+typedef struct M701_WPLAYER_s {
+    HuVecF pos; /* 0x00 */
+    s32 target; /* 0x0C: the note this player goes for */
+    u32 mask; /* 0x10: notes this player already has */
+    u8 pad14[5];
+    u8 done; /* 0x19 */
+    u8 pad1A[2];
+} M701_WPLAYER;
+
+/* A note in the world. */
+typedef struct M701_NOTE_s {
+    u8 taken; /* 0x00 */
+    u8 pad1[7];
+    u32 mask; /* 0x08 */
+    HuVecF pos; /* 0x0C */
+    u8 pad18[0xC];
+    HuVecF dest; /* 0x24: where a computer player stands to take it */
+} M701_NOTE;
+
+/* The world (bss_8). */
+typedef struct M701_WORLD_s {
+    u8 pad0[0x20];
+    M701_WPLAYER players[4]; /* 0x020 */
+    u8 pad90[0x18];
+    M701_NOTE notes[10]; /* 0x0A8 */
+    float time; /* 0x288 */
+} M701_WORLD;
+
+/* Controller base: the pad reading, the player and a computer pad. */
+typedef struct M701_CTRL_s {
+    void **vtbl; /* 0x00 */
+    M701_PADIN in; /* 0x04 */
+    u32 unk18; /* 0x18 */
+    MGPLAYER *actor; /* 0x1C */
+    M701_GPLAYER *player; /* 0x20 */
+    M701_COMPAD pad; /* 0x24 */
+} M701_CTRL;
+
+typedef struct M701_PADCTRL_s {
+    M701_CTRL base; /* 0x00 */
+    s32 padNo; /* 0x48 */
+} M701_PADCTRL;
+
+/* The computer controller: walks to notes and jumps for them. */
+typedef struct M701_COMCTRL_s {
+    M701_CTRL base; /* 0x00 */
+    M701_EVRECV recv; /* 0x48 */
+    HuVecF move; /* 0x4C */
+    s32 padNo; /* 0x58 */
+    s32 slot; /* 0x5C */
+    s32 unk60; /* 0x60 */
+    s32 unk64; /* 0x64 */
+    s32 level; /* 0x68 */
+    float range; /* 0x6C */
+    s32 timer; /* 0x70 */
+    float waitTime; /* 0x74 */
+    float chance; /* 0x78 */
+    u8 boosted; /* 0x7C */
+    M701_LIST list; /* 0x80 */
+    HuVecF target; /* 0x8C */
+    u8 pad98[0xC];
+    s32 unkA4[5]; /* 0xA4 */
+    M701_PTMF state; /* 0xB8 */
+} M701_COMCTRL;
+
+
+
 HU3D_CAMERA *fn_1_DC50(u16 mask);
 M701_PANINFO *fn_1_DCB4(u16 mask);
 float fn_1_DD18(HuVecF *pos, HuVecF *out, HU3D_CAMERA *cam, M701_PANINFO *info);
@@ -997,4 +889,79 @@ float fn_1_21DF4(void);
 float fn_1_21E1C(float max);
 float fn_1_21E54(float min, float max);
 void fn_1_21EA4(void);
+void fn_1_23310(void);
+s32 fn_1_23314(void);
+M701_THREAD *fn_1_23338(M701_THREAD *th, u32 stackSize);
+M701_THREAD *fn_1_233B4(M701_THREAD *th, s16 del);
+u8 fn_1_23418(M701_THREAD *th);
+s32 fn_1_23460(M701_THREAD *th, s32 value);
+s32 fn_1_234E4(M701_THREAD *th, s32 value);
+void *fn_1_23544(void *arg);
+M701_OSTHREAD *fn_1_235A0(M701_OSTHREAD *th, void *(*func)(void *), void *arg, u32 stackSize, s32 prio, u16 attr);
+M701_OSTHREAD *fn_1_23628(M701_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 stackSize, s32 prio, u16 attr);
+void fn_1_236A4(M701_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 words, s32 prio, u16 attr);
+M701_OSTHREAD *fn_1_23768(M701_OSTHREAD *th, s16 del);
+u32 fn_1_23880(M701_OSTHREAD *th);
+BOOL fn_1_23920(u32 *stack, s32 mode);
+void fn_1_23994(u32 *stack, u32 words);
+M701_TIMER *fn_1_239E0(M701_TIMER *timer, s32 type);
+M701_TIMER *fn_1_23A78(M701_TIMER *timer, s16 del);
+void fn_1_23ACC(M701_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
+s32 fn_1_23B14(M701_TIMER *timer);
+void fn_1_23B44(M701_TIMER *timer, float x, float y);
+void fn_1_23B84(M701_TIMER *timer, s32 x, s32 y);
+void fn_1_23C34(M701_TIMER *timer, float *x, float *y);
+void fn_1_23C74(M701_TIMER *timer, s32 offType);
+void fn_1_23CF8(M701_TIMER *timer);
+void fn_1_23D28(M701_TIMER *timer);
+void fn_1_23D54(M701_TIMER *timer);
+void fn_1_23D84(M701_TIMER *timer);
+u8 fn_1_23DC0(M701_TIMER *timer);
+void fn_1_23E00(M701_TIMER *timer, s32 recordTime);
+void fn_1_23E4C(M701_TIMER *timer, u8 r, u8 g, u8 b);
+M701_SCOREBOX *fn_1_22914(M701_SCOREBOX *box, s32 w, s32 h);
+M701_SCOREBOX *fn_1_229D0(M701_SCOREBOX *box, s32 w, s32 unused, s32 charNo);
+M701_SCOREBOX *fn_1_22A84(M701_SCOREBOX *box, s32 w, s32 unused, u8 *charTbl, s32 num);
+void fn_1_22B68(M701_SCOREBOX *box);
+M701_SCOREBOX *fn_1_22C00(M701_SCOREBOX *box, s16 del);
+float fn_1_22C64(M701_SCOREBOX *box);
+float fn_1_22C6C(M701_SCOREBOX *box);
+float fn_1_22D38(M701_SCOREBOX *box);
+s32 fn_1_22D90(M701_SCOREBOX *box);
+void fn_1_22E00(M701_SCOREBOX *box, float x, float y);
+void fn_1_23054(M701_SCOREBOX *box, s32 x0, s32 x1, s32 y0, s32 y1);
+void fn_1_230BC(M701_SCOREBOX *box, s32 x);
+void fn_1_230F8(M701_SCOREBOX *box, s32 x);
+void fn_1_23138(M701_SCOREBOX *box, s32 y);
+void fn_1_23178(M701_SCOREBOX *box, s32 y);
+void fn_1_231B8(M701_SCOREBOX *box, s32 charNo);
+void fn_1_231F8(M701_SCOREBOX *box, float tpLvl);
+void fn_1_0(M701_CTRL *ctrl);
+M701_PADCTRL *fn_1_70(M701_PADCTRL *ctrl, M701_GPLAYER *player);
+void fn_1_10C(M701_PADCTRL *ctrl, M701_PADIN *in);
+M701_COMCTRL *fn_1_394(M701_COMCTRL *ctrl, M701_GPLAYER *player, s32 slot, s32 level);
+M701_LIST *fn_1_5F4(M701_LIST *list, s16 del);
+M701_LIST *fn_1_68C(M701_LIST *list, s16 del);
+void fn_1_71C(M701_COMCTRL *ctrl);
+void fn_1_768(M701_COMCTRL *ctrl);
+void fn_1_794(M701_COMCTRL *ctrl);
+void fn_1_85C(M701_COMCTRL *ctrl);
+void fn_1_860(M701_COMCTRL *ctrl);
+void fn_1_864(M701_COMCTRL *ctrl);
+void fn_1_868(M701_COMCTRL *ctrl);
+void fn_1_8E8(M701_COMCTRL *ctrl);
+void fn_1_D40(M701_COMCTRL *ctrl);
+void fn_1_1158(M701_COMCTRL *ctrl);
+void fn_1_182C(M701_COMCTRL *ctrl);
+u8 fn_1_1E4C(M701_COMCTRL *ctrl);
+void fn_1_2130(M701_EVRECV *recv, M701_EVMSG *msg);
+void fn_1_2144(M701_COMCTRL *ctrl);
+M701_COMCTRL *fn_1_21D4(M701_COMCTRL *ctrl, s16 del);
+M701_CTRL *fn_1_22C8(M701_CTRL *ctrl, s16 del);
+void fn_1_232C(M701_CTRL *ctrl);
+M701_PADCTRL *fn_1_2330(M701_PADCTRL *ctrl, s16 del);
+M701_LIST *fn_1_23A8(M701_LIST *list, s16 del);
+void fn_1_2430(M701_LNODE **result, M701_LIST *list, M701_LNODE **first, M701_LNODE **last);
+void fn_1_250C(M701_LIST *list);
+void fn_1_2540(void);
 #endif
