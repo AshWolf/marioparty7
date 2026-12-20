@@ -221,7 +221,7 @@ void fn_1_130B8(M704_OBJ68 *this, s32 lap)
     }
     tbl = &lbl_1_data_3F8[lap];
     dst = &this->part[this->partNum];
-    if (tbl->part == NULL || tbl->num <= 0) {
+    if (!tbl->part || tbl->num <= 0) {
         return;
     }
     for (i = 0; i < tbl->num; i++) {
@@ -249,6 +249,10 @@ void fn_1_130B8(M704_OBJ68 *this, s32 lap)
                 dst->ofs.x = 0.0f;
                 dst->ofs.y = 0.0f;
                 dst->ofs.z = -(800.0f + 480.0f * frandf());
+                break;
+            case 4:
+                break;
+            case 5:
                 break;
             case 6:
                 step = fabs((s32)src->rot / 90);
@@ -418,7 +422,6 @@ void fn_1_137F8(M704_OBJ68 *this)
     s16 mdl;
     M704_PART *part;
     s16 liftNo;
-    HuVecF ofs;
     s32 type;
     s32 k;
     s32 m;
@@ -476,14 +479,13 @@ void fn_1_137F8(M704_OBJ68 *this)
                     }
                     M704_TrackSlotSet(this, i, slot, 3, part);
                     break;
-                case 4:
+                case 4: {
+                    HuVecF ofs = { 0.0f, 10.0f, 0.0f };
+
                     slot = M704_TrackSlotGet(this, i);
                     n = this->lane[i].liftNext;
                     mdl = this->lane[i].liftMdl[n];
                     liftNo = this->lane[i].liftNo[n];
-                    ofs.x = 0.0f;
-                    ofs.y = 10.0f;
-                    ofs.z = 0.0f;
                     n++;
                     n %= 4;
                     this->lane[i].liftNext = n;
@@ -493,6 +495,7 @@ void fn_1_137F8(M704_OBJ68 *this)
                     }
                     M704_TrackSlotSet(this, i, slot, 4, part);
                     break;
+                }
                 case 5:
                 case 6: {
                     s32 numTbl[2][3] = { { 2, 1, 0 }, { 2, 1, 3 } };
