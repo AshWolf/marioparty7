@@ -5,3 +5,34 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m782DLL/game.c:
+	.text       start:0x00000000 end:0x00009AC4
+	.ctors      start:0x00000000 end:0x0000000C
+	.rodata     start:0x00000000 end:0x00000310
+	.data       start:0x00000000 end:0x00000400
+	.bss        start:0x00000000 end:0x00000068
+
+REL/m782DLL/lib.c:
+	.text       start:0x00009AC4 end:0x00020F84
+	.ctors      start:0x0000000C end:0x00000014
+	.rodata     start:0x00000310 end:0x000007F8
+	.data       start:0x00000400 end:0x00001410
+	.bss        start:0x00000068 end:0x00000A68
+
+REL/m782DLL/runtime.c:
+	.text       start:0x00020F84 end:0x000219C8
+	.rodata     start:0x000007F8 end:0x00000810
+
+REL/m782DLL/math.c:
+	.text       start:0x000219C8 end:0x00022320
+	.rodata     start:0x00000810 end:0x000008D8
+
+REL/executor_c.c:
+	.text       start:0x00022320 end:0x00022374
+
+REL/m782DLL/post.c:
+	.text       start:0x00022374 end:0x00022F48
+	.rodata     start:0x000008D8 end:0x0000095C
+	.data       start:0x00001410 end:0x00001491
+	.bss        start:0x00000A68 end:0x00000A69
