@@ -216,6 +216,13 @@ typedef struct M702_LISTENER_s {
     s32 eventId; /* 0x0C */
 } M702_LISTENER;
 
+/* game_object_man.cpp: objects listed by event id, with hooks run before and after them. */
+typedef struct M702_GOBJMAN_s {
+    M702_TREE lists; /* 0x00: map<s32, M702_LINKNODE *> */
+    M702_TREE pre; /* 0x10: map<s32, void (*)(void)> */
+    M702_TREE post; /* 0x20: map<s32, void (*)(void)> */
+} M702_GOBJMAN;
+
 /* minigame_core.cpp: a Hu3D model handle. */
 typedef struct M702_MODEL_s {
     s16 id; /* 0x00 */

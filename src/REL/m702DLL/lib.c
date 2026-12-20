@@ -1666,7 +1666,7 @@ void fn_1_11EA0(M702_CAMERA *cam, M702_CAMERA *a, M702_CAMERA *b, float t)
 
 /* ---- chara_motion.cpp ---- */
 
-void fn_1_18D44(M702_LISTENER *listener, s32 eventId);
+M702_LISTENER *fn_1_18D44(M702_LISTENER *listener, s32 eventId);
 M702_LISTENER *fn_1_18E20(M702_LISTENER *listener, s16 del);
 void fn_1_1CE78(M702_MODEL *model, s16 id);
 void fn_1_1CEC0(M702_MODEL *model, u32 attr);
@@ -3211,4 +3211,743 @@ void fn_1_18C14(M702_EVENT *first, s32 len, s32 hole, M702_EVENT *value, u8 *com
         child = 2 * (child + 1);
     }
     first[hole] = *value;
+}
+
+/* ---- game_object.cpp / game_object_man.cpp / linknode.cpp ---- */
+
+M702_GOBJMAN *lbl_1_bss_64;
+
+void fn_1_1B3E4(M702_LINKNODE *node);
+M702_LINKNODE *fn_1_1B3F0(M702_LINKNODE *node, s16 del);
+void fn_1_191C8(M702_GOBJMAN *man, M702_LISTENER *obj);
+void fn_1_1A680(M702_TREE *map, u8 *comp, u8 *alloc);
+void fn_1_1AC80(M702_TREE *map, u8 *comp, u8 *alloc);
+void fn_1_1A6C0(M702_TREE *map, M702_TREENODE *node);
+void fn_1_1A0C0(M702_TREE *map, M702_TREENODE *node);
+void fn_1_19C3C(M702_TREENODE **result, M702_TREE *map, s32 *key);
+void fn_1_19FB4(M702_TREENODE **result, M702_TREE *map, s32 *key);
+M702_TREEPAIR *fn_1_19D48(M702_TREE *map, s32 *key);
+u8 fn_1_19E70(M702_TREE *map, s32 *key);
+void fn_1_1A52C(M702_INSRESULT *result, M702_TREE *map, M702_TREEPAIR *pair);
+void fn_1_1AB2C(M702_INSRESULT *result, M702_TREE *map, M702_TREEPAIR *pair);
+M702_TREENODE *fn_1_1ACC0(M702_TREE *map, M702_TREENODE *parent, u8 left, u8 leftmost, M702_TREEPAIR *pair);
+M702_TREENODE *fn_1_1AE28(M702_TREE *map, M702_TREENODE *parent, u8 left, u8 leftmost, M702_TREEPAIR *pair);
+void fn_1_1AF90(M702_TREE *map, M702_TREENODE **it);
+s32 fn_1_1989C(s32 id);
+void fn_1_1B128(M702_LINKNODE *list, void (*func)(M702_LINKNODE *));
+void fn_1_1B4A8(M702_LINKNODE *node, M702_LINKNODE *head);
+void fn_1_1B454(M702_LINKNODE *node);
+void fn_1_1B4D8(M702_LINKNODE *src, M702_LINKNODE *dst);
+void fn_1_1368(M702_VECTOR *vec, float *pos, s32 num, float *value);
+
+extern void *lbl_1_data_1270[];
+
+void *fn_1_18D00(void *a, void *b)
+{
+    return b;
+}
+
+void fn_1_18D08(char *msg)
+{
+    fprintf(M702_STDERR, msg);
+    fn_800F6464();
+}
+
+/* CEventListener: a list node in the game object manager under its event id. */
+M702_LISTENER *fn_1_18D44(M702_LISTENER *obj, s32 eventId)
+{
+    fn_1_1B3E4(&obj->node);
+    obj->vtbl = lbl_1_data_1270;
+    obj->eventId = eventId;
+    fn_1_191C8(lbl_1_bss_64, obj);
+    return obj;
+}
+
+M702_LISTENER *fn_1_18DC8(M702_LISTENER *obj, s16 del)
+{
+    if (obj) {
+        fn_1_1B3F0(&obj->node, 0);
+        if (del > 0) {
+            fn_1_F4B0(obj);
+        }
+    }
+    return obj;
+}
+
+M702_LISTENER *fn_1_18E20(M702_LISTENER *obj, s16 del)
+{
+    if (obj) {
+        obj->vtbl = lbl_1_data_1270;
+        if (obj) {
+            fn_1_1B3F0(&obj->node, 0);
+        }
+        if (del > 0) {
+            fn_1_F4B0(obj);
+        }
+    }
+    return obj;
+}
+
+M702_GOBJMAN *fn_1_18E8C(M702_GOBJMAN *man)
+{
+    u8 comp[6];
+    lbl_1_bss_64 = man;
+    fn_1_1A680(&man->lists, &comp[4], &comp[5]);
+    fn_1_1AC80(&man->pre, &comp[2], &comp[3]);
+    fn_1_1AC80(&man->post, &comp[0], &comp[1]);
+    return man;
+}
+
+M702_TREE *fn_1_18F18(M702_TREE *map, s16 del)
+{
+    if (map) {
+        if (map && map->root) {
+            fn_1_1A6C0(map, map->root);
+        }
+        if (del > 0) {
+            fn_1_F4B0(map);
+        }
+    }
+    return map;
+}
+
+/* Deletes every object still registered, then the lists and the hooks. */
+M702_GOBJMAN *fn_1_18F9C(M702_GOBJMAN *man, s16 del)
+{
+    if (man) {
+        M702_TREENODE *it = man->lists.leftmost;
+        M702_TREENODE *end = M702_TREE_END(&man->lists);
+        while (it != end) {
+            M702_LINKNODE *head = it->value;
+            M702_LINKNODE *head2;
+            while (!(head->next == head && head->next == head->prev)) {
+                M702_LISTENER *obj = (M702_LISTENER *)head->prev;
+                if (obj) {
+                    ((void *(*)(M702_LISTENER *, s16))obj->vtbl[2])(obj, 1);
+                }
+            }
+            head2 = it->value;
+            if (head2) {
+                fn_1_1B3F0(head2, 0);
+                fn_1_F4B0(head2);
+            }
+            fn_1_14E00(&it);
+        }
+        if (&man->post && &man->post && man->post.root) {
+            fn_1_1A6C0(&man->post, man->post.root);
+        }
+        if (&man->pre && &man->pre && man->pre.root) {
+            fn_1_1A6C0(&man->pre, man->pre.root);
+        }
+        if (man && man && man->lists.root) {
+            fn_1_1A0C0(&man->lists, man->lists.root);
+        }
+        if (man) {
+            lbl_1_bss_64 = NULL;
+        }
+        if (del > 0) {
+            fn_1_F4B0(man);
+        }
+    }
+    return man;
+}
+
+/* Adds obj to the list of its event id, making the list the first time. */
+void fn_1_191C8(M702_GOBJMAN *man, M702_LISTENER *obj)
+{
+    M702_TREENODE *it;
+    s32 id = obj->eventId;
+    fn_1_19C3C(&it, &man->lists, &id);
+    if (it == M702_TREE_END(&man->lists)) {
+        M702_LINKNODE *head = fn_1_F3B0(sizeof(M702_LINKNODE));
+        M702_TREEPAIR pair;
+        M702_INSRESULT result;
+        if (head) {
+            fn_1_1B3E4(head);
+        }
+        pair.key = obj->eventId;
+        pair.value = head;
+        fn_1_1A52C(&result, &man->lists, &pair);
+        it = result.node;
+    }
+    fn_1_1B4A8(&obj->node, it->value);
+}
+
+void fn_1_192B0(M702_LINKNODE *node)
+{
+    M702_LISTENER *obj = (M702_LISTENER *)node;
+    ((void (*)(M702_LISTENER *))obj->vtbl[3])(obj);
+}
+
+/* Runs one event id: its pre hook, every object's update, its post hook. */
+void fn_1_192E4(M702_GOBJMAN *man, M702_TREEPAIR *pair)
+{
+    s32 id = pair->key;
+    M702_TREENODE *it;
+    if (fn_1_1989C(id)) {
+        fn_1_19FB4(&it, &man->pre, &id);
+        if (it != M702_TREE_END(&man->pre)) {
+            ((void (*)(void))fn_1_19D48(&man->pre, &id)->value)();
+        }
+        fn_1_1B128(pair->value, fn_1_192B0);
+        fn_1_19FB4(&it, &man->post, &id);
+        if (it != M702_TREE_END(&man->post)) {
+            ((void (*)(void))fn_1_19D48(&man->post, &id)->value)();
+        }
+    }
+}
+
+/* Runs every event id in order. */
+void fn_1_19450(void)
+{
+    M702_GOBJMAN *man = lbl_1_bss_64;
+    M702_TREENODE *it = man->lists.leftmost;
+    M702_TREENODE *end = M702_TREE_END(&man->lists);
+    while (it != end) {
+        fn_1_192E4(man, (M702_TREEPAIR *)&it->key);
+        fn_1_14E00(&it);
+    }
+}
+
+static inline void M702_HookSet(M702_TREE *map, s32 id, void (*func)(void))
+{
+    if (func == NULL) {
+        fn_1_19E70(map, &id);
+    }
+    else {
+        M702_TREENODE *it;
+        fn_1_19FB4(&it, map, &id);
+        if (it == M702_TREE_END(map)) {
+            M702_TREEPAIR pair;
+            M702_INSRESULT result;
+            pair.key = id;
+            pair.value = func;
+            fn_1_1AB2C(&result, map, &pair);
+        }
+        else {
+            fn_1_19D48(map, &id)->value = func;
+        }
+    }
+}
+
+void fn_1_19600(s32 id, void (*func)(void))
+{
+    M702_HookSet(&lbl_1_bss_64->pre, id, func);
+}
+
+void fn_1_19708(s32 id, void (*func)(void))
+{
+    M702_HookSet(&lbl_1_bss_64->post, id, func);
+}
+
+static inline M702_LINKNODE *M702_ListGet(s32 id)
+{
+    M702_GOBJMAN *man = lbl_1_bss_64;
+    M702_TREENODE *it;
+    fn_1_19C3C(&it, &man->lists, &id);
+    if (it == M702_TREE_END(&man->lists)) {
+        return NULL;
+    }
+    return it->value;
+}
+
+M702_LINKNODE *fn_1_19810(s32 id)
+{
+    return M702_ListGet(id);
+}
+
+/* Number of objects with the event id. */
+s32 fn_1_1989C(s32 id)
+{
+    M702_LINKNODE *head = M702_ListGet(id);
+    M702_LINKNODE *node;
+    s32 num;
+    if (head == NULL) {
+        return 0;
+    }
+    num = 0;
+    for (node = head->next; node != head; node = node->next) {
+        num++;
+    }
+    return num;
+}
+
+/* Collects the objects with the event id into out. */
+void fn_1_19990(s32 id, M702_VECTOR *out)
+{
+    M702_LINKNODE *head;
+    M702_LINKNODE *node;
+    out->size = 0;
+    head = M702_ListGet(id);
+    if (head) {
+        for (node = head->next; node != head; node = node->next) {
+            fn_1_1368(out, (float *)out->data + out->size, 1, (float *)&node);
+        }
+    }
+}
+
+M702_TREE *fn_1_19AC0(M702_TREE *map, s16 del)
+{
+    if (map) {
+        if (map->root) {
+            fn_1_1A6C0(map, map->root);
+        }
+        if (del > 0) {
+            fn_1_F4B0(map);
+        }
+    }
+    return map;
+}
+
+M702_TREE *fn_1_19B3C(M702_TREE *map, s16 del)
+{
+    if (map) {
+        if (map && map->root) {
+            fn_1_1A0C0(map, map->root);
+        }
+        if (del > 0) {
+            fn_1_F4B0(map);
+        }
+    }
+    return map;
+}
+
+M702_TREE *fn_1_19BC0(M702_TREE *map, s16 del)
+{
+    if (map) {
+        if (map->root) {
+            fn_1_1A0C0(map, map->root);
+        }
+        if (del > 0) {
+            fn_1_F4B0(map);
+        }
+    }
+    return map;
+}
+
+/* map<s32, ...>::find */
+static inline void M702_MapFindS32(M702_TREENODE **result, M702_TREE *map, s32 *key)
+{
+    M702_TREENODE *node = map->root;
+    M702_TREENODE *lower = M702_TREE_END(map);
+    while (node) {
+        if (!((s32)node->key < *key)) {
+            lower = node;
+            node = node->left;
+        }
+        else {
+            node = node->right;
+        }
+    }
+    if (lower == M702_TREE_END(map) || *key < (s32)lower->key) {
+        *result = M702_TREE_END(map);
+    }
+    else {
+        *result = lower;
+    }
+}
+
+/* map<s32, ...>::insert: the parent for a new key, or the node holding it. */
+static inline M702_TREENODE *M702_MapInsertPosS32(M702_TREE *map, s32 key, M702_TREENODE **parentp, u8 *leftp, u8 *leftmostp)
+{
+    M702_TREENODE *found = NULL;
+    M702_TREENODE *parent = M702_TREE_END(map);
+    M702_TREENODE *node = map->root;
+    u8 left = TRUE;
+    u8 leftmost = TRUE;
+    while (node) {
+        parent = node;
+        if (key < (s32)node->key) {
+            node = node->left;
+            left = TRUE;
+        }
+        else {
+            found = parent;
+            node = node->right;
+            left = FALSE;
+            leftmost = FALSE;
+        }
+    }
+    *parentp = parent;
+    *leftp = left;
+    *leftmostp = leftmost;
+    if (found == NULL || (s32)found->key < key) {
+        return NULL;
+    }
+    return found;
+}
+
+void fn_1_19C3C(M702_TREENODE **result, M702_TREE *map, s32 *key)
+{
+    M702_MapFindS32(result, map, key);
+}
+
+/* operator[] */
+M702_TREEPAIR *fn_1_19D48(M702_TREE *map, s32 *key)
+{
+    M702_TREENODE *parent;
+    u8 left;
+    u8 leftmost;
+    M702_TREENODE *found = M702_MapInsertPosS32(map, *key, &parent, &left, &leftmost);
+    if (found == NULL) {
+        M702_TREEPAIR pair;
+        pair.key = *key;
+        pair.value = NULL;
+        return (M702_TREEPAIR *)&fn_1_1AE28(map, parent, left, leftmost, &pair)->key;
+    }
+    return (M702_TREEPAIR *)&found->key;
+}
+
+/* erase(key) */
+u8 fn_1_19E70(M702_TREE *map, s32 *key)
+{
+    M702_TREENODE *it;
+    M702_MapFindS32(&it, map, key);
+    if (it == M702_TREE_END(map)) {
+        return 0;
+    }
+    fn_1_1AF90(map, &it);
+    return 1;
+}
+
+void fn_1_19FB4(M702_TREENODE **result, M702_TREE *map, s32 *key)
+{
+    M702_MapFindS32(result, map, key);
+}
+
+
+void fn_1_1A0C0(M702_TREE *map, M702_TREENODE *node)
+{
+    if (node->left) {
+        fn_1_1A0C0(map, node->left);
+    }
+    if (node->right) {
+        fn_1_1A0C0(map, node->right);
+    }
+    fn_1_F4B0(node);
+}
+
+void *fn_1_1A520(void *tree)
+{
+    return (u8 *)tree + 4;
+}
+
+void *fn_1_1A528(void *tree)
+{
+    return tree;
+}
+
+void fn_1_1A52C(M702_INSRESULT *result, M702_TREE *map, M702_TREEPAIR *pair)
+{
+    M702_TREENODE *parent;
+    u8 left;
+    u8 leftmost;
+    M702_TREENODE *found = M702_MapInsertPosS32(map, pair->key, &parent, &left, &leftmost);
+    if (found == NULL) {
+        result->node = fn_1_1ACC0(map, parent, left, leftmost, pair);
+        result->inserted = TRUE;
+    }
+    else {
+        result->node = found;
+        result->inserted = FALSE;
+    }
+}
+
+void fn_1_1A680(M702_TREE *map, u8 *comp, u8 *alloc)
+{
+    map->size = 0;
+    map->root = NULL;
+    map->comp = *comp;
+    map->leftmost = M702_TREE_END(map);
+}
+
+void fn_1_1A6C0(M702_TREE *map, M702_TREENODE *node)
+{
+    if (node->left) {
+        fn_1_1A6C0(map, node->left);
+    }
+    if (node->right) {
+        fn_1_1A6C0(map, node->right);
+    }
+    fn_1_F4B0(node);
+}
+
+void *fn_1_1AB20(void *tree)
+{
+    return (u8 *)tree + 4;
+}
+
+void *fn_1_1AB28(void *tree)
+{
+    return tree;
+}
+
+void fn_1_1AB2C(M702_INSRESULT *result, M702_TREE *map, M702_TREEPAIR *pair)
+{
+    M702_TREENODE *parent;
+    u8 left;
+    u8 leftmost;
+    M702_TREENODE *found = M702_MapInsertPosS32(map, pair->key, &parent, &left, &leftmost);
+    if (found == NULL) {
+        result->node = fn_1_1AE28(map, parent, left, leftmost, pair);
+        result->inserted = TRUE;
+    }
+    else {
+        result->node = found;
+        result->inserted = FALSE;
+    }
+}
+
+void fn_1_1AC80(M702_TREE *map, u8 *comp, u8 *alloc)
+{
+    map->size = 0;
+    map->root = NULL;
+    map->comp = *comp;
+    map->leftmost = M702_TREE_END(map);
+}
+
+static inline M702_TREENODE *M702_MapNodeNew(M702_TREE *map, M702_TREENODE *parent, u8 left, u8 leftmost, M702_TREEPAIR *pair)
+{
+    M702_TREENODE *node;
+    if (map->size > (u32)-2) {
+        fprintf(M702_STDERR, "tree::insert length error\n");
+        fn_800F6464();
+    }
+    node = fn_1_F3B0(sizeof(M702_TREENODE));
+    if (node == NULL) {
+        fprintf(M702_STDERR, "Memory allocation failure");
+        fn_800F6464();
+    }
+    if (&node->key) {
+        node->key = pair->key;
+        node->value = pair->value;
+    }
+    M702_TreeLink(&map->size, &map->root, &map->leftmost, parent, left, leftmost, node);
+    return node;
+}
+
+M702_TREENODE *fn_1_1ACC0(M702_TREE *map, M702_TREENODE *parent, u8 left, u8 leftmost, M702_TREEPAIR *pair)
+{
+    return M702_MapNodeNew(map, parent, left, leftmost, pair);
+}
+
+M702_TREENODE *fn_1_1AE28(M702_TREE *map, M702_TREENODE *parent, u8 left, u8 leftmost, M702_TREEPAIR *pair)
+{
+    return M702_MapNodeNew(map, parent, left, leftmost, pair);
+}
+
+/* erase(iterator) */
+void fn_1_1AF90(M702_TREE *map, M702_TREENODE **it)
+{
+    M702_TREENODE *node = *it;
+    if (*it == map->leftmost) {
+        *it = M702_TreeNext(*it);
+        map->leftmost = *it;
+    }
+    fn_1_16B48(node, map->root);
+    fn_1_F4B0(node);
+    map->size--;
+}
+
+void *fn_1_1B0CC(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_64 = NULL;
+        if (del > 0) {
+            fn_1_F4B0(obj);
+        }
+    }
+    return obj;
+}
+
+/* Calls func on every node; each node is moved back to the list first, so func may unlink it. */
+void fn_1_1B128(M702_LINKNODE *list, void (*func)(M702_LINKNODE *))
+{
+    if (!(list->next == list && list->next == list->prev)) {
+        M702_LINKNODE tmp;
+        fn_1_1B3E4(&tmp);
+        fn_1_1B4D8(list, &tmp);
+        while (!(tmp.next == &tmp && tmp.next == tmp.prev)) {
+            M702_LINKNODE *node = tmp.next;
+            fn_1_1B454(node);
+            fn_1_1B4A8(node, list);
+            func(node);
+        }
+        fn_1_1B3F0(&tmp, 0);
+    }
+}
+
+M702_LINKNODE *fn_1_1B218(M702_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1B3F0(node, 0);
+        if (del > 0) {
+            fn_1_F4B0(node);
+        }
+    }
+    return node;
+}
+
+void fn_1_1B270(void *alloc) { }
+void fn_1_1B274(void *alloc) { }
+void fn_1_1B278(void *alloc) { }
+void fn_1_1B27C(void *alloc) { }
+
+void fn_1_1B280(void *alloc, void *ptr)
+{
+    fn_1_F4B0(ptr);
+}
+
+void fn_1_1B2A8(void *alloc) { }
+
+void fn_1_1B2AC(void *alloc, void *ptr)
+{
+    fn_1_F4B0(ptr);
+}
+
+void fn_1_1B2D4(void *alloc) { }
+
+void fn_1_1B3E4(M702_LINKNODE *node)
+{
+    node->next = node;
+    node->prev = node;
+}
+
+M702_LINKNODE *fn_1_1B3F0(M702_LINKNODE *node, s16 del)
+{
+    if (node) {
+        node->next->prev = node->prev;
+        node->prev->next = node->next;
+        if (del > 0) {
+            fn_1_F4B0(node);
+        }
+    }
+    return node;
+}
+
+void fn_1_1B454(M702_LINKNODE *node)
+{
+    node->next->prev = node->prev;
+    node->prev->next = node->next;
+    node->next = node;
+    node->prev = node;
+}
+
+/* Links node right after head. */
+void fn_1_1B478(M702_LINKNODE *node, M702_LINKNODE *head)
+{
+    node->prev = head;
+    node->next = head->next;
+    head->next->prev = node;
+    head->next = node;
+}
+
+/* Links node right before head (the end of the list). */
+void fn_1_1B4A8(M702_LINKNODE *node, M702_LINKNODE *head)
+{
+    node->next = head;
+    node->prev = head->prev;
+    head->prev->next = node;
+    head->prev = node;
+}
+
+/* Moves every node of src to the end of dst. */
+void fn_1_1B4D8(M702_LINKNODE *src, M702_LINKNODE *dst)
+{
+    if (!(src->next == src && src->next == src->prev)) {
+        M702_LINKNODE *first = src->next;
+        M702_LINKNODE *last = src->prev;
+        src->next = src;
+        src->prev = src;
+        first->prev = dst->prev;
+        last->next = dst;
+        dst->prev->next = first;
+        dst->prev = last;
+    }
+}
+
+M702_LINKNODE *fn_1_1B618(u8 (*comp)(M702_LINKNODE *, M702_LINKNODE *), M702_LINKNODE *list);
+
+/* list::sort(comp) */
+void fn_1_1B560(M702_LINKNODE *list, u8 (*comp)(M702_LINKNODE *, M702_LINKNODE *))
+{
+    if (!(list->next == list && list->next == list->prev)) {
+        M702_LINKNODE *node;
+        M702_LINKNODE *prev;
+        list->prev->next = NULL;
+        node = fn_1_1B618(comp, list->next);
+        list->next = node;
+        prev = list;
+        while (node) {
+            node->prev = prev;
+            prev = node;
+            node = node->next;
+        }
+        list->prev = prev;
+        prev->next = list;
+    }
+}
+
+M702_LINKNODE *fn_1_1BCC0(M702_LINKNODE **list);
+M702_LINKNODE *fn_1_1BD14(u8 (*comp)(M702_LINKNODE *, M702_LINKNODE *), M702_LINKNODE *a, M702_LINKNODE *b);
+
+/* Merge sort of a NULL-terminated chain. */
+M702_LINKNODE *fn_1_1B618(u8 (*comp)(M702_LINKNODE *, M702_LINKNODE *), M702_LINKNODE *list)
+{
+    M702_LINKNODE *second;
+    if (list == NULL) {
+        return NULL;
+    }
+    if (list->next == NULL) {
+        return list;
+    }
+    second = fn_1_1BCC0(&list);
+    list = fn_1_1B618(comp, list);
+    second = fn_1_1B618(comp, second);
+    return fn_1_1BD14(comp, list, second);
+}
+
+/* Splits the chain in half and returns the second half. */
+M702_LINKNODE *fn_1_1BCC0(M702_LINKNODE **list)
+{
+    M702_LINKNODE *fast = *list;
+    M702_LINKNODE *second;
+    if (fast) {
+        fast = fast->next;
+    }
+    while (fast) {
+        list = &(*list)->next;
+        fast = fast->next;
+        if (fast) {
+            fast = fast->next;
+        }
+    }
+    second = *list;
+    *list = NULL;
+    return second;
+}
+
+M702_LINKNODE *fn_1_1BD14(u8 (*comp)(M702_LINKNODE *, M702_LINKNODE *), M702_LINKNODE *a, M702_LINKNODE *b)
+{
+    M702_LINKNODE head;
+    M702_LINKNODE *tail = &head;
+    while (a && b) {
+        if (comp(a, b)) {
+            tail->next = a;
+            tail = a;
+            a = a->next;
+        }
+        else {
+            tail->next = b;
+            tail = b;
+            b = b->next;
+        }
+    }
+    if (a == NULL) {
+        tail->next = b;
+    }
+    else {
+        tail->next = a;
+    }
+    return head.next;
 }
