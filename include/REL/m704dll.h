@@ -213,25 +213,141 @@ typedef struct M704_GAME_s {
     u8 pad363;
 } M704_GAME;
 
+/* The part of a track piece that answers questions about it through virtual functions. */
+typedef struct M704_PARTIF_s {
+    M704_VTBL *vtbl; // 0x0
+} M704_PARTIF;
+
+#define M704_PartCallF(part, n) (((float (*)(M704_PARTIF *))(part)->iface.vtbl->func[n])(&(part)->iface))
+
+/* A track piece (sub5.c). */
+typedef struct M704_PART_s {
+    u8 pad0[0x10];
+    M704_PARTIF iface; // 0x10
+    u8 pad14[0x1C];
+    s16 mdl; // 0x30
+} M704_PART;
+
+/* One track piece in a player's lane (size 0x8). */
+typedef struct M704_PARTREF_s {
+    M704_PART *part; // 0x0
+    s16 kind; // 0x4
+    u8 pad6[2];
+} M704_PARTREF;
+
+typedef struct M704_OBJF8_s M704_OBJF8;
+typedef struct M704_OBJFC_s M704_OBJFC;
+/* sub7.c (size 0x64). */
+typedef struct M704_OBJ100_s {
+    u8 pad0[0x34];
+    HuVecF pos; // 0x34
+    u8 pad40[0x14];
+    s32 state; // 0x54
+    u8 pad58[0xC];
+} M704_OBJ100;
+
+/* The computer's part of a player (size 0x88). */
+typedef struct M704_PLAYERCOM_s {
+    u8 comF; // 0x0 (0x104)
+    u8 pad1;
+    s16 comDif; // 0x2 (0x106)
+    float stkX; // 0x4 (0x108)
+    float stkY; // 0x8 (0x10C)
+    u16 btnDown; // 0xC (0x110)
+    u16 btn; // 0xE (0x112)
+    u32 btnMask; // 0x10 (0x114)
+    u8 pad14[4];
+    s32 i18; // 0x18 (0x11C)
+    s32 i1C; // 0x1C (0x120)
+    float wait; // 0x20 (0x124)
+    s32 mode; // 0x24 (0x128)
+    float timer; // 0x28 (0x12C)
+    float angle; // 0x2C (0x130)
+    float jumpTimer; // 0x30 (0x134)
+    s32 kind; // 0x34 (0x138), the kind of piece ahead
+    M704_COLOBJ col; // 0x38 (0x13C), the area the computer looks ahead in
+} M704_PLAYERCOM;
+
 /* A player (sub3.c, size 0x18C). */
 typedef struct M704_PLAYER_s {
-    u8 pad0[0x3C];
+    M704_BASE base; // 0x0
+    M704_PTMF state; // 0x10
+    MGPLAYER *mgPlayer; // 0x1C
+    HU3D_MODEL *model; // 0x20
+    float stkX; // 0x24
+    float stkY; // 0x28
+    u16 btnDown; // 0x2C
+    u16 btn; // 0x2E
+    s32 no; // 0x30
+    s32 team; // 0x34
+    s32 padNo; // 0x38
     s32 charNo; // 0x3C
-    u8 pad40[0xC6];
-    s16 comDif; // 0x106
-    u8 pad108[0x84];
+    s16 mdl; // 0x40
+    s16 mdl2; // 0x42
+    s16 lightId; // 0x44
+    u8 pad46[6];
+    s32 lane; // 0x4C
+    s32 lap; // 0x50
+    float laneT; // 0x54
+    float prevLaneT; // 0x58
+    HuVecF pos; // 0x5C
+    HuVecF prevPos; // 0x68
+    s16 mode; // 0x74
+    s16 mode2; // 0x76
+    u8 pad78[0xC];
+    float time; // 0x84
+    float speed; // 0x88
+    float speed2; // 0x8C
+    s32 i90; // 0x90
+    u8 pad94[0xC];
+    float fA0; // 0xA0
+    u8 padA4[0xC];
+    u16 flags; // 0xB0
+    u8 padB2[2];
+    HuVecF hitPoint; // 0xB4
+    u8 cC0; // 0xC0
+    u8 padC1[7];
+    u8 cC8; // 0xC8
+    u8 padC9[3];
+    float fCC; // 0xCC
+    M704_PART *lift; // 0xD0
+    HuVecF colOfs; // 0xD4
+    u8 cE0; // 0xE0
+    u8 cE1; // 0xE1
+    u8 padE2[2];
+    s32 motId[4]; // 0xE4
+    u32 curMot; // 0xF4
+    M704_OBJF8 *objF8; // 0xF8
+    M704_OBJFC *objFC; // 0xFC
+    M704_OBJ100 *obj100; // 0x100
+    M704_PLAYERCOM com; // 0x104
 } M704_PLAYER;
 
 /* sub4.c (size 0x26C). */
 typedef struct M704_OBJ38_s {
     u8 pad0[0x98];
     u8 goalF; // 0x98
-    u8 pad99[0x1D3];
+    u8 pad99[3];
+    s32 lane; // 0x9C
+    s32 lap; // 0xA0
+    float laneT; // 0xA4
+    u8 padA8[0x1C4];
 } M704_OBJ38;
 
 typedef struct M704_OBJ48_s M704_OBJ48;
 typedef struct M704_OBJ58_s M704_OBJ58;
-typedef struct M704_OBJ68_s M704_OBJ68;
+/* One player's lane of track pieces (size 0x164). */
+typedef struct M704_LANE_s {
+    u8 pad0[0xE0];
+    M704_PARTREF part[16]; // 0xE0
+    u8 pad160[4];
+} M704_LANE;
+
+/* The track (sub5.c, size 0x1E4C). */
+typedef struct M704_OBJ68_s {
+    u8 pad0[0x18BC];
+    M704_LANE lane[4]; // 0x18BC
+} M704_OBJ68;
 
 typedef struct M704_WORK_s {
     OMOBJMAN *objman; // 0x0
@@ -252,9 +368,20 @@ extern M704_WORK lbl_1_bss_0;
 
 
 /* Defined in files not yet in C. */
-M704_PLAYER *fn_1_7380(M704_PLAYER *this, s32 no, s32 team);
-M704_PLAYER *fn_1_74A4(M704_PLAYER *this, s16 del);
-void fn_1_7D60(M704_PLAYER *this);
+M704_OBJ100 *fn_1_196AC(M704_OBJ100 *this, s16 no);
+M704_OBJ100 *fn_1_19758(M704_OBJ100 *this, s16 del);
+void fn_1_19894(M704_OBJ100 *this, HuVecF pos);
+M704_OBJFC *fn_1_11734(M704_OBJFC *this, s16 no);
+M704_OBJFC *fn_1_1186C(M704_OBJFC *this, s16 del);
+M704_OBJF8 *fn_1_1211C(M704_OBJF8 *this, s16 no);
+M704_OBJF8 *fn_1_12280(M704_OBJF8 *this, s16 del);
+void fn_1_122F8(M704_OBJF8 *this, HuVecF pos, HuVecF vel);
+void fn_1_118E4(M704_OBJFC *this, HuVecF pos);
+void fn_1_136A0(M704_OBJ68 *this, s32 no, float speed);
+M704_PART *fn_1_13600(M704_OBJ68 *this, s32 no, u16 colMesh);
+void fn_1_1001C(M704_OBJ38 *this, float speed);
+void fn_1_10E70(M704_OBJ58 *this, float speed);
+void fn_1_11380(M704_OBJ48 *this, float speed);
 M704_OBJ38 *fn_1_EA70(M704_OBJ38 *this, s16 no, s16 *mdl);
 M704_OBJ38 *fn_1_EB44(M704_OBJ38 *this, s16 del);
 M704_OBJ58 *fn_1_102E4(M704_OBJ58 *this, s16 no, s16 *mdl);
@@ -358,4 +485,51 @@ HuVecF fn_1_5D14(HuVecF pos, HuVecF target);
 void fn_1_5DD0(HuVecF pos, HuVecF target, s32 camNo);
 void fn_1_6358(OMOBJ *obj);
 void fn_1_6398(s32 camNo);
+M704_PLAYER *fn_1_7380(M704_PLAYER *this, s32 no, s32 team);
+M704_PLAYERCOM *fn_1_744C(M704_PLAYERCOM *this, s16 del);
+M704_PLAYER *fn_1_74A4(M704_PLAYER *this, s16 del);
+void fn_1_756C(M704_PLAYER *this);
+void fn_1_79B0(M704_PLAYER *this, u32 mot, u8 forceF, u8 noLoopF, float shift);
+s32 fn_1_7A68(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+void fn_1_7B98(MGACTOR *actor, int param);
+void fn_1_7D60(M704_PLAYER *this);
+void fn_1_7D6C(M704_PLAYER *this);
+void fn_1_7DE0(M704_PLAYER *this);
+void fn_1_8144(M704_PLAYER *this);
+void fn_1_829C(M704_PLAYER *this);
+void fn_1_84B4(M704_PLAYER *this);
+void fn_1_917C(M704_PLAYER *this);
+void fn_1_92F0(void);
+void fn_1_92F4(M704_PLAYER *this);
+void fn_1_98C8(M704_PLAYER *this);
+void fn_1_99D4(M704_PLAYER *this);
+void fn_1_9B40(M704_PLAYER *this);
+u8 fn_1_9BF0(M704_PLAYER *this);
+u8 fn_1_9FB4(M704_PLAYER *this);
+u8 fn_1_A070(M704_PLAYER *this);
+void fn_1_A21C(M704_PLAYER *this);
+void fn_1_A3BC(M704_PLAYER *this, s16 mot, s16 frame, u8 shiftF);
+void fn_1_AACC(M704_PLAYER *this);
+void fn_1_ACA8(M704_PLAYER *this);
+void fn_1_AF14(M704_PLAYER *this);
+void fn_1_B254(M704_PLAYER *this);
+void fn_1_B3E4(M704_PLAYER *this);
+void fn_1_B6C8(M704_PLAYER *this);
+float fn_1_B92C(M704_PLAYER *this, M704_PARTREF *ref);
+float fn_1_BA14(M704_PLAYER *this, M704_PARTREF *ref);
+M704_PARTREF *fn_1_BAC4(M704_PLAYER *this, float ofs);
+u8 fn_1_BCB4(M704_PLAYER *this);
+u8 fn_1_C0F4(M704_PLAYER *this, M704_PARTREF *ref, float dist);
+u8 fn_1_C444(M704_PLAYER *this, M704_PARTREF *ref, float dist);
+u8 fn_1_C83C(M704_PLAYER *this, M704_PARTREF *ref, float dist);
+u8 fn_1_C9C0(M704_PLAYER *this, M704_PARTREF *ref, float dist);
+u8 fn_1_CCF0(M704_PLAYER *this, M704_PARTREF *ref, float dist);
+void fn_1_D098(M704_PLAYER *this);
+void fn_1_D0E4(M704_PLAYER *this);
+s32 fn_1_D1B4(s16 no, s16 charNo, s16 seNo, u8 flag);
+void fn_1_D254(MGPLAYER *mgPlayer);
+void fn_1_D37C(MGPLAYER *player);
+void fn_1_E2EC(MGPLAYER *player);
+void fn_1_E9D4(MGPLAYER *player);
+void fn_1_E9D8(void);
 #endif

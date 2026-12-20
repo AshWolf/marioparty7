@@ -363,7 +363,7 @@ static inline s32 M704_TeamCount(s32 no)
 
 static inline void M704_PlayerComDifSet(M704_PLAYER *player, s16 comDif)
 {
-    player->comDif = comDif;
+    player->com.comDif = comDif;
 }
 
 void fn_1_990(M704_GAME *this)
