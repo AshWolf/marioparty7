@@ -509,6 +509,7 @@ typedef struct M702_WATER_s {
     float scroll; /* 0x48 */
 } M702_WATER;
 
+typedef BOOL (*M702_LESS)(M702_BUBBLE *a, M702_BUBBLE *b);
 typedef void (*M702_PAIRFUNC)(void *a, void *b);
 
 typedef struct M702_OWNER_s {
@@ -1162,4 +1163,10 @@ void fn_1_A73C(M702_HOOKOBJ *hook, Mtx view);
 M702_BUBBLES *fn_1_A744(M702_HOOKOBJ *hook, s16 del);
 void fn_1_A74C(M702_HOOKOBJ *hook, Mtx view);
 M702_WATER *fn_1_A754(M702_HOOKOBJ *hook, s16 del);
+M702_VECTOR *fn_1_A75C(M702_VECTOR *vec, s16 del);
+M702_VECTOR *fn_1_A830(M702_VECTOR *vec, s16 del);
+M702_VECTOR *fn_1_A8C4(M702_VECTOR *vec, s16 del);
+void fn_1_A950(M702_BUBBLE **first, M702_BUBBLE **last, M702_LESS less);
+void fn_1_AD30(M702_BUBBLE **a, M702_BUBBLE **b, M702_BUBBLE **c, M702_LESS less);
+void fn_1_AE50(M702_BUBBLE **first, M702_BUBBLE **last, M702_LESS less);
 #endif

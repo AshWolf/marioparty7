@@ -2117,7 +2117,6 @@ void *lbl_1_data_2DC[] = { NULL, NULL, NULL, NULL, fn_1_70F4, fn_1_70EC, fn_1_40
 
 extern void *lbl_1_data_378[];
 
-void fn_1_A950(M702_BUBBLE **first, M702_BUBBLE **last, BOOL (*less)(M702_BUBBLE *, M702_BUBBLE *));
 
 s32 lbl_1_bss_D8;
 float lbl_1_bss_DC; /* gravity, also the bubbles' speed toward the blob */
@@ -2982,6 +2981,208 @@ void fn_1_A74C(M702_HOOKOBJ *hook, Mtx view)
 M702_WATER *fn_1_A754(M702_HOOKOBJ *hook, s16 del)
 {
     return fn_1_98A0((M702_WATER *)((u8 *)hook - 0x10), del);
+}
+
+M702_VECTOR *fn_1_A75C(M702_VECTOR *vec, s16 del)
+{
+    void **it;
+
+    if (vec != NULL) {
+        for (it = (void **)vec->data; it != (void **)vec->data + vec->size;) {
+            fn_1_F4B0(*it++);
+        }
+        vec->size = 0;
+        if (vec != NULL && vec != NULL && vec != NULL && vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_VECTOR *fn_1_A830(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL && vec != NULL && vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_VECTOR *fn_1_A8C4(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL && vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+s32 lbl_1_bss_F8;
+s8 lbl_1_bss_FC;
+
+#define M702_SWAP(a, b) \
+    do {                \
+        void *t_ = *(a); \
+        *(a) = *(b);     \
+        *(b) = t_;       \
+    } while (0)
+
+/* std::sort: quicksort with a jittered median of three, insertion sort below 21. */
+void fn_1_A950(M702_BUBBLE **first, M702_BUBBLE **last, M702_LESS less)
+{
+    M702_BUBBLE **a;
+    M702_BUBBLE **b;
+    M702_BUBBLE **pivot;
+    M702_BUBBLE **i;
+    M702_BUBBLE **j;
+    s32 n;
+
+    while (TRUE) {
+        n = last - first;
+        if (n <= 1) {
+            return;
+        }
+        if (n <= 20) {
+            fn_1_AE50(first, last, less);
+            return;
+        }
+        if (!lbl_1_bss_FC) {
+            lbl_1_bss_F8 = -4;
+            lbl_1_bss_FC = 1;
+        }
+        a = first + (n / 4 + lbl_1_bss_F8 % 5);
+        if (++lbl_1_bss_F8 >= 5) {
+            lbl_1_bss_F8 = -4;
+        }
+        b = first + ((n * 3) / 4 + lbl_1_bss_F8 % 5);
+        if (++lbl_1_bss_F8 >= 5) {
+            lbl_1_bss_F8 = -4;
+        }
+        pivot = last - 1;
+        fn_1_AD30(a, b, pivot, less);
+        i = first;
+        j = pivot;
+        while (less(*i, *pivot)) {
+            i++;
+        }
+        while (--j != i && !less(*j, *pivot)) { }
+        if (i < j) {
+            M702_SWAP(i, j);
+            i++;
+            while (TRUE) {
+                while (less(*i, *pivot)) {
+                    i++;
+                }
+                do {
+                    j--;
+                } while (!less(*j, *pivot));
+                if (i >= j) {
+                    break;
+                }
+                M702_SWAP(i, j);
+                i++;
+            }
+        }
+        if (i == first) {
+            /* Nothing was below the pivot: put it first and split off what equals it. */
+            M702_SWAP(i, pivot);
+            i++;
+            j = last;
+            if (!less(*first, *--j)) {
+                while (i != last && !less(*first, *i)) {
+                    i++;
+                }
+                if (i < j) {
+                    M702_SWAP(i, j);
+                }
+            }
+            if (i < j) {
+                while (TRUE) {
+                    while (!less(*first, *i)) {
+                        i++;
+                    }
+                    do {
+                        j--;
+                    } while (less(*first, *j));
+                    if (i >= j) {
+                        break;
+                    }
+                    M702_SWAP(i, j);
+                    i++;
+                }
+            }
+            first = i;
+            continue;
+        }
+        if (i - first < last - i) {
+            fn_1_A950(first, i, less);
+            first = i;
+        }
+        else {
+            fn_1_A950(i, last, less);
+            last = i;
+        }
+    }
+}
+
+/* Sorts a, b, c so that the median ends in c. */
+void fn_1_AD30(M702_BUBBLE **a, M702_BUBBLE **b, M702_BUBBLE **c, M702_LESS less)
+{
+    BOOL ca = !less(*c, *a);
+    BOOL bc = !less(*b, *c);
+
+    if (ca && bc) {
+        return;
+    }
+    if (!ca && !bc) {
+        M702_SWAP(a, b);
+        return;
+    }
+    if (less(*b, *a)) {
+        M702_SWAP(a, b);
+    }
+    if (ca) {
+        M702_SWAP(b, c);
+    }
+    else {
+        M702_SWAP(a, c);
+    }
+}
+
+/* Selection sort. */
+void fn_1_AE50(M702_BUBBLE **first, M702_BUBBLE **last, M702_LESS less)
+{
+    M702_BUBBLE **it;
+    M702_BUBBLE **min;
+
+    if (first == last) {
+        return;
+    }
+    for (; first < last - 1; first++) {
+        it = first;
+        min = it;
+        if (it != last) {
+            for (it++; it != last; it++) {
+                if (less(*it, *min)) {
+                    min = it;
+                }
+            }
+        }
+        if (min != first) {
+            M702_SWAP(min, first);
+        }
+    }
 }
 
 void *lbl_1_data_354[] = { NULL, NULL, fn_1_98A0, fn_1_99A0, NULL, NULL, fn_1_A754, fn_1_A74C, fn_1_9A14 };
