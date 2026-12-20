@@ -213,20 +213,107 @@ typedef struct M704_GAME_s {
     u8 pad363;
 } M704_GAME;
 
-/* The part of a track piece that answers questions about it through virtual functions. */
+/* The part of a track piece that answers questions about it through virtual functions:
+   func[0] its angle round the drum, func[1] turns it, func[2] saves the angle, func[3] its size. */
 typedef struct M704_PARTIF_s {
     M704_VTBL *vtbl; // 0x0
-} M704_PARTIF;
+    float t; // 0x4, the angle round the drum
+    float prevT; // 0x8
+    float size; // 0xC, the distance from the drum's axis
+} M704_PARTIF; // size 0x10
 
 #define M704_PartCallF(part, n) (((float (*)(M704_PARTIF *))(part)->iface.vtbl->func[n])(&(part)->iface))
 
-/* A track piece (sub5.c). */
+/* What every track piece starts with (sub5.c). */
 typedef struct M704_PART_s {
-    u8 pad0[0x10];
+    M704_BASE base; // 0x0
     M704_PARTIF iface; // 0x10
-    u8 pad14[0x1C];
+    M704_PTMF state; // 0x20
+} M704_PART; // size 0x2C
+
+/* A gap in the track (kind 2, size 0xA8). */
+typedef struct M704_GAPDATA_s {
+    MGACTOR *actor; // 0x2C
+    s16 lane; // 0x30
+    s16 slot; // 0x32
+    s16 mdl; // 0x34
+    u8 pad36[2];
+    HuVecF pos; // 0x38
+    float fade; // 0x44
+    u16 hitF; // 0x48
+    u8 pad4A[2];
+    HuVecF hitPos; // 0x4C
+    M704_COLOBJ col; // 0x58
+} M704_GAPDATA;
+
+typedef struct M704_GAP_s {
+    M704_BASE base; // 0x0
+    M704_PARTIF iface; // 0x10
+    M704_PTMF state; // 0x20
+    M704_GAPDATA data; // 0x2C
+} M704_GAP; // size 0xA8
+
+/* A lift that carries the player up (kind 4, size 0x5C). */
+typedef struct M704_LIFT_s {
+    M704_BASE base; // 0x0
+    M704_PARTIF iface; // 0x10
+    M704_PTMF state; // 0x20
+    s16 lane; // 0x2C
+    s16 slot; // 0x2E
     s16 mdl; // 0x30
-} M704_PART;
+    s16 colMdl; // 0x32
+    s16 colNo; // 0x34
+    u8 pad36[2];
+    s32 mode; // 0x38
+    float timer; // 0x3C
+    HuVecF pos; // 0x40
+    HuVecF rot; // 0x4C
+    float tpLvl; // 0x58
+} M704_LIFT; // size 0x5C
+
+/* A barrier that slides from side to side across the lane (kind 3, size 0xBC). */
+typedef struct M704_BARRIERDATA_s {
+    MGACTOR *actor; // 0x2C
+    s16 lane; // 0x30
+    s16 slot; // 0x32
+    s16 mdl; // 0x34
+    u8 pad36[2];
+    s32 flag; // 0x38, how fast it slides
+    HuVecF pos; // 0x3C
+    u8 pad48[4];
+    s16 side; // 0x4C, 0 sliding in, 1 sliding out
+    u8 pad4E[2];
+    float speed; // 0x50
+    float rot; // 0x54
+    float f58; // 0x58
+    u16 hitF; // 0x5C
+    u8 pad5E[2];
+    HuVecF hitPos; // 0x60
+    M704_COLOBJ col; // 0x6C
+} M704_BARRIERDATA;
+
+typedef struct M704_BARRIER_s {
+    M704_BASE base; // 0x0
+    M704_PARTIF iface; // 0x10
+    M704_PTMF state; // 0x20
+    M704_BARRIERDATA data; // 0x2C
+} M704_BARRIER; // size 0xBC
+
+/* A row of blocks that pop up as the player comes near (kinds 5 and 6, size 0x70). */
+typedef struct M704_BLOCKS_s {
+    M704_BASE base; // 0x0
+    M704_PARTIF iface; // 0x10
+    M704_PTMF state; // 0x20
+    s16 lane; // 0x2C
+    s16 slot; // 0x2E
+    s16 mdlA[6]; // 0x30, the blocks
+    s16 mdlB[6]; // 0x3C, their pop-up copies
+    s16 colNo[6]; // 0x48
+    s32 type; // 0x54, 0 for kind 5, 1 for kind 6
+    s32 num; // 0x58
+    u8 pad5C[8];
+    HuVecF rot; // 0x64
+} M704_BLOCKS; // size 0x70
 
 /* One track piece in a player's lane (size 0x8). */
 typedef struct M704_PARTREF_s {
@@ -263,7 +350,7 @@ typedef struct M704_LANEPART_s {
     s16 kind; // 0x8
     s16 sub; // 0xA
     s32 flag; // 0xC
-    s32 pad10[3];
+    HuVecF ofs; // 0x10
 } M704_LANEPART;
 
 /* The colour fade of the running dust. */
@@ -345,7 +432,7 @@ typedef struct M704_PLAYER_s {
     u8 cC8; // 0xC8
     u8 padC9[3];
     float fCC; // 0xCC
-    M704_PART *lift; // 0xD0
+    M704_LIFT *lift; // 0xD0
     HuVecF colOfs; // 0xD4
     u8 cE0; // 0xE0
     u8 cE1; // 0xE1
@@ -448,16 +535,35 @@ typedef struct M704_OBJ58_s {
 } M704_OBJ58;
 /* One player's lane of track pieces (size 0x164). */
 typedef struct M704_LANE_s {
-    u8 pad0[0xE0];
+    s16 mdl[6]; // 0x0, the gap models, used in turn
+    s32 mdlNext; // 0xC
+    s16 lightId[6]; // 0x10
+    u8 pad1C[0x10];
+    s16 liftMdl[4]; // 0x2C
+    s16 liftNo[4]; // 0x34
+    s32 liftNext; // 0x3C
+    s16 blockNo[3][24]; // 0x40, the block models of each kind, used in turn
+    s16 blockNum[3]; // 0xD0
+    s16 blockNext[3]; // 0xD6
+    s32 readPos; // 0xDC, the next entry of the track table to place
     M704_PARTREF part[16]; // 0xE0
-    u8 pad160[4];
-} M704_LANE;
+    s32 slotNext; // 0x160
+} M704_LANE; // size 0x164
 
 /* The track (sub5.c, size 0x1E4C). */
 typedef struct M704_OBJ68_s {
-    u8 pad0[0x18BC];
+    M704_BASE base; // 0x0
+    M704_PTMF state; // 0x10
+    M704_LANEPART part[225]; // 0x1C, every piece of every lane in race order
+    s32 partNum; // 0x18B8
     M704_LANE lane[4]; // 0x18BC
 } M704_OBJ68;
+
+/* The table of each stretch of the race: its pieces and how many. */
+typedef struct M704_LANETBL_s {
+    const M704_LANEPART *part; // 0x0
+    s32 num; // 0x4
+} M704_LANETBL;
 
 typedef struct M704_WORK_s {
     OMOBJMAN *objman; // 0x0
@@ -481,10 +587,6 @@ extern M704_WORK lbl_1_bss_0;
 M704_OBJ100 *fn_1_196AC(M704_OBJ100 *this, s16 no);
 M704_OBJ100 *fn_1_19758(M704_OBJ100 *this, s16 del);
 void fn_1_19894(M704_OBJ100 *this, HuVecF pos);
-void fn_1_136A0(M704_OBJ68 *this, s32 no, float speed);
-M704_PART *fn_1_13600(M704_OBJ68 *this, s32 no, u16 colMesh);
-M704_OBJ68 *fn_1_12B30(M704_OBJ68 *this);
-M704_OBJ68 *fn_1_12B94(M704_OBJ68 *this, s16 del);
 
 /* Prototypes (tools/addprotos.py appends here). */
 
@@ -672,4 +774,74 @@ void fn_1_122F8(M704_OBJF8 *this, HuVecF pos, HuVecF vel);
 void fn_1_12420(M704_OBJF8 *this);
 void fn_1_125B8(M704_OBJF8 *this);
 void fn_1_12750(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+M704_OBJ68 *fn_1_12B30(M704_OBJ68 *this);
+M704_OBJ68 *fn_1_12B94(M704_OBJ68 *this, s16 del);
+void fn_1_12C94(M704_OBJ68 *this);
+void fn_1_13070(M704_OBJ68 *this);
+void fn_1_130B8(M704_OBJ68 *this, s32 lap);
+s32 fn_1_1336C(M704_OBJ68 *this, s32 lane);
+void fn_1_133E8(M704_OBJ68 *this);
+void fn_1_1354C(M704_OBJ68 *this, s32 lane, s32 slot, s32 kind, M704_PART *part);
+void fn_1_135A4(M704_OBJ68 *this, s32 lane, s32 slot);
+M704_LIFT *fn_1_13600(M704_OBJ68 *this, s32 lane, u16 colMesh);
+void fn_1_136A0(M704_OBJ68 *this, s32 lane, float speed);
+void fn_1_137B0(M704_OBJ68 *this);
+void fn_1_137F8(M704_OBJ68 *this);
+void fn_1_141A0(M704_OBJ68 *this);
+void fn_1_1435C(M704_OBJ68 *this);
+M704_GAP *fn_1_14360(M704_GAP *this, s32 lane, s32 slot, s32 mdl, HuVecF pos);
+M704_GAPDATA *fn_1_14460(M704_GAPDATA *this, s16 del);
+M704_GAP *fn_1_144B8(M704_GAP *this, s16 del);
+void fn_1_14604(M704_GAP *this);
+int fn_1_14830(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+void fn_1_148F8(M704_GAP *this);
+void fn_1_14ACC(M704_GAP *this);
+void fn_1_14AD0(M704_GAP *this);
+void fn_1_14B74(M704_GAP *this, float d);
+void fn_1_14CBC(M704_GAP *this);
+void fn_1_14EB4(M704_GAP *this);
+void fn_1_1509C(M704_GAP *this);
+void fn_1_151D4(M704_GAP *this);
+M704_BARRIER *fn_1_151D8(M704_BARRIER *this, s32 lane, s32 slot, s32 mdl, s32 flag, HuVecF pos);
+M704_BARRIERDATA *fn_1_152E4(M704_BARRIERDATA *this, s16 del);
+M704_BARRIER *fn_1_1533C(M704_BARRIER *this, s16 del);
+void fn_1_15488(M704_BARRIER *this);
+int fn_1_156F4(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+void fn_1_157BC(M704_BARRIER *this);
+void fn_1_158E0(M704_BARRIER *this);
+void fn_1_15918(M704_BARRIER *this);
+void fn_1_159B0(M704_BARRIER *this, float d);
+void fn_1_15AEC(M704_BARRIER *this);
+void fn_1_15CD8(M704_BARRIER *this);
+void fn_1_15F70(M704_BARRIER *this);
+void fn_1_160A8(M704_BARRIER *this);
+M704_LIFT *fn_1_16214(M704_LIFT *this, s32 lane, s32 slot, s32 mdl, s32 no, HuVecF pos);
+M704_LIFT *fn_1_16328(M704_LIFT *this, s16 del);
+void fn_1_16474(M704_LIFT *this);
+void fn_1_16610(M704_LIFT *this);
+s32 fn_1_166B4(M704_LIFT *this);
+void fn_1_16704(M704_LIFT *this);
+void fn_1_16770(M704_LIFT *this, float d);
+void fn_1_16820(M704_LIFT *this);
+void fn_1_169F4(M704_LIFT *this);
+void fn_1_16BE4(M704_LIFT *this);
+void fn_1_16D1C(M704_LIFT *this);
+M704_BLOCKS *fn_1_16D20(M704_BLOCKS *this, s32 lane, s32 slot, s32 *mdlA, s32 *mdlB, s32 *colNo, s32 type, float d);
+M704_BLOCKS *fn_1_16E7C(M704_BLOCKS *this, s16 del);
+void fn_1_16FF8(M704_BLOCKS *this);
+void fn_1_172F4(M704_BLOCKS *this);
+void fn_1_17398(M704_BLOCKS *this);
+void fn_1_174DC(M704_BLOCKS *this, float d);
+void fn_1_17664(M704_BLOCKS *this);
+void fn_1_17D48(M704_BLOCKS *this);
+void fn_1_18014(M704_BLOCKS *this);
+void fn_1_180F0(M704_BLOCKS *this);
+void fn_1_18258(M704_BLOCKS *this);
+M704_PARTIF *fn_1_1825C(M704_PARTIF *this, s16 del);
+void fn_1_182B4(M704_PARTIF *this);
+void fn_1_182C0(M704_PARTIF *this, float d);
+void fn_1_182D0(M704_PARTIF *iface, float d);
+void fn_1_182D8(M704_PARTIF *iface, float d);
+void fn_1_182E0(M704_PARTIF *iface, float d);
+void fn_1_182E8(M704_PARTIF *iface, float d);
 #endif

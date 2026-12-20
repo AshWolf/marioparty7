@@ -289,7 +289,7 @@ void fn_1_7B98(MGACTOR *actor, int param)
             fn_1_11380(obj48, speed);
         }
         {
-            M704_PART *lift = fn_1_13600(lbl_1_bss_0.obj68, this->no, actor->colMesh);
+            M704_LIFT *lift = fn_1_13600(lbl_1_bss_0.obj68, this->no, actor->colMesh);
 
             this->flags |= 0x40;
             this->lift = lift;
@@ -709,14 +709,14 @@ M704_PTMF lbl_1_data_328 = { 0, -1, fn_1_917C };
 M704_VTBL lbl_1_data_334 = { NULL, NULL, { fn_1_7D6C } };
 
 /* Riding a lift: stay on it until its top, then step off ahead. */
-static inline s16 M704_PartMdl(M704_PART *part)
+static inline s16 M704_PartMdl(M704_LIFT *part)
 {
     return part->mdl;
 }
 
 void fn_1_917C(M704_PLAYER *this)
 {
-    M704_PART *lift = this->lift;
+    M704_LIFT *lift = this->lift;
     s16 mdl = M704_PartMdl(lift);
     HuVecF pos;
     float d;
@@ -975,7 +975,7 @@ u8 fn_1_9FB4(M704_PLAYER *this)
 u8 fn_1_A070(M704_PLAYER *this)
 {
     if (this->flags & 0x40) {
-        M704_PART *lift = this->lift;
+        M704_LIFT *lift = this->lift;
         s16 mdl = lift->mdl;
         float time = Hu3DMotionTimeGet(mdl);
         s32 mode = this->mgPlayer->mode;
