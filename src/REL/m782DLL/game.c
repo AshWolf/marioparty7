@@ -1,5 +1,6 @@
 #include "REL/m782DLL.h"
 #include "REL/m782DLL_vec.h"
+#include "game/sprite.h"
 
 static inline void *M782_VecData(M782_VECTOR *vec)
 {
@@ -411,7 +412,6 @@ void *lbl_1_data_A0[4] = { NULL, NULL, fn_1_1124, NULL };
 extern void *lbl_1_data_B0[];
 extern void *lbl_1_data_C0[];
 
-void *fn_1_3060(void *obj);
 void *fn_1_5400(void *obj);
 void *fn_1_46D8(void *player, u32 dataNum, s32 no);
 void *fn_1_7B00(void *card, s32 no, s32 value);
@@ -1129,4 +1129,225 @@ void fn_1_2FE0(void)
     lbl_1_bss_38 = fn_1_232C(2);
     lbl_1_bss_3C = fn_1_2318(3.5);
     lbl_1_bss_40 = fn_1_2318(3.5);
+}
+
+/* ---- the stage (third file) ---- */
+
+M782_STAGE *lbl_1_bss_2C;
+float lbl_1_bss_48;
+s8 lbl_1_bss_4C;
+
+#define M782_CALLPTMF1(ptmf, obj) ((void (*)(void *))(ptmf).func)(obj)
+
+const u16 lbl_1_rodata_F8[4] = { 1, 2, 4, 8 };
+
+static inline void M782_StageBind(M782_EVDISPATCH *disp, M782_PTMF *ptmf, void *obj, s32 key)
+{
+    M782_BOUND bound;
+
+    bound.ptmf = *ptmf;
+    bound.obj = obj;
+    fn_1_39A8(disp, &bound, key);
+}
+
+static inline void M782_StageCamReset(M782_STAGECAM *sc, HU3D_CAMERA *cam)
+{
+    sc->basePos.x = cam->pos.x;
+    sc->basePos.y = cam->pos.y;
+    sc->basePos.z = cam->pos.z;
+    sc->cam.pos = sc->basePos;
+    sc->cam.up.x = cam->up.x;
+    sc->cam.up.y = cam->up.y;
+    sc->cam.up.z = cam->up.z;
+    sc->baseTarget.x = cam->target.x;
+    sc->baseTarget.y = cam->target.y;
+    sc->baseTarget.z = cam->target.z;
+    sc->cam.target = sc->baseTarget;
+}
+
+M782_PTMF lbl_1_data_138 = { 0, -1, fn_1_3774 };
+M782_PTMF lbl_1_data_144 = { 0, -1, fn_1_3778 };
+M782_PTMF lbl_1_data_150 = { 0, -1, fn_1_3474 };
+M782_PTMF lbl_1_data_15C = { 0, -1, fn_1_376C };
+M782_PTMF lbl_1_data_168 = { 0, -1, fn_1_3770 };
+void *lbl_1_data_174[4] = { NULL, NULL, fn_1_38C4, fn_1_33E8 };
+void *lbl_1_data_184[5] = { NULL, NULL, fn_1_3A58, fn_1_3AC4, NULL };
+
+M782_STAGE *fn_1_3060(M782_STAGE *stage)
+{
+    M782_PTMF ptmf;
+    s16 motion;
+    s32 i;
+
+    lbl_1_bss_2C = stage;
+    fn_1_1918C(&stage->listener, 5);
+    stage->listener.vtbl = lbl_1_data_174;
+    fn_1_12DD8(&stage->dbg);
+    fn_1_184BC(&stage->disp, 0);
+    ptmf = lbl_1_data_138;
+    M782_StageBind(&stage->disp, &ptmf, stage, 0);
+    ptmf = lbl_1_data_144;
+    M782_StageBind(&stage->disp, &ptmf, stage, 4);
+    Hu3DCameraCreate(15);
+    Hu3DCameraViewportSet(15, 0.0f, 0.0f, 640.0f, 480.0f, 0.0f, 1.0f);
+    Hu3DCameraScissorSet(15, 0, 0, 640, 480);
+    motion = Hu3DMotionCreate(HuDataSelHeapReadNum(0xA00010, 0x10000000, 2));
+    stage->model = Hu3DModelCameraCreate(motion, 15);
+    Hu3DCameraMotionStart(stage->model, 15);
+    for (i = 0; i < 4; i++) {
+        HU3D_CAMERA *cam = &Hu3DCamera[i];
+        M782_STAGECAM *sc = &stage->cams[i];
+        fn_1_FBB8(&sc->cam);
+        M782_StageCamReset(sc, cam);
+    }
+    fn_1_D3F4(TRUE);
+    fn_1_D2B8(2);
+    fn_1_D588(2);
+    stage->viewW = 642;
+    stage->viewH = 482;
+    fn_1_D630(stage->viewW, stage->viewH);
+    stage->wait = 90.0f;
+    fn_1_FBB8(&stage->dbg.cam);
+    stage->state = lbl_1_data_150;
+    return stage;
+}
+
+void fn_1_33E8(M782_STAGE *stage)
+{
+    s32 i;
+
+    if (fn_1_EFC8(&stage->state)) {
+        M782_CALLPTMF1(stage->state, stage);
+    }
+    for (i = 0; i < 4; i++) {
+        fn_1_FD70(&stage->cams[i].cam, lbl_1_rodata_F8[i]);
+    }
+}
+
+/* Opening: shrink the views in from full screen, then hand the cameras to the players. */
+void fn_1_3474(M782_STAGE *stage)
+{
+    s32 i;
+
+    if (!lbl_1_bss_4C) {
+        lbl_1_bss_48 = 0.0f;
+        lbl_1_bss_4C = 1;
+    }
+    if (stage->wait > 0.0f) {
+        stage->wait -= 1.0f;
+    }
+    else if (lbl_1_bss_48 <= 1.5f) {
+        float t = lbl_1_bss_48 / 1.5f;
+        s32 x = (1.0 - t) * 642.0 + t * 320.0;
+        s32 y = (1.0 - t) * 482.0 + t * 240.0;
+        fn_1_D630(x, y);
+        lbl_1_bss_48 += 1.0 / 60.0;
+    }
+    if (!Hu3DMotionEndCheck(stage->model) || lbl_1_bss_48 <= 1.5f) {
+        return;
+    }
+    for (i = 0; i < 4; i++) {
+        HU3D_CAMERA *cam = &Hu3DCamera[i];
+        M782_STAGECAM *sc = &stage->cams[i];
+        M782_StageCamReset(sc, cam);
+        fn_1_FD70(&sc->cam, 15);
+    }
+    Hu3DModelKill(stage->model);
+    stage->state = lbl_1_data_15C;
+}
+
+void fn_1_376C(M782_STAGE *stage) { }
+
+void fn_1_3770(M782_STAGE *stage) { }
+
+void fn_1_3774(M782_STAGE *stage, M782_EVMSG *msg) { }
+
+void fn_1_3778(M782_STAGE *stage, M782_EVMSG *msg)
+{
+    stage->state = lbl_1_data_168;
+}
+
+/* Moves view i's camera toward its remembered pose by t. */
+void fn_1_37BC(M782_STAGE *stage, s32 i, float t)
+{
+    M782_STAGECAM *sc = &stage->cams[i];
+    HuVecF *pos = &sc->cam.pos;
+    HuVecF *target = &sc->cam.target;
+
+    pos->x = pos->x + t * (sc->basePos.x - pos->x);
+    pos->y = pos->y + t * (sc->basePos.y - pos->y);
+    pos->z = pos->z + t * (sc->basePos.z - pos->z);
+    target->x = target->x + t * (sc->baseTarget.x - target->x);
+    target->y = target->y + t * (sc->baseTarget.y - target->y);
+    target->z = target->z + t * (sc->baseTarget.z - target->z);
+}
+
+HuVecF fn_1_389C(M782_STAGE *stage, s32 i)
+{
+    return stage->cams[i].cam.pos;
+}
+
+M782_STAGE *fn_1_38C4(M782_STAGE *stage, s16 del)
+{
+    if (stage) {
+        stage->listener.vtbl = lbl_1_data_174;
+        fn_1_18550(&stage->disp, -1);
+        fn_1_19268(&stage->listener, 0);
+        if (stage) {
+            lbl_1_bss_2C = NULL;
+        }
+        if (del > 0) {
+            fn_1_F210(stage);
+        }
+    }
+    return stage;
+}
+
+void *fn_1_394C(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_2C = NULL;
+        if (del > 0) {
+            fn_1_F210(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_39A8(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key)
+{
+    M782_PTMFHANDLER *handler = fn_1_F110(sizeof(M782_PTMFHANDLER));
+
+    if (handler) {
+        handler->vtbl = lbl_1_data_A0;
+        handler->vtbl = lbl_1_data_184;
+        handler->ptmf = bound->ptmf;
+        handler->obj = bound->obj;
+    }
+    fn_1_18690(disp, (M782_EVHANDLER *)handler, key);
+}
+
+M782_PTMFHANDLER *fn_1_3A58(M782_PTMFHANDLER *handler, s16 del)
+{
+    if (handler) {
+        handler->vtbl = lbl_1_data_184;
+        if (handler) {
+            handler->vtbl = lbl_1_data_A0;
+        }
+        if (del > 0) {
+            fn_1_F210(handler);
+        }
+    }
+    return handler;
+}
+
+void fn_1_3AC4(M782_PTMFHANDLER *handler, M782_EVMSG *msg)
+{
+    M782_CALLPTMF2(handler->ptmf, handler->obj, msg);
+}
+
+ANIMDATA *fn_1_3B10(s32 dataNum)
+{
+    ANIMDATA *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+    return anim;
 }

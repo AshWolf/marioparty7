@@ -957,6 +957,27 @@ typedef struct M782_ROSTER_s {
     M782_VECTOR b; /* 0x1C: event id 0 */
 } M782_ROSTER;
 
+/* A stage camera that remembers the pose the camera motion left it in. */
+typedef struct M782_STAGECAM_s {
+    M782_CAMERA cam; /* 0x00 */
+    HuVecF basePos; /* 0x24 */
+    HuVecF baseTarget; /* 0x30 */
+} M782_STAGECAM;
+
+/* The stage: the opening camera motion, then the four player views (bss_2C). */
+typedef struct M782_STAGE_s {
+    M782_LISTENER listener; /* 0x000 */
+    M782_STAGECAM cams[4]; /* 0x010 */
+    M782_DEBUGCAM dbg; /* 0x100 */
+    s32 viewW; /* 0x128 */
+    s32 viewH; /* 0x12C */
+    u8 pad130[8]; /* 0x130 */
+    float wait; /* 0x138 */
+    s16 model; /* 0x13C */
+    M782_PTMF state; /* 0x140 */
+    M782_EVDISPATCH disp; /* 0x14C */
+} M782_STAGE;
+
 typedef struct M782_GAME_s {
     M782_MGCORE core; /* 0x000 */
     M782_THREAD thread; /* 0x030 */
@@ -1036,4 +1057,19 @@ void fn_1_2AD0(M782_ROSTER *obj);
 void fn_1_2B6C(M782_VECTOR *vec, u32 *pos, s32 num, u32 *value);
 void *fn_1_2F24(void *obj, s16 del);
 void fn_1_2FE0(void);
+M782_STAGE *fn_1_3060(M782_STAGE *stage);
+void fn_1_33E8(M782_STAGE *stage);
+void fn_1_3474(M782_STAGE *stage);
+void fn_1_376C(M782_STAGE *stage);
+void fn_1_3770(M782_STAGE *stage);
+void fn_1_3774(M782_STAGE *stage, M782_EVMSG *msg);
+void fn_1_3778(M782_STAGE *stage, M782_EVMSG *msg);
+void fn_1_37BC(M782_STAGE *stage, s32 i, float t);
+HuVecF fn_1_389C(M782_STAGE *stage, s32 i);
+M782_STAGE *fn_1_38C4(M782_STAGE *stage, s16 del);
+void *fn_1_394C(void *obj, s16 del);
+void fn_1_39A8(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
+M782_PTMFHANDLER *fn_1_3A58(M782_PTMFHANDLER *handler, s16 del);
+void fn_1_3AC4(M782_PTMFHANDLER *handler, M782_EVMSG *msg);
+ANIMDATA *fn_1_3B10(s32 dataNum);
 #endif
