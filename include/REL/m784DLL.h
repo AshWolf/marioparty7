@@ -553,6 +553,40 @@ typedef struct M784_GAME_s {
 
 typedef struct M784_TIMEROBJ_s M784_TIMEROBJ;
 
+/* A player's controller (the pad, or a computer): vtbl[2] deletes it, vtbl[4] reads it. */
+typedef struct M784_CTRL_s {
+    void **vtbl; /* 0x00 */
+    u8 pad4[8];
+    u32 btn; /* 0x0C: buttons pressed this frame */
+    float stickX; /* 0x10 */
+    float stickY; /* 0x14 */
+    float stick2X; /* 0x18 */
+    float stick2Y; /* 0x1C */
+} M784_CTRL;
+
+/* A player in the game (0x88): walks along its board and taps the picture it stands by. */
+typedef struct M784_GPLAYER_s {
+    M784_LISTENER listener; /* 0x00 */
+    M784_PLAYER player; /* 0x10 */
+    M784_EVRECV recv; /* 0x28 */
+    M784_CTRL *ctrl; /* 0x2C */
+    s16 charMot; /* 0x30 */
+    u8 pad32[2];
+    s32 playerNo; /* 0x34 */
+    s32 side; /* 0x38 */
+    s32 hits; /* 0x3C */
+    u32 pad40;
+    float rotY; /* 0x44 */
+    HuVecF pos; /* 0x48 */
+    HuVecF rot; /* 0x54 */
+    HuVecF hookPos; /* 0x60 */
+    M784_MODEL *item; /* 0x6C */
+    char *hook0; /* 0x70 */
+    char *hook1; /* 0x74 */
+    s32 timer; /* 0x78 */
+    M784_PTMF state; /* 0x7C */
+} M784_GPLAYER;
+
 /* The sign over a player that shows the picture under them (0x78). */
 typedef struct M784_SIGN_s {
     M784_LISTENER listener; /* 0x00 */
@@ -1193,4 +1227,22 @@ void *fn_1_814C(void *obj, s16 del);
 void fn_1_81A8(void);
 void fn_1_81DC(void);
 void fn_1_81E4(void);
+M784_GPLAYER *fn_1_81EC(M784_GPLAYER *gp, s32 playerNo);
+M784_GPLAYER *fn_1_8724(M784_GPLAYER *gp, s16 del);
+void fn_1_87EC(M784_GPLAYER *gp);
+void fn_1_87F0(M784_GPLAYER *gp);
+void fn_1_8A4C(M784_GPLAYER *gp);
+void fn_1_8B14(M784_GPLAYER *gp);
+void fn_1_8C0C(M784_GPLAYER *gp);
+void fn_1_8CC8(M784_GPLAYER *gp);
+void fn_1_8D64(M784_GPLAYER *gp);
+void fn_1_95AC(M784_GPLAYER *gp);
+void fn_1_9698(M784_GPLAYER *gp);
+void fn_1_996C(M784_GPLAYER *gp);
+void fn_1_9A10(M784_GPLAYER *gp);
+void fn_1_9A14(M784_GPLAYER *gp);
+void fn_1_9A90(M784_GPLAYER *gp, M784_EVMSG *msg);
+u8 fn_1_9D60(M784_GPLAYER *gp, float target, float step);
+M784_CTRL **fn_1_9F44(M784_CTRL **slot, s16 del);
+void fn_1_9FC0(void);
 #endif

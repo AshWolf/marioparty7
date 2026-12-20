@@ -31,7 +31,6 @@ float lbl_1_bss_C;
 M784_WORLD *lbl_1_bss_10;
 
 /* Functions of later files. */
-void *fn_1_81EC(void *obj, s32 no);
 void *fn_1_A154(void *obj, s32 no);
 void *fn_1_B798(void *obj);
 
@@ -2760,3 +2759,516 @@ M784_PTMF lbl_1_data_3B8 = { 0, -1, fn_1_76FC };
 M784_PTMF lbl_1_data_3C4 = { 0, -1, fn_1_7768 };
 M784_PTMF lbl_1_data_3D0 = { 0, -1, fn_1_7A94 };
 void *lbl_1_data_3E0[10] = { NULL, NULL, fn_1_7618, fn_1_76B4, NULL, NULL, fn_1_81E4, fn_1_81DC, fn_1_7C14, NULL };
+
+/* ---- the players (tenth file) ---- */
+
+extern void *lbl_1_data_51C[];
+extern M784_PTMF lbl_1_data_440;
+extern M784_PTMF lbl_1_data_44C;
+extern M784_PTMF lbl_1_data_458;
+extern M784_PTMF lbl_1_data_464;
+extern M784_PTMF lbl_1_data_470;
+extern M784_PTMF lbl_1_data_47C;
+extern M784_PTMF lbl_1_data_488;
+extern M784_PTMF lbl_1_data_4B0;
+extern M784_PTMF lbl_1_data_4BC;
+extern M784_PTMF lbl_1_data_4C8;
+extern M784_PTMF lbl_1_data_4D4;
+extern M784_PTMF lbl_1_data_4E0;
+extern char lbl_1_data_494[];
+extern char lbl_1_data_4EC[];
+extern const u32 lbl_1_rodata_830[4];
+extern const s32 lbl_1_rodata_888[4];
+void *fn_1_AB04(void *ctrl, s16 charNo, s32 playerNo, s32 side);
+void *fn_1_A950(void *ctrl, s32 playerNo, s32 side);
+
+u32 lbl_1_data_408[8] = { 0xB00000, 0xAA0063, 0xAA0064, 0xAA0065, 0xAA00B1, 0xB0001F, 0xAA0031, 0xB00018 };
+HuVecF lbl_1_data_428[2] = { { -140.0f, 0.0f, 400.0f }, { 140.0f, 0.0f, 400.0f } };
+
+static inline s16 M784_ModelId(M784_MODEL *model)
+{
+    s16 id = model->id;
+    return id;
+}
+
+static inline M784_MODEL *M784_GpModel(M784_GPLAYER *gp)
+{
+    return gp ? &gp->player.chr.model : NULL;
+}
+
+M784_GPLAYER *fn_1_81EC(M784_GPLAYER *gp, s32 playerNo)
+{
+    void *ctrl;
+    void *made;
+
+    fn_1_1AE5C(&gp->listener, 1);
+    fn_1_216CC(&gp->player, playerNo, 4);
+    fn_1_165A0(&gp->recv);
+    gp->listener.vtbl = lbl_1_data_51C;
+    gp->recv.vtbl = lbl_1_data_51C + 4;
+    if (fn_1_21834(&gp->player)) {
+        made = fn_1_1129C(0x50);
+        if (made) {
+            made = fn_1_AB04(made, fn_1_21860(&gp->player), playerNo, playerNo % 4);
+        }
+        ctrl = made;
+    }
+    else {
+        made = fn_1_1129C(0x2C);
+        if (made) {
+            made = fn_1_A950(made, playerNo, playerNo % 4);
+        }
+        ctrl = made;
+    }
+    {
+        void *c = ctrl;
+        gp->ctrl = c;
+    }
+    gp->playerNo = playerNo;
+    gp->item = M784_NewModel(0xA20006);
+    gp->hook0 = CharModelItemHookGet(GwPlayerConf[gp->playerNo].charNo, 0x10, 0);
+    gp->hook1 = CharModelItemHookGet(GwPlayerConf[gp->playerNo].charNo, 0x10, 4);
+    gp->timer = 0;
+    {
+        float rotYs[2] = { 90.0f, -90.0f };
+        HuVecF rot = { 0.0f, 0.0f, 0.0f };
+        HuVecF *start;
+        M784_SIGN *sign;
+
+        rot.y = rotYs[gp->playerNo / 4];
+        fn_1_166A8(&gp->recv, 0);
+        M784_SETSTATE(gp, lbl_1_data_440);
+        fn_1_1F3A4(&gp->player.chr.model, lbl_1_rodata_830[gp->playerNo % 4]);
+        gp->side = gp->playerNo % 4;
+        fn_1_1F36C(&gp->player.chr.model, 2);
+        CharEffectLayerSet(2);
+        fn_1_1FA30(&gp->player.chr.model);
+        start = &lbl_1_data_428[gp->playerNo / 4];
+        gp->pos.x = start->x;
+        gp->pos.y = start->y;
+        gp->pos.z = start->z;
+        gp->rot.x = rot.x;
+        gp->rot.y = rot.y;
+        gp->rot.z = rot.z;
+        gp->rotY = 180.0f;
+        gp->hits = 0;
+        gp->charMot = fn_1_217FC(&gp->player);
+        fn_1_148E4(&gp->player.chr, lbl_1_data_408, 8);
+        CharMotionDataClose(gp->charMot);
+        fn_1_14A6C(&gp->player.chr, 0xAA0063, 0.0f, 0.0f, 1);
+        sign = fn_1_1129C(0x78);
+        if (sign) {
+            sign = fn_1_44(sign, gp->playerNo, gp->side);
+        }
+        {
+            s16 item = M784_ModelId(gp->item);
+            s16 self = M784_ModelId(M784_GpModel(gp));
+            Hu3DModelHookSet(self, gp->hook0, item);
+        }
+        Hu3DModelCameraSet(M784_ModelId(gp->item), lbl_1_rodata_830[gp->playerNo % 4]);
+        switch (gp->playerNo / 4) {
+            case 0:
+                Hu3DModelLayerSet(M784_ModelId(gp->item), 3);
+                Hu3DModelAttrSet(M784_ModelId(gp->item), 0x400000);
+                break;
+            case 1:
+                Hu3DModelLayerSet(M784_ModelId(gp->item), 2);
+                Hu3DModelScaleSet(M784_ModelId(gp->item), 0.7f, 0.7f, 0.7f);
+                break;
+        }
+    }
+    fn_1_1FE3C(&gp->player.chr.model, gp->hook1, &gp->hookPos);
+    fn_1_1F0F8(&gp->player.chr.model, &gp->pos);
+    fn_1_1F188(&gp->player.chr.model, &gp->rot);
+    return gp;
+}
+
+M784_GPLAYER *fn_1_8724(M784_GPLAYER *gp, s16 del)
+{
+    M784_CTRL *ctrl;
+
+    if (gp) {
+        gp->listener.vtbl = lbl_1_data_51C;
+        gp->recv.vtbl = lbl_1_data_51C + 4;
+        if (&gp->ctrl) {
+            ctrl = gp->ctrl;
+            if (ctrl) {
+                ctrl = ((M784_CTRL * (*)(M784_CTRL *, s16)) ctrl->vtbl[2])(ctrl, 1);
+            }
+        }
+        fn_1_165BC(&gp->recv, 0);
+        fn_1_21734(&gp->player, 0);
+        fn_1_1AF38(&gp->listener, 0);
+        if (del > 0) {
+            fn_1_1139C(gp);
+        }
+    }
+    return gp;
+}
+
+void fn_1_87EC(M784_GPLAYER *gp) { }
+
+/* The opening: three swings at the air. */
+void fn_1_87F0(M784_GPLAYER *gp)
+{
+    u8 go = 0;
+    M784_VECTOR *cache;
+
+    if (gp->timer > 0 && --gp->timer == 0) {
+        go = 1;
+    }
+    if (go) {
+        cache = M784_GetCache();
+        {
+            s32 timer = fn_1_1F40(0.25f);
+            gp->timer = timer;
+        }
+        if (gp->hits < 3) {
+            HuVecF pos = gp->pos;
+            HuVecF rot = { 90.0f, 0.0f, 0.0f };
+            s32 dirs[2] = { 1, -1 };
+            float z = pos.z;
+            float y = pos.y + 100.0f;
+            float x = pos.x + dirs[gp->playerNo / 4] * 100.0f;
+            pos.x = x;
+            pos.y = y;
+            pos.z = z;
+            fn_1_D2DC(1, lbl_1_rodata_888[0], &gp->pos);
+            fn_1_14A6C(&gp->player.chr, 0xAA00B1, 8.0f, 8.0f, 0);
+            CharEffectHitCreate(lbl_1_rodata_830[gp->side], &pos, &rot);
+            gp->hits++;
+        }
+        else {
+            M784_SETSTATE(gp, lbl_1_data_44C);
+        }
+    }
+}
+
+void fn_1_8A4C(M784_GPLAYER *gp)
+{
+    u8 go = 0;
+
+    if (gp->timer > 0 && --gp->timer == 0) {
+        go = 1;
+    }
+    if (go) {
+        fn_1_14A6C(&gp->player.chr, 0xB00018, 8.0f, 8.0f, 0);
+        M784_SETSTATE(gp, lbl_1_data_458);
+    }
+}
+
+void fn_1_8B14(M784_GPLAYER *gp)
+{
+    if (fn_1_202DC(&gp->player.chr.model)) {
+        if (gp->playerNo / 4 == 0) {
+            Hu3DModelLayerSet(M784_ModelId(gp->item), 2);
+            Hu3DModelAttrReset(M784_ModelId(gp->item), 0x400000);
+        }
+        fn_1_14A6C(&gp->player.chr, 0xAA0065, 0.0f, 0.0f, 0x40000001);
+        M784_SETSTATE(gp, lbl_1_data_464);
+    }
+}
+
+void fn_1_8C0C(M784_GPLAYER *gp)
+{
+    if (fn_1_9D60(gp, 0.0f, 3.0f)) {
+        fn_1_14A6C(&gp->player.chr, 0xAA0063, 8.0f, 8.0f, 0x40000001);
+        M784_SETSTATE(gp, lbl_1_data_470);
+    }
+}
+
+void fn_1_8CC8(M784_GPLAYER *gp)
+{
+    M784_WORLD *world = M784_GetWorld();
+    M784_WPLAYER *wp = &world->players[gp->playerNo];
+    M784_SPOT *spot = &world->spots[gp->side][wp->animNo];
+
+    fn_1_8D64(gp);
+    fn_1_9698(gp);
+    fn_1_1F0F8(&gp->player.chr.model, &gp->pos);
+    fn_1_1F188(&gp->player.chr.model, &gp->rot);
+}
+
+static inline float M784_CtrlX(M784_CTRL *ctrl)
+{
+    M784_CTRL *c = ctrl;
+    return c->stickX;
+}
+
+static inline float M784_CtrlY(M784_CTRL *ctrl)
+{
+    M784_CTRL *c = ctrl;
+    return c->stickY;
+}
+
+static inline float M784_CtrlX2(M784_CTRL *ctrl)
+{
+    M784_CTRL *c = ctrl;
+    return c->stick2X;
+}
+
+static inline float M784_CtrlY2(M784_CTRL *ctrl)
+{
+    M784_CTRL *c = ctrl;
+    return c->stick2Y;
+}
+
+/* Walks the player along the board with the stick: the upper players use the first stick
+ * value, the lower ones the second. */
+void fn_1_8D64(M784_GPLAYER *gp)
+{
+    float x = M784_CtrlX(gp->ctrl);
+    float y = M784_CtrlY(gp->ctrl);
+    float mag = sqrtf(x * x + y * y);
+    float x2 = M784_CtrlX2(gp->ctrl);
+    float y2 = M784_CtrlY2(gp->ctrl);
+    float mag2 = sqrtf(x2 * x2 + y2 * y2);
+    float z = 0.0f;
+    float sq = pow(x, 2.0) + pow(y, 2.0);
+    float sq2 = pow(x2, 2.0) + pow(y2, 2.0);
+    u8 moved = 0;
+
+    switch (gp->playerNo) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+            if (mag <= 0.4f) {
+                if (mag <= 0.2f) {
+                    fn_1_14A6C(&gp->player.chr, 0xAA0063, 8.0f, 8.0f, 1);
+                }
+                else {
+                    fn_1_14A6C(&gp->player.chr, 0xAA0064, 8.0f, 8.0f, 1);
+                    gp->rot.y = 180.0 * (atan2(x, -y) / 3.141592653589793);
+                    z = gp->pos.z - 9.333333f * y;
+                    moved = 1;
+                }
+            }
+            else {
+                gp->rot.y = 180.0 * (atan2(x, -y) / 3.141592653589793);
+                fn_1_14A6C(&gp->player.chr, 0xAA0065, 8.0f, 8.0f, 1);
+                z = gp->pos.z - 9.333333f * y;
+                moved = 1;
+            }
+            break;
+        case 4:
+        case 5:
+        case 6:
+        case 7:
+            if (mag2 <= 0.4f) {
+                if (mag2 <= 0.2f) {
+                    fn_1_14A6C(&gp->player.chr, 0xAA0063, 8.0f, 8.0f, 1);
+                }
+                else {
+                    fn_1_14A6C(&gp->player.chr, 0xAA0064, 8.0f, 8.0f, 1);
+                    gp->rot.y = 180.0 * (atan2(x2, -y2) / 3.141592653589793);
+                    z = gp->pos.z - 9.333333f * y2;
+                    moved = 1;
+                }
+            }
+            else {
+                gp->rot.y = 180.0 * (atan2(x2, -y2) / 3.141592653589793);
+                fn_1_14A6C(&gp->player.chr, 0xAA0065, 8.0f, 8.0f, 1);
+                z = gp->pos.z - 9.333333f * y2;
+                moved = 1;
+            }
+            break;
+    }
+    if (z < 900.0f && z > -600.0f && moved) {
+        gp->pos.z = z;
+    }
+}
+
+void fn_1_95AC(M784_GPLAYER *gp)
+{
+    if (fn_1_9D60(gp, 0.0f, 3.0f)) {
+        M784_WORLD *world;
+        fn_1_14A6C(&gp->player.chr, 0xB00000, 8.0f, 8.0f, 1);
+        world = M784_GetWorld();
+        world->phase++;
+        M784_SETSTATE(gp, lbl_1_data_47C);
+    }
+}
+
+static inline u32 M784_CtrlBtn(M784_CTRL *ctrl)
+{
+    M784_CTRL *c = ctrl;
+    u32 btn = c->btn;
+    return btn;
+}
+
+/* Taps the picture under the player when its button is pressed. */
+void fn_1_9698(M784_GPLAYER *gp)
+{
+    M784_WORLD *world = M784_GetWorld();
+    M784_VECTOR *cache = M784_GetCache();
+    M784_WPLAYER *wp = &world->players[gp->playerNo];
+    M784_SPOT *spot = &world->spots[gp->side][wp->animNo];
+    HuVecF rot = { 90.0f, 0.0f, 0.0f };
+    HuVecF pos = { 0.0f, 0.0f, 0.0f };
+    u32 mask;
+    float rotY;
+
+    pos.x = spot->pos.x;
+    pos.y = 100.0f;
+    pos.z = spot->pos.z;
+    if (!wp->inside || spot->open == 0) {
+        return;
+    }
+    mask = spot->mask;
+    rotY = 90.0f;
+    if (gp->playerNo >= 4) {
+        rotY = 270.0f;
+    }
+    if (mask & M784_CtrlBtn(gp->ctrl)) {
+        gp->rot.y = rotY;
+        fn_1_D2DC(1, lbl_1_rodata_888[gp->side], &gp->pos);
+        fn_1_14A6C(&gp->player.chr, 0xAA00B1, 8.0f, 8.0f, 0);
+        CharEffectHitCreate(lbl_1_rodata_830[gp->side], &pos, &rot);
+        if (world->sideLeft[gp->side] - 1 != 0) {
+            spot->unk14--;
+            spot->open--;
+            if (spot->open == 0) {
+                world->sideLeft[gp->side]--;
+                world->sideRemain[gp->side]--;
+            }
+        }
+        else {
+            spot->unk14--;
+            if (spot->unk14 == 0) {
+                printf(lbl_1_data_494, gp->side);
+                world->sideRemain[gp->side]--;
+                world->unk188[gp->side] = wp->animNo;
+            }
+        }
+        M784_SETSTATE(gp, lbl_1_data_488);
+    }
+}
+
+void fn_1_996C(M784_GPLAYER *gp)
+{
+    if (fn_1_202DC(&gp->player.chr.model)) {
+        fn_1_14A6C(&gp->player.chr, 0xAA0063, 8.0f, 8.0f, 0x40000001);
+        M784_SETSTATE(gp, lbl_1_data_4B0);
+    }
+}
+
+void fn_1_9A10(M784_GPLAYER *gp) { }
+
+void fn_1_9A14(M784_GPLAYER *gp)
+{
+    M784_CTRL *ctrl;
+
+    if (fn_1_11154(&gp->state)) {
+        M784_CALLPTMF1(gp->state, gp);
+    }
+    ctrl = gp->ctrl;
+    ((void (*)(M784_CTRL *, M784_GPLAYER *))ctrl->vtbl[4])(ctrl, gp);
+    fn_1_1FE3C(&gp->player.chr.model, gp->hook1, &gp->hookPos);
+}
+
+void fn_1_9A90(M784_GPLAYER *gp, M784_EVMSG *msg)
+{
+    M784_WORLD *world = M784_GetWorld();
+    M784_WPLAYER *wp = &world->players[gp->playerNo];
+
+    switch (msg->p1) {
+        case 0:
+            if (gp->side == 0) {
+                s32 timer = fn_1_1F40(0.5f);
+                gp->timer = timer;
+                M784_SETSTATE(gp, lbl_1_data_4BC);
+            }
+            else {
+                s32 timer = fn_1_1F40(0.5f);
+                gp->timer = timer;
+                fn_1_14A6C(&gp->player.chr, 0xAA0063, 0.0f, 0.0f, 0x40000001);
+                M784_SETSTATE(gp, lbl_1_data_4C8);
+            }
+            break;
+        case 3:
+            M784_SETSTATE(gp, lbl_1_data_4D4);
+            break;
+        case 4: {
+            HuVecF pos;
+            CharModelHookDustCreate(gp->charMot, gp->hook0);
+            fn_1_1FE3C(&gp->player.chr.model, gp->hook0, &pos);
+            CharEffectSmokeCreate(lbl_1_rodata_830[gp->side], &pos);
+            fn_1_14A6C(&gp->player.chr, 0xAA0065, 8.0f, 8.0f, 1);
+            M784_SETSTATE(gp, lbl_1_data_4E0);
+            break;
+        }
+        case 6:
+            if (wp->out) {
+                printf(lbl_1_data_4EC, gp->playerNo);
+                fn_1_14A6C(&gp->player.chr, 0xB0001F, 8.0f, 8.0f, 0);
+            }
+            else {
+                fn_1_14A6C(&gp->player.chr, 0xAA0031, 8.0f, 8.0f, 0);
+            }
+            break;
+    }
+}
+
+/* Turns the player toward an angle by step degrees a frame; TRUE once it faces it. */
+u8 fn_1_9D60(M784_GPLAYER *gp, float target, float step)
+{
+    float d = target - gp->rot.y;
+    float d2;
+    if ((float)fabs(d) <= step) {
+        gp->rot.y = target;
+        fn_1_1F188(&gp->player.chr.model, &gp->rot);
+        return 1;
+    }
+    d2 = (360.0f + target) - gp->rot.y;
+    if ((float)fabs(d2) <= step) {
+        gp->rot.y = target;
+        fn_1_1F188(&gp->player.chr.model, &gp->rot);
+        return 1;
+    }
+    if (gp->rot.y >= 180.0f || gp->rot.y < 0.0f) {
+        gp->rot.y += step;
+    }
+    else if (gp->rot.y < 180.0f || gp->rot.y >= 360.0f) {
+        gp->rot.y -= step;
+    }
+    fn_1_1F188(&gp->player.chr.model, &gp->rot);
+    return 0;
+}
+
+M784_CTRL **fn_1_9F44(M784_CTRL **slot, s16 del)
+{
+    M784_CTRL *ctrl;
+
+    if (slot) {
+        ctrl = *slot;
+        if (ctrl) {
+            ctrl = ((M784_CTRL * (*)(M784_CTRL *, s16)) ctrl->vtbl[2])(ctrl, 1);
+        }
+        if (del > 0) {
+            fn_1_1139C(slot);
+        }
+    }
+    return slot;
+}
+
+float lbl_1_bss_98;
+float lbl_1_bss_9C;
+s32 lbl_1_bss_A0;
+s32 lbl_1_bss_A4;
+s32 lbl_1_bss_A8;
+
+void fn_1_9FC0(void)
+{
+    lbl_1_bss_98 = 0.27240694f;
+    lbl_1_bss_9C = 100.0f;
+    lbl_1_bss_A0 = fn_1_6008(2);
+    lbl_1_bss_A4 = fn_1_5FF4(3.5);
+    lbl_1_bss_A8 = fn_1_5FF4(3.5);
+    lbl_1_data_428[0].x = -140.0f;
+    lbl_1_data_428[0].y = 0.0f;
+    lbl_1_data_428[0].z = 400.0f;
+    lbl_1_data_428[1].x = 140.0f;
+    lbl_1_data_428[1].y = 0.0f;
+    lbl_1_data_428[1].z = 400.0f;
+}
