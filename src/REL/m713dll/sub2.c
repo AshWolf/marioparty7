@@ -311,7 +311,7 @@ void fn_1_6CD8(M713_CHIMNEY *this)
 /* Puffs a smoke ring. */
 void fn_1_6E2C(M713_CHIMNEY *this)
 {
-    M713_BASE *puff = fn_1_A4EC(0x14);
+    M713_RING *puff = fn_1_A4EC(sizeof(M713_RING));
 
     if (puff) {
         puff = fn_1_DBC4(puff, this->anim[1], this->pos);

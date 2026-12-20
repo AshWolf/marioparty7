@@ -176,27 +176,82 @@ typedef struct M713_PLAYER_s {
     M713_COM com; // 0xBC
 } M713_PLAYER; // size 0x160
 
-/* A smoke puff that players have to jump over (sub2.c). */
+/* The bar of a smoke ring that players have to jump over (size 0xEC), sub6.c. */
 typedef struct M713_PUFF_s {
     M713_BASE base; // 0x0
     u8 pad4[4];
-    M713_COLOBJ col; // 0x8
-    u8 pad58[0x10];
+    M713_COLOBJ col; // 0x8, a box: col.pos and col.end are the bar's two ends
+    M713_VTBL *vtbl; // 0x58
+    M713_PTMF state; // 0x5C
     u8 active; // 0x68
-} M713_PUFF;
+    u8 pad69[3];
+    float scale; // 0x6C
+    float len; // 0x70
+    float tpLvl; // 0x74
+    HuVecF rot; // 0x78
+    u8 pad84[0x60];
+    s16 no; // 0xE4
+    s16 srcMdl; // 0xE6
+    s16 mdlId[2]; // 0xE8
+} M713_PUFF; // size 0xEC
 
-/* The smoke of one chimney (sub2.c). */
+/* A smoke ring (size 0x488), sub6.c: drawn as five line strips. */
 typedef struct M713_SMOKE_s {
-    u8 pad0[0x480];
+    M713_BASE base; // 0x0
+    u8 pad4[4];
+    u8 colActive; // 0x8
+    u8 pad9[0xB];
+    HuVecF pos; // 0x14
+    Mtx mtx; // 0x20
+    u8 pad50[8];
+    u8 startF; // 0x58
+    u8 drawF; // 0x59
+    u8 pad5A[2];
+    HuVecF pts[5][16]; // 0x5C
+    HuVecF basePos; // 0x41C
+    HuVecF rot; // 0x428
+    float rotSpeed; // 0x434
+    u32 time; // 0x438
+    s32 timer; // 0x43C
+    s32 dur; // 0x440
+    u8 pad444[4];
+    float scale; // 0x448
+    float ofs; // 0x44C
+    float unk450; // 0x450
+    s32 unk454; // 0x454
+    float tpLvl; // 0x458
+    GXColor color; // 0x45C
+    u8 pad460[4];
+    u8 unk464; // 0x464
+    u8 pad465[3];
+    M713_PTMF state; // 0x468
+    s16 no; // 0x474
+    s16 mdlId; // 0x476
+    s16 lightId; // 0x478
+    u8 pad47A[2];
+    HU3D_MODEL *model; // 0x47C
     M713_PUFF *puff; // 0x480
-    u8 pad484[4];
+    M713_VTBL *vtbl; // 0x484
 } M713_SMOKE; // size 0x488
+
+/* A burst of smoke particles (size 0x14), sub6.c. */
+typedef struct M713_RING_s {
+    M713_BASE base; // 0x0
+    u8 pad4[4];
+    ANIMDATA *anim; // 0x8
+    HU3D_PARTICLE *particle; // 0xC
+    s16 mdlId; // 0x10
+    u8 pad12[2];
+} M713_RING; // size 0x14
 
 /* A shadow or glow sprite that follows an object (size 0x38), sub6.c. */
 typedef struct M713_SHADOW_s {
     M713_BASE base; // 0x0
-    u8 pad4[0xE];
-    s16 mode; // 0x12
+    u8 pad4[4];
+    ANIMDATA *anim; // 0x8
+    HU3D_MODEL *model; // 0xC
+    s16 mdlId; // 0x10
+    s16 mode; // 0x12, 0 hidden, 1 shadow, 2 glow
     HuVecF pos; // 0x14
     HuVecF rot; // 0x20
     float scale; // 0x2C
@@ -342,13 +397,6 @@ void fn_1_5FD8(M713_PLAYER *this);
 void fn_1_60F8(M713_PLAYER *this);
 void fn_1_61D0(void);
 /* sub6.c */
-M713_SHADOW *fn_1_D0C0(M713_SHADOW *this, ANIMDATA *anim, HuVecF *pos);
-M713_SHADOW *fn_1_D18C(M713_SHADOW *this, s16 del);
-M713_BASE *fn_1_DBC4(M713_BASE *this, ANIMDATA *anim, HuVecF pos);
-M713_SMOKE *fn_1_E034(M713_SMOKE *this, s16 no, s16 mdlId);
-M713_SMOKE *fn_1_E0E8(M713_SMOKE *this, s16 del);
-void fn_1_E4DC(M713_SMOKE *this);
-void fn_1_EBF8(M713_SMOKE *this, HuVecF *rot);
 
 /* sub3.c */
 
@@ -423,4 +471,42 @@ void fn_1_BE60(void);
 void fn_1_BDC8(HuVecF pos, HuVecF target);
 HuVecF fn_1_C230(HuVecF pos, HuVecF target);
 void fn_1_C2EC(OMOBJ *obj);
+M713_SHADOW *fn_1_D0C0(M713_SHADOW *this, ANIMDATA *anim, HuVecF *pos);
+M713_SHADOW *fn_1_D18C(M713_SHADOW *this, s16 del);
+void fn_1_D1EC(M713_SHADOW *this);
+void fn_1_D1F0(HU3D_MODEL *model, Mtx *mtx);
+void fn_1_D234(M713_SHADOW *this, Mtx *mtx);
+void fn_1_D328(M713_SHADOW *this);
+void fn_1_D774(M713_SHADOW *this);
+M713_RING *fn_1_DBC4(M713_RING *this, ANIMDATA *anim, HuVecF pos);
+M713_RING *fn_1_DCD0(M713_RING *this, s16 del);
+void fn_1_DD50(OMOBJ *obj);
+void fn_1_DD8C(M713_RING *this);
+void fn_1_DE08(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+M713_SMOKE *fn_1_E034(M713_SMOKE *this, s16 no, s16 mdlId);
+M713_SMOKE *fn_1_E0E8(M713_SMOKE *this, s16 del);
+void fn_1_E178(M713_SMOKE *this);
+void fn_1_E4DC(M713_SMOKE *this);
+void fn_1_E620(OMOBJ *obj);
+void fn_1_E65C(M713_SMOKE *this);
+void fn_1_E77C(M713_SMOKE *this);
+void fn_1_E7CC(M713_SMOKE *this);
+void fn_1_E918(M713_SMOKE *this);
+void fn_1_EB3C(M713_SMOKE *this);
+void fn_1_EB40(M713_SMOKE *this);
+void fn_1_EBD4(M713_SMOKE *this, HuVecF *pos);
+void fn_1_EBF0(M713_SMOKE *this, float speed);
+void fn_1_EBF8(M713_SMOKE *this, HuVecF *rot);
+void fn_1_EC5C(M713_SMOKE *this, GXColor *color);
+void fn_1_EC80(HU3D_MODEL *model, Mtx *mtx);
+void fn_1_ECC4(M713_SMOKE *this, Mtx *mtx);
+M713_PUFF *fn_1_F284(M713_PUFF *this, s16 no, s16 mdlId);
+M713_PUFF *fn_1_F338(M713_PUFF *this, s16 del);
+void fn_1_F3D4(M713_PUFF *this);
+void fn_1_F5C8(M713_PUFF *this, HuVecF *rot);
+void fn_1_F5E4(M713_PUFF *this);
+void fn_1_FB64(OMOBJ *obj);
+void fn_1_FBA0(M713_PUFF *this);
+void fn_1_FC18(M713_PUFF *this);
+void fn_1_FCAC(M713_PUFF *this);
 #endif
