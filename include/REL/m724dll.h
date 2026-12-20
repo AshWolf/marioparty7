@@ -113,6 +113,90 @@ HuVecF fn_1_1B9C(HuVecF start, HuVecF end, s32 time, s32 maxTime);
 HuVecF fn_1_1DB8(HuVecF start, HuVecF end, s32 time, s32 maxTime);
 HuVecF fn_1_201C(HuVecF start, HuVecF end, s32 time, s32 maxTime);
 HuVecF fn_1_2298(HuVecF start, HuVecF mid, HuVecF end, float t);
+/* Base class of every scene object: owns one OMOBJ and frees its models. */
+typedef struct M724_BASE_s {
+    OMOBJ *obj; // 0x0
+    M724_VTBL *vtbl; // 0x4
+    s16 prio; // 0x8
+    u16 mdlNum; // 0xA
+    u16 mtnNum; // 0xC
+    u8 padE[2];
+} M724_BASE; // size 0x10
+
+/* One stage model in the table at lbl_1_rodata_18. */
+typedef struct M724_STAGEMDL_s {
+    u32 dataNum; // 0x0
+    s32 linkNo; // 0x4, -1 loads dataNum, else links that stage model
+    s32 layer; // 0x8, -1 keeps the default
+    u8 shadowMapF; // 0xC
+    u8 shadowF; // 0xD
+    u8 padE[2];
+    u32 attr; // 0x10
+    HuVecF pos; // 0x14
+    HuVecF rot; // 0x20
+    char **objList; // 0x2C, shadow map objects (NULL: the whole model)
+} M724_STAGEMDL; // size 0x30
+
+/* The game object (size 0x6C). */
+typedef struct M724_GAME_s {
+    M724_BASE base; // 0x0
+    s16 bgmNo; // 0x10
+    u8 soloWinF; // 0x12
+    u8 pad13;
+    s32 step; // 0x14
+    s32 introStep; // 0x18
+    u8 pad1C[8];
+    u8 introDoneF; // 0x24
+    u8 introF; // 0x25
+    u8 pad26[2];
+    u32 unk28; // 0x28
+    u32 winMask; // 0x2C
+    s16 smokeMdl[3][10]; // 0x30
+} M724_GAME; // size 0x6C
+
+/* The player who plays alone against the other three (size 0xE8), sub4.c. */
+typedef struct M724_SOLO_s {
+    M724_BASE base; // 0x0
+    u8 pad10[0xC];
+    s16 playerNo; // 0x1C
+    s16 grpNo; // 0x1E
+    u8 pad20[2];
+    s16 charNo; // 0x22
+    u8 pad24[0x58];
+    u8 comF; // 0x7C
+    u8 pad7D[7];
+    s16 comDif; // 0x84
+    u8 pad86[0x62];
+} M724_SOLO; // size 0xE8
+
+/* One of the three team players (size 0x1E8), sub5.c. */
+typedef struct M724_TEAM_s {
+    M724_BASE base; // 0x0
+    u8 pad10[0x10];
+    s32 playerNo; // 0x20
+    u8 pad24[8];
+    s32 charNo; // 0x2C
+    u8 outF; // 0x30
+    u8 pad31[0xC1];
+    s16 comDif; // 0xF2
+    u8 padF4[0xF4];
+} M724_TEAM; // size 0x1E8
+
+/* The global work (lbl_1_bss_0). */
+typedef struct M724_WORK_s {
+    OMOBJMAN *objman; // 0x0
+    MGTIMER *timer; // 0x4
+    M724_GAME *game; // 0x8
+    M724_COLMAN *colman; // 0xC
+    M724_WALL *wall; // 0x10
+    M724_SOLO *solo; // 0x14
+    M724_TEAM *team[3]; // 0x18
+    void *obj24; // 0x24
+    void *obj28; // 0x28
+} M724_WORK; // size 0x2C
+
+extern M724_WORK lbl_1_bss_0;
+
 void fn_1_250C(HuVecF *in, HuVecF *out);
 void fn_1_26BC(float *angle);
 void fn_1_275C(HuVecF *angle);
@@ -129,4 +213,41 @@ void *fn_1_3C8C(u32 size);
 void fn_1_3CBC(void *p);
 void fn_1_3CE4(void *p);
 void fn_1_3D0C(void);
+void fn_1_3D48(void);
+void fn_1_40A8(void);
+void fn_1_4130(s32 dataNum);
+void fn_1_4220(s32 mode);
+void fn_1_4398(void);
+u8 fn_1_440C(void);
+M724_SOLO *fn_1_7B94(M724_SOLO *this, s16 playerNo, s16 grpNo);
+M724_SOLO *fn_1_7C5C(M724_SOLO *this, s16 del);
+M724_TEAM *fn_1_A294(M724_TEAM *this, s32 playerNo, s32 teamNo);
+M724_TEAM *fn_1_A448(M724_TEAM *this, s16 del);
+void fn_1_B314(M724_TEAM *this);
+void *fn_1_E2A4(void *this, s16 *mdl, HuVecF *pos);
+void *fn_1_E3C4(void *this, s16 del);
+void *fn_1_F8D4(void *this, s16 *mdl, HuVecF *pos);
+void *fn_1_F9F4(void *this, s16 del);
+
+void fn_1_178(void);
+void fn_1_1C8(s16 mode, s16 time);
+void fn_1_1E8(s16 mode, s16 time);
+void fn_1_1EC(s16 mode, s16 time);
+void fn_1_1F0(s16 mode, s16 time);
+void fn_1_1F4(s16 mode, s16 time);
+void fn_1_1F8(s16 mode, s16 time);
+void fn_1_1FC(s16 mode, s16 time);
+void fn_1_200(s16 mode, s16 time);
+void fn_1_204(s16 mode, s16 time);
+void fn_1_310(s16 mode, s16 time);
+M724_BASE *fn_1_36C(M724_BASE *this, s16 prio, u16 mdlNum, u16 mtnNum);
+M724_BASE *fn_1_424(M724_BASE *this, s16 del);
+void fn_1_4D0(OMOBJ *obj);
+M724_GAME *fn_1_518(M724_GAME *this);
+M724_GAME *fn_1_5FC(M724_GAME *this, s16 del);
+void fn_1_70C(M724_GAME *this);
+void fn_1_E9C(M724_GAME *this);
+void fn_1_13C0(M724_GAME *this);
+void fn_1_1654(M724_GAME *this);
+void fn_1_16D8(M724_GAME *this);
 #endif
