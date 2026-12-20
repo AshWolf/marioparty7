@@ -379,12 +379,16 @@ typedef struct M702_GAMECAM_s {
     M702_DEBUGCAM dbg; /* 0x80 */
 } M702_GAMECAM;
 
-/* A game player: the player and model, then its state. */
+/* A game player: the player and model, a listener, and its state (a member function). */
 typedef struct M702_GPLAYER_s {
     M702_PLAYER player; /* 0x00 */
-    u8 pad18[0x30];
+    M702_LISTENER base; /* 0x18 */
+    void **vtbl; /* 0x28 */
+    M702_PTMF state; /* 0x2C */
+    M702_PTMF next; /* 0x38 */
+    char *hook; /* 0x44 */
     u8 out : 1; /* 0x48 bit 7 */
-    u8 flag6 : 1;
+    u8 active : 1; /* 0x48 bit 6 */
     u8 flag5 : 1;
     u8 flag4 : 1;
     u8 flag3 : 1;
@@ -393,6 +397,14 @@ typedef struct M702_GPLAYER_s {
     u8 flag0 : 1;
     u8 pad49[3];
     M702_SPHERE sphere; /* 0x4C */
+    HuVecF vel; /* 0x5C */
+    HuVecF rot; /* 0x68 */
+    M702_SPHERE attack; /* 0x74: radius 0 when not attacking */
+    s32 count; /* 0x84 */
+    M702_LERP lerp; /* 0x88 */
+    float speed; /* 0x9C */
+    float turn; /* 0xA0 */
+    struct M702_CTRL_s *ctrl; /* 0xA4 */
 } M702_GPLAYER;
 
 /* A player's controller: the pad, or the computer (state is a member function). */
@@ -459,6 +471,8 @@ typedef struct M702_STAGE_s {
     M702_MODEL *model[3]; /* 0x10: auto_ptr<CModel>[3] */
     u8 pad1C[0xC]; /* 0x1C */
 } M702_STAGE;
+
+typedef void (*M702_PAIRFUNC)(void *a, void *b);
 
 typedef struct M702_OWNER_s {
     u32 pad; /* 0x00 */
@@ -1021,4 +1035,54 @@ M702_MODEL **fn_1_3700(M702_MODEL **slot);
 M702_MODEL **fn_1_372C(M702_MODEL **slot, M702_MODEL *model);
 void *fn_1_3734(void *obj, s16 del);
 void fn_1_3790(void);
+void fn_1_37EC(void);
+void fn_1_38CC(void);
+void fn_1_391C(void);
+void fn_1_3A30(void);
+void fn_1_3A80(void);
+void fn_1_3AD0(M702_VECTOR *out);
+M702_GPLAYER *fn_1_3BC8(s32 no);
+BOOL fn_1_3C00(HuVecF *pos);
+void fn_1_3CC0(M702_PTMF *state);
+s32 fn_1_3DD0(void);
+M702_GPLAYER *fn_1_3DE0(M702_GPLAYER *player, s32 no, HuVecF *pos);
+M702_GPLAYER *fn_1_40D0(M702_GPLAYER *player, s16 del);
+void fn_1_418C(M702_GPLAYER *player);
+void fn_1_41CC(void);
+M702_VECTOR *fn_1_428C(M702_VECTOR *vec, s16 del);
+M702_VECTOR *fn_1_4320(M702_VECTOR *vec, s16 del);
+void fn_1_43AC(M702_LISTENER *a, M702_LISTENER *b);
+void fn_1_445C(M702_LISTENER *a, M702_LISTENER *b);
+void fn_1_4684(M702_GPLAYER *player);
+void fn_1_4688(M702_GPLAYER *player);
+void fn_1_475C(M702_GPLAYER *player);
+void fn_1_4994(M702_GPLAYER *player);
+void fn_1_4BD4(M702_GPLAYER *player);
+void fn_1_4CF8(M702_GPLAYER *player);
+void fn_1_4D40(M702_GPLAYER *player);
+void fn_1_4DC4(M702_GPLAYER *player);
+void fn_1_4F0C(M702_GPLAYER *player, HuVecF *pos);
+void fn_1_5088(M702_GPLAYER *player);
+void fn_1_51D4(M702_GPLAYER *player, float x, float y);
+void fn_1_5520(M702_GPLAYER *player);
+void fn_1_594C(M702_GPLAYER *player);
+void fn_1_5A4C(M702_GPLAYER *player);
+void fn_1_5C14(M702_GPLAYER *player);
+void fn_1_5CA4(M702_GPLAYER *player);
+void fn_1_5FC8(M702_GPLAYER *player);
+void fn_1_6020(M702_GPLAYER *player);
+void fn_1_6104(M702_GPLAYER *player);
+void fn_1_61E8(M702_GPLAYER *player);
+M702_CTRL **fn_1_628C(M702_CTRL **owner, s16 del);
+void fn_1_6308(M702_VECTOR *vec, M702_SPHERE *pos, u32 num, M702_SPHERE *value);
+void fn_1_69B0(M702_VECTOR *vec);
+M702_VECTOR *fn_1_6A0C(M702_VECTOR *vec, s16 del);
+void fn_1_6AB0(void);
+double fn_1_6F2C(double perSec);
+double fn_1_6F40(double perSec);
+s32 fn_1_6F74(s32 perSec);
+M702_VECTOR *fn_1_6FCC(M702_VECTOR *vec, s16 del);
+void fn_1_70EC(M702_LISTENER *base);
+M702_GPLAYER *fn_1_70F4(M702_LISTENER *base, s16 del);
+void fn_1_70FC(M702_VECTOR *vec, M702_PAIRFUNC *func);
 #endif

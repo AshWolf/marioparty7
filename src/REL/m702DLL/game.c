@@ -2,10 +2,6 @@
 #include "REL/m702DLL_vec.h"
 
 /* Forward declarations of game functions defined later in this file. */
-M702_GPLAYER *fn_1_3BC8(s32 no);
-u8 fn_1_3C00(M702_SPHERE *sphere);
-void fn_1_51D4(M702_GPLAYER *player, float x, float y);
-void fn_1_4D40(M702_GPLAYER *player);
 
 /* ---- camera (static init fn_1_6E4) ---- */
 
@@ -69,7 +65,7 @@ void fn_1_2A0(M702_GAMECAM *cam, float sec)
     M702_SPHERE sphere;
     M702_FITVIEW view;
     float dy;
-    if (fn_1_3C00(&sphere)) {
+    if (fn_1_3C00(&sphere.pos)) {
         fn_1_11D2C(&cam->cam, &cam->start);
         sphere.pos.y -= 100.0f;
         sphere.radius = 400.0f;
@@ -875,13 +871,7 @@ void *lbl_1_data_EC[] = { NULL, NULL, fn_1_2864, NULL, NULL, NULL, fn_1_2980, NU
 /* ---- game.cpp: the world, its factory and the minigame script ---- */
 
 
-void fn_1_37EC(void);
 void *fn_1_96F8(void *obj);
-void fn_1_38CC(void);
-void fn_1_391C(void);
-void fn_1_3A30(void);
-void fn_1_3A80(void);
-s32 fn_1_3DD0(void);
 
 extern void *lbl_1_data_128[];
 
@@ -1303,3 +1293,811 @@ void fn_1_3790(void)
 }
 
 void *lbl_1_data_158[] = { NULL, NULL, fn_1_35EC, fn_1_3680 };
+
+/* ---- player.cpp: the four players ---- */
+
+
+
+extern void *lbl_1_data_2DC[];
+
+HuVecF lbl_1_data_168[4] = { 0 };
+HuVecF lbl_1_data_198[4] = { 0 };
+HuVecF lbl_1_data_1C8[4] = { 0 };
+HuVecF lbl_1_data_1F8 = { 0 };
+
+M702_PTMF lbl_1_data_204 = { 0, -1, fn_1_4688 };
+M702_PTMF lbl_1_data_210 = { 0, -1, fn_1_4BD4 };
+M702_PTMF lbl_1_data_21C = { 0, -1, fn_1_4CF8 };
+M702_PTMF lbl_1_data_228 = { 0, -1, fn_1_6020 };
+M702_PTMF lbl_1_data_234 = { 0, -1, fn_1_6104 };
+M702_PTMF lbl_1_data_240 = { 0, -1, fn_1_4684 };
+M702_PTMF lbl_1_data_24C = { 0, -1, fn_1_475C };
+M702_PTMF lbl_1_data_258 = { 0, -1, fn_1_4994 };
+M702_PTMF lbl_1_data_264 = { 0, -1, fn_1_4684 };
+M702_PTMF lbl_1_data_270 = { 0, -1, fn_1_4DC4 };
+M702_PTMF lbl_1_data_27C = { 0, -1, fn_1_4CF8 };
+M702_PTMF lbl_1_data_288 = { 0, -1, fn_1_5088 };
+M702_PTMF lbl_1_data_294 = { 0, -1, fn_1_4CF8 };
+M702_PTMF lbl_1_data_2A0 = { 0, -1, fn_1_5A4C };
+M702_PTMF lbl_1_data_2AC = { 0, -1, fn_1_5C14 };
+M702_PTMF lbl_1_data_2B8 = { 0, -1, fn_1_5CA4 };
+M702_PTMF lbl_1_data_2C4 = { 0, -1, fn_1_61E8 };
+M702_PTMF lbl_1_data_2D0 = { 0, -1, fn_1_4684 };
+
+static const u32 lbl_1_rodata_278[8] = {
+    0x00B00000, 0x00AA0020, 0x00AA0021, 0x00AA0077, 0x00AA0069, 0x00B0000E, 0x00B00015, 0x00AA0022,
+};
+
+s32 lbl_1_bss_90;
+float lbl_1_bss_94; /* gravity */
+float lbl_1_bss_98; /* arena radius */
+float lbl_1_bss_9C; /* arena height */
+s32 lbl_1_bss_A0;
+s32 lbl_1_bss_A4;
+s32 lbl_1_bss_A8;
+M702_DTORLINK lbl_1_bss_AC;
+M702_VECTOR lbl_1_bss_B8; /* vector<GPlayer *> */
+s32 lbl_1_bss_C4; /* players still in */
+float lbl_1_bss_C8; /* attack reach */
+float lbl_1_bss_CC; /* run speed */
+float lbl_1_bss_D0; /* knock-back speed */
+
+#define M702_PLAYERS ((M702_GPLAYER **)lbl_1_bss_B8.data)
+#define M702_CALLPTMF(ptmf, obj) ((void (*)(M702_GPLAYER *))(ptmf).func)(obj)
+#define M702_CTRLCALL(ctrl, slot) ((void (*)(M702_CTRL *))(ctrl)->vtbl[slot])(ctrl)
+
+void fn_1_37EC(void)
+{
+    HuVecF *pos = lbl_1_data_168;
+    M702_GPLAYER *player;
+    s32 i;
+
+    lbl_1_bss_B8.size = 0;
+    for (i = 0; i < 4; i++) {
+        player = fn_1_F3B0(sizeof(M702_GPLAYER));
+        if (player != NULL) {
+            player = fn_1_3DE0(player, i, pos++);
+        }
+        fn_1_1368(&lbl_1_bss_B8, (u32 *)lbl_1_bss_B8.data + lbl_1_bss_B8.size, 1, (u32 *)&player);
+    }
+    CharEffectLayerSet(3);
+    lbl_1_bss_C4 = lbl_1_bss_B8.size;
+}
+
+void fn_1_38CC(void)
+{
+    M702_PTMF state = lbl_1_data_204;
+    fn_1_3CC0(&state);
+}
+
+void fn_1_391C(void)
+{
+    M702_GPLAYER *player;
+    s32 num = lbl_1_bss_B8.size;
+    s32 i;
+
+    for (i = 0; i < num; i++) {
+        player = M702_PLAYERS[i];
+        player->active = FALSE;
+        M702_CTRLCALL(player->ctrl, 3);
+        player->state = lbl_1_data_210;
+        player->next = lbl_1_data_21C;
+    }
+    fn_1_19708(0, fn_1_41CC);
+}
+
+void fn_1_3A30(void)
+{
+    M702_PTMF state = lbl_1_data_228;
+    fn_1_3CC0(&state);
+}
+
+void fn_1_3A80(void)
+{
+    M702_PTMF state = lbl_1_data_234;
+    fn_1_3CC0(&state);
+}
+
+/* Fills out with a sphere for each player still in. */
+void fn_1_3AD0(M702_VECTOR *out)
+{
+    M702_GPLAYER *player;
+    M702_SPHERE sphere;
+    s32 num;
+    s32 i;
+
+    fn_1_69B0(out);
+    num = lbl_1_bss_B8.size;
+    for (i = 0; i < num; i++) {
+        player = M702_PLAYERS[i];
+        if (!player->out) {
+            float radius = fn_1_20528(&player->player) / 3.0f;
+            sphere.pos = player->sphere.pos;
+            sphere.radius = radius;
+            fn_1_6308(out, (M702_SPHERE *)out->data + out->size, 1, &sphere);
+        }
+    }
+}
+
+M702_GPLAYER *fn_1_3BC8(s32 no)
+{
+    return M702_PLAYERS[no];
+}
+
+/* The last player in: TRUE with its position when only one is left. */
+BOOL fn_1_3C00(HuVecF *pos)
+{
+    M702_GPLAYER *player;
+    s32 num;
+    s32 i;
+
+    if (lbl_1_bss_C4 != 1) {
+        return FALSE;
+    }
+    num = lbl_1_bss_B8.size;
+    for (i = 0; i < num; i++) {
+        player = M702_PLAYERS[i];
+        if (!player->out) {
+            pos->x = player->sphere.pos.x;
+            pos->y = player->sphere.pos.y;
+            pos->z = player->sphere.pos.z;
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+/* for_each(players, mem_fun(state)) */
+void fn_1_3CC0(M702_PTMF *state)
+{
+    M702_PTMF func = *state;
+    M702_GPLAYER **it = M702_PLAYERS;
+    M702_GPLAYER **end = M702_PLAYERS + lbl_1_bss_B8.size;
+
+    for (; it != end; it++) {
+        M702_CALLPTMF(func, *it);
+    }
+}
+
+s32 fn_1_3DD0(void)
+{
+    return lbl_1_bss_C4;
+}
+
+M702_GPLAYER *fn_1_3DE0(M702_GPLAYER *player, s32 no, HuVecF *pos)
+{
+    M702_CTRL *ctrl;
+    float radius;
+
+    fn_1_1F5B4(&player->player, no, 4);
+    fn_1_18D44(&player->base, 0);
+    player->vtbl = lbl_1_data_2DC;
+    player->base.vtbl = lbl_1_data_2DC + 2;
+    player->state = lbl_1_data_240;
+    player->next = lbl_1_rodata_8D8;
+    player->hook = CharModelItemHookGet(fn_1_1F6E4(&player->player), 16, 0);
+    player->out = FALSE;
+    player->active = TRUE;
+    radius = 0.5f * fn_1_20528(&player->player) + 10.0;
+    player->sphere.pos = *pos;
+    player->sphere.radius = radius;
+    player->attack.pos = *pos;
+    player->attack.radius = 0.0f;
+    player->count = 0;
+    fn_1_658(&player->lerp, 0.0f, 0);
+    player->speed = 60.0f;
+    player->turn = 240.0f;
+    if (fn_1_1F71C(&player->player)) {
+        ctrl = fn_1_F3B0(0x20);
+        if (ctrl != NULL) {
+            ctrl = fn_1_84C(ctrl, player);
+        }
+    }
+    else {
+        ctrl = fn_1_F3B0(8);
+        if (ctrl != NULL) {
+            ctrl->vtbl = lbl_1_data_50;
+            ctrl->player = player;
+            ctrl->vtbl = lbl_1_data_64;
+        }
+    }
+    player->ctrl = ctrl;
+    fn_1_1D28C(&player->player.chr.model, 2);
+    fn_1_1D254(&player->player.chr.model, 2);
+    fn_1_127CC(&player->player.chr, (u32 *)lbl_1_rodata_278, 8);
+    player->vel.x = 0.0f;
+    player->vel.y = 0.0f;
+    player->vel.z = 0.0f;
+    player->rot.x = 0.0f;
+    player->rot.y = 0.0f;
+    player->rot.z = 0.0f;
+    fn_1_1CFE0(&player->player.chr.model, &player->sphere.pos);
+    fn_1_1D070(&player->player.chr.model, &player->rot);
+    fn_1_12884(&player->player.chr, 0xB00000, 0x40000001);
+    return player;
+}
+
+M702_GPLAYER *fn_1_40D0(M702_GPLAYER *player, s16 del)
+{
+    M702_CTRL *ctrl;
+
+    if (player != NULL) {
+        player->vtbl = lbl_1_data_2DC;
+        player->base.vtbl = lbl_1_data_2DC + 2;
+        if (&player->ctrl != NULL) {
+            ctrl = player->ctrl;
+            if (ctrl != NULL) {
+                ((M702_CTRL *(*)(M702_CTRL *, s16))ctrl->vtbl[2])(ctrl, 1);
+            }
+        }
+        fn_1_18E20(&player->base, 0);
+        fn_1_1F61C(&player->player, 0);
+        if (del > 0) {
+            fn_1_F4B0(player);
+        }
+    }
+    return player;
+}
+
+void fn_1_418C(M702_GPLAYER *player)
+{
+    M702_CALLPTMF(player->state, player);
+    fn_1_5FC8(player);
+}
+
+/* After event 0 objects update: push players apart, then test attacks, pair by pair. */
+void fn_1_41CC(void)
+{
+    M702_VECTOR players;
+    M702_PAIRFUNC func;
+    M702_PAIRFUNC push;
+    M702_PAIRFUNC hit;
+
+    players.cap = 0;
+    players.size = 0;
+    players.data = NULL;
+    fn_1_19990(0, &players);
+    func = (M702_PAIRFUNC)fn_1_43AC;
+    push = func;
+    fn_1_70FC(&players, &push);
+    func = (M702_PAIRFUNC)fn_1_445C;
+    hit = func;
+    fn_1_70FC(&players, &hit);
+    if (players.data != NULL) {
+        fn_1_F4B0(players.data);
+    }
+}
+
+M702_VECTOR *fn_1_428C(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL && vec != NULL && vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_VECTOR *fn_1_4320(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL && vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+static inline M702_GPLAYER *M702_ListenerPlayer(M702_LISTENER *base)
+{
+    return base != NULL ? (M702_GPLAYER *)((u8 *)base - 0x18) : NULL;
+}
+
+void fn_1_43AC(M702_LISTENER *a, M702_LISTENER *b)
+{
+    M702_GPLAYER *pa = M702_ListenerPlayer(a);
+    M702_GPLAYER *pb = M702_ListenerPlayer(b);
+
+    if (pa->out == pb->out) {
+        fn_1_21734(&pa->sphere, &pb->sphere, 0.5f, 1.0f);
+    }
+}
+
+void fn_1_445C(M702_LISTENER *a, M702_LISTENER *b)
+{
+    M702_GPLAYER *pa = M702_ListenerPlayer(a);
+    M702_GPLAYER *pb = M702_ListenerPlayer(b);
+
+    if (pa->out || pb->out) {
+        return;
+    }
+    if (pa->attack.radius <= 0.0f && pb->attack.radius <= 0.0f) {
+        return;
+    }
+    if (pa->attack.radius > 0.0f && fn_1_21734(&pa->attack, &pb->sphere, 0.0f, 1.0f)) {
+        fn_1_1F764(&pa->player, 0, fn_1_3254(0.1));
+        pb->sphere.pos.z = 0.0f;
+        fn_1_4F0C(pb, &pa->sphere.pos);
+    }
+    if (pb->attack.radius > 0.0f && fn_1_21734(&pb->attack, &pa->sphere, 0.0f, 1.0f)) {
+        fn_1_1F764(&pb->player, 0, fn_1_3254(0.1));
+        pa->sphere.pos.z = 0.0f;
+        fn_1_4F0C(pa, &pb->sphere.pos);
+    }
+}
+
+void fn_1_4684(M702_GPLAYER *player) { }
+
+/* Intro: walk in from the start position. */
+void fn_1_4688(M702_GPLAYER *player)
+{
+    fn_1_69C(&player->lerp, 0.0f, 1.0f, fn_1_3254(0.5));
+    fn_1_12954(&player->player.chr, 0xAA0020, 0.0f, fn_1_3254(0.5), 0x40000001);
+    player->state = lbl_1_data_24C;
+}
+
+static inline void M702_VecLerp(HuVecF *out, HuVecF *a, HuVecF *b, float t)
+{
+    out->x = (1.0 - t) * a->x + t * b->x;
+    out->y = (1.0 - t) * a->y + t * b->y;
+    out->z = (1.0 - t) * a->z + t * b->z;
+}
+
+void fn_1_475C(M702_GPLAYER *player)
+{
+    s32 no = player->player.playerNo;
+    HuVecF *from = &lbl_1_data_168[no];
+    HuVecF *to = &lbl_1_data_198[no];
+    float t = fn_1_578(&player->lerp);
+
+    M702_VecLerp(&player->sphere.pos, from, to, t);
+    if (player->lerp.cur > player->lerp.max) {
+        fn_1_69C(&player->lerp, 0.0f, 1.0f, fn_1_75C(3));
+        player->state = lbl_1_data_258;
+    }
+}
+
+void fn_1_4994(M702_GPLAYER *player)
+{
+    s32 no = player->player.playerNo;
+    HuVecF *from = &lbl_1_data_198[no];
+    HuVecF *to = &lbl_1_data_1C8[no];
+    float t = 0.5 * (1.0 - cos(M_PI * fn_1_578(&player->lerp)));
+
+    M702_VecLerp(&player->sphere.pos, from, to, t);
+    if (player->lerp.cur > player->lerp.max) {
+        player->state = lbl_1_data_264;
+    }
+}
+
+/* Play: run the action, move, and keep inside the arena. */
+void fn_1_4BD4(M702_GPLAYER *player)
+{
+    HuVecF d;
+    float max;
+    float dist;
+
+    if (fn_1_F268(&player->next)) {
+        M702_CALLPTMF(player->next, player);
+        if (player->out) {
+            fn_1_594C(player);
+            return;
+        }
+    }
+    fn_1_5520(player);
+    if (!player->active) {
+        PSVECSubtract(&player->sphere.pos, &lbl_1_data_1F8, &d);
+        max = lbl_1_bss_98 - 10.0;
+        dist = PSVECMag(&d);
+        if (dist > max) {
+            PSVECScale(&d, &d, max / dist);
+            PSVECAdd(&lbl_1_data_1F8, &d, &player->sphere.pos);
+        }
+    }
+}
+
+void fn_1_4CF8(M702_GPLAYER *player)
+{
+    M702_CTRLCALL(player->ctrl, 4);
+}
+
+/* Starts an attack. */
+void fn_1_4D40(M702_GPLAYER *player)
+{
+    fn_1_12884(&player->player.chr, 0xAA0077, 0);
+    fn_1_C010(2, 0x4F8, &player->sphere.pos);
+    player->next = lbl_1_data_270;
+}
+
+void fn_1_4DC4(M702_GPLAYER *player)
+{
+    float half;
+    float t;
+    float reach;
+
+    fn_1_1DD24(&player->player.chr.model, player->hook, &player->attack.pos);
+    half = 0.5 * fn_1_12B28(&player->player.chr);
+    t = fn_1_12ABC(&player->player.chr) / half;
+    if (t <= 1.0) {
+        reach = lbl_1_bss_C8 * t;
+    }
+    else {
+        reach = 0.0f;
+    }
+    player->attack.radius = reach;
+    if (fn_1_12B5C(&player->player.chr)) {
+        player->attack.radius = 0.0f;
+        M702_CTRLCALL(player->ctrl, 3);
+        player->next = lbl_1_data_27C;
+    }
+}
+
+/* Knocked back from pos. */
+void fn_1_4F0C(M702_GPLAYER *player, HuVecF *pos)
+{
+    HuVecF dir;
+
+    if (player->active) {
+        return;
+    }
+    PSVECSubtract(pos, &player->sphere.pos, &dir);
+    dir.z = 0.0f;
+    PSVECNormalize(&dir, &dir);
+    player->rot.x = -60.0f * dir.y;
+    player->rot.y = 90.0f * dir.x;
+    PSVECScale(&dir, &player->vel, -lbl_1_bss_D0);
+    fn_1_12954(&player->player.chr, 0xAA0069, 0.0f, fn_1_3254(0.3), 0);
+    player->active = TRUE;
+    player->count = fn_1_3254(0.6);
+    player->attack.radius = 0.0f;
+    fn_1_1F764(&player->player, 2, 0x18);
+    player->next = lbl_1_data_288;
+}
+
+void fn_1_5088(M702_GPLAYER *player)
+{
+    HuVecF d;
+    BOOL done;
+
+    fn_1_1D24(&player->sphere.pos, 3);
+    PSVECSubtract(&lbl_1_data_1F8, &player->sphere.pos, &d);
+    if (PSVECMag(&d) > lbl_1_bss_98) {
+        lbl_1_bss_C4--;
+        player->out = TRUE;
+        return;
+    }
+    done = FALSE;
+    if (player->count > 0 && --player->count == 0) {
+        done = TRUE;
+    }
+    if (done) {
+        player->active = FALSE;
+        M702_CTRLCALL(player->ctrl, 3);
+        player->next = lbl_1_data_294;
+    }
+}
+
+/* Moves by the stick. */
+void fn_1_51D4(M702_GPLAYER *player, float x, float y)
+{
+    HuVecF stick;
+    HuVecF vel;
+    float mag;
+
+    stick.x = x;
+    stick.y = y;
+    stick.z = 0.0f;
+    mag = PSVECMag(&stick);
+    if (mag < 0.2) {
+        if (fn_1_12BA0(&player->player.chr)) {
+            fn_1_12954(&player->player.chr, 0xAA0020, 0.0f, fn_1_3254(0.4), 0x40000001);
+        }
+        return;
+    }
+    if (mag > 1.0) {
+        mag = 1.0f;
+        PSVECNormalize(&stick, &stick);
+    }
+    PSVECScale(&stick, &vel, lbl_1_bss_CC);
+    player->vel.x = (1.0 - mag) * player->vel.x + mag * vel.x;
+    player->vel.y = (1.0 - mag) * player->vel.y + mag * vel.y;
+    player->vel.z = (1.0 - mag) * player->vel.z + mag * vel.z;
+    player->rot.x += 0.2 * (mag * (-60.0f * stick.y - player->rot.x));
+    player->rot.y += 0.2 * (mag * (90.0f * stick.x - player->rot.y));
+    if (fn_1_12BA0(&player->player.chr)) {
+        fn_1_12954(&player->player.chr, 0xAA0021, 0.0f, fn_1_3254(0.4), 0x40000001);
+    }
+}
+
+static inline float M702_Approach0(float value, double step)
+{
+    double abs = fabs(value);
+    double d = step < abs ? step : abs;
+    float sign = value == 0.0f ? 0.0f : (value < 0.0f ? -1.0f : 1.0f);
+    return value - sign * d;
+}
+
+void fn_1_5520(M702_GPLAYER *player)
+{
+    float speed;
+    double step;
+    double decel;
+
+    player->vel.z = 0.0f;
+    PSVECAdd(&player->vel, &player->sphere.pos, &player->sphere.pos);
+    player->sphere.pos.z = 0.0f;
+    speed = PSVECMag(&player->vel);
+    if (speed > 0.0) {
+        decel = fn_1_6F40(4.0) / fn_1_3254(1.5);
+        decel = speed < decel ? speed : decel;
+        PSVECScale(&player->vel, &player->vel, (speed - (float)decel) / speed);
+    }
+    step = fn_1_6F2C(9.0);
+    player->rot.x = M702_Approach0(player->rot.x, step);
+    player->rot.y = M702_Approach0(player->rot.y, step);
+    player->rot.z = 0.0f;
+    player->speed -= speed;
+    if (player->speed <= 0.0f) {
+        fn_1_1D24(&player->sphere.pos, 3);
+        player->speed = 100.0f * fn_1_20BCC(0.4f, 0.8f);
+    }
+    player->turn -= speed;
+    if (player->turn <= 0.0f) {
+        player->turn = 100.0f * fn_1_20BCC(1.6f, 3.2f);
+    }
+}
+
+/* Out of the ring: fall. */
+void fn_1_594C(M702_GPLAYER *player)
+{
+    fn_1_12954(&player->player.chr, 0xB0000E, 0.0f, fn_1_3254(0.5), 0);
+    player->vel.z = fn_1_2940(fn_1_20BCC(-0.2f, -2.0f));
+    fn_1_C010(2, 0x4F7, &player->sphere.pos);
+    player->next = lbl_1_rodata_8D8;
+    player->state = lbl_1_data_2A0;
+}
+
+void fn_1_5A4C(M702_GPLAYER *player)
+{
+    float x;
+
+    player->vel.y -= lbl_1_bss_94;
+    PSVECAdd(&player->vel, &player->sphere.pos, &player->sphere.pos);
+    x = player->sphere.pos.x;
+    player->sphere.pos.x = x < -750.0f ? -750.0f : (x > 750.0f ? 750.0f : x);
+    player->rot.x *= 0.9;
+    if (player->sphere.pos.y <= 0.0f) {
+        player->sphere.pos.y = 0.0f;
+        player->vel.x = 0.0f;
+        player->vel.y = 0.0f;
+        player->vel.z = 0.0f;
+        fn_1_1D254(&player->player.chr.model, 5);
+        fn_1_12954(&player->player.chr, 0xB00015, 0.0f, fn_1_3254(0.4), 0x40000001);
+        fn_1_1F764(&player->player, 1, 0x18);
+        player->state = lbl_1_data_2AC;
+    }
+}
+
+void fn_1_5C14(M702_GPLAYER *player)
+{
+    float x = player->sphere.pos.x;
+
+    player->sphere.pos.x = x < -750.0f ? -750.0f : (x > 750.0f ? 750.0f : x);
+    player->sphere.pos.y = 0.0f;
+}
+
+/* Game over: the players still in gather at the centre. */
+void fn_1_5CA4(M702_GPLAYER *player)
+{
+    HuVecF target;
+    HuVecF d;
+    float dist;
+    double step;
+
+    if (lbl_1_bss_C4 < 4) {
+        target = lbl_1_data_1F8;
+        target.y += lbl_1_bss_98 * 0.5f;
+        PSVECSubtract(&target, &player->sphere.pos, &d);
+        dist = PSVECMag(&d);
+        if (dist > 100.0) {
+            PSVECScale(&d, &player->vel, fn_1_6F40(0.1) / dist);
+            PSVECAdd(&player->vel, &player->sphere.pos, &player->sphere.pos);
+        }
+    }
+    step = fn_1_6F2C(45.0);
+    player->rot.x = M702_Approach0(player->rot.x, step);
+    player->rot.y = M702_Approach0(player->rot.y, step);
+}
+
+void fn_1_5FC8(M702_GPLAYER *player)
+{
+    fn_1_1CFE0(&player->player.chr.model, &player->sphere.pos);
+    fn_1_1D070(&player->player.chr.model, &player->rot);
+    fn_1_D060(2, fn_1_1F6E4(&player->player), &player->sphere.pos);
+}
+
+/* Time up. */
+void fn_1_6020(M702_GPLAYER *player)
+{
+    if (player->out) {
+        return;
+    }
+    if (lbl_1_bss_C4 < 4) {
+        fn_1_1C258(player->player.playerNo);
+    }
+    player->attack.radius = 0.0f;
+    fn_1_12954(&player->player.chr, 0xAA0020, 0.0f, fn_1_3254(0.4), 0x40000001);
+    player->state = lbl_1_data_2B8;
+}
+
+/* Win pose. */
+void fn_1_6104(M702_GPLAYER *player)
+{
+    if (player->out || lbl_1_bss_C4 >= 4) {
+        return;
+    }
+    fn_1_1D24(&player->sphere.pos, 12);
+    fn_1_12954(&player->player.chr, 0xAA0022, 0.0f, fn_1_3254(0.2), 0);
+    fn_1_1E01C(&player->player.chr.model, 1.25f, 1);
+    player->state = lbl_1_data_2C4;
+}
+
+void fn_1_61E8(M702_GPLAYER *player)
+{
+    if (fn_1_1E1C4(&player->player.chr.model)) {
+        fn_1_1DE1C(&player->player.chr.model, 35.0f, 75.0f);
+        fn_1_1CEC0(&player->player.chr.model, 0x40000001);
+        player->state = lbl_1_data_2D0;
+    }
+}
+
+M702_CTRL **fn_1_628C(M702_CTRL **owner, s16 del)
+{
+    M702_CTRL *ctrl;
+
+    if (owner != NULL) {
+        ctrl = *owner;
+        if (ctrl != NULL) {
+            ((M702_CTRL *(*)(M702_CTRL *, s16))ctrl->vtbl[2])(ctrl, 1);
+        }
+        if (del > 0) {
+            fn_1_F4B0(owner);
+        }
+    }
+    return owner;
+}
+
+/* vector<sphere>::insert(pos, num, value) */
+void fn_1_6308(M702_VECTOR *vec, M702_SPHERE *pos, u32 num, M702_SPHERE *value)
+{
+    M702_VectorInsert(vec, pos, num, value, sizeof(M702_SPHERE), 0x0FFFFFFF);
+}
+
+void fn_1_69B0(M702_VECTOR *vec)
+{
+    vec->size = 0;
+}
+
+M702_VECTOR *fn_1_6A0C(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        vec->size = 0;
+        if (vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_6AB0(void)
+{
+    float top;
+
+    lbl_1_bss_90 = 3600;
+    lbl_1_bss_94 = 0.27240694f;
+    lbl_1_bss_98 = 500.0f;
+    lbl_1_bss_9C = 180.0f;
+    lbl_1_bss_A0 = 120;
+    lbl_1_bss_A4 = 210;
+    lbl_1_bss_A8 = 210;
+    lbl_1_bss_B8.cap = 0;
+    lbl_1_bss_B8.size = 0;
+    lbl_1_bss_B8.data = NULL;
+    fn_1_F1E0(&lbl_1_bss_B8, (void (*)(void *, s32))fn_1_6FCC, &lbl_1_bss_AC);
+    lbl_1_bss_C8 = 80.0f;
+    lbl_1_bss_CC = fn_1_6F74(4);
+    lbl_1_bss_D0 = fn_1_6F74(4);
+    lbl_1_data_168[0].x = -210.0f;
+    lbl_1_data_168[1].x = -70.0f;
+    lbl_1_data_168[2].x = 70.0f;
+    lbl_1_data_168[3].x = 210.0f;
+    lbl_1_data_198[0].x = -170.0f;
+    lbl_1_data_198[0].y = 120.0f;
+    lbl_1_data_198[0].z = 0.0f;
+    lbl_1_data_198[1].x = -50.0f;
+    lbl_1_data_198[1].y = 100.0f;
+    lbl_1_data_198[1].z = -50.0f;
+    lbl_1_data_198[2].x = 50.0f;
+    lbl_1_data_198[2].y = 100.0f;
+    lbl_1_data_198[2].z = 50.0f;
+    lbl_1_data_198[3].x = 170.0f;
+    lbl_1_data_198[3].y = 120.0f;
+    lbl_1_data_198[3].z = 0.0f;
+    lbl_1_data_1C8[0].x = -150.0f;
+    lbl_1_data_1C8[0].y = lbl_1_bss_98 + lbl_1_bss_9C + 150.0;
+    lbl_1_data_1C8[1].x = 150.0f;
+    lbl_1_data_1C8[1].y = lbl_1_bss_98 + lbl_1_bss_9C + 150.0;
+    lbl_1_data_1C8[2].x = -150.0f;
+    lbl_1_data_1C8[2].y = lbl_1_bss_98 + lbl_1_bss_9C - 150.0;
+    lbl_1_data_1C8[3].x = 150.0f;
+    lbl_1_data_1C8[3].y = lbl_1_bss_98 + lbl_1_bss_9C - 150.0;
+    lbl_1_data_1F8.y = lbl_1_bss_98 + lbl_1_bss_9C;
+}
+
+double fn_1_6F2C(double perSec)
+{
+    return (1.0 / 60.0) * perSec;
+}
+
+double fn_1_6F40(double perSec)
+{
+    double v = 100.0 * perSec;
+    return (1.0 / 60.0) * v;
+}
+
+s32 fn_1_6F74(s32 perSec)
+{
+    return (1.0 / 60.0) * (perSec * 100);
+}
+
+M702_VECTOR *fn_1_6FCC(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL && vec != NULL && vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_70EC(M702_LISTENER *base)
+{
+    fn_1_418C((M702_GPLAYER *)((u8 *)base - 0x18));
+}
+
+M702_GPLAYER *fn_1_70F4(M702_LISTENER *base, s16 del)
+{
+    return fn_1_40D0((M702_GPLAYER *)((u8 *)base - 0x18), del);
+}
+
+/* Calls func on every pair of elements (i < j). */
+void fn_1_70FC(M702_VECTOR *vec, M702_PAIRFUNC *func)
+{
+    void **it = (void **)vec->data;
+    void **end = (void **)vec->data + vec->size;
+    void **last = end - 1;
+    void **a;
+    void **b;
+
+    while (it != last) {
+        a = it++;
+        for (b = it; b != end;) {
+            void *other = *b++;
+            (*func)(*a, other);
+        }
+    }
+}
+
+void *lbl_1_data_2DC[] = { NULL, NULL, NULL, NULL, fn_1_70F4, fn_1_70EC, fn_1_40D0, fn_1_418C };
