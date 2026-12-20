@@ -1357,15 +1357,15 @@ config.libs = [
         "m723dll",  # Minigame m723
         objects=[
             Object(NonMatching, "REL/m723dll/main.c"),
-            Object(NonMatching, "REL/m723dll/sub1.c"),
+            Object(Matching, "REL/m723dll/sub1.c"),
             Object(NonMatching, "REL/m723dll/sub2.c"),
-            Object(NonMatching, "REL/m723dll/sub3.c"),
+            Object(Matching, "REL/m723dll/sub3.c"),
             Object(NonMatching, "REL/m723dll/sub4.c"),
             Object(NonMatching, "REL/m723dll/sub5.c"),
             Object(NonMatching, "REL/m723dll/sub6.c"),
             Object(NonMatching, "REL/m723dll/sub7.c"),
             Object(NonMatching, "REL/m723dll/sub8.c"),
-            Object(NonMatching, "REL/m723dll/sub9.c"),
+            Object(Matching, "REL/m723dll/sub9.c"),
             Object(
                 Matching,
                 "REL/m723dll/runtime.c",
