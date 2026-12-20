@@ -501,6 +501,7 @@ config.libs = [
         "objects": [
             Object(Matching, "REL/executor.c"),  # shared by every REL's splits
             Object(Matching, "REL/executor_b.c", cflags=cflags_rel_opt),  # for optimized RELs
+            Object(Matching, "REL/executor_c.c", cflags=cflags_rel_opt),  # for the C++ engine RELs
         ],
     },
     Rel(
@@ -1393,6 +1394,20 @@ config.libs = [
                 source="Runtime.PPCEABI.H/runtime.c",
                 mw_version=config.linker_version,
             ),
+        ],
+    ),
+    Rel(
+        "m702DLL",  # Minigame m702
+        objects=[
+            Object(NonMatching, "REL/m702DLL/pre.c"),
+            Object(
+                Matching,
+                "REL/m702DLL/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+            Object(NonMatching, "REL/m702DLL/math.c"),
+            Object(NonMatching, "REL/m702DLL/post.c"),
         ],
     ),
 ]
