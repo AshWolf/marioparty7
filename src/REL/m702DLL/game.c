@@ -540,8 +540,8 @@ M702_DLIST *fn_1_1AE0(M702_DLIST *list, s16 del)
     M702_DLNODE *last;
     M702_DLNODE *result;
 
-    if (list != NULL) {
-        if (list != NULL && list != NULL) {
+    if (list) {
+        if (list && list) {
             last = &list->head;
             first = list->head.next;
             fn_1_2498(&result, list, &first, &last);
@@ -559,8 +559,8 @@ M702_DLIST *fn_1_1B78(M702_DLIST *list, s16 del)
     M702_DLNODE *last;
     M702_DLNODE *result;
 
-    if (list != NULL) {
-        if (list != NULL) {
+    if (list) {
+        if (list) {
             last = &list->head;
             first = list->head.next;
             fn_1_2498(&result, list, &first, &last);
@@ -578,21 +578,21 @@ M702_EFFECT *fn_1_1C08(M702_EFFECT *effect, s16 del)
     M702_DLNODE *last;
     M702_DLNODE *result;
 
-    if (effect != NULL) {
+    if (effect) {
         effect->base.vtbl = lbl_1_data_C8;
         effect->hook.vtbl = lbl_1_data_C8 + 4;
-        if (&effect->list != NULL && &effect->list != NULL && &effect->list != NULL) {
+        if (&effect->list && &effect->list && &effect->list) {
             last = &effect->list.head;
             first = effect->list.head.next;
             fn_1_2498(&result, &effect->list, &first, &last);
         }
-        if (effect != NULL) {
+        if (effect) {
             effect->base.vtbl = lbl_1_data_EC;
             effect->hook.vtbl = lbl_1_data_EC + 4;
             fn_1_1B32C(&effect->hook, 0);
             fn_1_18E20(&effect->base, 0);
         }
-        if (effect != NULL) {
+        if (effect) {
             lbl_1_bss_3C = NULL;
         }
         if (del > 0) {
@@ -731,7 +731,7 @@ M702_DLIST *fn_1_2410(M702_DLIST *list, s16 del)
     M702_DLNODE *last;
     M702_DLNODE *result;
 
-    if (list != NULL) {
+    if (list) {
         last = &list->head;
         first = list->head.next;
         fn_1_2498(&result, list, &first, &last);
@@ -789,7 +789,7 @@ M702_DLNODE **fn_1_25FC(M702_DLNODE **result, M702_DLIST *list, M702_DLNODE **po
         fprintf(M702_STDERR, lbl_1_data_10C);
         fn_800F6464();
     }
-    if (&node->p != NULL) {
+    if (&node->p) {
         node->p = *value;
     }
     at = *pos;
@@ -820,7 +820,7 @@ void fn_1_27EC(void)
 
 M702_EFFECT *fn_1_2864(M702_EFFECT *effect, s16 del)
 {
-    if (effect != NULL) {
+    if (effect) {
         effect->base.vtbl = lbl_1_data_EC;
         effect->hook.vtbl = lbl_1_data_EC + 4;
         fn_1_1B32C(&effect->hook, 0);
@@ -834,7 +834,7 @@ M702_EFFECT *fn_1_2864(M702_EFFECT *effect, s16 del)
 
 void *fn_1_28E4(void *obj, s16 del)
 {
-    if (obj != NULL) {
+    if (obj) {
         lbl_1_bss_3C = NULL;
         if (del > 0) {
             fn_1_F4B0(obj);
@@ -911,8 +911,8 @@ float lbl_1_bss_60;
 
 M702_OWNER *fn_1_2998(M702_OWNER *owner, s16 del)
 {
-    if (owner != NULL) {
-        if (owner->ptr != NULL) {
+    if (owner) {
+        if (owner->ptr) {
             fn_1_F4B0(owner->ptr);
         }
         if (del > 0) {
@@ -930,8 +930,8 @@ M702_FACTORY *fn_1_2A30(M702_FACTORY *factory)
 
 M702_FACTORY *fn_1_2A40(M702_FACTORY *factory, s16 del)
 {
-    if (factory != NULL) {
-        if (factory != NULL) {
+    if (factory) {
+        if (factory) {
             lbl_1_bss_44 = NULL;
         }
         if (del > 0) {
@@ -945,7 +945,7 @@ void fn_1_2AA4(M702_FACTORY *factory)
 {
     M702_GAMECAM *cam = fn_1_F3B0(0xA8);
 
-    if (cam != NULL) {
+    if (cam) {
         cam = fn_1_0(cam);
     }
 }
@@ -954,7 +954,7 @@ void fn_1_2AE8(M702_FACTORY *factory)
 {
     void *obj = fn_1_F3B0(0x28);
 
-    if (obj != NULL) {
+    if (obj) {
         obj = fn_1_3358(obj);
     }
 }
@@ -968,7 +968,7 @@ void fn_1_2B4C(M702_FACTORY *factory)
 {
     void *obj = fn_1_F3B0(0x4C);
 
-    if (obj != NULL) {
+    if (obj) {
         obj = fn_1_96F8(obj);
     }
 }
@@ -977,14 +977,14 @@ void fn_1_2B90(M702_FACTORY *factory)
 {
     M702_EFFECT *effect = fn_1_F3B0(sizeof(M702_EFFECT));
 
-    if (effect != NULL) {
+    if (effect) {
         effect = fn_1_19F4(effect);
     }
 }
 
 M702_FACTORY *fn_1_2BD4(M702_FACTORY *factory, s16 del)
 {
-    if (factory != NULL) {
+    if (factory) {
         lbl_1_bss_44 = NULL;
         if (del > 0) {
             fn_1_F4B0(factory);
@@ -1002,7 +1002,7 @@ M702_GAME *fn_1_2C30(M702_GAME *game)
     game->core.vtbl = lbl_1_data_128;
     game->thread.vtbl = lbl_1_data_128 + 6;
     world = fn_1_F3B0(sizeof(M702_WORLD));
-    if (world != NULL) {
+    if (world) {
         fn_1_18E8C(&world->man);
         fn_1_22328(&world->timer, 0);
         fn_1_2A30(&world->factory);
@@ -1015,12 +1015,12 @@ M702_GAME *fn_1_2CDC(M702_GAME *game, s16 del)
 {
     M702_WORLD *world;
 
-    if (game != NULL) {
+    if (game) {
         game->core.vtbl = lbl_1_data_128;
         game->thread.vtbl = lbl_1_data_128 + 6;
-        if (&game->world != NULL) {
+        if (&game->world) {
             world = game->world;
-            if (world != NULL) {
+            if (world) {
                 fn_1_2A40(&world->factory, -1);
                 fn_1_223C0(&world->timer, -1);
                 fn_1_18F9C(&world->man, -1);
@@ -1123,9 +1123,9 @@ M702_WORLD **fn_1_30F4(M702_WORLD **owner, s16 del)
 {
     M702_WORLD *world;
 
-    if (owner != NULL) {
+    if (owner) {
         world = *owner;
-        if (world != NULL) {
+        if (world) {
             fn_1_2A40(&world->factory, -1);
             fn_1_223C0(&world->timer, -1);
             fn_1_18F9C(&world->man, -1);
@@ -1186,7 +1186,7 @@ void ObjectSetup(void)
 {
     M702_GAME *game = fn_1_F3B0(sizeof(M702_GAME));
 
-    if (game != NULL) {
+    if (game) {
         game = fn_1_2C30(game);
     }
     fn_1_1BF4C(&game->core, 1, 0x2000);
@@ -1226,8 +1226,8 @@ static void M702_ModelPtrReset(M702_MODEL **slot, M702_MODEL *model)
 
     if (*slot != model) {
         old = *slot;
-        if (old != NULL) {
-            if (old != NULL) {
+        if (old) {
+            if (old) {
                 fn_1_1CE78(old, -1);
             }
             fn_1_F4B0(old);
@@ -1249,7 +1249,7 @@ M702_STAGE *fn_1_3358(M702_STAGE *stage)
     __construct_array(stage->model, fn_1_3700, fn_1_3684, sizeof(M702_MODEL *), 3);
     for (i = 0; i < 3; i++) {
         model = fn_1_F3B0(sizeof(M702_MODEL));
-        if (model != NULL) {
+        if (model) {
             model = fn_1_1CA14(model, 0x510000 + i);
         }
         M702_ModelPtrReset(&stage->model[i], model);
@@ -1269,11 +1269,11 @@ M702_STAGE *fn_1_3358(M702_STAGE *stage)
 
 M702_STAGE *fn_1_35EC(M702_STAGE *stage, s16 del)
 {
-    if (stage != NULL) {
+    if (stage) {
         stage->base.vtbl = lbl_1_data_158;
         __destroy_arr(stage->model, fn_1_3684, sizeof(M702_MODEL *), 3);
         fn_1_18E20(&stage->base, 0);
-        if (stage != NULL) {
+        if (stage) {
             lbl_1_bss_40 = NULL;
         }
         if (del > 0) {
@@ -1289,10 +1289,10 @@ M702_MODEL **fn_1_3684(M702_MODEL **slot, s16 del)
 {
     M702_MODEL *model;
 
-    if (slot != NULL) {
+    if (slot) {
         model = *slot;
-        if (model != NULL) {
-            if (model != NULL) {
+        if (model) {
+            if (model) {
                 fn_1_1CE78(model, -1);
             }
             fn_1_F4B0(model);
@@ -1318,7 +1318,7 @@ M702_MODEL **fn_1_372C(M702_MODEL **slot, M702_MODEL *model)
 
 void *fn_1_3734(void *obj, s16 del)
 {
-    if (obj != NULL) {
+    if (obj) {
         lbl_1_bss_40 = NULL;
         if (del > 0) {
             fn_1_F4B0(obj);
@@ -1398,7 +1398,7 @@ void fn_1_37EC(void)
     lbl_1_bss_B8.size = 0;
     for (i = 0; i < 4; i++) {
         player = fn_1_F3B0(sizeof(M702_GPLAYER));
-        if (player != NULL) {
+        if (player) {
             player = fn_1_3DE0(player, i, pos++);
         }
         fn_1_1368(&lbl_1_bss_B8, (u32 *)lbl_1_bss_B8.data + lbl_1_bss_B8.size, 1, (u32 *)&player);
@@ -1532,13 +1532,13 @@ M702_GPLAYER *fn_1_3DE0(M702_GPLAYER *player, s32 no, HuVecF *pos)
     player->turn = 240.0f;
     if (fn_1_1F71C(&player->player)) {
         ctrl = fn_1_F3B0(0x20);
-        if (ctrl != NULL) {
+        if (ctrl) {
             ctrl = fn_1_84C(ctrl, player);
         }
     }
     else {
         ctrl = fn_1_F3B0(8);
-        if (ctrl != NULL) {
+        if (ctrl) {
             ctrl->vtbl = lbl_1_data_50;
             ctrl->player = player;
             ctrl->vtbl = lbl_1_data_64;
@@ -1564,12 +1564,12 @@ M702_GPLAYER *fn_1_40D0(M702_GPLAYER *player, s16 del)
 {
     M702_CTRL *ctrl;
 
-    if (player != NULL) {
+    if (player) {
         player->vtbl = lbl_1_data_2DC;
         player->base.vtbl = lbl_1_data_2DC + 2;
-        if (&player->ctrl != NULL) {
+        if (&player->ctrl) {
             ctrl = player->ctrl;
-            if (ctrl != NULL) {
+            if (ctrl) {
                 ((M702_CTRL *(*)(M702_CTRL *, s16))ctrl->vtbl[2])(ctrl, 1);
             }
         }
@@ -1606,15 +1606,15 @@ void fn_1_41CC(void)
     func = (M702_PAIRFUNC)fn_1_445C;
     hit = func;
     fn_1_70FC(&players, &hit);
-    if (players.data != NULL) {
+    if (players.data) {
         fn_1_F4B0(players.data);
     }
 }
 
 M702_VECTOR *fn_1_428C(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
-        if (vec != NULL && vec != NULL && vec->data != NULL) {
+    if (vec) {
+        if (vec && vec && vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {
@@ -1626,8 +1626,8 @@ M702_VECTOR *fn_1_428C(M702_VECTOR *vec, s16 del)
 
 M702_VECTOR *fn_1_4320(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
-        if (vec != NULL && vec->data != NULL) {
+    if (vec) {
+        if (vec && vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {
@@ -2004,9 +2004,9 @@ M702_CTRL **fn_1_628C(M702_CTRL **owner, s16 del)
 {
     M702_CTRL *ctrl;
 
-    if (owner != NULL) {
+    if (owner) {
         ctrl = *owner;
-        if (ctrl != NULL) {
+        if (ctrl) {
             ((M702_CTRL *(*)(M702_CTRL *, s16))ctrl->vtbl[2])(ctrl, 1);
         }
         if (del > 0) {
@@ -2029,9 +2029,9 @@ void fn_1_69B0(M702_VECTOR *vec)
 
 M702_VECTOR *fn_1_6A0C(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
+    if (vec) {
         vec->size = 0;
-        if (vec->data != NULL) {
+        if (vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {
@@ -2104,8 +2104,8 @@ s32 fn_1_6F74(s32 perSec)
 
 M702_VECTOR *fn_1_6FCC(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
-        if (vec != NULL && vec != NULL && vec->data != NULL) {
+    if (vec) {
+        if (vec && vec && vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {
@@ -2117,8 +2117,8 @@ M702_VECTOR *fn_1_6FCC(M702_VECTOR *vec, s16 del)
 
 M702_VECTOR *fn_1_7060(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
-        if (vec != NULL && vec->data != NULL) {
+    if (vec) {
+        if (vec && vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {
@@ -2423,7 +2423,7 @@ M702_BUBBLES *fn_1_79E8(M702_BUBBLES *obj)
         pos.y = 100.0 * (10.0 + (20.0 * i) / 720.0);
         pos.x = 100.0f * fn_1_20BCC(-8.0f, 8.0f);
         bubble = fn_1_F3B0(sizeof(M702_BUBBLE));
-        if (bubble != NULL) {
+        if (bubble) {
             bubble = fn_1_71A4(bubble, &pos);
         }
         fn_1_1368(&obj->bubbles, (u32 *)obj->bubbles.data + obj->bubbles.size, 1, (u32 *)&bubble);
@@ -2433,8 +2433,8 @@ M702_BUBBLES *fn_1_79E8(M702_BUBBLES *obj)
 
 M702_VECTOR *fn_1_7FAC(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
-        if (vec != NULL && vec != NULL && vec != NULL && vec->data != NULL) {
+    if (vec) {
+        if (vec && vec && vec && vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {
@@ -2446,8 +2446,8 @@ M702_VECTOR *fn_1_7FAC(M702_VECTOR *vec, s16 del)
 
 M702_VECTOR *fn_1_8048(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
-        if (vec != NULL && vec != NULL && vec->data != NULL) {
+    if (vec) {
+        if (vec && vec && vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {
@@ -2459,8 +2459,8 @@ M702_VECTOR *fn_1_8048(M702_VECTOR *vec, s16 del)
 
 M702_VECTOR *fn_1_80DC(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
-        if (vec != NULL && vec->data != NULL) {
+    if (vec) {
+        if (vec && vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {
@@ -2593,8 +2593,8 @@ BOOL fn_1_8B5C(M702_BUBBLE *a, M702_BUBBLE *b)
 
 M702_VECTOR *fn_1_8B74(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
-        if (vec != NULL) {
+    if (vec) {
+        if (vec) {
             fn_1_6A0C(vec, 0);
         }
         if (del > 0) {
@@ -2606,7 +2606,7 @@ M702_VECTOR *fn_1_8B74(M702_VECTOR *vec, s16 del)
 
 M702_VECTOR *fn_1_8BD4(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
+    if (vec) {
         fn_1_6A0C(vec, 0);
         if (del > 0) {
             fn_1_F4B0(vec);
@@ -2774,7 +2774,7 @@ M702_WATER *fn_1_96F8(M702_WATER *water)
     water->anim = HuSprAnimRead(HuDataSelHeapReadNum(0x510003, HU_MEMNUM_OVL, HEAP_MODEL));
     water->scroll = 0.0f;
     bubbles = fn_1_F3B0(sizeof(M702_BUBBLES));
-    if (bubbles != NULL) {
+    if (bubbles) {
         bubbles = fn_1_79E8(bubbles);
     }
     fn_1_1D28C(&water->hook.model, 2);
@@ -2786,13 +2786,13 @@ M702_WATER *fn_1_96F8(M702_WATER *water)
 
 M702_WATER *fn_1_98A0(M702_WATER *water, s16 del)
 {
-    if (water != NULL) {
+    if (water) {
         water->base.vtbl = lbl_1_data_354;
         water->hook.vtbl = lbl_1_data_354 + 4;
-        if (&water->screen != NULL && &water->screen != NULL && &water->screen != NULL && water->screen.buf.data != NULL) {
+        if (&water->screen && &water->screen && &water->screen && water->screen.buf.data) {
             fn_1_F4B0(water->screen.buf.data);
         }
-        if (water != NULL) {
+        if (water) {
             water->base.vtbl = lbl_1_data_EC;
             water->hook.vtbl = lbl_1_data_EC + 4;
             fn_1_1B32C(&water->hook, 0);
@@ -2839,7 +2839,7 @@ void fn_1_9A74(M702_WATER *water)
     GXCopyTex(water->screen.buf.data, GX_FALSE);
     GXPixModeSync();
     GXLoadTexObj(&water->screen.tex, GX_TEXMAP3);
-    if (objs.data != NULL) {
+    if (objs.data) {
         fn_1_F4B0(objs.data);
     }
 }
@@ -2941,25 +2941,25 @@ M702_BUBBLES *fn_1_A200(M702_BUBBLES *obj, s16 del)
 {
     M702_BUBBLE **it;
 
-    if (obj != NULL) {
+    if (obj) {
         obj->base.vtbl = lbl_1_data_378;
         obj->hook.vtbl = lbl_1_data_378 + 4;
-        if (&obj->alpha != NULL && &obj->alpha != NULL && &obj->alpha != NULL && &obj->alpha != NULL && obj->alpha.buf.data != NULL) {
+        if (&obj->alpha && &obj->alpha && &obj->alpha && &obj->alpha && obj->alpha.buf.data) {
             fn_1_F4B0(obj->alpha.buf.data);
         }
-        if (&obj->color != NULL && &obj->color != NULL && &obj->color != NULL && &obj->color != NULL && obj->color.buf.data != NULL) {
+        if (&obj->color && &obj->color && &obj->color && &obj->color && obj->color.buf.data) {
             fn_1_F4B0(obj->color.buf.data);
         }
-        if (&obj->bubbles != NULL) {
+        if (&obj->bubbles) {
             for (it = (M702_BUBBLE **)obj->bubbles.data; it != (M702_BUBBLE **)obj->bubbles.data + obj->bubbles.size;) {
                 fn_1_F4B0(*it++);
             }
             obj->bubbles.size = 0;
-            if (&obj->bubbles != NULL && &obj->bubbles != NULL && &obj->bubbles != NULL && obj->bubbles.data != NULL) {
+            if (&obj->bubbles && &obj->bubbles && &obj->bubbles && obj->bubbles.data) {
                 fn_1_F4B0(obj->bubbles.data);
             }
         }
-        if (obj != NULL) {
+        if (obj) {
             obj->base.vtbl = lbl_1_data_EC;
             obj->hook.vtbl = lbl_1_data_EC + 4;
             fn_1_1B32C(&obj->hook, 0);
@@ -2974,8 +2974,8 @@ M702_BUBBLES *fn_1_A200(M702_BUBBLES *obj, s16 del)
 
 M702_VECTOR *fn_1_A3F0(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
-        if (vec->data != NULL) {
+    if (vec) {
+        if (vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {
@@ -3086,12 +3086,12 @@ M702_VECTOR *fn_1_A75C(M702_VECTOR *vec, s16 del)
 {
     void **it;
 
-    if (vec != NULL) {
+    if (vec) {
         for (it = (void **)vec->data; it != (void **)vec->data + vec->size;) {
             fn_1_F4B0(*it++);
         }
         vec->size = 0;
-        if (vec != NULL && vec != NULL && vec != NULL && vec->data != NULL) {
+        if (vec && vec && vec && vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {
@@ -3103,8 +3103,8 @@ M702_VECTOR *fn_1_A75C(M702_VECTOR *vec, s16 del)
 
 M702_VECTOR *fn_1_A830(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
-        if (vec != NULL && vec != NULL && vec->data != NULL) {
+    if (vec) {
+        if (vec && vec && vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {
@@ -3116,8 +3116,8 @@ M702_VECTOR *fn_1_A830(M702_VECTOR *vec, s16 del)
 
 M702_VECTOR *fn_1_A8C4(M702_VECTOR *vec, s16 del)
 {
-    if (vec != NULL) {
-        if (vec != NULL && vec->data != NULL) {
+    if (vec) {
+        if (vec && vec->data) {
             fn_1_F4B0(vec->data);
         }
         if (del > 0) {

@@ -7,7 +7,7 @@ typedef void (*VoidFunc)(void);
 void __exec_table(const VoidFunc *table)
 {
     VoidFunc func;
-    while ((func = *table++) != NULL) {
+    while ((func = *table++)) {
         func();
     }
 }

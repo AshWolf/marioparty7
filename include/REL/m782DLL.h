@@ -883,4 +883,78 @@ void fn_1_221EC(M782_SCOREBOX *box, s32 y);
 void fn_1_2222C(M782_SCOREBOX *box, s32 y);
 void fn_1_2226C(M782_SCOREBOX *box, s32 charNo);
 void fn_1_222AC(M782_SCOREBOX *box, float tpLvl);
+/* ---- The game (game.c) ---- */
+
+/* A member-function pointer: called through __ptmf_scall when func is set. */
+typedef struct M782_PTMF_s {
+    s32 thisOfs;
+    s32 vtblOfs;
+    void *func;
+} M782_PTMF;
+
+/* A handler that calls a member function on an object (registered with an event dispatcher). */
+typedef struct M782_PTMFHANDLER_s {
+    void **vtbl; /* 0x00 */
+    M782_PTMF ptmf; /* 0x04 */
+    void *obj; /* 0x10 */
+} M782_PTMFHANDLER;
+
+typedef struct M782_BOUND_s {
+    M782_PTMF ptmf;
+    void *obj;
+} M782_BOUND;
+
+/* A game player (written with the player class; only what the controllers read so far). */
+typedef struct M782_GPLAYER_s {
+    u8 pad0[0x10];
+    M782_PLAYER player; /* 0x10 */
+    u8 pad28[0xC];
+    s32 slot; /* 0x34 */
+} M782_GPLAYER;
+
+/* A controller: fills input each frame (vtbl[3]). */
+typedef struct M782_CTRL_s {
+    void **vtbl; /* 0x00 */
+    u8 input[8]; /* 0x04: [0] left button, [1] right button */
+    struct M782_GPLAYER_s *player; /* 0x0C */
+} M782_CTRL;
+
+/* The computer's controller. */
+typedef struct M782_COMCTRL_s {
+    M782_CTRL base; /* 0x00 */
+    s32 comDif; /* 0x10 */
+    s32 side; /* 0x14: which button it presses */
+    s32 sel; /* 0x18 */
+    s32 target; /* 0x1C */
+    s32 timer; /* 0x20 */
+    s32 count; /* 0x24 */
+    M782_PTMF state; /* 0x28 */
+    s32 vals[5]; /* 0x34 */
+    s32 wants[3]; /* 0x48 */
+    M782_EVDISPATCH disp0; /* 0x54 */
+    M782_EVDISPATCH disp1; /* 0x5C */
+} M782_COMCTRL;
+
+M782_CTRL *fn_1_0(M782_CTRL *ctrl, M782_GPLAYER *player);
+M782_CTRL *fn_1_14(M782_CTRL *ctrl, s16 del);
+void fn_1_6C(M782_CTRL *ctrl);
+M782_CTRL *fn_1_BC(M782_CTRL *ctrl, M782_GPLAYER *player);
+M782_CTRL *fn_1_DC(M782_CTRL *ctrl, s16 del);
+void fn_1_148(M782_CTRL *ctrl, u8 *input);
+M782_COMCTRL *fn_1_1F4(M782_COMCTRL *ctrl, M782_GPLAYER *player, s32 comDif, s32 side);
+M782_COMCTRL *fn_1_53C(M782_COMCTRL *ctrl, s16 del);
+void fn_1_5C0(M782_COMCTRL *ctrl, u8 *input);
+void fn_1_610(M782_COMCTRL *ctrl, u8 *input);
+void fn_1_614(M782_COMCTRL *ctrl, u8 *input);
+void fn_1_7C0(M782_COMCTRL *ctrl, M782_EVMSG *msg);
+void fn_1_8D4(M782_COMCTRL *ctrl, M782_EVMSG *msg);
+void fn_1_918(M782_COMCTRL *ctrl, M782_EVMSG *msg);
+void fn_1_95C(M782_COMCTRL *ctrl, M782_EVMSG *msg);
+void fn_1_BD4(M782_COMCTRL *ctrl);
+void fn_1_D2C(M782_COMCTRL *ctrl);
+void fn_1_ED0(M782_COMCTRL *ctrl);
+void fn_1_1074(M782_EVDISPATCH *disp, M782_BOUND *bound, s32 key);
+M782_PTMFHANDLER *fn_1_1124(M782_PTMFHANDLER *handler, s16 del);
+M782_PTMFHANDLER *fn_1_117C(M782_PTMFHANDLER *handler, s16 del);
+void fn_1_11E8(M782_PTMFHANDLER *handler, M782_EVMSG *msg);
 #endif

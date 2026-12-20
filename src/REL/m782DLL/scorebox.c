@@ -58,7 +58,7 @@ void fn_1_21C1C(M782_SCOREBOX *box)
 
 M782_SCOREBOX *fn_1_21CB4(M782_SCOREBOX *box, s16 del)
 {
-    if (box != NULL) {
+    if (box) {
         box->vtbl = lbl_1_data_1400;
         MgScoreBoxKill(box->gid);
         if (del > 0) {
