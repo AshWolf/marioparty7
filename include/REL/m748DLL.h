@@ -472,7 +472,7 @@ typedef struct M748_RACER_s {
     float speed; /* 0x2C */
     s32 unk30; /* 0x30 */
     s32 unk34; /* 0x34 */
-    u8 pad38[0xC];
+    HuVecF knock; /* 0x38: push after a bump */
     float unk44; /* 0x44 */
     u8 jump; /* 0x48 */
     u8 pad49[3];
@@ -1092,4 +1092,6 @@ void fn_1_A234(M748_RACER *racer);
 void fn_1_A2E4(M748_RACER *racer);
 void fn_1_A340(Mtx mtx, HuVecF *rot);
 void fn_1_A44C(M748_RACER *racer);
+BOOL fn_1_A6FC(M748_RACER *racer, HuVecF *a, HuVecF *b, HuVecF *pushA, HuVecF *pushB);
+void fn_1_AAE8(M748_RACER *racer);
 #endif

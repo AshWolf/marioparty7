@@ -2711,7 +2711,6 @@ extern M748_PTMF lbl_1_data_168;
 extern M748_PTMF lbl_1_data_190;
 extern M748_PTMF lbl_1_data_19C;
 void fn_1_BA34(M748_RACER *racer, HuVecF *dir);
-void fn_1_AAE8(M748_RACER *racer);
 void fn_1_BBC4(M748_RACER *racer, HuVecF *dir);
 void fn_1_CC90(M748_RACER *racer);
 u8 fn_1_D0AC(M748_RACER *racer);
@@ -3282,4 +3281,156 @@ void fn_1_A44C(M748_RACER *racer)
     fn_1_20528(&racer->model, &racer->pos);
     fn_1_20988(&racer->chr, mtx);
     fn_1_20528(&racer->chr, &racer->pos);
+}
+
+double lbl_1_bss_410;
+s8 lbl_1_bss_418;
+
+/* Pushes two points apart when they are closer than 400; returns TRUE if they were. */
+static inline BOOL M748_PushApart(HuVecF *a, HuVecF *b, HuVecF *pushA, HuVecF *pushB)
+{
+    double dx;
+    double dz;
+    double dist;
+    double nx;
+    double nz;
+    double mx;
+    double mz;
+
+    if (lbl_1_bss_418 == 0) {
+        lbl_1_bss_410 = 400.0;
+        lbl_1_bss_418 = 1;
+    }
+    dx = b->x - a->x;
+    dz = b->z - a->z;
+    dist = sqrt(dx * dx + dz * dz);
+    if (dist > lbl_1_bss_410 || 0.0 == dist) {
+        pushA->x = 0.0f;
+        pushA->y = 0.0f;
+        pushA->z = 0.0f;
+        pushB->x = 0.0f;
+        pushB->y = 0.0f;
+        pushB->z = 0.0f;
+        return FALSE;
+    }
+    nx = dx * lbl_1_bss_410 / dist;
+    nz = dz * lbl_1_bss_410 / dist;
+    mx = 0.5 * (b->x + a->x);
+    mz = 0.5 * (b->z + a->z);
+    nx *= 0.5;
+    nz *= 0.5;
+    pushA->x = mx - nx - a->x;
+    pushA->z = mz - nz - a->z;
+    pushB->x = mx + nx - b->x;
+    pushB->z = mz + nz - b->z;
+    return TRUE;
+}
+
+BOOL fn_1_A6FC(M748_RACER *racer, HuVecF *a, HuVecF *b, HuVecF *pushA, HuVecF *pushB)
+{
+    return M748_PushApart(a, b, pushA, pushB);
+}
+
+/* Three hit points along each ride: front, back and tail. */
+typedef struct M748_HITPTS_s {
+    HuVecF pt[3];
+} M748_HITPTS;
+
+const M748_HITPTS lbl_1_rodata_640 = { { { 0.0f, 0.0f, 100.0f }, { 0.0f, 0.0f, -100.0f }, { 0.0f, 0.0f, -300.0f } } };
+double lbl_1_bss_420;
+s8 lbl_1_bss_428;
+
+/* Bumps: keeps the rides from overlapping and knocks both players back. */
+void fn_1_AAE8(M748_RACER *racer)
+{
+    M748_LINKNODE *head = &lbl_1_bss_408;
+    M748_RACER *other = (M748_RACER *)lbl_1_bss_408.prev;
+    M748_HITPTS ofs = lbl_1_rodata_640;
+    Mtx rotA;
+    Mtx rotB;
+    HuVecF ptsA[3];
+    HuVecF ptsB[3];
+    HuVecF pushA;
+    HuVecF pushB;
+    double kx;
+    double kz;
+    double dist;
+    double dx;
+    double dz;
+    s32 i;
+    s32 a;
+    s32 b;
+    s32 k;
+    u8 hit;
+    u8 sound;
+    s32 t;
+
+    for (; (M748_LINKNODE *)other != head; other = (M748_RACER *)other->node.prev) {
+        if (racer == other) {
+            continue;
+        }
+        if (fabs(other->pos.y - racer->pos.y) > 300.0) {
+            continue;
+        }
+        dx = other->pos.x - racer->pos.x;
+        dz = other->pos.z - racer->pos.z;
+        dist = sqrt(dx * dx + dz * dz);
+        if (dist > 1000.0 || 0.0 == dist) {
+            continue;
+        }
+        PSMTXRotRad(rotA, 'y', 0.017453292f * racer->rotY);
+        PSMTXRotRad(rotB, 'y', 0.017453292f * other->rotY);
+        for (i = 0; i < 3; i++) {
+            PSMTXMultVec(rotA, &ofs.pt[i], &ptsA[i]);
+            PSMTXMultVec(rotB, &ofs.pt[i], &ptsB[i]);
+            ptsA[i].x += racer->pos.x;
+            ptsA[i].z += racer->pos.z;
+            ptsB[i].x += other->pos.x;
+            ptsB[i].z += other->pos.z;
+        }
+        for (a = 0; a < 3; a++) {
+            for (b = 0; b < 3; b++) {
+                hit = M748_PushApart(&ptsA[a], &ptsB[b], &pushA, &pushB);
+                racer->pos.x += pushA.x;
+                racer->pos.z += pushA.z;
+                other->pos.x += pushB.x;
+                other->pos.z += pushB.z;
+                for (k = 0; k < 3; k++) {
+                    ptsA[k].x += pushA.x;
+                    ptsA[k].z += pushA.z;
+                    ptsB[k].x += pushB.x;
+                    ptsB[k].z += pushB.z;
+                }
+                if (hit) {
+                    sound = 0;
+                    if (racer->unk94 == 0) {
+                        racer->unk94 = fn_1_1CC8(0.25f);
+                        sound = 1;
+                    }
+                    if (other->unk94 == 0) {
+                        other->unk94 = fn_1_1CC8(0.25f);
+                        sound = 1;
+                    }
+                    if (sound) {
+                        HuAudFXPlay(0x671);
+                    }
+                    other->unkAC = racer->unkAC = fn_1_1CC8(0.25f);
+                    other->unk34 = racer->unk34 = other->unk30 = racer->unk34 = fn_1_1CC8(0.5f);
+                    dx = racer->pos.x - other->pos.x;
+                    dz = racer->pos.z - other->pos.z;
+                    dist = sqrt(dx * dx + dz * dz);
+                    if (lbl_1_bss_428 == 0) {
+                        lbl_1_bss_420 = 100.0 / fn_1_1CC8(1.0f);
+                        lbl_1_bss_428 = 1;
+                    }
+                    kx = lbl_1_bss_420 * dx / dist;
+                    kz = lbl_1_bss_420 * dz / dist;
+                    racer->knock.x = kx;
+                    racer->knock.z = kz;
+                    other->knock.x = -kx;
+                    other->knock.z = -kz;
+                }
+            }
+        }
+    }
 }
