@@ -28,6 +28,8 @@ void MgActorColNormalSet(MGACTOR *actorP, HuVecF *normal);
 /* Functions of later files. */
 s32 fn_1_8914(M701_WORLD *world, s32 slot);
 void fn_1_DA44(void *score, s32 playerNo, s32 no);
+u8 fn_1_D128(void *timer);
+M701_WORLD *fn_1_7D80(M701_WORLD *world);
 void *fn_1_C9E4(void *obj);
 void *fn_1_B564(void *obj, s32 no);
 void *fn_1_CFC0(void *obj);
@@ -901,7 +903,7 @@ M701_VECTOR *lbl_1_bss_20;
 s32 lbl_1_bss_28;
 float lbl_1_bss_2C;
 void *lbl_1_bss_30;
-s32 lbl_1_bss_34;
+void *lbl_1_bss_34;
 s32 lbl_1_bss_38;
 M701_STAGE *lbl_1_bss_3C;
 
@@ -1116,7 +1118,7 @@ M701_STAGE *fn_1_4080(M701_STAGE *stage, s16 del)
     return stage;
 }
 
-void fn_1_4168(void)
+void fn_1_4168(M701_STAGE *stage)
 {
     void *obj = fn_1_1206C(0x9C);
     if (obj) {
@@ -1201,7 +1203,7 @@ void fn_1_41AC(M701_STAGE *stage)
     MgActorColMapAttrParamSet(&param, 1);
 }
 
-void fn_1_45CC(void)
+void fn_1_45CC(M701_STAGE *stage)
 {
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -1212,7 +1214,7 @@ void fn_1_45CC(void)
     }
 }
 
-void fn_1_4630(void)
+void fn_1_4630(M701_STAGE *stage)
 {
     M701_VECTOR *cache = fn_1_1206C(sizeof(M701_VECTOR));
     if (cache) {
@@ -1228,7 +1230,7 @@ static inline void M701_NewNote(s32 no, s32 kind, u32 mask)
     }
 }
 
-void fn_1_4674(void)
+void fn_1_4674(M701_STAGE *stage)
 {
     s32 i;
     for (i = 0; i < 2; i++) {
@@ -1240,7 +1242,7 @@ void fn_1_4674(void)
     }
 }
 
-void fn_1_47A0(void)
+void fn_1_47A0(M701_STAGE *stage)
 {
     void *obj;
     void *obj2;
@@ -1254,7 +1256,7 @@ void fn_1_47A0(void)
     }
 }
 
-void fn_1_480C(void)
+void fn_1_480C(M701_STAGE *stage)
 {
     s32 i;
     void *obj;
@@ -1299,7 +1301,6 @@ void *fn_1_494C(void *obj, s16 del)
 
 extern void *lbl_1_data_270[];
 extern void *lbl_1_data_294[];
-void fn_1_75D0(void);
 void fn_1_75D8(void);
 void fn_1_75E0(void);
 M701_PTMF lbl_1_data_1F8 = { 0, -1, fn_1_5198 };
@@ -1834,3 +1835,282 @@ void fn_1_753C(void)
 
 void *lbl_1_data_270[9] = { NULL, NULL, fn_1_739C, fn_1_512C, NULL, NULL, fn_1_75E0, fn_1_75D8, fn_1_5B68 };
 void *lbl_1_data_294[9] = { NULL, NULL, fn_1_502C, fn_1_512C, NULL, NULL, fn_1_75D0, fn_1_75D8, fn_1_5B68 };
+
+void fn_1_75D8(void);
+void fn_1_75E0(void);
+
+#ifdef __MWERKS__
+asm void fn_1_75D0(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_502C
+}
+
+asm void fn_1_75D8(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_5B68
+}
+
+asm void fn_1_75E0(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_739C
+}
+#else
+void fn_1_75D0(void) { }
+void fn_1_75D8(void) { }
+void fn_1_75E0(void) { }
+#endif
+
+/* ---- the minigame object and its script (fifth file) ---- */
+
+extern void *lbl_1_data_2B8[];
+
+M701_GAME *fn_1_75E8(M701_GAME *game)
+{
+    M701_SCENE *scene;
+    M701_SCENE *made;
+
+    fn_1_1E54C(&game->core);
+    fn_1_23338(&game->thread, 0x8000);
+    fn_1_16C14(&game->recv);
+    game->core.vtbl = lbl_1_data_2B8;
+    game->thread.vtbl = lbl_1_data_2B8 + 6;
+    game->recv.vtbl = lbl_1_data_2B8 + 10;
+    game->unk36C = 0;
+    scene = fn_1_1206C(sizeof(M701_SCENE));
+    if (scene) {
+        made = scene;
+        fn_1_164E8(made);
+        fn_1_1B618((M701_GOBJMAN *)made->man);
+        fn_1_3DC8(&made->stage);
+        scene = made;
+    }
+    game->scene = scene;
+    fn_1_16D1C(&game->recv, 0);
+    fn_1_E0D0(1, 0x30, 0x50, 1.2f);
+    fn_1_E0A0(0x68, 0x7F, 6000.0f, 1.0f);
+    return game;
+}
+
+M701_GAME *fn_1_76FC(M701_GAME *game, s16 del)
+{
+    M701_SCENE *scene;
+
+    if (game) {
+        game->core.vtbl = lbl_1_data_2B8;
+        game->thread.vtbl = lbl_1_data_2B8 + 6;
+        game->recv.vtbl = lbl_1_data_2B8 + 10;
+        if (&game->scene) {
+            scene = game->scene;
+            if (scene) {
+                fn_1_4080(&scene->stage, -1);
+                fn_1_1B728((M701_GOBJMAN *)scene->man, -1);
+                fn_1_165BC(scene, -1);
+                fn_1_1216C(scene);
+            }
+        }
+        fn_1_16C30(&game->recv, 0);
+        fn_1_233B4(&game->thread, 0);
+        fn_1_1E5D0(&game->core, 0);
+        if (del > 0) {
+            fn_1_1216C(game);
+        }
+    }
+    return game;
+}
+
+void fn_1_77E4(M701_GAME *game)
+{
+    M701_STAGE *stage;
+    M701_WORLD *world;
+
+    fn_1_21D40(OSGetTick());
+    stage = lbl_1_bss_3C;
+    fn_1_4168(stage);
+    fn_1_4630(stage);
+    fn_1_41AC(stage);
+    fn_1_480C(stage);
+    fn_1_47A0(stage);
+    fn_1_45CC(stage);
+    fn_1_4674(stage);
+    world = fn_1_1206C(sizeof(M701_WORLD));
+    if (world) {
+        world = fn_1_7D80(world);
+    }
+}
+
+void fn_1_7894(M701_GAME *game)
+{
+    fn_1_23460(&game->thread, 0);
+    fn_1_166C0();
+    fn_1_1BBDC();
+    MgActorExec();
+}
+
+s32 lbl_1_bss_60;
+s32 lbl_1_bss_64;
+s32 lbl_1_bss_68;
+s32 lbl_1_bss_6C;
+float lbl_1_bss_70;
+
+static inline M701_THREAD *M701_GameThread(M701_GAME *game)
+{
+    M701_GAME *g = game;
+    return g ? &g->thread : NULL;
+}
+
+/* The script: event 0 with p1 0..7 marks each stage of the game. */
+void fn_1_78D0(M701_GAME *game)
+{
+    M701_WORLD *world = lbl_1_bss_8;
+    s32 i;
+    s32 j;
+    s32 stream;
+
+    fn_1_1EE68();
+    while (WipeStatGet()) {
+        fn_1_234E4(&game->thread, 0);
+    }
+    fn_1_17034(0, 0, 0.0f);
+    for (i = 0; i < fn_1_2658(4.5); i++) {
+        fn_1_234E4(&game->thread, 0);
+    }
+    fn_1_1EEE8(M701_GameThread(game));
+    fn_1_17034(0, 1, 0.0f);
+    fn_1_1EF48(M701_GameThread(game));
+    fn_1_17034(0, 2, 0.0f);
+    fn_1_1EACC();
+    stream = HuAudBGMPlay(0x33);
+    while (!fn_1_1EB8C()) {
+        fn_1_234E4(&game->thread, 0);
+    }
+    fn_1_17034(0, 3, 0.0f);
+    while (!fn_1_7B7C(game)) {
+        fn_1_234E4(&game->thread, 0);
+    }
+    fn_1_17034(0, 4, 0.0f);
+    fn_1_17034(0, 5, 0.0f);
+    HuAudSStreamFadeOut(stream, 1000);
+    fn_1_1EB2C();
+    while (!fn_1_1EB8C()) {
+        fn_1_234E4(&game->thread, 0);
+    }
+    fn_1_1EEE8(M701_GameThread(game));
+    fn_1_17034(0, 6, 0.0f);
+    fn_1_1EF48(M701_GameThread(game));
+    fn_1_17034(0, 7, 0.0f);
+    if (world->winCount >= 1) {
+        HuAudJinglePlay(0x68);
+    }
+    else {
+        HuAudJinglePlay(0x6A);
+    }
+    fn_1_1EC08();
+    for (j = 0; j < lbl_1_bss_68; j++) {
+        fn_1_234E4(&game->thread, 0);
+    }
+    fn_1_1EEC0();
+    while (TRUE) {
+        fn_1_234E4(&game->thread, -1);
+    }
+}
+
+/* TRUE when a player has all five notes, or time is up. */
+u8 fn_1_7B7C(M701_GAME *game)
+{
+    M701_WORLD *world = lbl_1_bss_8;
+    void *timer = lbl_1_bss_34;
+    u8 found = 0;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        if (world->players[i].mask == 0x11111) {
+            world->done = 1;
+            world->winner = i;
+            world->winCount++;
+            world->players[i].unk1A = 1;
+            found = 1;
+            fn_1_1E9E4(i);
+        }
+    }
+    if (found) {
+        return 1;
+    }
+    return fn_1_D128(timer);
+}
+
+void fn_1_7C50(M701_GAME *game) { }
+
+void fn_1_7C54(M701_GAME *game) { }
+
+M701_SCENE **fn_1_7C58(M701_SCENE **slot, s16 del)
+{
+    if (slot) {
+        M701_SCENE *scene = *slot;
+        if (scene) {
+            fn_1_4080(&scene->stage, -1);
+            fn_1_1B728((M701_GOBJMAN *)scene->man, -1);
+            fn_1_165BC(scene, -1);
+            fn_1_1216C(scene);
+        }
+        if (del > 0) {
+            fn_1_1216C(slot);
+        }
+    }
+    return slot;
+}
+
+void fn_1_7CE4(void)
+{
+    lbl_1_bss_60 = fn_1_2680(2);
+    lbl_1_bss_64 = 210;
+    lbl_1_bss_68 = 210;
+    lbl_1_bss_6C = fn_1_2680(30);
+    lbl_1_bss_70 = 0.27240694f;
+}
+
+void fn_1_7D68(void);
+void fn_1_7D70(void);
+void fn_1_7D78(void);
+
+#ifdef __MWERKS__
+asm void fn_1_7D60(void)
+{
+    nofralloc
+    subi r3, r3, 0x30
+    b fn_1_78D0
+}
+
+asm void fn_1_7D68(void)
+{
+    nofralloc
+    subi r3, r3, 0x30
+    b fn_1_76FC
+}
+
+asm void fn_1_7D70(void)
+{
+    nofralloc
+    subi r3, r3, 0x368
+    b fn_1_7C54
+}
+
+asm void fn_1_7D78(void)
+{
+    nofralloc
+    subi r3, r3, 0x368
+    b fn_1_76FC
+}
+#else
+void fn_1_7D60(void) { }
+void fn_1_7D68(void) { }
+void fn_1_7D70(void) { }
+void fn_1_7D78(void) { }
+#endif
+
+void *lbl_1_data_2B8[16] = { NULL, NULL, fn_1_76FC, fn_1_77E4, fn_1_7894, fn_1_7C50, NULL, NULL, fn_1_7D68,
+    fn_1_7D60, NULL, NULL, fn_1_7D78, fn_1_7D70, fn_1_7C54, fn_1_78D0 };

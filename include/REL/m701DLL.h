@@ -448,14 +448,37 @@ typedef struct M701_NOTE_s {
     HuVecF dest; /* 0x24: where a computer player stands to take it */
 } M701_NOTE;
 
-/* The world (bss_8). */
+/* The world (bss_8, the 0x298 object built by fn_1_7D80). */
 typedef struct M701_WORLD_s {
-    u8 pad0[0x20];
+    M701_LISTENER listener; /* 0x000 */
+    M701_EVRECV recv; /* 0x010 */
+    M701_VECTOR a; /* 0x014 */
     M701_WPLAYER players[4]; /* 0x020 */
-    u8 pad90[0x18];
+    s32 winner; /* 0x090 */
+    s32 winCount; /* 0x094 */
+    u8 done; /* 0x098 */
+    M701_VECTOR b; /* 0x09C */
     M701_NOTE notes[10]; /* 0x0A8 */
     float time; /* 0x288 */
+    M701_PTMF state; /* 0x28C */
 } M701_WORLD;
+
+/* The scene objects the game owns (0x4C): the event dispatcher, the object manager and the
+ * stage. */
+typedef struct M701_SCENE_s {
+    u8 events[4]; /* 0x00 */
+    u8 man[0x30]; /* 0x04 */
+    M701_STAGE stage; /* 0x34 */
+} M701_SCENE;
+
+/* The minigame object: the core, the script thread and an event receiver. */
+typedef struct M701_GAME_s {
+    M701_MGCORE core; /* 0x000 */
+    M701_THREAD thread; /* 0x030 */
+    M701_EVRECV recv; /* 0x368 */
+    u8 unk36C; /* 0x36C */
+    M701_SCENE *scene; /* 0x370 */
+} M701_GAME;
 
 /* Controller base: the pad reading, the player and a computer pad. */
 /* A falling star that drifts down the screen and bursts into sparkles near the floor
@@ -1065,13 +1088,13 @@ M701_VECTOR *fn_1_3ED4(M701_VECTOR *vec, s16 del);
 M701_VECTOR *fn_1_3F60(M701_VECTOR *vec, s16 del);
 M701_VECTOR *fn_1_3FF4(M701_VECTOR *vec, s16 del);
 M701_STAGE *fn_1_4080(M701_STAGE *stage, s16 del);
-void fn_1_4168(void);
+void fn_1_4168(M701_STAGE *stage);
 void fn_1_41AC(M701_STAGE *stage);
-void fn_1_45CC(void);
-void fn_1_4630(void);
-void fn_1_4674(void);
-void fn_1_47A0(void);
-void fn_1_480C(void);
+void fn_1_45CC(M701_STAGE *stage);
+void fn_1_4630(M701_STAGE *stage);
+void fn_1_4674(M701_STAGE *stage);
+void fn_1_47A0(M701_STAGE *stage);
+void fn_1_480C(M701_STAGE *stage);
 void fn_1_4904(void);
 void *fn_1_494C(void *obj, s16 del);
 ANIMDATA *fn_1_49A8(u32 dataNum);
@@ -1095,4 +1118,21 @@ M701_STAR *fn_1_6F64(M701_STAR *star, s32 no, s32 kind, u32 mask);
 M701_STAR *fn_1_739C(M701_STAR *star, s16 del);
 M701_MODEL **fn_1_74C0(M701_MODEL **slot, s16 del);
 void fn_1_753C(void);
+void fn_1_75D0(void);
+void fn_1_75D8(void);
+void fn_1_75E0(void);
+M701_GAME *fn_1_75E8(M701_GAME *game);
+M701_GAME *fn_1_76FC(M701_GAME *game, s16 del);
+void fn_1_77E4(M701_GAME *game);
+void fn_1_7894(M701_GAME *game);
+void fn_1_78D0(M701_GAME *game);
+u8 fn_1_7B7C(M701_GAME *game);
+void fn_1_7C50(M701_GAME *game);
+void fn_1_7C54(M701_GAME *game);
+M701_SCENE **fn_1_7C58(M701_SCENE **slot, s16 del);
+void fn_1_7CE4(void);
+void fn_1_7D60(void);
+void fn_1_7D68(void);
+void fn_1_7D70(void);
+void fn_1_7D78(void);
 #endif
