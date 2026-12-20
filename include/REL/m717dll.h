@@ -172,19 +172,92 @@ typedef struct M717_GAME_s {
     u8 pad69[3];
 } M717_GAME; // size 0x6C
 
+/* One step of a player's walk script (size 0x14). */
+typedef struct M717_ACTION_s {
+    s32 type; // 0x0, 0 walk to a spot, 1 walk slowly, 2 turn, 3 wait, 4 pose, 5 ride the lift, 6 get off it, 7 report done, 8 wait for the intro
+    s32 spot; // 0x4, index into lbl_1_data_304
+    float angle; // 0x8
+    s32 time; // 0xC
+    s32 motNo; // 0x10, -1 keeps the motion
+} M717_ACTION;
+
+/* A walk script and its length (size 0x8). */
+typedef struct M717_SCRIPT_s {
+    const M717_ACTION *list; // 0x0
+    s32 num; // 0x4
+} M717_SCRIPT;
+
 /* One per player (size 0xC8), sub2.c. */
 typedef struct M717_PLAYER_s {
     M717_BASE base; // 0x0
-    u8 pad10[0x10];
+    M717_PTMF state; // 0x10
+    MGPLAYER *mgPlayer; // 0x1C
     s32 playerNo; // 0x20
-    u8 pad24[8];
+    s32 no; // 0x24
+    s32 padNo; // 0x28
     s32 charNo; // 0x2C
-    u8 pad30[0x88];
+    float stkX; // 0x30
+    float stkY; // 0x34
+    u16 btnDown; // 0x38
+    u16 btn; // 0x3A
+    s16 mdlId; // 0x3C
+    s16 liftMdl; // 0x3E, the model the player stands on
+    s16 lightId; // 0x40
+    u8 pad42[2];
+    HuVecF pos; // 0x44
+    HuVecF prevPos; // 0x50
+    float rotY; // 0x5C
+    u8 pad60[0xC];
+    s16 mode; // 0x6C
+    u8 pad6E[2];
+    s32 time; // 0x70
+    s32 waitNo; // 0x74, how many turns the player waits off stage
+    s16 pullMode; // 0x78, pulling the lever
+    u8 pad7A[2];
+    s32 motId[8]; // 0x7C
+    u32 curMot; // 0x9C
+    s32 step; // 0xA0
+    s32 stepTime; // 0xA4
+    u8 padA8[4];
+    M717_PTMF stepFunc; // 0xAC
     u8 comF; // 0xB8
     u8 padB9;
     s16 comDif; // 0xBA
-    u8 padBC[0xC];
+    s16 comMode; // 0xBC
+    u8 padBE[2];
+    s32 comPiece; // 0xC0
+    float comOfs; // 0xC4
 } M717_PLAYER; // size 0xC8
+
+/* One camera of the camera module (size 0x88), sub2.c. */
+typedef struct M717_CAMERA_s {
+    s16 mdl[16]; // 0x0, camera motion models
+    s16 cur; // 0x20, the motion playing, -1 none
+    u8 playF; // 0x22
+    u8 pad23;
+    s16 mode; // 0x24, 0 free, 1 quake, 2 sway, 3 follow
+    u8 pad26[2];
+    s32 quakeTime; // 0x28
+    float quakePower; // 0x2C
+    float quakeSpeed; // 0x30
+    float quakeScale; // 0x34
+    float swayAngle; // 0x38
+    u8 swayStopF; // 0x3C
+    u8 pad3D[3];
+    HuVecF pos; // 0x40
+    HuVecF target; // 0x4C
+    HuVecF posOfs; // 0x58
+    HuVecF targetOfs; // 0x64
+    HuVecF basePos; // 0x70
+    HuVecF baseTarget; // 0x7C
+} M717_CAMERA;
+
+typedef struct M717_CAMWORK_s {
+    s16 mot[16]; // 0x0
+    s16 motNum; // 0x20
+    u8 pad22[2];
+    M717_CAMERA cam[1]; // 0x24
+} M717_CAMWORK; // size 0xAC
 
 /* The scores (size 0x94), sub3.c. */
 typedef struct M717_SCORE_s {
@@ -199,16 +272,25 @@ typedef struct M717_SCORE_s {
 
 typedef struct M717_BOARD_s {
     M717_BASE base; // 0x0
-    u8 pad10[0x18];
+    u8 pad10[0x14];
+    s32 pullNum; // 0x24
     u8 doneF; // 0x28
     u8 pad29[0x3E3];
 } M717_BOARD; // size 0x40C, sub3.c
+
+typedef struct M717_PIECE_s {
+    HuVecF pos; // 0x0
+    HuVecF basePos; // 0xC
+    u8 pad18[0x70];
+} M717_PIECE; // size 0x88
 
 typedef struct M717_PIECES_s {
     M717_BASE base; // 0x0
     u8 pad10[0x1E];
     u16 state; // 0x2E
-    u8 pad30[0x254];
+    u8 pad30[0x1C];
+    M717_PIECE piece[4]; // 0x4C
+    u8 pad26C[0x18];
 } M717_PIECES; // size 0x284, sub3.c
 
 typedef struct M717_MES_s M717_MES; // size 0x2C, sub3.c
@@ -232,13 +314,7 @@ typedef struct M717_WORK_s {
 extern M717_WORK lbl_1_bss_0;
 
 /* Functions of files not yet written (move to addprotos output as each file is done). */
-void fn_1_3F10(void);
-void fn_1_4408(void);
-void fn_1_63CC(HuVecF eye, HuVecF target, s32 cameraNo);
-M717_PLAYER *fn_1_6DD8(M717_PLAYER *this, s32 playerNo, s32 no);
-M717_PLAYER *fn_1_6E88(M717_PLAYER *this, s16 del);
-void fn_1_7AD4(M717_PLAYER *this);
-void fn_1_7B18(M717_PLAYER *this, s16 turnNo);
+void fn_1_AC10(M717_BOARD *this);
 M717_SCORE *fn_1_9D3C(M717_SCORE *this);
 M717_SCORE *fn_1_9DA0(M717_SCORE *this, s16 del);
 M717_BOARD *fn_1_A5B0(M717_BOARD *this, s16 *mdl);
@@ -329,4 +405,63 @@ void fn_1_1A44(M717_GAME *this);
 void fn_1_1AB8(M717_GAME *this);
 void fn_1_1BAC(M717_GAME *this);
 void fn_1_1C30(M717_GAME *this);
+void fn_1_3F10(void);
+void fn_1_4270(s32 camNo);
+void fn_1_4408(void);
+void fn_1_44B0(s32 camNo);
+void fn_1_4530(s32 dataNum);
+void fn_1_4640(s16 no, s32 camNo);
+void fn_1_46E8(s16 no, s32 camNo);
+void fn_1_4790(s32 camNo);
+u8 fn_1_47FC(s32 camNo);
+void fn_1_48A0(s32 time, float power, s32 camNo);
+HuVecF fn_1_5E38(HuVecF pos, HuVecF target);
+void fn_1_49B0(s32 camNo);
+void fn_1_4C50(s32 camNo);
+void fn_1_4CFC(s32 camNo);
+void fn_1_4EE0(s32 camNo);
+void fn_1_4FD4(HuVecF *posOfs, HuVecF *targetOfs, s32 camNo);
+void fn_1_503C(s32 camNo);
+void fn_1_5220(s32 camNo);
+void fn_1_5684(s32 camNo);
+void fn_1_5EF4(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_63CC(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_6540(OMOBJ *obj);
+void fn_1_6580(s32 camNo);
+M717_PLAYER *fn_1_6DD8(M717_PLAYER *this, s32 playerNo, s32 no);
+M717_PLAYER *fn_1_6E88(M717_PLAYER *this, s16 del);
+void fn_1_6F00(M717_PLAYER *this);
+void fn_1_7284(M717_PLAYER *this, u32 mot, u8 forceF, u8 noLoopF, float shift);
+void fn_1_733C(M717_PLAYER *this);
+void fn_1_742C(M717_PLAYER *this);
+u8 fn_1_74DC(M717_PLAYER *this, HuVecF *target, float speed, float radius);
+u8 fn_1_7840(M717_PLAYER *this, float target, float speed);
+void fn_1_79F4(M717_PLAYER *this);
+u8 fn_1_7A68(M717_PLAYER *this);
+void fn_1_7AD4(M717_PLAYER *this);
+void fn_1_7B18(M717_PLAYER *this, s32 turnNo);
+void fn_1_7C78(M717_PLAYER *this);
+u8 fn_1_7CAC(M717_PLAYER *this, const M717_ACTION *list, s32 num);
+u8 fn_1_7F38(M717_PLAYER *this, const M717_ACTION *act);
+u8 fn_1_7F98(M717_PLAYER *this, const M717_ACTION *act);
+u8 fn_1_7FF8(M717_PLAYER *this, const M717_ACTION *act);
+u8 fn_1_81FC(M717_PLAYER *this, const M717_ACTION *act);
+u8 fn_1_8224(M717_PLAYER *this, const M717_ACTION *act);
+u8 fn_1_826C(M717_PLAYER *this, const M717_ACTION *act);
+u8 fn_1_82C0(M717_PLAYER *this, const M717_ACTION *act);
+u8 fn_1_83EC(M717_PLAYER *this, const M717_ACTION *act);
+u8 fn_1_8558(M717_PLAYER *this, const M717_ACTION *act);
+void fn_1_8710(M717_PLAYER *this);
+void fn_1_8758(M717_PLAYER *this);
+void fn_1_8B0C(M717_PLAYER *this);
+void fn_1_8E10(M717_PLAYER *this);
+void fn_1_9154(M717_PLAYER *this);
+void fn_1_94A4(M717_PLAYER *this);
+void fn_1_9524(M717_PLAYER *this);
+s32 fn_1_9954(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b);
+void fn_1_995C(M717_PLAYER *this);
+void fn_1_9CF4(void);
+void fn_1_9CF8(void);
+void fn_1_9CFC(void);
+void fn_1_9D00(void);
 #endif
