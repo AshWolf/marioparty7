@@ -19,6 +19,7 @@
 #include "game/data.h"
 #include "game/flag.h"
 #include "game/gamemes.h"
+#include "game/mg/score.h"
 #include "game/mg/actman.h"
 #include "game/mg/timer.h"
 #include "game/mgdata.h"
@@ -494,6 +495,33 @@ typedef struct M748_RACER_s {
     s32 unkB0; /* 0xB0 */
     M748_VECTOR path; /* 0xB4 */
 } M748_RACER;
+
+/* One player's score box at a screen corner. */
+typedef struct M748_SCOREENT_s {
+    HUSPR_GROUPID box; /* 0x00 */
+    u8 pad2[2];
+    MGSCORE *score; /* 0x04 */
+    u8 win; /* 0x08 */
+    u8 pad9[3];
+    float unkC; /* 0x0C */
+    s32 charNo; /* 0x10 */
+    s32 value; /* 0x14 */
+    float boxX; /* 0x18 */
+    float boxY; /* 0x1C */
+    float numX; /* 0x20 */
+    float numY; /* 0x24 */
+    float width; /* 0x28 */
+} M748_SCOREENT;
+
+/* The four score boxes. */
+typedef struct M748_SCORES_s {
+    M748_LISTENER listener; /* 0x00 */
+    u8 shown; /* 0x10 */
+    u8 pad11;
+    u8 slide; /* 0x12: slide off at the end */
+    u8 ended; /* 0x13 */
+    M748_SCOREENT ent[4]; /* 0x14 */
+} M748_SCORES;
 
 /* An item floating over the field (0x40, in the list at lbl_1_bss_C). */
 typedef struct M748_ITEM_s {
@@ -1102,4 +1130,24 @@ void fn_1_BCD8(M748_RACER *racer, float lean);
 void fn_1_BD64(M748_RACER *racer);
 void fn_1_C4C4(M748_RACER *racer, HuVecF *dir);
 void fn_1_CBCC(HuVecF *pos);
+void fn_1_CC90(M748_RACER *racer);
+void fn_1_CFC8(M748_RACER *racer, HuVecF *dir);
+u8 fn_1_D0AC(M748_RACER *racer);
+M748_VECTOR *fn_1_D2EC(M748_VECTOR *vec, s16 del);
+M748_LINKNODE *fn_1_D370(M748_LINKNODE *node, s16 del);
+M748_LINKNODE *fn_1_D3C8(M748_LINKNODE *node, s16 del);
+void fn_1_D420(M748_LINKNODE *head, void (*func)(void *));
+void fn_1_D480(M748_LINKNODE *it, M748_LINKNODE *end, void (*func)(void *));
+void fn_1_D4E0(void);
+M748_SCORES *fn_1_D56C(M748_SCORES *scores);
+void fn_1_D644(M748_SCORES *scores, s32 no, u8 icon, float x, float y, float w, float h);
+void fn_1_D854(M748_SCORES *scores, s32 no, s32 charNo);
+void fn_1_DB90(M748_SCORES *scores, s32 no, s32 value);
+void fn_1_DBA0(M748_SCORES *scores, s32 no);
+void fn_1_DBB4(M748_SCORES *scores);
+void fn_1_DBC0(M748_SCORES *scores, M748_SCOREENT *ent);
+void fn_1_DC50(M748_SCORES *scores);
+void fn_1_DDF0(M748_SCORES *scores, s32 ch);
+M748_SCORES *fn_1_DE50(M748_SCORES *scores, s16 del);
+void *fn_1_DEEC(void *obj, s16 del);
 #endif

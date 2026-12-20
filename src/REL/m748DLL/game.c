@@ -417,7 +417,6 @@ void fn_1_23F30(M748_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
 void fn_1_240D8(M748_TIMER *timer, s32 offType);
 void fn_1_2418C(M748_TIMER *timer);
 u8 fn_1_24224(M748_TIMER *timer);
-void *fn_1_D56C(void *obj);
 
 extern void *lbl_1_data_18[];
 s32 lbl_1_bss_20;
@@ -2702,7 +2701,7 @@ void fn_1_8AF8(M748_PIE *pie)
 
 /* ---- the four players ---- */
 
-s32 lbl_1_bss_2C;
+M748_SCORES *lbl_1_bss_2C;
 M748_RACER *lbl_1_bss_3F4;
 u8 lbl_1_bss_3F8;
 M748_LINKNODE lbl_1_bss_408;
@@ -2710,11 +2709,6 @@ M748_LINKNODE lbl_1_bss_408;
 extern M748_PTMF lbl_1_data_168;
 extern M748_PTMF lbl_1_data_190;
 extern M748_PTMF lbl_1_data_19C;
-void fn_1_D420(M748_LINKNODE *head, void (*func)(void *));
-void fn_1_D854(s32 obj, s32 no, s32 charNo);
-void fn_1_DB90(s32 obj, s32 no, s32 val);
-void fn_1_DBA0(s32 obj, s32 no);
-void fn_1_DBB4(s32 obj);
 
 void *fn_1_8C14(void *obj, s16 del)
 {
@@ -3813,3 +3807,281 @@ u8 fn_1_D0AC(M748_RACER *racer)
     }
     return 0;
 }
+
+M748_VECTOR *fn_1_D2EC(M748_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec->data) {
+            fn_1_1371C(vec->data);
+        }
+        if (del > 0) {
+            fn_1_1371C(vec);
+        }
+    }
+    return vec;
+}
+
+M748_LINKNODE *fn_1_D370(M748_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1E61C(node, 0);
+        if (del > 0) {
+            fn_1_1371C(node);
+        }
+    }
+    return node;
+}
+
+M748_LINKNODE *fn_1_D3C8(M748_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1E61C(node, 0);
+        if (del > 0) {
+            fn_1_1371C(node);
+        }
+    }
+    return node;
+}
+
+
+void fn_1_D420(M748_LINKNODE *head, void (*func)(void *))
+{
+    M748_LINKNODE *end = head;
+    M748_LINKNODE *first = head->prev;
+    M748_LINKNODE *f = first;
+    fn_1_D480(f, end, func);
+}
+
+void fn_1_D480(M748_LINKNODE *it, M748_LINKNODE *end, void (*func)(void *))
+{
+    while (it != end) {
+        func(it);
+        {
+            M748_LINKNODE *next = it->prev;
+            it = next;
+        }
+    }
+}
+
+s32 lbl_1_bss_3E8;
+s32 lbl_1_bss_3EC;
+s32 lbl_1_bss_3F0;
+M748_DTORLINK lbl_1_bss_3FC;
+
+void fn_1_D4E0(void)
+{
+    M748_LINKNODE *head;
+
+    lbl_1_bss_3E8 = fn_1_12E4(2);
+    lbl_1_bss_3EC = 210;
+    lbl_1_bss_3F0 = 210;
+    head = &lbl_1_bss_408;
+    fn_1_1E610(head);
+    fn_1_1344C(head, (void (*)(void *, s32))fn_1_D3C8, &lbl_1_bss_3FC);
+}
+
+extern void *lbl_1_data_1B8[];
+
+M748_SCORES *fn_1_D56C(M748_SCORES *scores)
+{
+    u8 *base;
+    s32 i;
+
+    M748_ListenerInit(&scores->listener);
+    base = (u8 *)&scores->shown;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_2C = (M748_SCORES *)base;
+    scores->listener.vtbl = lbl_1_data_1B8;
+    scores->shown = 0;
+    scores->slide = 0;
+    scores->ended = 0;
+    for (i = 0; i < 4; i++) {
+        M748_SCOREENT *ent = &scores->ent[i];
+        ent->unkC = 0.0f;
+    }
+    return scores;
+}
+
+/* Lays out a score box of the given size at (x, y), kept on screen. */
+static inline void M748_ScoreLayout(M748_SCORES *scores, s32 no, u8 icon, float x, float y, float w, float h)
+{
+    M748_SCOREENT *ent = &scores->ent[no];
+    float boxH = h - 6.0f;
+    float iconW = 0.0f;
+    float width;
+    float halfW;
+    float halfH;
+    float numX;
+
+    if (icon) {
+        iconW = 48.0f;
+    }
+    width = ((s32)(iconW + w) + 15) & 0xFFF0;
+    halfW = width * 0.5f;
+    halfH = boxH * 0.5f;
+    if (x + halfW > 562.0f) {
+        x = 562.0f - halfW;
+    }
+    if (x - halfW < 16.0f) {
+        x = 16.0f + halfW;
+    }
+    if (y + halfH > 442.0f) {
+        y = 442.0f - halfH;
+    }
+    if (y - halfH < 39.0f) {
+        y = 39.0f + halfH;
+    }
+    numX = x - halfW;
+    numX += iconW + (width - iconW) * 0.5f - 0.5f * w;
+    ent->width = width;
+    ent->boxX = x;
+    ent->boxY = y;
+    ent->numX = numX;
+    ent->numY = y;
+}
+
+void fn_1_D644(M748_SCORES *scores, s32 no, u8 icon, float x, float y, float w, float h)
+{
+    M748_ScoreLayout(scores, no, icon, x, y, w, h);
+}
+
+const HuVec2f lbl_1_rodata_800[4] = { { 0.0f, 220.0f }, { 640.0f, 220.0f }, { 0.0f, 480.0f }, { 640.0f, 480.0f } };
+
+void fn_1_D854(M748_SCORES *scores, s32 no, s32 charNo)
+{
+    float y = lbl_1_rodata_800[no].y;
+    float x = lbl_1_rodata_800[no].x;
+    M748_SCOREENT *ent;
+    MGSCORE *score;
+
+    M748_ScoreLayout(scores, no, 1, x, y, 40.0f, 48.0f);
+    ent = &scores->ent[no];
+    ent->win = 0;
+    ent->box = MgScoreBoxCreateChar(ent->width, 48, charNo);
+    MgScoreBoxTPLvlSet(ent->box, 0.0f);
+    MgScoreBoxDispSet(ent->box, FALSE);
+    MgScoreBoxCharColorSet(ent->box, no);
+    MgScoreBoxPosSet(ent->box, ent->boxX, ent->boxY);
+    ent->score = score = MgScoreCreate(0xBA001A, -1, TRUE);
+    MgScoreDigitNumSet(score, 2);
+    MgScoreDispOff(score);
+    MgScorePosSet(score, ent->numX, ent->numY);
+    MgScoreColorSet(score, 255, 216, 21);
+    ent->charNo = charNo;
+    ent->value = 0;
+}
+
+void fn_1_DB90(M748_SCORES *scores, s32 no, s32 value)
+{
+    scores->ent[no].value = value;
+}
+
+void fn_1_DBA0(M748_SCORES *scores, s32 no)
+{
+    scores->ent[no].win = 1;
+}
+
+void fn_1_DBB4(M748_SCORES *scores)
+{
+    scores->ended = 1;
+}
+
+static inline void M748_ScoreShow(M748_SCOREENT *ent)
+{
+    MgScoreBoxPosSet(ent->box, ent->boxX, ent->boxY);
+    MgScoreBoxDispSet(ent->box, TRUE);
+    MgScoreBoxTPLvlSet(ent->box, 1.0f);
+    MgScorePosSet(ent->score, ent->numX, ent->numY);
+    MgScoreValueIntSet(ent->score, ent->value);
+    MgScoreDispOn(ent->score);
+    MgScoreTPLvlSet(ent->score, 1.0f);
+}
+
+void fn_1_DBC0(M748_SCORES *scores, M748_SCOREENT *ent)
+{
+    M748_ScoreShow(ent);
+}
+
+float lbl_1_bss_450;
+s8 lbl_1_bss_454;
+
+/* Shows the scores, sliding them off the sides once the game ends. */
+void fn_1_DC50(M748_SCORES *scores)
+{
+    M748_SCOREENT *ent;
+    s32 i;
+
+    if (scores->shown) {
+        for (i = 0; i < 4; i++) {
+            ent = &scores->ent[i];
+            if (lbl_1_bss_454 == 0) {
+                lbl_1_bss_450 = 200.0 / fn_1_1CC8(0.5f);
+                lbl_1_bss_454 = 1;
+            }
+            if (scores->slide) {
+                if (i & 1) {
+                    ent->boxX += lbl_1_bss_450;
+                    ent->numX += lbl_1_bss_450;
+                } else {
+                    ent->boxX -= lbl_1_bss_450;
+                    ent->numX -= lbl_1_bss_450;
+                }
+            }
+            M748_ScoreShow(ent);
+        }
+    }
+}
+
+void fn_1_DDF0(M748_SCORES *scores, s32 ch)
+{
+    scores->listener.eventId &= ~(1 << ch);
+    switch (ch) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            scores->shown = 1;
+            break;
+        case 3:
+            break;
+        case 4:
+            if (scores->ended) {
+                scores->slide = 1;
+            }
+            break;
+    }
+}
+
+M748_SCORES *fn_1_DE50(M748_SCORES *scores, s16 del)
+{
+    if (scores) {
+        scores->listener.vtbl = lbl_1_data_1B8;
+        if (&scores->shown) {
+            lbl_1_bss_2C = NULL;
+        }
+        if (scores) {
+            scores->listener.vtbl = lbl_1_data_94;
+            if (scores) {
+                fn_1_1E61C(&scores->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_1371C(scores);
+        }
+    }
+    return scores;
+}
+
+void *fn_1_DEEC(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_2C = NULL;
+        if (del > 0) {
+            fn_1_1371C(obj);
+        }
+    }
+    return obj;
+}
+
