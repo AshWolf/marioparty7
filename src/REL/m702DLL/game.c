@@ -464,14 +464,13 @@ static const HuVecF lbl_1_rodata_E0 = { 0.0f, 0.0f, 0.0f };
 static const u32 lbl_1_rodata_128[] = { GX_VA_POS, GX_INDEX8, GX_VA_CLR0, GX_INDEX8, GX_VA_NULL, 0 };
 static const GXVtxAttrFmtList lbl_1_rodata_140[] = {
     { GX_VA_POS, GX_POS_XYZ, GX_S16, 6 },
-    { GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0 },
+    { GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA4, 0 },
     { GX_VA_NULL, 0, 0, 0 },
 };
-/* A star of 13 points in s16 with 6 fraction bits. */
+/* Spark vertices: s16 with 6 fraction bits. */
 static const s16 lbl_1_rodata_180[32] ATTRIBUTE_ALIGN(32) = {
-    0x0000, 0x0000, 0x0000, 0x4000, 0x2037, 0x0037, 0x2000, 0x4000,
-    0x0037, 0xE000, 0x20C9, 0x0000, 0xC000, 0xE0C9, 0x00C9, 0xE000,
-    0xC000, 0x00C9, 0x2000, 0xE037, 0x0000, 0, 0, 0,
+    0, 0, 16384, 8247, 55, 8192, 16384, 55, -8192, 8393, 0, -16384,
+    -7991, 201, -8192, -16384, 201, 8192, -8137, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0,
 };
 static const u8 lbl_1_rodata_1C0[32] ATTRIBUTE_ALIGN(32) = { 0, 0, 0, 0x0F };
@@ -699,11 +698,11 @@ void fn_1_2150(M702_EFFECT *effect, Mtx view)
 void fn_1_2270(M702_EFFECT *effect)
 {
     GXSetNumChans(1);
-    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
     GXSetNumTexGens(0);
     GXSetNumTevStages(1);
     GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
-    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_RASC);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ONE);
     GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
     GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_RASA);
     GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
@@ -712,7 +711,7 @@ void fn_1_2270(M702_EFFECT *effect)
     GXSetAlphaUpdate(GX_FALSE);
     GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
     GXSetZCompLoc(GX_TRUE);
-    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0xFF);
+    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_LEQUAL, 0xFF);
     GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
     GXClearVtxDesc();
     GXSetVtxDescv((GXVtxDescList *)lbl_1_rodata_128);
@@ -2101,3 +2100,581 @@ void fn_1_70FC(M702_VECTOR *vec, M702_PAIRFUNC *func)
 }
 
 void *lbl_1_data_2DC[] = { NULL, NULL, NULL, NULL, fn_1_70F4, fn_1_70EC, fn_1_40D0, fn_1_418C };
+
+/* ---- bubble.cpp: the bubble field around a rising blob ---- */
+
+extern void *lbl_1_data_378[];
+
+void fn_1_A474(M702_VECTOR *vec, u32 num, u8 *value);
+void fn_1_A950(M702_BUBBLE **first, M702_BUBBLE **last, BOOL (*less)(M702_BUBBLE *, M702_BUBBLE *));
+
+float lbl_1_bss_DC; /* bubble speed toward the blob */
+float lbl_1_bss_E0; /* blob start depth */
+float lbl_1_bss_E4; /* blob rise */
+float lbl_1_bss_E8; /* bubble radius */
+float lbl_1_bss_EC; /* blob radius */
+float lbl_1_bss_F0; /* bubble scale */
+float lbl_1_bss_F4; /* bubble depth range */
+
+u8 lbl_1_data_338 = 0;
+
+M702_PTMF lbl_1_data_33C = { 0, -1, fn_1_7260 };
+M702_PTMF lbl_1_data_348 = { 0, -1, fn_1_7350 };
+
+static const u32 lbl_1_rodata_494[] = { GX_VA_POS, GX_INDEX8, GX_VA_CLR0, GX_INDEX8, GX_VA_NULL, 0 };
+static const GXVtxAttrFmtList lbl_1_rodata_4AC[] = {
+    { GX_VA_POS, GX_POS_XYZ, GX_S16, 6 },
+    { GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA4, 0 },
+    { GX_VA_NULL, 0, 0, 0 },
+};
+static const GXVtxAttrFmtList lbl_1_rodata_560[] = {
+    { GX_VA_POS, GX_POS_XYZ, GX_S16, 6 },
+    { GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0 },
+    { GX_VA_NULL, 0, 0, 0 },
+};
+static const s16 lbl_1_rodata_4E0[32] ATTRIBUTE_ALIGN(32) = {
+    0, 0, 16384, 8247, 55, 8192, 16384, 55, -8192, 8393, 0, -16384,
+    -7991, 201, -8192, -16384, 201, 8192, -8137, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+};
+static const u8 lbl_1_rodata_520[32] ATTRIBUTE_ALIGN(32) = {
+    0x00, 0x0F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+static const u8 lbl_1_rodata_540[32] ATTRIBUTE_ALIGN(32) = {
+    0xA0, 0x00, 0x0E, 0x00, 0x00, 0x01, 0x01, 0x02, 0x01, 0x03, 0x01, 0x04, 0x01, 0x05, 0x01, 0x06,
+    0x01, 0x07, 0x01, 0x08, 0x01, 0x09, 0x01, 0x0A, 0x01, 0x0B, 0x01, 0x0C, 0x01, 0x01, 0x01, 0x00,
+};
+static const s16 lbl_1_rodata_5A0[64] ATTRIBUTE_ALIGN(32) = {
+    0, 0, 16384, 2879, 22, 15360, 8247, 41, 12544, 12585, 55, 8192,
+    15382, 63, 2816, 16384, 63, -2816, 15594, 55, -8192, 12759, 41, -12544,
+    8393, 22, -15360, 3009, 0, -16384, -2623, 234, -15360, -7991, 215, -12544,
+    -12329, 201, -8192, -15126, 193, -2816, -16384, 193, 2816, -15338, 201, 8192,
+    -12503, 215, 12544, -8137, 234, 15360, -2753, 0, 0, 0, 0, 0,
+    0, 0, 0, 0,
+};
+static const u8 lbl_1_rodata_620[128] ATTRIBUTE_ALIGN(32) = {
+    0x00, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2C, 0x00, 0x00, 0x00, 0x57, 0x00, 0x00,
+    0x00, 0x80, 0x00, 0x00, 0x00, 0xA4, 0x00, 0x00, 0x00, 0xC3, 0x00, 0x00, 0x00, 0xDD, 0x00, 0x00,
+    0x00, 0xF0, 0x00, 0x00, 0x00, 0xFB, 0x00, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x2C, 0xFB, 0x00, 0x00,
+    0x57, 0xF0, 0x00, 0x00, 0x80, 0xDD, 0x00, 0x00, 0xA4, 0xC3, 0x00, 0x00, 0xC3, 0xA4, 0x00, 0x00,
+    0xDD, 0x80, 0x00, 0x00, 0xF0, 0x57, 0x00, 0x00, 0xFB, 0x2C, 0x00, 0x00, 0xFF, 0x00, 0x00, 0x00,
+    0xFB, 0x00, 0x00, 0x00, 0xF0, 0x00, 0x00, 0x00, 0xDD, 0x00, 0x00, 0x00, 0xC3, 0x00, 0x00, 0x00,
+    0xA4, 0x00, 0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x57, 0x00, 0x00, 0x00, 0x2C, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+static const u8 lbl_1_rodata_6A0[64] ATTRIBUTE_ALIGN(32) = {
+    0xA0, 0x00, 0x1D, 0x00, 0x00, 0x0A, 0x01, 0x0B, 0x02, 0x0C, 0x03, 0x0D, 0x04, 0x0E, 0x05, 0x0F,
+    0x06, 0x10, 0x07, 0x11, 0x08, 0x12, 0x09, 0x13, 0x0A, 0x14, 0x0B, 0x15, 0x0C, 0x16, 0x0D, 0x17,
+    0x0E, 0x18, 0x0F, 0x19, 0x10, 0x1A, 0x11, 0x1B, 0x12, 0x1C, 0x13, 0x1D, 0x14, 0x1E, 0x15, 0x1F,
+    0x16, 0x20, 0x17, 0x21, 0x18, 0x22, 0x19, 0x23, 0x1A, 0x24, 0x1B, 0x01, 0x01, 0x00, 0x00, 0x00,
+};
+static const u8 lbl_1_rodata_6E0[64] ATTRIBUTE_ALIGN(32) = {
+    0xA0, 0x00, 0x1D, 0x00, 0x00, 0x1C, 0x01, 0x1D, 0x02, 0x1E, 0x03, 0x1F, 0x04, 0x20, 0x05, 0x21,
+    0x06, 0x22, 0x07, 0x23, 0x08, 0x24, 0x09, 0x01, 0x0A, 0x02, 0x0B, 0x03, 0x0C, 0x04, 0x0D, 0x05,
+    0x0E, 0x06, 0x0F, 0x07, 0x10, 0x08, 0x11, 0x09, 0x12, 0x0A, 0x13, 0x0B, 0x14, 0x0C, 0x15, 0x0D,
+    0x16, 0x0E, 0x17, 0x0F, 0x18, 0x10, 0x19, 0x11, 0x1A, 0x12, 0x1B, 0x13, 0x01, 0x00, 0x00, 0x00,
+};
+static const u8 lbl_1_rodata_720[96] ATTRIBUTE_ALIGN(32) = {
+    0xA0, 0x00, 0x26, 0x00, 0x1C, 0x01, 0x1C, 0x02, 0x1C, 0x03, 0x1C, 0x04, 0x1C, 0x05, 0x1C, 0x06,
+    0x1C, 0x07, 0x1C, 0x08, 0x1C, 0x09, 0x1C, 0x0A, 0x1C, 0x0B, 0x1C, 0x0C, 0x1C, 0x0D, 0x1C, 0x0E,
+    0x1C, 0x0F, 0x1C, 0x10, 0x1C, 0x11, 0x1C, 0x12, 0x1C, 0x13, 0x1C, 0x14, 0x1C, 0x15, 0x1C, 0x16,
+    0x1C, 0x17, 0x1C, 0x18, 0x1C, 0x19, 0x1C, 0x1A, 0x1C, 0x1B, 0x1C, 0x1C, 0x1C, 0x1D, 0x1C, 0x1E,
+    0x1C, 0x1F, 0x1C, 0x20, 0x1C, 0x21, 0x1C, 0x22, 0x1C, 0x23, 0x1C, 0x24, 0x1C, 0x01, 0x1C, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+static const u8 lbl_1_rodata_780[96] ATTRIBUTE_ALIGN(32) = {
+    0xA0, 0x00, 0x26, 0x00, 0x1C, 0x01, 0x00, 0x02, 0x00, 0x03, 0x00, 0x04, 0x00, 0x05, 0x00, 0x06,
+    0x00, 0x07, 0x00, 0x08, 0x00, 0x09, 0x00, 0x0A, 0x00, 0x0B, 0x00, 0x0C, 0x00, 0x0D, 0x00, 0x0E,
+    0x00, 0x0F, 0x00, 0x10, 0x00, 0x11, 0x00, 0x12, 0x00, 0x13, 0x00, 0x14, 0x00, 0x15, 0x00, 0x16,
+    0x00, 0x17, 0x00, 0x18, 0x00, 0x19, 0x00, 0x1A, 0x00, 0x1B, 0x00, 0x1C, 0x00, 0x1D, 0x00, 0x1E,
+    0x00, 0x1F, 0x00, 0x20, 0x00, 0x21, 0x00, 0x22, 0x00, 0x23, 0x00, 0x24, 0x00, 0x01, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+
+M702_VECTOR *fn_1_7060(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL && vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_BUBBLE *fn_1_71A4(M702_BUBBLE *bubble, HuVecF *pos)
+{
+    bubble->sphere.pos = *pos;
+    bubble->sphere.radius = lbl_1_bss_E8;
+    bubble->prev = bubble->sphere.pos;
+    bubble->phase = fn_1_20B94(6.2831855f);
+    bubble->vel.x = 0.0f;
+    bubble->vel.y = 0.0f;
+    bubble->vel.z = 0.0f;
+    return bubble;
+}
+
+/* Drifts, then moves toward target at most lbl_1_bss_DC. */
+void fn_1_7260(M702_BUBBLE *bubble, HuVecF *target)
+{
+    HuVecF d;
+    float dist;
+
+    PSVECAdd(&bubble->vel, &bubble->sphere.pos, &bubble->sphere.pos);
+    PSVECSubtract(target, &bubble->sphere.pos, &d);
+    dist = PSVECMag(&d);
+    if (dist < lbl_1_bss_DC) {
+        bubble->sphere.pos.x = target->x;
+        bubble->sphere.pos.y = target->y;
+        bubble->sphere.pos.z = target->z;
+    }
+    else {
+        PSVECScale(&d, &d, lbl_1_bss_DC / dist);
+        PSVECAdd(&d, &bubble->sphere.pos, &bubble->sphere.pos);
+    }
+}
+
+/* Keeps the bubble above the floor and near the blob's depth, and wobbles its size. */
+void fn_1_7350(M702_BUBBLE *bubble, HuVecF *center)
+{
+    float y = bubble->sphere.pos.y;
+    float zmax;
+    float zmin;
+    float z;
+    float wobble;
+
+    bubble->sphere.pos.y = y > lbl_1_bss_E8 ? y : lbl_1_bss_E8;
+    zmax = center->z + lbl_1_bss_F4;
+    zmin = center->z - lbl_1_bss_F4;
+    z = bubble->sphere.pos.z;
+    bubble->sphere.pos.z = z < zmin ? zmin : (z > zmax ? zmax : z);
+    PSVECSubtract(&bubble->sphere.pos, &bubble->prev, &bubble->vel);
+    PSVECScale(&bubble->vel, &bubble->vel, 0.99f);
+    bubble->prev.x = bubble->sphere.pos.x;
+    bubble->prev.y = bubble->sphere.pos.y;
+    bubble->prev.z = bubble->sphere.pos.z;
+    bubble->phase += 6.283185307179586 / fn_1_75C(5);
+    wobble = 1.0 + 0.1 * sin(bubble->phase);
+    bubble->sphere.radius = lbl_1_bss_F0 * (wobble * lbl_1_bss_E8);
+}
+
+void fn_1_758C(M702_BUBBLE *bubble, Mtx view, Mtx inv)
+{
+    Mtx m;
+    Mtx scale;
+    float s = 2.1f * bubble->sphere.radius;
+
+    PSMTXTransApply(inv, m, bubble->sphere.pos.x, bubble->sphere.pos.y, bubble->sphere.pos.z);
+    PSMTXScale(scale, s, s, s);
+    PSMTXConcat(m, scale, m);
+    PSMTXConcat(view, m, m);
+    GXLoadPosMtxImm(m, GX_PNMTX0);
+}
+
+static inline float M702_Max0(float v)
+{
+    return v > 0.0f ? v : 0.0f;
+}
+
+/* The bubble's light from the blob: neg gets the -x and -y parts, pos the +x and +y parts. */
+static inline void M702_BubbleLight(M702_BUBBLE *bubble, Mtx view, M702_SPHERE *light, u8 *neg, u8 *pos)
+{
+    HuVecF d;
+    float near;
+    float range;
+    float dist;
+    float t;
+    float level;
+
+    PSVECSubtract(&bubble->sphere.pos, &light->pos, &d);
+    near = bubble->sphere.radius + light->radius;
+    range = 4.0f * bubble->sphere.radius;
+    dist = PSVECMag(&d);
+    if ((dist - near) / range < 0.0f) {
+        t = 0.0f;
+    }
+    else if ((dist - near) / range > 1.0f) {
+        t = 1.0f;
+    }
+    else {
+        t = (dist - near) / range;
+    }
+    level = (s32)((1.0 - t) * 16.0 + t * 48.0);
+    PSVECNormalize(&d, &d);
+    PSMTXMultVecSR(view, &d, &d);
+    neg[0] = level * M702_Max0(-d.x);
+    neg[1] = level * M702_Max0(-d.y);
+    pos[0] = level * M702_Max0(d.x);
+    pos[1] = level * M702_Max0(d.y);
+}
+
+void fn_1_7648(M702_BUBBLE *bubble, Mtx view, M702_SPHERE *light, u8 *neg, u8 *pos)
+{
+    M702_BubbleLight(bubble, view, light, neg, pos);
+}
+
+static inline void M702_TexBufInit(M702_TEXBUF *tex, u32 size, GXTexFmt fmt)
+{
+    tex->buf.cap = 0;
+    tex->buf.size = 0;
+    tex->buf.data = NULL;
+    fn_1_A474(&tex->buf, size, &lbl_1_data_338);
+    GXInitTexObj(&tex->tex, tex->buf.data, 320, 240, fmt, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObjLOD(&tex->tex, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+}
+
+M702_BUBBLES *fn_1_79E8(M702_BUBBLES *obj)
+{
+    M702_BUBBLE *bubble;
+    HuVecF pos;
+    s32 i;
+
+    fn_1_18D44(&obj->base, 3);
+    fn_1_1B2D8(&obj->hook);
+    obj->base.vtbl = lbl_1_data_EC;
+    obj->hook.vtbl = lbl_1_data_EC + 4;
+    obj->base.vtbl = lbl_1_data_378;
+    obj->hook.vtbl = lbl_1_data_378 + 4;
+    obj->state = 0;
+    fn_1_658(&obj->lerp, 0.0f, 0);
+    obj->wait = fn_1_75C(3);
+    obj->se = -1;
+    obj->bubbles.cap = 0;
+    obj->bubbles.size = 0;
+    obj->bubbles.data = NULL;
+    M702_TexBufInit(&obj->color, GXGetTexBufferSize(320, 240, GX_TF_IA8, GX_FALSE, 0), GX_TF_IA8);
+    M702_TexBufInit(&obj->alpha, GXGetTexBufferSize(320, 240, GX_TF_I8, GX_FALSE, 0), GX_TF_I8);
+    fn_1_1D28C(&obj->hook.model, 1);
+    fn_1_1D254(&obj->hook.model, 0);
+    obj->blob.pos.x = 0.0f;
+    obj->blob.pos.y = -lbl_1_bss_E0;
+    obj->blob.pos.z = 0.0f;
+    obj->blob.radius = 0.0f;
+    lbl_1_bss_F0 = 2.0f;
+    lbl_1_bss_F4 = lbl_1_bss_E0;
+    fn_1_A56C(&obj->bubbles, 720);
+    for (i = 0; i < 720; i++) {
+        pos.z = 100.0f * fn_1_20BCC(-1.0f, 1.0f);
+        pos.y = 100.0 * (10.0 + (20.0 * i) / 720.0);
+        pos.x = 100.0f * fn_1_20BCC(-8.0f, 8.0f);
+        bubble = fn_1_F3B0(sizeof(M702_BUBBLE));
+        if (bubble != NULL) {
+            bubble = fn_1_71A4(bubble, &pos);
+        }
+        fn_1_1368(&obj->bubbles, (u32 *)obj->bubbles.data + obj->bubbles.size, 1, (u32 *)&bubble);
+    }
+    return obj;
+}
+
+M702_VECTOR *fn_1_7FAC(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL && vec != NULL && vec != NULL && vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_VECTOR *fn_1_8048(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL && vec != NULL && vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_VECTOR *fn_1_80DC(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL && vec->data != NULL) {
+            fn_1_F4B0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_8168(M702_BUBBLES *obj)
+{
+    M702_BUBBLE **it;
+    M702_BUBBLE **end;
+    M702_PTMF func;
+
+    fn_1_8410(obj);
+    func = lbl_1_data_33C;
+    end = (M702_BUBBLE **)obj->bubbles.data + obj->bubbles.size;
+    for (it = (M702_BUBBLE **)obj->bubbles.data; it != end; it++) {
+        ((void (*)(M702_BUBBLE *, HuVecF *))func.func)(*it, &obj->blob.pos);
+    }
+    fn_1_8818(obj);
+    func = lbl_1_data_348;
+    end = (M702_BUBBLE **)obj->bubbles.data + obj->bubbles.size;
+    for (it = (M702_BUBBLE **)obj->bubbles.data; it != end; it++) {
+        ((void (*)(M702_BUBBLE *, HuVecF *))func.func)(*it, &obj->blob.pos);
+    }
+}
+
+void fn_1_8410(M702_BUBBLES *obj)
+{
+    BOOL done;
+    float t;
+    float from;
+    float to;
+    float s;
+    float level;
+    float ratio;
+    float t4;
+
+    switch (obj->state) {
+        case 0:
+            obj->se = fn_1_B30C(0x4F5);
+            obj->state = 1;
+            break;
+        case 1:
+            done = FALSE;
+            if (obj->wait > 0 && --obj->wait == 0) {
+                done = TRUE;
+            }
+            if (done) {
+                fn_1_69C(&obj->lerp, 0.0f, 1.0f, fn_1_75C(4));
+                obj->state = 2;
+                fn_1_B334(obj->se);
+                obj->se = -1;
+            }
+            break;
+        case 2:
+            fn_1_578(&obj->lerp);
+            t = obj->lerp.value;
+            from = -lbl_1_bss_E0;
+            to = lbl_1_bss_E0 + lbl_1_bss_E4;
+            s = 0.5 * (1.0 - cos(M_PI * t));
+            level = (1.0 - s) * from + s * to;
+            ratio = (level > 0.0f ? level : 0.0f) / to;
+            if (obj->blob.pos.y <= 0.0f && level > 0.0f) {
+                obj->se = fn_1_B30C(0x4F6);
+            }
+            obj->blob.pos.y = level;
+            obj->blob.radius = (1.0 - ratio) * 0.0 + ratio * lbl_1_bss_EC;
+            lbl_1_bss_F0 = (1.0 - t) * 2.0 + t * 1.0;
+            t4 = (t * t) * (t * t);
+            lbl_1_bss_F4 = (1.0 - t4) * lbl_1_bss_E0 + t4 * 60.000003814697266;
+            if (obj->lerp.cur > obj->lerp.max) {
+                fn_1_B334(obj->se);
+                obj->se = -1;
+                obj->state = 3;
+            }
+            break;
+        case 3:
+        case 4:
+            break;
+    }
+}
+
+/* Pushes overlapping bubbles apart (sweep along x), then out of the players and the blob. */
+void fn_1_8818(M702_BUBBLES *obj)
+{
+    M702_BUBBLE **it;
+    M702_BUBBLE **jt;
+    M702_BUBBLE **end;
+    M702_BUBBLE *a;
+    M702_BUBBLE *b;
+    M702_VECTOR players;
+    u32 i;
+
+    fn_1_A950((M702_BUBBLE **)obj->bubbles.data, (M702_BUBBLE **)obj->bubbles.data + obj->bubbles.size, fn_1_8C2C);
+    players.cap = 0;
+    players.size = 0;
+    players.data = NULL;
+    fn_1_3AD0(&players);
+    end = (M702_BUBBLE **)obj->bubbles.data + obj->bubbles.size;
+    for (it = (M702_BUBBLE **)obj->bubbles.data; it != end; it++) {
+        for (jt = it + 1; jt != end; jt++) {
+            a = *it;
+            b = *jt;
+            if (a->sphere.pos.x + a->sphere.radius <= b->sphere.pos.x - b->sphere.radius) {
+                break;
+            }
+            if (a->sphere.pos.z - a->sphere.radius < b->sphere.pos.z + b->sphere.radius
+                && a->sphere.pos.z + a->sphere.radius > b->sphere.pos.z - b->sphere.radius
+                && a->sphere.pos.y - a->sphere.radius < b->sphere.pos.y + b->sphere.radius
+                && a->sphere.pos.y + a->sphere.radius > b->sphere.pos.y - b->sphere.radius) {
+                fn_1_21734(&a->sphere, &b->sphere, 0.5f, 1.0f);
+            }
+        }
+        for (i = 0; i < players.size; i++) {
+            fn_1_21734(&(*it)->sphere, (M702_SPHERE *)players.data + i, 1.0f, 1.0f);
+        }
+        fn_1_21734(&(*it)->sphere, &obj->blob, 1.0f, 1.0f);
+    }
+    fn_1_A950((M702_BUBBLE **)obj->bubbles.data, (M702_BUBBLE **)obj->bubbles.data + obj->bubbles.size, fn_1_8B5C);
+    fn_1_6A0C(&players, 0);
+}
+
+BOOL fn_1_8B5C(M702_BUBBLE *a, M702_BUBBLE *b)
+{
+    return a->sphere.pos.z < b->sphere.pos.z;
+}
+
+M702_VECTOR *fn_1_8B74(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL) {
+            fn_1_6A0C(vec, 0);
+        }
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+M702_VECTOR *fn_1_8BD4(M702_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        fn_1_6A0C(vec, 0);
+        if (del > 0) {
+            fn_1_F4B0(vec);
+        }
+    }
+    return vec;
+}
+
+BOOL fn_1_8C2C(M702_BUBBLE *a, M702_BUBBLE *b)
+{
+    return a->sphere.pos.x < b->sphere.pos.x;
+}
+
+/* Draws the bubbles lit by the blob, then the blob, then copies the frame to the two textures. */
+void fn_1_8C44(M702_BUBBLES *obj, Mtx view)
+{
+    Mtx inv;
+    Mtx m;
+    Mtx scale;
+    M702_BUBBLE **it;
+    M702_BUBBLE **end;
+    M702_BUBBLE *bubble;
+    GXColor pos;
+    GXColor neg;
+    GXColor c0;
+    GXColor c1;
+    float s;
+
+    fn_1_91C0(obj);
+    PSMTXTranspose(view, inv);
+    neg.b = 0;
+    neg.a = 0;
+    pos.b = 0xFF;
+    pos.a = 0;
+    end = (M702_BUBBLE **)obj->bubbles.data + obj->bubbles.size;
+    for (it = (M702_BUBBLE **)obj->bubbles.data; it != end; it++) {
+        bubble = *it;
+        s = 2.1f * bubble->sphere.radius;
+        PSMTXTransApply(inv, m, bubble->sphere.pos.x, bubble->sphere.pos.y, bubble->sphere.pos.z);
+        PSMTXScale(scale, s, s, s);
+        PSMTXConcat(m, scale, m);
+        PSMTXConcat(view, m, m);
+        GXLoadPosMtxImm(m, GX_PNMTX0);
+        M702_BubbleLight(*it, view, &obj->blob, &neg.r, &pos.r);
+        c0 = pos;
+        c1 = neg;
+        fn_1_9320(obj, &c1, &c0);
+    }
+    fn_1_940C(obj, view, inv);
+    GXSetTexCopySrc(0, 0, 320, 240);
+    GXSetTexCopyDst(320, 240, GX_CTF_RG8, GX_FALSE);
+    GXCopyTex(obj->color.buf.data, GX_FALSE);
+    GXPixModeSync();
+    GXSetTexCopyDst(320, 240, GX_CTF_B8, GX_FALSE);
+    GXCopyTex(obj->alpha.buf.data, GX_FALSE);
+    GXPixModeSync();
+}
+
+void fn_1_91C0(M702_BUBBLES *obj)
+{
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumTexGens(0);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_C0, GX_CC_RASA, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0xFF);
+    GXClearVtxDesc();
+    GXSetVtxDescv((GXVtxDescList *)lbl_1_rodata_494);
+    GXSetVtxAttrFmtv(GX_VTXFMT0, (GXVtxAttrFmtList *)lbl_1_rodata_4AC);
+    GXSetArray(GX_VA_POS, (void *)lbl_1_rodata_4E0, 3 * sizeof(s16));
+    GXSetArray(GX_VA_CLR0, (void *)lbl_1_rodata_520, 2);
+}
+
+/* Draws one bubble twice: adding the pos light, then subtracting the neg light. */
+void fn_1_9320(M702_BUBBLES *obj, GXColor *neg, GXColor *pos)
+{
+    GXColor c;
+
+    c = *neg;
+    GXSetTevColor(GX_TEVREG0, c);
+    GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_NOOP);
+    GXCallDisplayList((void *)lbl_1_rodata_540, 0x20);
+    c = *pos;
+    GXSetTevColor(GX_TEVREG0, c);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_NOOP);
+    GXCallDisplayList((void *)lbl_1_rodata_540, 0x20);
+}
+
+/* Draws the blob. */
+void fn_1_940C(M702_BUBBLES *obj, Mtx view, Mtx inv)
+{
+    Mtx m;
+    Mtx scale;
+    float ratio = (lbl_1_bss_EC + 2.0f * lbl_1_bss_E8) / lbl_1_bss_EC;
+    float s = ratio * obj->blob.radius;
+    float y;
+
+    if (s <= 0.0f) {
+        return;
+    }
+    y = obj->blob.pos.y > 0.0f ? obj->blob.pos.y : 0.0f;
+    PSMTXTransApply(inv, m, obj->blob.pos.x, y, obj->blob.pos.z);
+    PSMTXScale(scale, s, s, s);
+    PSMTXConcat(m, scale, m);
+    PSMTXConcat(view, m, m);
+    GXLoadPosMtxImm(m, GX_PNMTX0);
+    GXSetVtxAttrFmtv(GX_VTXFMT0, (GXVtxAttrFmtList *)lbl_1_rodata_560);
+    GXSetArray(GX_VA_POS, (void *)lbl_1_rodata_5A0, 3 * sizeof(s16));
+    GXSetArray(GX_VA_CLR0, (void *)lbl_1_rodata_620, 4);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_RASC, GX_CC_RASA, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_2, GX_FALSE, GX_TEVPREV);
+    GXSetBlendMode(GX_BM_SUBTRACT, GX_BL_ONE, GX_BL_ONE, GX_LO_NOOP);
+    GXCallDisplayList((void *)lbl_1_rodata_6A0, 0x40);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_ONE, GX_BL_ONE, GX_LO_NOOP);
+    GXCallDisplayList((void *)lbl_1_rodata_6E0, 0x40);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXCallDisplayList((void *)lbl_1_rodata_720, 0x60);
+    PSMTXRotRad(m, 'x', 1.5707964f);
+    PSMTXScaleApply(m, m, s, s, s);
+    PSMTXTransApply(m, m, obj->blob.pos.x, 0.0f, obj->blob.pos.z);
+    PSMTXConcat(view, m, m);
+    GXLoadPosMtxImm(m, GX_PNMTX0);
+    GXCallDisplayList((void *)lbl_1_rodata_780, 0x60);
+}

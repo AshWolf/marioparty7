@@ -472,6 +472,34 @@ typedef struct M702_STAGE_s {
     u8 pad1C[0xC]; /* 0x1C */
 } M702_STAGE;
 
+/* bubble.cpp: one bubble, a sphere that wobbles. */
+typedef struct M702_BUBBLE_s {
+    M702_SPHERE sphere; /* 0x00 */
+    HuVecF prev; /* 0x10 */
+    HuVecF vel; /* 0x1C */
+    float phase; /* 0x28 */
+} M702_BUBBLE;
+
+/* A texture with its own buffer (a vector<u8>). */
+typedef struct M702_TEXBUF_s {
+    M702_VECTOR buf; /* 0x00 */
+    GXTexObj tex; /* 0x0C */
+} M702_TEXBUF;
+
+/* bubble.cpp: the bubble field and the blob that rises through it. */
+typedef struct M702_BUBBLES_s {
+    M702_LISTENER base; /* 0x00 */
+    M702_HOOKOBJ hook; /* 0x10 */
+    s32 state; /* 0x18 */
+    M702_LERP lerp; /* 0x1C */
+    s32 wait; /* 0x30 */
+    s32 se; /* 0x34 */
+    M702_SPHERE blob; /* 0x38 */
+    M702_VECTOR bubbles; /* 0x48: vector<M702_BUBBLE *> */
+    M702_TEXBUF color; /* 0x54 */
+    M702_TEXBUF alpha; /* 0x80 */
+} M702_BUBBLES;
+
 typedef void (*M702_PAIRFUNC)(void *a, void *b);
 
 typedef struct M702_OWNER_s {
@@ -1085,4 +1113,25 @@ M702_VECTOR *fn_1_6FCC(M702_VECTOR *vec, s16 del);
 void fn_1_70EC(M702_LISTENER *base);
 M702_GPLAYER *fn_1_70F4(M702_LISTENER *base, s16 del);
 void fn_1_70FC(M702_VECTOR *vec, M702_PAIRFUNC *func);
+M702_VECTOR *fn_1_7060(M702_VECTOR *vec, s16 del);
+M702_BUBBLE *fn_1_71A4(M702_BUBBLE *bubble, HuVecF *pos);
+void fn_1_7260(M702_BUBBLE *bubble, HuVecF *target);
+void fn_1_7350(M702_BUBBLE *bubble, HuVecF *center);
+void fn_1_758C(M702_BUBBLE *bubble, Mtx view, Mtx inv);
+void fn_1_7648(M702_BUBBLE *bubble, Mtx view, M702_SPHERE *light, u8 *neg, u8 *pos);
+M702_BUBBLES *fn_1_79E8(M702_BUBBLES *obj);
+M702_VECTOR *fn_1_7FAC(M702_VECTOR *vec, s16 del);
+M702_VECTOR *fn_1_8048(M702_VECTOR *vec, s16 del);
+M702_VECTOR *fn_1_80DC(M702_VECTOR *vec, s16 del);
+void fn_1_8168(M702_BUBBLES *obj);
+void fn_1_8410(M702_BUBBLES *obj);
+void fn_1_8818(M702_BUBBLES *obj);
+BOOL fn_1_8B5C(M702_BUBBLE *a, M702_BUBBLE *b);
+M702_VECTOR *fn_1_8B74(M702_VECTOR *vec, s16 del);
+M702_VECTOR *fn_1_8BD4(M702_VECTOR *vec, s16 del);
+BOOL fn_1_8C2C(M702_BUBBLE *a, M702_BUBBLE *b);
+void fn_1_8C44(M702_BUBBLES *obj, Mtx view);
+void fn_1_91C0(M702_BUBBLES *obj);
+void fn_1_9320(M702_BUBBLES *obj, GXColor *neg, GXColor *pos);
+void fn_1_940C(M702_BUBBLES *obj, Mtx view, Mtx inv);
 #endif
