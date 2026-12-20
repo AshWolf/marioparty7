@@ -110,9 +110,14 @@ static inline s16 M747_GameMdlGet(M747_GAME *game, s32 no)
     return game->base.obj->mdlId[no];
 }
 
-static inline s16 M747_MdlLink(s16 mdlId)
+static inline void M747_HookLinkBody(M747_PLAYER *this, s16 mdlId)
 {
-    return Hu3DModelLink(mdlId);
+    this->a.hookMdl = Hu3DModelLink(mdlId);
+}
+
+static inline void M747_HookLink(M747_PLAYER *this, s16 mdlId)
+{
+    M747_HookLinkBody(this, mdlId);
 }
 
 void fn_1_82E0(M747_PLAYER *this)
@@ -134,7 +139,7 @@ void fn_1_82E0(M747_PLAYER *this)
     this->a.mgPlayer->omObj->work[3] = (u32)this;
     MgActorGravitySet(this->a.mgPlayer->actor, 80.0f);
     MgActorColMaskSet(this->a.mgPlayer->actor, 1 << this->a.camNo);
-    this->a.hookMdl = M747_MdlLink(M747_GameMdlGet(lbl_1_bss_0.game, 5));
+    M747_HookLink(this, M747_GameMdlGet(lbl_1_bss_0.game, 5));
     Hu3DModelHookSet(this->a.mdlId, lbl_1_data_150, this->a.hookMdl);
     Hu3DModelAttrReset(this->a.hookMdl, HU3D_ATTR_DISPOFF);
     Hu3DModelShadowSet(this->a.hookMdl);
@@ -352,7 +357,7 @@ void fn_1_8E8C(M747_PLAYER *this)
     HuVecF vel;
     HuVecF tmp;
     s32 i;
-    s16 hit;
+    s32 hit;
 
     if (this->a.mgPlayer->stunType != 5) {
         hit = this->a.col.hit;
@@ -382,7 +387,7 @@ static inline void M747_BallHitCheck(M747_PLAYER *this)
     HuVecF vel;
     HuVecF tmp;
     s32 i;
-    s16 hit;
+    s32 hit;
 
     if (this->a.mgPlayer->stunType != 5) {
         hit = this->a.col.hit;
@@ -417,7 +422,7 @@ void fn_1_8FF4(M747_PLAYER *this)
     HuVecF push;
     HuVecF tmp;
     s32 i;
-    s16 hit;
+    s32 hit;
     float depth;
 
     hit = this->a.col.hit;
@@ -452,7 +457,7 @@ static inline void M747_BallPush(M747_PLAYER *this)
     HuVecF push;
     HuVecF tmp;
     s32 i;
-    s16 hit;
+    s32 hit;
     float depth;
 
     hit = this->a.col.hit;
@@ -484,6 +489,11 @@ void fn_1_9190(M747_PLAYER *this)
     if (fn_1_EE44(&this->state)) {
         ((void (*)(M747_PLAYER *))this->state.func)((M747_PLAYER *)((u8 *)this + this->state.thisOfs));
     }
+}
+
+static inline void M747_StateSet(M747_PLAYER *this, M747_PTMF state)
+{
+    this->state = state;
 }
 
 /* State: the walk-in at the start. */
@@ -527,9 +537,9 @@ void fn_1_91D8(M747_PLAYER *this)
                     break;
                 case 4:
                     if (frame >= 168) {
+                        HuVecF vel;
                         HuVecF effPos;
                         HuVecF effRot;
-                        HuVecF vel;
 
                         vel.x = vel.y = vel.z = 0.0f;
                         vel.x = 30.0f;
@@ -583,13 +593,9 @@ void fn_1_91D8(M747_PLAYER *this)
                 }
             }
             break;
-        case 5: {
-            M747_PTMF state;
-
-            state = lbl_1_data_16C;
-            this->state = state;
+        case 5:
+            M747_StateSet(this, lbl_1_data_16C);
             break;
-        }
     }
 }
 
@@ -659,7 +665,7 @@ static inline s16 M747_WinnerGet(M747_GAME *game)
 /* State: the end of the game. */
 void fn_1_A180(M747_PLAYER *this)
 {
-    s16 winner;
+    s32 winner;
     float speed;
 
     M747_PosUpdate(this);
@@ -784,35 +790,25 @@ void fn_1_AAAC(M747_PLAYER *this)
     s32 targetNo[16];
     HuVecF tp;
     HuVecF td;
-    HuVecF pos;
+    s32 num = 0;
+    float best = 10000.0f;
+    HuVecF pos = this->a.pos;
     HuVecF ballPos;
     HuVecF dir;
     HuVecF vel;
+    s32 n = 0;
+    float range[2][2] = { { -825.0f, 0.0f }, { 0.0f, 825.0f } };
+    s32 camNo = this->a.camNo;
+    float min = range[camNo][0];
+    float max = range[camNo][1];
     HuVecF tmp1;
     HuVecF tmp2;
     float angle;
-    s32 num;
-    s32 n;
     s32 i;
     s32 r;
     s32 no;
-    s32 camNo;
-    float best;
     float dist;
-    float min;
-    float max;
 
-    num = 0;
-    best = 10000.0f;
-    pos = this->a.pos;
-    n = 0;
-    {
-        float range[4] = { -825.0f, 0.0f, 0.0f, 825.0f };
-
-        camNo = this->a.camNo;
-        min = range[camNo * 2];
-        max = range[camNo * 2 + 1];
-    }
     pos.y = 0.0f;
     for (i = 0; i < 7; i++) {
         tmp1 = M747_BallVelGet(lbl_1_bss_0.ball[i]);
