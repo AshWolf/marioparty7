@@ -457,6 +457,36 @@ typedef struct M701_WORLD_s {
 } M701_WORLD;
 
 /* Controller base: the pad reading, the player and a computer pad. */
+/* A falling star that drifts down the screen and bursts into sparkles near the floor
+ * (the 0x98 object; fn_1_49F4 builds the base, fn_1_6F64 the kinds). */
+typedef struct M701_STAR_s {
+    M701_LISTENER listener; /* 0x00 */
+    M701_EVRECV recv; /* 0x10 */
+    struct M701_MODEL_s *model; /* 0x14 */
+    HuVecF prevPos; /* 0x18 */
+    HuVecF pos; /* 0x24 */
+    HuVecF vel; /* 0x30 */
+    float speed; /* 0x3C */
+    s32 delay; /* 0x40 */
+    s32 showTime; /* 0x44 */
+    float unk48; /* 0x48 */
+    float scale; /* 0x4C */
+    float startY; /* 0x50 */
+    HuVecF floor; /* 0x54 */
+    s32 no; /* 0x60 */
+    s32 unk64; /* 0x64 */
+    u8 caught; /* 0x68 */
+    u8 unk69; /* 0x69 */
+    u8 onFloor; /* 0x6A */
+    s16 partModel; /* 0x6C */
+    ANIMDATA *anim; /* 0x70 */
+    HU3D_PARTICLE *part; /* 0x74 */
+    s32 fade; /* 0x78 */
+    M701_PTMF state; /* 0x7C */
+    M701_VECTOR vec; /* 0x88 */
+    u32 mask; /* 0x94 */
+} M701_STAR;
+
 /* A particle effect object (a game object holding a particle model). */
 typedef struct M701_EFFECT_s {
     M701_LISTENER listener; /* 0x00 */
@@ -1042,4 +1072,17 @@ void fn_1_4674(void);
 void fn_1_47A0(void);
 void fn_1_480C(void);
 void fn_1_4904(void);
+void *fn_1_494C(void *obj, s16 del);
+ANIMDATA *fn_1_49A8(u32 dataNum);
+M701_STAR *fn_1_49F4(M701_STAR *star, u32 dataNum, s32 no, u32 mask);
+M701_VECTOR *fn_1_4F0C(M701_VECTOR *vec, s16 del);
+M701_VECTOR *fn_1_4FA0(M701_VECTOR *vec, s16 del);
+M701_STAR *fn_1_502C(M701_STAR *star, s16 del);
+void fn_1_512C(M701_STAR *star);
+void fn_1_5198(M701_STAR *star);
+void fn_1_519C(M701_STAR *star);
+void fn_1_529C(M701_STAR *star);
+void fn_1_54C4(M701_STAR *star);
+void fn_1_55D8(M701_STAR *star);
+void fn_1_580C(M701_STAR *star);
 #endif
