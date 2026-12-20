@@ -2489,9 +2489,6 @@ float lbl_1_bss_3E0;
 s8 lbl_1_bss_3E4;
 
 extern void *lbl_1_data_150[];
-void fn_1_85F0(M748_PIE *pie, HuVecF *center, float share, u8 r, u8 g, u8 b, s32 alpha);
-void fn_1_87A0(M748_PIE *pie, s32 alpha);
-void fn_1_8AF8(M748_PIE *pie);
 void fn_1_965C(HuVecF *center, float *share);
 
 M748_PIE *fn_1_7CE8(M748_PIE *pie)
@@ -2627,4 +2624,88 @@ void fn_1_8510(M748_PIE *pie)
     fn_1_85F0(pie, &center[1], share[1], 128, 128, 255, alpha);
     fn_1_85F0(pie, &center[2], share[2], 0, 255, 0, alpha);
     fn_1_85F0(pie, &center[3], share[3], 255, 255, 0, alpha);
+}
+
+/* One quad pointing the way the share points, used as a marker. */
+const HuVecF lbl_1_rodata_4C0[4] = { { 0.0f, 4.0f, 0.0f }, { 3.0f, -4.0f, 0.0f }, { 0.0f, -1.0f, 0.0f },
+    { -3.0f, -4.0f, 0.0f } };
+
+void fn_1_85F0(M748_PIE *pie, HuVecF *center, float share, u8 r, u8 g, u8 b, s32 alpha)
+{
+    Mtx rot;
+    HuVecF v;
+    float ox;
+    float oy;
+    float x;
+    float y;
+    s32 i;
+
+    PSMTXRotRad(rot, 'z', 0.017453292f * -share);
+    ox = 288.0f + 40.0f * center->x / 16000.0f;
+    oy = 240.0f + 40.0f * center->z / 16000.0f;
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    for (i = 0; i < 4; i++) {
+        PSMTXMultVec(rot, &lbl_1_rodata_4C0[i], &v);
+        y = v.y + oy;
+        x = v.x + ox;
+        GXPosition2f32(x, y);
+        GXColor4u8(r, g, b, alpha);
+    }
+}
+
+void fn_1_87A0(M748_PIE *pie, s32 alpha)
+{
+    float x;
+    float y;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 66);
+    for (i = 0; i < 66; i++) {
+        x = 40.0f * lbl_1_bss_F0[i];
+        y = 40.0f * lbl_1_bss_1F8[i];
+        GXPosition2f32(288.0f + x, 240.0f + y);
+        GXColor4u8(0, 128, 0, alpha);
+    }
+    GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, 34);
+    GXPosition2f32(288.0f, 240.0f);
+    GXColor4u8(64, 64, 128, alpha);
+    for (j = 0; j < 33; j++) {
+        x = 40.0f * lbl_1_bss_F0[j * 2 + 1];
+        y = 40.0f * lbl_1_bss_1F8[j * 2 + 1];
+        GXPosition2f32(288.0f + x, 240.0f + y);
+        GXColor4u8(64, 64, 64, alpha);
+    }
+    GXBegin(GX_LINES, GX_VTXFMT0, 28);
+    for (k = 0; k < 28; k++) {
+        y = 240.0f + lbl_1_bss_370[k];
+        x = 288.0f + lbl_1_bss_300[k];
+        GXPosition2f32(x, y);
+        GXColor4u8(0, 128, 0, alpha / 2);
+    }
+}
+
+void fn_1_8AF8(M748_PIE *pie)
+{
+    Mtx mtx;
+
+    PSMTXIdentity(mtx);
+    GXLoadPosMtxImm(mtx, GX_PNMTX0);
+    GXSetNumTevStages(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumChans(1);
+    GXSetNumTexGens(0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XY, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
 }
