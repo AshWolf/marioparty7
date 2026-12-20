@@ -2710,8 +2710,8 @@ M748_LINKNODE lbl_1_bss_408;
 extern M748_PTMF lbl_1_data_168;
 extern M748_PTMF lbl_1_data_190;
 extern M748_PTMF lbl_1_data_19C;
-void fn_1_A1CC(M748_RACER *racer);
 void fn_1_BA34(M748_RACER *racer, HuVecF *dir);
+void fn_1_AAE8(M748_RACER *racer);
 void fn_1_BBC4(M748_RACER *racer, HuVecF *dir);
 void fn_1_CC90(M748_RACER *racer);
 u8 fn_1_D0AC(M748_RACER *racer);
@@ -2836,9 +2836,9 @@ M748_RACER *fn_1_8EB8(M748_RACER *racer, s32 no)
     racer->move.x = 0.0f;
     racer->move.y = 0.0f;
     racer->move.z = 0.0f;
-    racer->vel.x = 0.0f;
-    racer->vel.y = 0.0f;
-    racer->vel.z = 0.0f;
+    racer->tilt.x = 0.0f;
+    racer->tilt.y = 0.0f;
+    racer->tilt.z = 0.0f;
     fn_1_2079C(&racer->model, 2);
     fn_1_207D4(&racer->model, 15);
     fn_1_20528(&racer->model, &racer->pos);
@@ -3165,4 +3165,121 @@ void fn_1_9F14(s32 no, HuVecF *pos, HuVecF *target)
         }
         racer = (M748_RACER *)racer->node.prev;
     }
+}
+
+const HuVecF lbl_1_rodata_5E8 = { 0.0f, 0.0f, 0.0f };
+const HuVecF lbl_1_rodata_5F4 = { 800.0f, 1500.0f, 800.0f };
+
+/* The camera position and target for a player's view from above. */
+void fn_1_A070(s32 no, HuVecF *pos, HuVecF *target)
+{
+    M748_LINKNODE *head = &lbl_1_bss_408;
+    M748_RACER *racer = (M748_RACER *)lbl_1_bss_408.prev;
+    Mtx rot;
+    HuVecF ofsPos;
+    HuVecF ofsTarget;
+
+    while ((M748_LINKNODE *)racer != head) {
+        PSMTXRotRad(rot, 'y', 0.017453292f * racer->rotY);
+        if (racer->no == no) {
+            ofsPos = lbl_1_rodata_5E8;
+            ofsTarget = lbl_1_rodata_5F4;
+            PSMTXMultVec(rot, &ofsPos, pos);
+            PSMTXMultVec(rot, &ofsTarget, target);
+            pos->x += racer->pos.x;
+            pos->y += racer->pos.y;
+            pos->z += racer->pos.z;
+            target->x += racer->pos.x;
+            target->y += racer->pos.y;
+            target->z += racer->pos.z;
+            return;
+        }
+        racer = (M748_RACER *)racer->node.prev;
+    }
+}
+
+void fn_1_A1CC(M748_RACER *racer)
+{
+    M748_CALLPTMF1(racer->state, racer);
+    fn_1_A2E4(racer);
+    if (fn_1_1F248() == 2) {
+        fn_1_A234(racer);
+        fn_1_A44C(racer);
+        racer->unkB0++;
+    }
+}
+
+/* Shakes a human player's controller while it is hit or bumped. */
+void fn_1_A234(M748_RACER *racer)
+{
+    if (racer->padNo >= 0) {
+        if (racer->unk94 > 0) {
+            racer->unk94--;
+        }
+        if (racer->unk98 > 0) {
+            racer->unk98--;
+        }
+        if (racer->unk94 != 0) {
+            omVibrate(racer->no, 20, 7, 3);
+        } else if (racer->unk98 != 0) {
+            omVibrate(racer->no, 20, 20, 0);
+        }
+    }
+}
+
+void fn_1_A2E4(M748_RACER *racer)
+{
+    u8 *jump;
+
+    racer->jump = 0;
+    fn_1_AAE8(racer);
+    jump = &racer->jump;
+    *jump |= fn_1_D0AC(racer);
+}
+
+static inline void M748_RotZXY(Mtx mtx, HuVecF *rot)
+{
+    Mtx tmp;
+
+    if (0.0f != rot->z) {
+        PSMTXRotRad(tmp, 'Z', 0.017453292f * rot->z);
+        PSMTXConcat(tmp, mtx, mtx);
+    }
+    if (0.0f != rot->x) {
+        PSMTXRotRad(tmp, 'X', 0.017453292f * rot->x);
+        PSMTXConcat(tmp, mtx, mtx);
+    }
+    if (0.0f != rot->y) {
+        PSMTXRotRad(tmp, 'Y', 0.017453292f * rot->y);
+        PSMTXConcat(tmp, mtx, mtx);
+    }
+}
+
+void fn_1_A340(Mtx mtx, HuVecF *rot)
+{
+    M748_RotZXY(mtx, rot);
+}
+
+/* Tilts the ride by its steering and wobbles it after a hit, then places both models. */
+void fn_1_A44C(M748_RACER *racer)
+{
+    HuVecF rot;
+    Mtx mtx;
+    float angle;
+    float amp;
+
+    racer->tilt.y = racer->rotY;
+    racer->tilt.x = 20.0f * racer->unk44;
+    racer->tilt.z = 20.0f * -racer->speed;
+    rot = racer->tilt;
+    angle = 360.0f * (racer->unk30 & 31) * 0.03125f - 180.0f;
+    amp = racer->unk30 / 10.0f;
+    rot.x += amp * cos(3.141592653589793 * angle / 180.0);
+    rot.z += amp * sin(3.141592653589793 * angle / 180.0);
+    PSMTXIdentity(mtx);
+    M748_RotZXY(mtx, &rot);
+    fn_1_20988(&racer->model, mtx);
+    fn_1_20528(&racer->model, &racer->pos);
+    fn_1_20988(&racer->chr, mtx);
+    fn_1_20528(&racer->chr, &racer->pos);
 }

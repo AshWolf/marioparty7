@@ -476,7 +476,7 @@ typedef struct M748_RACER_s {
     float unk44; /* 0x44 */
     u8 jump; /* 0x48 */
     u8 pad49[3];
-    HuVecF vel; /* 0x4C */
+    HuVecF tilt; /* 0x4C */
     HuVecF pos; /* 0x58 */
     HuVecF oldPos; /* 0x64 */
     HuVecF move; /* 0x70 */
@@ -1086,4 +1086,10 @@ void fn_1_9DE8(M748_RACER *racer);
 void fn_1_9E2C(M748_RACER *racer);
 void fn_1_9EAC(void);
 void fn_1_9F14(s32 no, HuVecF *pos, HuVecF *target);
+void fn_1_A070(s32 no, HuVecF *pos, HuVecF *target);
+void fn_1_A1CC(M748_RACER *racer);
+void fn_1_A234(M748_RACER *racer);
+void fn_1_A2E4(M748_RACER *racer);
+void fn_1_A340(Mtx mtx, HuVecF *rot);
+void fn_1_A44C(M748_RACER *racer);
 #endif
