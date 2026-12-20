@@ -354,6 +354,29 @@ typedef struct M748_DTORLINK_s {
 
 /* ---- The game (game.c) ---- */
 
+/* A pointer to member function: thisOfs, vtblOfs (-1: not virtual) and the function. */
+typedef struct M748_PTMF_s {
+    s32 thisOfs;
+    s32 vtblOfs;
+    void *func;
+} M748_PTMF;
+
+/* An item floating over the field (0x40, in the list at lbl_1_bss_C). */
+typedef struct M748_ITEM_s {
+    M748_LINKNODE node; /* 0x00 */
+    M748_PTMF state; /* 0x08 */
+    u8 alive; /* 0x14 */
+    u8 dead; /* 0x15 */
+    u8 pad16[2];
+    HuVecF pos; /* 0x18 */
+    HuVecF rot; /* 0x24 */
+    s32 frame; /* 0x30 */
+    s32 kind; /* 0x34 */
+    s32 id; /* 0x38 */
+    M748_MODEL model; /* 0x3C */
+    u8 pad3E[2];
+} M748_ITEM;
+
 M748_HOOKOBJ *fn_1_1B2D8(M748_HOOKOBJ *obj);
 HU3D_CAMERA *fn_1_DF48(u16 mask);
 M748_PANINFO *fn_1_DFAC(u16 mask);
@@ -762,4 +785,26 @@ void fn_1_1F180(void);
 s32 fn_1_1F248(void);
 void fn_1_1F258(void);
 M748_LINKNODE *fn_1_1F2B0(M748_LINKNODE *node, s16 del);
+M748_ITEM *fn_1_0(M748_ITEM *item, M748_MODEL *src, HuVecF *pos, s32 kind, s32 id);
+M748_MODEL *fn_1_150(M748_MODEL *model, s16 del);
+M748_LINKNODE *fn_1_1B0(M748_LINKNODE *node, s16 del);
+void fn_1_208(void);
+void fn_1_2F4(void);
+void fn_1_324(M748_ITEM *item);
+void fn_1_3BC(M748_ITEM *item);
+void fn_1_4C8(M748_ITEM *item);
+void fn_1_538(M748_ITEM *item);
+void fn_1_5D4(M748_ITEM *item);
+void fn_1_618(M748_ITEM *item);
+s32 fn_1_61C(HuVecF *out, HuVecF *from, float maxDist);
+s32 fn_1_728(HuVecF *out);
+s32 fn_1_81C(HuVecF *from);
+BOOL fn_1_95C(HuVecF *out, s32 id);
+void fn_1_9F8(void);
+BOOL fn_1_AD4(HuVecF *a, HuVecF *b);
+void fn_1_B28(void);
+void fn_1_C58(M748_LINKNODE *head, void (*func)(void *));
+void fn_1_CB8(M748_LINKNODE *it, M748_LINKNODE *end, void (*func)(void *));
+void fn_1_D18(void);
+M748_LINKNODE *fn_1_D70(M748_LINKNODE *node, s16 del);
 #endif
