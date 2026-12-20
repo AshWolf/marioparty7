@@ -5,3 +5,17 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m747dll/main.c:
+	.text       start:0x000000A0 end:0x0000EF8C
+	.ctors      start:0x00000000 end:0x00000008
+	.rodata     start:0x00000000 end:0x000009B0
+	.data       start:0x00000000 end:0x00000258
+	.bss        start:0x00000000 end:0x000000E4
+
+REL/m747dll/runtime.c:
+	.text       start:0x0000EF8C end:0x0000F9D0
+	.rodata     start:0x000009B0 end:0x000009C8
