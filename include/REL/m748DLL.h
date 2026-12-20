@@ -369,6 +369,21 @@ typedef struct M748_GAME_s {
     M748_TIMER timer; /* 0x398 */
 } M748_GAME;
 
+/* Something flying across the field (0x44, in the list at lbl_1_bss_54). */
+typedef struct M748_FLYER_s {
+    M748_LINKNODE node; /* 0x00 */
+    M748_PTMF state; /* 0x08 */
+    u8 alive; /* 0x14 */
+    u8 dead; /* 0x15 */
+    u8 pad16[2];
+    HuVecF pos; /* 0x18 */
+    HuVecF vel; /* 0x24 */
+    HuVecF rot; /* 0x30 */
+    s32 frame; /* 0x3C */
+    M748_MODEL model; /* 0x40 */
+    u8 pad42[2];
+} M748_FLYER;
+
 /* An item floating over the field (0x40, in the list at lbl_1_bss_C). */
 typedef struct M748_ITEM_s {
     M748_LINKNODE node; /* 0x00 */
@@ -829,4 +844,23 @@ void fn_1_12EC(void);
 double fn_1_1368(double sec);
 void fn_1_137C(void);
 void fn_1_1384(void);
+float fn_1_138C(HuVecF *pos);
+M748_FLYER *fn_1_149C(M748_FLYER *fly, M748_MODEL *src);
+M748_LINKNODE *fn_1_16A0(M748_LINKNODE *node, s16 del);
+void fn_1_16F8(void);
+void fn_1_17E4(void);
+void fn_1_1814(M748_FLYER *fly);
+void fn_1_18AC(M748_FLYER *fly);
+void fn_1_18EC(M748_FLYER *fly);
+void fn_1_1A54(M748_FLYER *fly);
+void fn_1_1AA0(M748_FLYER *fly);
+void fn_1_1AAC(M748_FLYER *fly);
+u8 fn_1_1AB0(HuVecF *from, HuVecF *vel);
+void fn_1_1BFC(void);
+float fn_1_1CC8(float sec);
+void fn_1_1CDC(M748_LINKNODE *head, void (*func)(void *));
+void fn_1_1D3C(M748_LINKNODE *it, M748_LINKNODE *end, void (*func)(void *));
+void fn_1_1D9C(void);
+M748_LINKNODE *fn_1_1DF4(M748_LINKNODE *node, s16 del);
+void fn_1_1EAC(void);
 #endif

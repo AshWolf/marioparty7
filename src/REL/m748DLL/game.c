@@ -649,3 +649,302 @@ void fn_1_1384(void) { }
 
 void *lbl_1_data_18[12] = { NULL, NULL, fn_1_E3C, fn_1_ED4, fn_1_1020, fn_1_12C0, NULL, NULL, fn_1_1384, fn_1_137C,
     fn_1_12BC, fn_1_105C };
+
+/* ---- things flying across the field (third file) ---- */
+
+void *fn_1_6B60(void *obj, HuVecF *pos);
+void *fn_1_5FDC(void *obj, HuVecF *pos);
+
+M748_DTORLINK lbl_1_bss_48;
+M748_LINKNODE lbl_1_bss_54;
+s8 lbl_1_bss_5C;
+M748_PTMF lbl_1_data_48 = { 0, -1, fn_1_18EC };
+HuVecF lbl_1_data_54 = { 0.0f, 0.0f, 0.0f };
+M748_PTMF lbl_1_data_60 = { 0, -1, fn_1_1AA0 };
+const HuVecF lbl_1_rodata_78 = { 0.0f, 0.0f, -21000.0f };
+
+/* A random point on the ring the flyers start from; returns the heading toward the middle. */
+float fn_1_138C(HuVecF *pos)
+{
+    Mtx mtx;
+    float angle = 360.0f * fn_1_22BB0() - 180.0f;
+
+    PSMTXRotRad(mtx, 'y', 0.017453292f * angle);
+    PSMTXMultVec(mtx, &lbl_1_rodata_78, pos);
+    pos->y = 2000.0f;
+    angle += 30.0f * fn_1_22BB0() - 15.0f;
+    if (angle > 180.0f) {
+        angle -= 360.0f;
+    }
+    if (angle < -180.0f) {
+        angle += 360.0f;
+    }
+    return angle;
+}
+
+M748_FLYER *fn_1_149C(M748_FLYER *fly, M748_MODEL *src)
+{
+    M748_LINKNODE *node = &fly->node;
+    Mtx mtx;
+    float angle;
+
+    fn_1_1E610(node);
+    fly->alive = 1;
+    fly->dead = 0;
+    fn_1_2025C(&fly->model, src);
+    fn_1_1E6D4(&fly->node, &lbl_1_bss_54);
+    fn_1_2079C(&fly->model, 3);
+    fn_1_207D4(&fly->model, 0xF);
+    fn_1_20408(&fly->model, 0x4000);
+    fn_1_2071C(&fly->model, 2.0f);
+    fn_1_20440(&fly->model, 1);
+    fly->rot.z = fly->rot.x = 0.0f;
+    angle = 360.0f * fn_1_22BB0() - 180.0f;
+    PSMTXRotRad(mtx, 'y', 0.017453292f * angle);
+    PSMTXMultVec(mtx, &lbl_1_rodata_78, &fly->pos);
+    fly->pos.y = 2000.0f;
+    angle += 30.0f * fn_1_22BB0() - 15.0f;
+    if (angle > 180.0f) {
+        angle -= 360.0f;
+    }
+    if (angle < -180.0f) {
+        angle += 360.0f;
+    }
+    fly->rot.y = angle;
+    fn_1_18AC(fly);
+    M748_SETSTATE(fly, lbl_1_data_48);
+    return fly;
+}
+
+M748_LINKNODE *fn_1_16A0(M748_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1E61C(node, 0);
+        if (del > 0) {
+            fn_1_1371C(node);
+        }
+    }
+    return node;
+}
+
+static inline void M748_FlyerDelete(M748_FLYER *fly)
+{
+    if (&fly->model && &fly->model) {
+        fn_1_203C0(&fly->model, -1);
+    }
+    if (fly) {
+        fn_1_1E61C(&fly->node, 0);
+    }
+    fn_1_1371C(fly);
+}
+
+void fn_1_16F8(void)
+{
+    u8 empty;
+
+    do {
+        M748_LINKNODE *node = lbl_1_bss_54.next;
+        M748_FLYER *fly = (M748_FLYER *)node;
+        if (fly) {
+            M748_FlyerDelete(fly);
+        }
+        empty = 0;
+        if (lbl_1_bss_54.prev == &lbl_1_bss_54 && lbl_1_bss_54.prev == lbl_1_bss_54.next) {
+            empty = 1;
+        }
+    } while (!empty);
+}
+
+void fn_1_17E4(void)
+{
+    fn_1_1CDC(&lbl_1_bss_54, (void (*)(void *))fn_1_1814);
+}
+
+void fn_1_1814(M748_FLYER *fly)
+{
+    M748_CALLPTMF1(fly->state, fly);
+    if (!fly->dead) {
+        fn_1_18AC(fly);
+    }
+    else if (fly) {
+        M748_FlyerDelete(fly);
+    }
+}
+
+void fn_1_18AC(M748_FLYER *fly)
+{
+    fn_1_205B8(&fly->model, &fly->rot);
+    fn_1_20528(&fly->model, &fly->pos);
+}
+
+/* Flies forward, dropping a feather every fourth frame, until far outside the field. */
+void fn_1_18EC(M748_FLYER *fly)
+{
+    Mtx mtx;
+    void *obj;
+
+    if (lbl_1_bss_5C == 0) {
+        lbl_1_data_54.z = 6000.0f / fn_1_1CC8(1.0f);
+        lbl_1_bss_5C = 1;
+    }
+    if ((fly->frame & 3) == 0) {
+        obj = fn_1_1361C(0x10);
+        if (obj) {
+            obj = fn_1_6B60(obj, &fly->pos);
+        }
+    }
+    fly->frame++;
+    PSMTXRotRad(mtx, 'y', 0.017453292f * fly->rot.y);
+    PSMTXMultVec(mtx, &lbl_1_data_54, &fly->vel);
+    fly->pos.x += fly->vel.x;
+    fly->pos.z += fly->vel.z;
+    fn_1_205B8(&fly->model, &fly->rot);
+    fn_1_20528(&fly->model, &fly->pos);
+    if (676000000.0f < fly->pos.x * fly->pos.x + fly->pos.z * fly->pos.z) {
+        fly->dead = 1;
+    }
+}
+
+void fn_1_1A54(M748_FLYER *fly)
+{
+    fly->alive = 0;
+    M748_SETSTATE(fly, lbl_1_data_60);
+}
+
+void fn_1_1AA0(M748_FLYER *fly)
+{
+    fly->dead = 1;
+}
+
+void fn_1_1AAC(M748_FLYER *fly) { }
+
+static inline M748_FLYER *M748_FlyerFirst(void)
+{
+    M748_LINKNODE *node = lbl_1_bss_54.prev;
+    M748_LINKNODE *n = node;
+    return (M748_FLYER *)n;
+}
+
+/* Knocks down every flyer within 300 of from; TRUE if one was hit (its velocity in vel). */
+u8 fn_1_1AB0(HuVecF *from, HuVecF *vel)
+{
+    M748_FLYER *it = M748_FlyerFirst();
+    M748_LINKNODE *end = &lbl_1_bss_54;
+    u8 hit = 0;
+    void *obj;
+
+    while ((M748_LINKNODE *)it != end) {
+        if (it->alive) {
+            HuVecF d;
+            float dist;
+            PSVECSubtract(from, &it->pos, &d);
+            dist = PSVECMag(&d);
+            if (dist < 300.0f) {
+                it->alive = 0;
+                M748_SETSTATE(it, lbl_1_data_60);
+                vel->x = it->vel.x;
+                vel->y = it->vel.y;
+                vel->z = it->vel.z;
+                hit = 1;
+                obj = fn_1_1361C(0x10);
+                if (obj) {
+                    obj = fn_1_5FDC(obj, &it->pos);
+                }
+            }
+        }
+        {
+            M748_LINKNODE *next = it->node.prev;
+            it = (M748_FLYER *)next;
+        }
+    }
+    return hit;
+}
+
+/* Knocks down every flyer. */
+void fn_1_1BFC(void)
+{
+    M748_FLYER *it = M748_FlyerFirst();
+    M748_LINKNODE *end = &lbl_1_bss_54;
+    void *obj;
+
+    while ((M748_LINKNODE *)it != end) {
+        if (it->alive) {
+            it->alive = 0;
+            M748_SETSTATE(it, lbl_1_data_60);
+            obj = fn_1_1361C(0x10);
+            if (obj) {
+                obj = fn_1_5FDC(obj, &it->pos);
+            }
+        }
+        {
+            M748_LINKNODE *next = it->node.prev;
+            it = (M748_FLYER *)next;
+        }
+    }
+}
+
+float fn_1_1CC8(float sec)
+{
+    return 60.0f * sec;
+}
+
+void fn_1_1CDC(M748_LINKNODE *head, void (*func)(void *))
+{
+    M748_LINKNODE *end = head;
+    M748_LINKNODE *first = head->prev;
+    M748_LINKNODE *f = first;
+    fn_1_1D3C(f, end, func);
+}
+
+void fn_1_1D3C(M748_LINKNODE *it, M748_LINKNODE *end, void (*func)(void *))
+{
+    while (it != end) {
+        func(it);
+        {
+            M748_LINKNODE *next = it->prev;
+            it = next;
+        }
+    }
+}
+
+void fn_1_1D9C(void)
+{
+    M748_LINKNODE *head = &lbl_1_bss_54;
+    fn_1_1E610(head);
+    fn_1_1344C(head, (void (*)(void *, s32))fn_1_1DF4, &lbl_1_bss_48);
+}
+
+M748_LINKNODE *fn_1_1DF4(M748_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1E61C(node, 0);
+        if (del > 0) {
+            fn_1_1371C(node);
+        }
+    }
+    return node;
+}
+
+/* ---- the game's entry point (fourth file) ---- */
+
+void ObjectSetup(void)
+{
+    M748_GAME *game = fn_1_1361C(0x3A0);
+    M748_GAME *made;
+    if (game) {
+        game = fn_1_DC8(game);
+    }
+    made = game;
+    fn_1_1F494(&made->core, 1, 0x2000);
+}
+
+s32 lbl_1_bss_60;
+s32 lbl_1_bss_64;
+s32 lbl_1_bss_68;
+
+void fn_1_1EAC(void)
+{
+    lbl_1_bss_60 = fn_1_12E4(2);
+    lbl_1_bss_64 = fn_1_1368(3.5);
+    lbl_1_bss_68 = fn_1_1368(3.5);
+}
