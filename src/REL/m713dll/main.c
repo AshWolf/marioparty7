@@ -7,7 +7,7 @@ char lbl_1_data_6E[] = "entotu2_null";
 char lbl_1_data_7B[] = "entotu2B_null1";
 char lbl_1_data_8A[] = "entotu2c_null";
 char lbl_1_data_98[] = "entotu3_null";
-M713_VTBL lbl_1_data_D0 = { NULL, NULL, { fn_1_6F4, NULL } };
+void *lbl_1_data_D0[4] = { NULL, NULL, fn_1_6F4, NULL };
 
 M713_WORK lbl_1_bss_0;
 
@@ -212,7 +212,7 @@ M713_BASE *fn_1_53C(M713_BASE *this, s16 del)
 M713_GAME *fn_1_588(M713_GAME *this)
 {
     M713_BaseCtor(&this->base);
-    this->vtbl = &lbl_1_data_D0;
+    this->vtbl = (M713_VTBL *)lbl_1_data_D0;
     memset(&this->anim, 0, 0x5C);
     ((void (*)(M713_GAME *))this->vtbl->func[0])(this);
     return this;
@@ -233,7 +233,7 @@ M713_GAME *fn_1_628(M713_GAME *this, s16 del)
     s32 j;
 
     if (this) {
-        this->vtbl = &lbl_1_data_D0;
+        this->vtbl = (M713_VTBL *)lbl_1_data_D0;
         Hu3DModelHookReset(this->base.obj->mdlId[10]);
         for (i = 0; i < 0x139; i++) {
             Hu3DModelKill(this->base.obj->mdlId[i]);
@@ -471,7 +471,7 @@ void fn_1_6F4(M713_GAME *this)
         if (GwPlayerConf[i].type) {
             M713_PLAYER *p = lbl_1_bss_0.player[i];
 
-            p->comF = 1;
+            p->com.comF = 1;
         }
     }
     {
@@ -601,10 +601,10 @@ void fn_1_1B00(M713_GAME *this)
                     this->orderNum = 0;
                     for (i = 0; i < 4; i++) {
                         player = lbl_1_bss_0.player[i];
-                        state = player->state;
+                        state = player->outF;
                         if (state == 0) {
                             this->order[this->orderNum++] = i;
-                            time = player->score;
+                            time = player->charNo;
                             winner[i] = time;
                             if (!_CheckFlag(0x10010)) {
                                 GwPlayer[i].unk32 = 10;
@@ -811,7 +811,7 @@ void fn_1_2754(M713_GAME *this)
     num = 0;
     for (i = 0; i < 4; i++) {
         player = lbl_1_bss_0.player[i];
-        state = player->state;
+        state = player->outF;
         if (state == 1) {
             num++;
         }
@@ -838,7 +838,7 @@ void fn_1_2808(M713_GAME *this)
             continue;
         }
         player = lbl_1_bss_0.player[i];
-        state = player->state;
+        state = player->outF;
         if (state == 1) {
             if (lbl_1_bss_0.playerTimer[i]->stopF == 0) {
                 lbl_1_bss_0.playerTimer[i]->stopF = 1;

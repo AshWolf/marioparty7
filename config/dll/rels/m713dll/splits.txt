@@ -13,19 +13,21 @@ REL/m713dll/main.c:
 	.text       start:0x000000A0 end:0x000029B4
 	.rodata     start:0x00000000 end:0x00000278
 	.data       start:0x00000000 end:0x000000E0
-	.bss        start:0x00000000 end:0x000001C0
+	.bss        start:0x00000000 end:0x00000120
 
 REL/m713dll/sub1.c:
 	.text       start:0x000029B4 end:0x0000620C
 	.ctors      start:0x00000000 end:0x00000004
 	.rodata     start:0x00000278 end:0x00000690
 	.data       start:0x000000E0 end:0x00000140
+	.bss        start:0x00000120 end:0x00000128
 
 REL/m713dll/sub2.c:
 	.text       start:0x0000620C end:0x00008C9C
 	.ctors      start:0x00000004 end:0x00000008
 	.rodata     start:0x00000690 end:0x00000818
 	.data       start:0x00000140 end:0x00000220
+	.bss        start:0x00000128 end:0x00000130
 
 REL/m713dll/sub3.c:
 	.text       start:0x00008C9C end:0x0000A4EC
@@ -38,6 +40,7 @@ REL/m713dll/sub4.c:
 REL/m713dll/sub5.c:
 	.text       start:0x0000B118 end:0x0000D0C0
 	.rodata     start:0x00000870 end:0x00000908
+	.bss        start:0x00000130 end:0x000001C0
 
 REL/m713dll/sub6.c:
 	.text       start:0x0000D0C0 end:0x0000FD40
