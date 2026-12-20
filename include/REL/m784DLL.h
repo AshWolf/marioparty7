@@ -435,9 +435,34 @@ typedef struct M784_WORLD_s {
 } M784_WORLD;
 
 /* The second world object (lbl_1_bss_28): the four player stage models at 0x18. */
+/* The part of a model object a lid spins (rot at 0x28). */
+typedef struct M784_OBJXFORM_s {
+    u8 pad0[0x28];
+    HuVecF rot; /* 0x28 */
+} M784_OBJXFORM;
+
+/* A lid over a spot that flies off when it opens (0x38). */
+typedef struct M784_LID_s {
+    M784_MODEL *model; /* 0x00 */
+    HuVecF vel; /* 0x04 */
+    HuVecF pos; /* 0x10 */
+    HuVecF home; /* 0x1C */
+    HuVecF unk28; /* 0x28 */
+    M784_OBJXFORM *obj; /* 0x34 */
+} M784_LID;
+
 typedef struct M784_STAGEW_s {
-    u8 pad0[0x18];
-    M784_MODEL *models[4]; /* 0x18 */
+    M784_LISTENER listener; /* 0x000 */
+    M784_EVRECV recv; /* 0x010 */
+    M784_MODEL *model; /* 0x014 */
+    M784_MODEL *models[4]; /* 0x018 */
+    M784_MODEL *boards[4]; /* 0x028 */
+    M784_MODEL *holes[4][6]; /* 0x038 */
+    u32 slots[8]; /* 0x0F8 */
+    s32 timer; /* 0x118 */
+    M784_LID lids[4][6]; /* 0x11C */
+    s32 se; /* 0x660 */
+    M784_PTMF state; /* 0x664 */
 } M784_STAGEW;
 
 /* The camera director (0x20C, lbl_1_bss_2C): splits the screen into four views. */
@@ -1145,4 +1170,27 @@ void fn_1_6BC0(M784_WORLD *world);
 void fn_1_6BC4(M784_WORLD *world, M784_EVMSG *msg);
 u32 *fn_1_6C50(M784_VECTOR *vec, u32 i);
 void fn_1_6CC8(void);
+void fn_1_6EDC(void);
+void fn_1_6EE4(void);
+void *fn_1_6EEC(void *obj, s16 del);
+void fn_1_6FA8(void);
+void *fn_1_7028(s32 dataNum);
+M784_STAGEW *fn_1_706C(M784_STAGEW *stage);
+u32 *fn_1_760C(u32 *slot);
+M784_STAGEW *fn_1_7618(M784_STAGEW *stage, s16 del);
+void fn_1_76B4(M784_STAGEW *stage);
+void fn_1_76FC(M784_STAGEW *stage);
+void fn_1_7700(M784_STAGEW *stage);
+void fn_1_7768(M784_STAGEW *stage);
+void fn_1_787C(M784_STAGEW *stage);
+void fn_1_7974(M784_STAGEW *stage);
+void fn_1_7A94(M784_STAGEW *stage);
+void fn_1_7C10(M784_STAGEW *stage);
+void fn_1_7C14(M784_STAGEW *stage, M784_EVMSG *msg);
+void fn_1_7D44(M784_STAGEW *stage);
+void fn_1_8110(M784_STAGEW *stage, M784_LID *lid);
+void *fn_1_814C(void *obj, s16 del);
+void fn_1_81A8(void);
+void fn_1_81DC(void);
+void fn_1_81E4(void);
 #endif

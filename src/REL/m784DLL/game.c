@@ -31,7 +31,6 @@ float lbl_1_bss_C;
 M784_WORLD *lbl_1_bss_10;
 
 /* Functions of later files. */
-void *fn_1_706C(void *obj);
 void *fn_1_81EC(void *obj, s32 no);
 void *fn_1_A154(void *obj, s32 no);
 void *fn_1_B798(void *obj);
@@ -2273,6 +2272,8 @@ void fn_1_6BBC(M784_WORLD *world) { }
 
 void fn_1_6BC0(M784_WORLD *world) { }
 
+M784_PTMF lbl_1_data_2F8 = { 0, -1, fn_1_6BB8 };
+
 void fn_1_6BC4(M784_WORLD *world, M784_EVMSG *msg)
 {
     s32 i;
@@ -2326,3 +2327,436 @@ void fn_1_6CC8(void)
     lbl_1_data_2F0[0] = -50.0f;
     lbl_1_data_2F0[1] = 50.0f;
 }
+
+/* ---- the game's entry point (eighth file) ---- */
+
+void fn_1_6EE4(void);
+
+#ifdef __MWERKS__
+asm void fn_1_6EDC(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_6BC4
+}
+
+asm void fn_1_6EE4(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_62D4
+}
+#else
+void fn_1_6EDC(void) { }
+void fn_1_6EE4(void) { }
+#endif
+
+void *lbl_1_data_304[9] = { NULL, NULL, fn_1_62D4, fn_1_63CC, NULL, NULL, fn_1_6EE4, fn_1_6EDC, fn_1_6BC4 };
+
+void *fn_1_6EEC(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_10 = NULL;
+        if (del > 0) {
+            fn_1_1139C(obj);
+        }
+    }
+    return obj;
+}
+
+void ObjectSetup(void)
+{
+    M784_GAME *game = fn_1_1129C(0x378);
+    M784_GAME *made;
+    if (game) {
+        game = fn_1_5638(game);
+    }
+    made = game;
+    fn_1_1E064(&made->core, 1, 0x2000);
+}
+
+s32 lbl_1_bss_80;
+s32 lbl_1_bss_84;
+s32 lbl_1_bss_88;
+
+void fn_1_6FA8(void)
+{
+    lbl_1_bss_80 = fn_1_6008(2);
+    lbl_1_bss_84 = fn_1_5FF4(3.5);
+    lbl_1_bss_88 = fn_1_5FF4(3.5);
+}
+
+void *fn_1_7028(s32 dataNum)
+{
+    void *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+    return anim;
+}
+
+/* ---- the boards, holes and lids (ninth file) ---- */
+
+extern void *lbl_1_data_3E0[];
+extern M784_PTMF lbl_1_data_380;
+extern M784_PTMF lbl_1_data_394;
+extern M784_PTMF lbl_1_data_3A0;
+extern M784_PTMF lbl_1_data_3AC;
+extern M784_PTMF lbl_1_data_3B8;
+extern M784_PTMF lbl_1_data_3C4;
+extern M784_PTMF lbl_1_data_3D0;
+extern const u32 lbl_1_rodata_760[4];
+extern const s32 lbl_1_rodata_7B8[4];
+extern const s32 lbl_1_rodata_7C8[4];
+extern const s32 lbl_1_rodata_7D8[4];
+void __construct_array(void *block, void *ctor, void *dtor, u32 size, u32 num);
+
+static inline M784_MODEL *M784_NewModel(u32 dataNum)
+{
+    M784_MODEL *model = fn_1_1129C(sizeof(M784_MODEL));
+    if (model) {
+        model = fn_1_1EB2C(model, dataNum);
+    }
+    return model;
+}
+
+static inline void M784_DeleteModel(M784_MODEL *model)
+{
+    if (model) {
+        if (model) {
+            fn_1_1EF90(model, -1);
+        }
+        fn_1_1139C(model);
+    }
+}
+
+M784_STAGEW *fn_1_706C(M784_STAGEW *stage)
+{
+    u8 *base;
+    M784_MODEL *boards[4];
+    M784_MODEL *src;
+    M784_MODEL *copy;
+    M784_MODEL *board;
+    M784_LID *lid;
+    s32 i;
+    s32 side;
+    s32 j;
+
+    fn_1_1AE5C(&stage->listener, 5);
+    base = (u8 *)&stage->recv;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_28 = (M784_STAGEW *)base;
+    fn_1_165A0(&stage->recv);
+    stage->listener.vtbl = lbl_1_data_3E0;
+    stage->recv.vtbl = lbl_1_data_3E0 + 4;
+    __construct_array(stage->slots, fn_1_760C, NULL, sizeof(u32), 8);
+    {
+        s32 timer = fn_1_1F40(10.0f);
+        stage->timer = timer;
+    }
+    stage->se = 0;
+    fn_1_166A8(&stage->recv, 0);
+    boards[0] = M784_NewModel(0xA20002);
+    boards[1] = M784_NewModel(0xA20003);
+    boards[2] = M784_NewModel(0xA20004);
+    boards[3] = M784_NewModel(0xA20005);
+    stage->model = M784_NewModel(0xA20001);
+    fn_1_1F3A4(stage->model, lbl_1_rodata_760[0]);
+    fn_1_1F36C(stage->model, 1);
+    fn_1_1EFD8(stage->model, 1);
+    src = M784_NewModel(0xA20000);
+    fn_1_1F490(src, 0);
+    for (i = 0; i < 4; i++) {
+        fn_1_1FB58(boards[i]);
+        fn_1_1F490(boards[i], 0);
+    }
+    for (side = 0; side < 4; side++) {
+        copy = fn_1_1129C(sizeof(M784_MODEL));
+        if (copy) {
+            copy = fn_1_1EE2C(copy, src);
+        }
+        stage->models[side] = copy;
+        fn_1_1FB58(stage->models[side]);
+        fn_1_1F3A4(stage->models[side], lbl_1_rodata_760[side]);
+        fn_1_1F36C(stage->models[side], 1);
+        fn_1_1EFD8(stage->models[side], 0x4000);
+        fn_1_1F36C(boards[side], 1);
+        fn_1_1F3A4(boards[side], lbl_1_rodata_760[side]);
+        copy = fn_1_1129C(sizeof(M784_MODEL));
+        if (copy) {
+            copy = fn_1_1EE2C(copy, boards[side]);
+        }
+        stage->boards[side] = copy;
+        fn_1_1F3A4(stage->boards[side], lbl_1_rodata_760[side]);
+        fn_1_1F36C(stage->boards[side], 1);
+        fn_1_1EFD8(stage->boards[side], 0x4000);
+        board = boards[side];
+        M784_DeleteModel(board);
+        for (j = 0; j < 6; j++) {
+            stage->holes[side][j] = M784_NewModel(0xA20007);
+            fn_1_1F3A4(stage->holes[side][j], lbl_1_rodata_760[side]);
+            fn_1_1F36C(stage->holes[side][j], 1);
+            fn_1_1EFD8(stage->holes[side][j], 0x4000);
+            lid = &stage->lids[side][j];
+            lid->model = M784_NewModel(0xA20008);
+            fn_1_1F3A4(lid->model, lbl_1_rodata_760[side]);
+            fn_1_1F36C(lid->model, 1);
+            fn_1_1EFD8(lid->model, 0x4000);
+            lid->obj = (M784_OBJXFORM *)fn_1_1F604(lid->model, "futa");
+        }
+    }
+    M784_DeleteModel(src);
+    M784_SETSTATE(stage, lbl_1_data_380);
+    return stage;
+}
+
+u32 *fn_1_760C(u32 *slot)
+{
+    *slot = 0;
+    return slot;
+}
+
+M784_STAGEW *fn_1_7618(M784_STAGEW *stage, s16 del)
+{
+    if (stage) {
+        stage->listener.vtbl = lbl_1_data_3E0;
+        stage->recv.vtbl = lbl_1_data_3E0 + 4;
+        fn_1_165BC(&stage->recv, 0);
+        if (&stage->recv) {
+            lbl_1_bss_28 = NULL;
+        }
+        fn_1_1AF38(&stage->listener, 0);
+        if (del > 0) {
+            fn_1_1139C(stage);
+        }
+    }
+    return stage;
+}
+
+void fn_1_76B4(M784_STAGEW *stage)
+{
+    if (fn_1_11154(&stage->state)) {
+        M784_CALLPTMF1(stage->state, stage);
+    }
+}
+
+void fn_1_76FC(M784_STAGEW *stage) { }
+
+void fn_1_7700(M784_STAGEW *stage)
+{
+    fn_1_7D44(stage);
+    M784_SETSTATE(stage, lbl_1_data_394);
+}
+
+/* After the countdown, the lids lift off together. */
+void fn_1_7768(M784_STAGEW *stage)
+{
+    u8 go = 0;
+    s32 side;
+    s32 j;
+
+    if (stage->timer > 0 && --stage->timer == 0) {
+        go = 1;
+    }
+    if (go) {
+        for (side = 0; side < 4; side++) {
+            for (j = 0; j < 6; j++) {
+                fn_1_1F010(stage->holes[side][j], 1);
+            }
+            stage->se = fn_1_C050(lbl_1_rodata_7C8[side]);
+        }
+        fn_1_C050(0x7A8);
+        M784_SETSTATE(stage, lbl_1_data_3A0);
+    }
+}
+
+void fn_1_787C(M784_STAGEW *stage)
+{
+    s32 side;
+    s32 j;
+    M784_LID *lid;
+
+    for (side = 0; side < 4; side++) {
+        for (j = 0; j < 6; j++) {
+            lid = &stage->lids[side][j];
+            PSVECAdd(&lid->pos, &lid->vel, &lid->pos);
+            fn_1_8110(stage, lid);
+            fn_1_1F0F8(lid->model, &lid->pos);
+        }
+    }
+    if (stage->lids[0][0].pos.y > 500.0f) {
+        M784_SETSTATE(stage, lbl_1_data_3AC);
+    }
+}
+
+void fn_1_7974(M784_STAGEW *stage)
+{
+    s32 side;
+    s32 j;
+    M784_LID *lid;
+
+    for (side = 0; side < 4; side++) {
+        for (j = 0; j < 6; j++) {
+            lid = &stage->lids[side][j];
+            fn_1_1EFD8(lid->model, 1);
+            lid->pos.x = lid->home.x;
+            lid->pos.y = lid->home.y;
+            lid->pos.z = lid->home.z;
+            lid->obj->rot.x = 0.0f;
+            lid->obj->rot.y = 0.0f;
+            lid->obj->rot.z = 0.0f;
+            fn_1_1F0F8(lid->model, &lid->pos);
+        }
+    }
+    M784_SETSTATE(stage, lbl_1_data_3B8);
+}
+
+/* Opens the holes over spots that have just been emptied. */
+void fn_1_7A94(M784_STAGEW *stage)
+{
+    M784_WORLD *world = M784_GetWorld();
+    M784_VECTOR *cache = M784_GetCache();
+    s32 side;
+    s32 j;
+
+    for (side = 0; side < 4; side++) {
+        for (j = 0; j < 6; j++) {
+            if (world->spots[side][j].unk20 == 0 && world->spots[side][j].open == 0) {
+                world->spots[side][j].unk20 = 1;
+                world->spots[side][j].lit = 1;
+                fn_1_1EFD8(stage->holes[side][j], 1);
+                fn_1_1F010(stage->lids[side][j].model, 1);
+                fn_1_D2DC(lbl_1_rodata_760[side], lbl_1_rodata_7B8[side], &world->spots[side][j].pos);
+                fn_1_C050(lbl_1_rodata_7D8[side]);
+            }
+        }
+    }
+}
+
+void fn_1_7C10(M784_STAGEW *stage) { }
+
+void fn_1_7C14(M784_STAGEW *stage, M784_EVMSG *msg)
+{
+    M784_WORLD *world = M784_GetWorld();
+    s32 i;
+
+    switch (msg->p1) {
+        case 0: {
+            s32 timer = fn_1_1F40(1.5f);
+            stage->timer = timer;
+            M784_SETSTATE(stage, lbl_1_data_3C4);
+            break;
+        }
+        case 3:
+            M784_SETSTATE(stage, lbl_1_data_3D0);
+            break;
+        case 4:
+            for (i = 0; i < 4; i++) {
+                if (world->sideRemain[0] == 0) {
+                    fn_1_C078(stage->se);
+                }
+            }
+            break;
+    }
+}
+
+/* Puts each lid over its spot, turning every other one round. */
+void fn_1_7D44(M784_STAGEW *stage)
+{
+    M784_WORLD *world = M784_GetWorld();
+    M784_VECTOR *cache = M784_GetCache();
+    s32 side;
+    s32 j;
+    HSF_OBJECT *hole;
+    HSF_OBJECT *lidObj;
+
+    for (side = 0; side < 4; side++) {
+        for (j = 0; j < 6; j++) {
+            HuVecF home = { 0.0f, 0.0f, 0.0f };
+            float z = world->spots[side][j].pos.z;
+            float y = world->spots[side][j].pos.y;
+            home.x = 0.0f;
+            home.y = y;
+            home.z = z;
+            stage->lids[side][j].home.x = home.x;
+            stage->lids[side][j].home.y = home.y;
+            stage->lids[side][j].home.z = home.z;
+            stage->lids[side][j].pos.x = home.x;
+            stage->lids[side][j].pos.y = home.y;
+            stage->lids[side][j].pos.z = home.z;
+            stage->lids[side][j].vel.x = 15.0f;
+            stage->lids[side][j].vel.y = 5.0f;
+            stage->lids[side][j].vel.z = 0.0f;
+            stage->lids[side][j].obj->rot.x = 0.0f;
+            stage->lids[side][j].obj->rot.y = 0.0f;
+            stage->lids[side][j].obj->rot.z = 0.0f;
+            hole = fn_1_1F604(stage->holes[side][j], "ana");
+            lidObj = fn_1_1F604(stage->lids[side][j].model, "futa");
+            if (j % 2 == 0) {
+                HuVecF flip = { -1.0f, 1.0f, 1.0f };
+                fn_1_1F2A4(stage->holes[side][j], &flip);
+                fn_1_1EFD8(stage->holes[side][j], 0x800000);
+                fn_1_1F2A4(stage->lids[side][j].model, &flip);
+                fn_1_1EFD8(stage->lids[side][j].model, 0x800000);
+                stage->lids[side][j].vel.x *= -1.0f;
+            }
+            fn_1_1F0F8(stage->holes[side][j], &home);
+            fn_1_1F0F8(stage->lids[side][j].model, &home);
+        }
+    }
+}
+
+void fn_1_8110(M784_STAGEW *stage, M784_LID *lid)
+{
+    lid->obj->rot.z -= 2.0f;
+    lid->obj->rot.y += 6.0f;
+}
+
+void *fn_1_814C(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_28 = NULL;
+        if (del > 0) {
+            fn_1_1139C(obj);
+        }
+    }
+    return obj;
+}
+
+float lbl_1_bss_90;
+float lbl_1_bss_94;
+
+void fn_1_81A8(void)
+{
+    lbl_1_bss_90 = 0.27240694f;
+    lbl_1_bss_94 = 100.0f;
+}
+
+void fn_1_81E4(void);
+
+#ifdef __MWERKS__
+asm void fn_1_81DC(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_7C14
+}
+
+asm void fn_1_81E4(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_7618
+}
+#else
+void fn_1_81DC(void) { }
+void fn_1_81E4(void) { }
+#endif
+
+M784_PTMF lbl_1_data_380 = { 0, -1, fn_1_7700 };
+M784_PTMF lbl_1_data_394 = { 0, -1, fn_1_76FC };
+M784_PTMF lbl_1_data_3A0 = { 0, -1, fn_1_787C };
+M784_PTMF lbl_1_data_3AC = { 0, -1, fn_1_7974 };
+M784_PTMF lbl_1_data_3B8 = { 0, -1, fn_1_76FC };
+M784_PTMF lbl_1_data_3C4 = { 0, -1, fn_1_7768 };
+M784_PTMF lbl_1_data_3D0 = { 0, -1, fn_1_7A94 };
+void *lbl_1_data_3E0[10] = { NULL, NULL, fn_1_7618, fn_1_76B4, NULL, NULL, fn_1_81E4, fn_1_81DC, fn_1_7C14, NULL };
