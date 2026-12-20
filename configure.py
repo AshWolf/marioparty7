@@ -1252,7 +1252,7 @@ config.libs = [
         "m733dll",  # Minigame m733
         objects=[
             Object(NonMatching, "REL/m733dll/main.c"),
-            Object(NonMatching, "REL/m733dll/sub.c"),
+            Object(Matching, "REL/m733dll/sub.c"),
             Object(
                 Matching,
                 "REL/m733dll/runtime.c",

@@ -12,13 +12,13 @@ REL/executor.c:
 REL/m733dll/main.c:
 	.text       start:0x000000A0 end:0x0000CA64
 	.rodata     start:0x00000000 end:0x000002B8
-	.data       start:0x00000000 end:0x0000077C
+	.data       start:0x00000000 end:0x000006D0
 	.bss        start:0x00000000 end:0x000007AC
 
 REL/m733dll/sub.c:
 	.text       start:0x0000CA64 end:0x0000D244
 	.rodata     start:0x000002B8 end:0x00000398
-	.data       start:0x0000077C end:0x00000910
+	.data       start:0x000006D0 end:0x00000910
 
 REL/m733dll/runtime.c:
 	.text       start:0x0000D244 end:0x0000DC88
