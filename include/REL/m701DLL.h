@@ -503,6 +503,25 @@ typedef struct M701_BAR_s {
     M701_PTMF demo; /* 0x50 */
 } M701_BAR;
 
+/* A drum (0x48). */
+typedef struct M701_DRUM_s {
+    M701_INSTR base; /* 0x00 */
+    HuVecF pos; /* 0x34 */
+    float radius; /* 0x40 */
+    s32 no; /* 0x44 */
+} M701_DRUM;
+
+/* The piano (0x154): eleven keys in one model. */
+typedef struct M701_PIANO_s {
+    M701_INSTR base; /* 0x000 */
+    HSF_OBJECT *keyObj[11]; /* 0x034 */
+    HuVecF keyPos[11]; /* 0x060 */
+    float keyRot[11]; /* 0x0E4 */
+    s32 keyDown[11]; /* 0x110: 0 while a player stands on the key */
+    u8 pad13C[11];
+    u8 played[11]; /* 0x147 */
+} M701_PIANO;
+
 /* A game object holding one model. */
 typedef struct M701_MODELOBJ_s {
     M701_LISTENER listener; /* 0x00 */
@@ -1220,4 +1239,18 @@ void fn_1_9830(M701_BAR *bar);
 void fn_1_9834(M701_BAR *bar);
 void fn_1_99C8(M701_BAR *bar);
 void fn_1_9C44(M701_BAR *bar, Mtx *view);
+M701_DRUM *fn_1_9F54(M701_DRUM *drum, s32 no, u32 dataNum);
+M701_DRUM *fn_1_A1D4(M701_DRUM *drum, s16 del);
+void fn_1_A2EC(M701_DRUM *drum);
+void fn_1_A4B0(M701_DRUM *drum, Mtx *view);
+M701_PIANO *fn_1_A744(M701_PIANO *piano, u32 dataNum);
+M701_PIANO *fn_1_AA74(M701_PIANO *piano, s16 del);
+void fn_1_AB8C(M701_PIANO *piano);
+void fn_1_AE88(M701_PIANO *piano);
+void fn_1_AFF0(M701_PIANO *piano, Mtx *view);
+M701_INSTR *fn_1_B348(M701_INSTR *instr, s16 del);
+void fn_1_B3C8(M701_INSTR *instr);
+M701_INSTR *fn_1_B3CC(M701_INSTR *instr, s16 del);
+void fn_1_B4B0(M701_INSTR *instr);
+void fn_1_B4B4(void);
 #endif

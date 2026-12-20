@@ -37,8 +37,6 @@ void *fn_1_C9E4(void *obj);
 void *fn_1_B564(void *obj, s32 no);
 void *fn_1_CFC0(void *obj);
 void *fn_1_D224(void *obj);
-void *fn_1_9F54(void *obj, s32 no, u32 dataNum);
-void *fn_1_A744(void *obj, u32 dataNum);
 
 /* ---- controllers (first file) ---- */
 
@@ -2842,4 +2840,302 @@ void fn_1_9C44(M701_BAR *bar, Mtx *view)
     GXPosition3f32(97.5f, 0.0f, 35.5f);
     GXPosition3f32(-97.5f, 0.0f, 35.5f);
     GXPosition3f32(-97.5f, 0.0f, -35.5f);
+}
+
+extern void *lbl_1_data_550[];
+extern void *lbl_1_data_590[];
+
+char *const lbl_1_rodata_67C[2] = { "drum_a", "drum_b" };
+
+M701_DRUM *fn_1_9F54(M701_DRUM *drum, s32 no, u32 dataNum)
+{
+    char *names[2];
+    HSF_OBJECT *obj;
+    M701_InstrInit(&drum->base, dataNum);
+    drum->base.listener.vtbl = lbl_1_data_590;
+    drum->base.hook.vtbl = lbl_1_data_590 + 4;
+    drum->base.recv.vtbl = lbl_1_data_590 + 8;
+    drum->radius = 100.0f;
+    drum->no = no;
+    memcpy(names, lbl_1_rodata_67C, sizeof(names));
+    obj = fn_1_1FC78(&drum->base.model, names[drum->no]);
+    {
+        float z = obj->mesh.base.pos.z;
+        float y = 100.0f + obj->mesh.base.pos.y;
+        float x = obj->mesh.base.pos.x;
+        drum->pos.x = x;
+        drum->pos.y = y;
+        drum->pos.z = z;
+    }
+    return drum;
+}
+
+M701_DRUM *fn_1_A1D4(M701_DRUM *drum, s16 del)
+{
+    if (drum) {
+        drum->base.listener.vtbl = lbl_1_data_590;
+        drum->base.hook.vtbl = lbl_1_data_590 + 4;
+        drum->base.recv.vtbl = lbl_1_data_590 + 8;
+        if (drum) {
+            M701_InstrFini(&drum->base);
+        }
+        if (del > 0) {
+            fn_1_1216C(drum);
+        }
+    }
+    return drum;
+}
+
+/* Plays the drum for each player who lands on it. */
+void fn_1_A2EC(M701_DRUM *drum)
+{
+    float radius = drum->radius;
+    M701_WORLD *world = lbl_1_bss_8;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        HuVecF ppos = world->players[i].pos;
+        HuVecF d;
+        PSVECSubtract(&drum->pos, &ppos, &d);
+        if (M701_Abs(d.y) <= 100.0f) {
+            if (PSVECMag(&d) <= radius) {
+                s32 no = drum->no;
+                if (drum->base.hit[i] != 1) {
+                    fn_1_E050(lbl_1_rodata_5C0[no]);
+                    M701_InstrPlay(&drum->base);
+                    drum->base.hit[i] = 1;
+                }
+            }
+            else {
+                drum->base.hit[i] = 0;
+            }
+        }
+        else {
+            drum->base.hit[i] = 0;
+        }
+    }
+}
+
+const GXColor lbl_1_rodata_688 = { 0xFF, 0x00, 0x00, 0x00 };
+
+static inline void M701_HitBoxSetup(Mtx mtx, GXColor color)
+{
+    GXLoadPosMtxImm(mtx, GX_PNMTX0);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumTexGens(0);
+    GXSetTevColor(GX_TEVREG0, color);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_KONST);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+}
+
+/* Draws the drum's hit box (a debug outline). */
+void fn_1_A4B0(M701_DRUM *drum, Mtx *view)
+{
+    float r = drum->radius;
+    Mtx mtx;
+    PSMTXTrans(mtx, drum->pos.x, drum->pos.y, drum->pos.z);
+    PSMTXConcat(*view, mtx, mtx);
+    M701_HitBoxSetup(mtx, lbl_1_rodata_688);
+    GXBegin(GX_LINESTRIP, GX_VTXFMT0, 5);
+    GXPosition3f32(-r, 0.0f, -r);
+    GXPosition3f32(r, 0.0f, -r);
+    GXPosition3f32(r, 0.0f, r);
+    GXPosition3f32(-r, 0.0f, r);
+    GXPosition3f32(-r, 0.0f, -r);
+}
+
+char *const lbl_1_rodata_68C[11] = { "piano_a", "piano_b", "piano_c", "piano_d", "piano_e", "piano_f",
+    "piano_xa", "piano_xb", "piano_xc", "piano_xd", "piano_xe" };
+
+M701_PIANO *fn_1_A744(M701_PIANO *piano, u32 dataNum)
+{
+    char *names[11];
+    s32 i;
+    M701_InstrInit(&piano->base, dataNum);
+    piano->base.listener.vtbl = lbl_1_data_550;
+    piano->base.hook.vtbl = lbl_1_data_550 + 4;
+    piano->base.recv.vtbl = lbl_1_data_550 + 8;
+    memcpy(names, lbl_1_rodata_68C, sizeof(names));
+    for (i = 0; i < 11; i++) {
+        piano->keyObj[i] = fn_1_1FC78(&piano->base.model, names[i]);
+        {
+            float z = piano->keyObj[i]->mesh.base.pos.z;
+            float y = piano->keyObj[i]->mesh.base.pos.y;
+            float x = piano->keyObj[i]->mesh.base.pos.x;
+            piano->keyPos[i].x = x;
+            piano->keyPos[i].y = y;
+            piano->keyPos[i].z = z;
+        }
+        piano->keyRot[i] = piano->keyObj[i]->mesh.base.rot.y;
+        piano->keyDown[i] = 0;
+        piano->played[i] = 0;
+    }
+    return piano;
+}
+
+M701_PIANO *fn_1_AA74(M701_PIANO *piano, s16 del)
+{
+    if (piano) {
+        piano->base.listener.vtbl = lbl_1_data_550;
+        piano->base.hook.vtbl = lbl_1_data_550 + 4;
+        piano->base.recv.vtbl = lbl_1_data_550 + 8;
+        if (piano) {
+            M701_InstrFini(&piano->base);
+        }
+        if (del > 0) {
+            fn_1_1216C(piano);
+        }
+    }
+    return piano;
+}
+
+/* Each key's half width and half depth. */
+float lbl_1_data_3DC[11][2] = { { 80.0f, 135.0f }, { 60.0f, 135.0f }, { 50.0f, 135.0f }, { 50.0f, 135.0f },
+    { 60.0f, 135.0f }, { 80.0f, 135.0f }, { 55.0f, 105.0f }, { 55.0f, 105.0f }, { 45.0f, 95.0f },
+    { 55.0f, 105.0f }, { 55.0f, 105.0f } };
+
+const HuVecF lbl_1_rodata_6B8 = { 0.0f, 0.0f, 0.0f };
+
+/* Presses the keys players stand on, and plays each once the game has started. */
+void fn_1_AB8C(M701_PIANO *piano)
+{
+    M701_WORLD *world = lbl_1_bss_8;
+    HuVecF d;
+    u8 down[11];
+    s32 i;
+    s32 k;
+    s32 p;
+    d = lbl_1_rodata_6B8;
+    for (i = 0; i < 11; i++) {
+        down[i] = 0;
+        piano->keyDown[i] = 1;
+    }
+    for (k = 0; k < 11; k++) {
+        for (p = 0; p < 4; p++) {
+            if (piano->keyDown[k] != 0) {
+                float minX = piano->keyPos[k].x - lbl_1_data_3DC[k][0];
+                float maxX = piano->keyPos[k].x + lbl_1_data_3DC[k][0];
+                float minZ = piano->keyPos[k].z;
+                float maxZ = piano->keyPos[k].z + 2.0f * lbl_1_data_3DC[k][1];
+                PSVECSubtract(&piano->keyPos[k], &world->players[p].pos, &d);
+                if (M701_Abs(d.y) <= 40.0 && world->players[p].pos.x >= minX && world->players[p].pos.x < maxX
+                    && world->players[p].pos.z >= minZ && world->players[p].pos.z < maxZ) {
+                    down[k] = 1;
+                    piano->keyDown[k] = 0;
+                    if (piano->base.done && !piano->played[k]) {
+                        fn_1_E050(lbl_1_rodata_5F8[k]);
+                        piano->played[k] = 1;
+                    }
+                }
+            }
+        }
+    }
+    for (i = 0; i < 11; i++) {
+        if (!down[i]) {
+            piano->played[i] = 0;
+        }
+    }
+    fn_1_AE88(piano);
+}
+
+/* Moves each key: state 0 (stood on) brings it up to 10, state 1 lowers it to 0. */
+void fn_1_AE88(M701_PIANO *piano)
+{
+    s32 i;
+    for (i = 0; i < 11; i++) {
+        switch (piano->keyDown[i]) {
+            case 0:
+                if (piano->keyObj[i]->mesh.base.pos.y < 10.0f) {
+                    piano->keyObj[i]->mesh.base.pos.y += 1.0f;
+                    if (piano->keyObj[i]->mesh.base.pos.y >= 10.0f) {
+                        piano->keyObj[i]->mesh.base.pos.y = 10.0f;
+                    }
+                }
+                break;
+            case 1:
+                if (piano->keyObj[i]->mesh.base.pos.y > 0.0f) {
+                    piano->keyObj[i]->mesh.base.pos.y -= 1.0f;
+                    if (piano->keyObj[i]->mesh.base.pos.y <= 0.0f) {
+                        piano->keyObj[i]->mesh.base.pos.y = 0.0f;
+                    }
+                }
+                break;
+        }
+    }
+}
+
+const GXColor lbl_1_rodata_6D8 = { 0xFF, 0x00, 0x00, 0x00 };
+
+/* Draws each key's hit box (a debug outline). */
+void fn_1_AFF0(M701_PIANO *piano, Mtx *view)
+{
+    s32 i;
+    for (i = 0; i < 11; i++) {
+        Mtx trans;
+        Mtx mtx;
+        float w;
+        float h;
+        PSMTXTrans(trans, piano->keyObj[i]->mesh.base.pos.x, piano->keyObj[i]->mesh.base.pos.y,
+            piano->keyObj[i]->mesh.base.pos.z + lbl_1_data_3DC[i][1]);
+        PSMTXRotRad(mtx, 'y', 0.017453292f * piano->keyRot[i]);
+        PSMTXConcat(trans, mtx, mtx);
+        PSMTXConcat(*view, mtx, mtx);
+        M701_HitBoxSetup(mtx, lbl_1_rodata_6D8);
+        w = lbl_1_data_3DC[i][0];
+        h = lbl_1_data_3DC[i][1];
+        GXBegin(GX_LINESTRIP, GX_VTXFMT0, 5);
+        GXPosition3f32(-w, 0.0f, -h);
+        GXPosition3f32(w, 0.0f, -h);
+        GXPosition3f32(w, 0.0f, h);
+        GXPosition3f32(-w, 0.0f, h);
+        GXPosition3f32(-w, 0.0f, -h);
+    }
+}
+
+M701_INSTR *fn_1_B348(M701_INSTR *instr, s16 del)
+{
+    if (instr) {
+        instr->listener.vtbl = lbl_1_data_64C;
+        instr->hook.vtbl = lbl_1_data_64C + 4;
+        fn_1_1DAB8(&instr->hook, 0);
+        fn_1_1B5AC(&instr->listener, 0);
+        if (del > 0) {
+            fn_1_1216C(instr);
+        }
+    }
+    return instr;
+}
+
+void fn_1_B3C8(M701_INSTR *instr) { }
+
+M701_INSTR *fn_1_B3CC(M701_INSTR *instr, s16 del)
+{
+    if (instr) {
+        M701_InstrFini(instr);
+        if (del > 0) {
+            fn_1_1216C(instr);
+        }
+    }
+    return instr;
+}
+
+void fn_1_B4B0(M701_INSTR *instr) { }
+
+s32 lbl_1_bss_A0;
+float lbl_1_bss_A4;
+
+void fn_1_B4B4(void)
+{
+    lbl_1_bss_A0 = fn_1_2680(30);
+    lbl_1_bss_A4 = 0.27240694f;
 }
