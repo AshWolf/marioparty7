@@ -57,22 +57,22 @@ static inline u8 M723_GameUnk1E(M723_GAME *game)
 
 static inline HuVecF M723_BoatPos(M723_BOAT *boat)
 {
-    return boat->pos;
+    return boat->w.ridePos;
 }
 
 static inline HuVecF M723_BoatComPos(M723_BOAT *boat)
 {
-    return boat->comPos;
+    return boat->w.pos;
 }
 
 static inline float M723_BoatVelY(M723_BOAT *boat)
 {
-    return boat->velY;
+    return boat->w.velY;
 }
 
 static inline float M723_BoatVelZ(M723_BOAT *boat)
 {
-    return boat->velZ;
+    return boat->w.velZ;
 }
 
 M723_SOLO *fn_1_9420(M723_SOLO *this, s32 playerNo, s16 grpNo)
@@ -605,12 +605,12 @@ static inline HuVecF M723_SwimRot(M723_SWIM *swim)
 
 static inline HuVecF M723_BoatSpotPos(M723_BOAT *boat, s32 no)
 {
-    return boat->spot[no].pos;
+    return boat->w.spot[no].pos;
 }
 
 static inline u8 M723_BoatSpotActive(M723_BOAT *boat, s32 no)
 {
-    return boat->spot[no].activeF;
+    return boat->w.spot[no].activeF;
 }
 
 M723_TEAM *fn_1_B224(M723_TEAM *this, s32 playerNo, s16 grpNo)

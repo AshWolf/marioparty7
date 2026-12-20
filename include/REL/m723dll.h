@@ -233,23 +233,86 @@ typedef struct M723_SOLO_s {
     M723_SOLOCOM com; // 0x58
 } M723_SOLO;
 
-/* A spot the team players aim for, one per team player (sub6.c); placeholder. */
+/* A team player's shot (sub7.c); placeholder until sub7 is written. */
+typedef struct M723_SHOT_s {
+    u8 pad0[0x26];
+    u8 activeF; // 0x26
+    u8 pad27;
+    HuVecF land; // 0x28, where it comes down
+    HuVecF pos; // 0x34
+} M723_SHOT;
+
+/* A team player's water cannon (size 0x88), sub6.c. */
+typedef struct M723_SWIM_s {
+    M723_BASE base; // 0x0
+    M723_PTMF state; // 0x10
+    s16 mdl[3]; // 0x1C: body, barrel, nozzle
+    s16 linkMdl; // 0x22, the shot flash
+    s16 grpNo; // 0x24
+    u8 pad26[2];
+    HuVecF pos; // 0x28
+    HuVecF rot; // 0x34
+    M723_SHOT *shot[16]; // 0x40
+    s16 shotNo; // 0x80
+    u8 readyF; // 0x82
+    u8 pad83;
+    s16 mode; // 0x84
+    u8 pad86[2];
+} M723_SWIM;
+
+/* The boat's hull: its roll and its collision body. */
+typedef struct M723_BOATBODY_s {
+    float roll; // 0x0
+    float rollVel; // 0x4
+    float push; // 0x8, the solo player's last push
+    M723_COLOBJ col; // 0xC
+} M723_BOATBODY; // size 0x5C
+
+/* A piece of wreckage shown when the boat sinks. */
+typedef struct M723_BOATDECOR_s {
+    s16 mdl; // 0x0
+    u8 pad2[2];
+    HuVecF ofs; // 0x4
+} M723_BOATDECOR; // size 0x10
+
+/* A barrel standing on the boat; the team players aim at these. */
 typedef struct M723_BOATSPOT_s {
     u8 activeF; // 0x0
-    u8 pad1[0x13];
+    u8 pad1[3];
+    float angle; // 0x4, its tilt on the boat
+    float oldAngle; // 0x8
+    float vel; // 0xC
+    float vel2; // 0x10
     HuVecF pos; // 0x14
-    u8 pad20[0x50];
+    M723_COLOBJ col; // 0x20
 } M723_BOATSPOT; // size 0x70
 
-/* The boat (sub6.c); placeholder until sub6 is written. */
-typedef struct M723_BOAT_s {
-    u8 pad0[0x30];
-    HuVecF comPos; // 0x30
-    HuVecF pos; // 0x3C
+typedef struct M723_BOATWORK_s {
+    s16 mdl[10]; // 0x0 (0x1C in the boat)
+    HuVecF pos; // 0x30
+    HuVecF ridePos; // 0x3C, where the solo player stands
     float velY; // 0x48
     float velZ; // 0x4C
-    u8 pad50[0xD4];
+    s32 spotNum; // 0x50, barrels left
+    s32 mode; // 0x54
+    HuVecF goal; // 0x58
+    HuVecF start; // 0x64
+    s32 time; // 0x70
+    M723_BOATBODY body; // 0x74
+    s16 sinkMdl; // 0xD0
+    u8 padD2[2];
+    M723_BOATDECOR decor[5]; // 0xD4
     M723_BOATSPOT spot[3]; // 0x124
+    float tilt; // 0x274
+    float tiltBase; // 0x278
+    float spotMax; // 0x27C
+} M723_BOATWORK; // size 0x264
+
+/* The boat (size 0x280), sub6.c. Offsets in BOATWORK are given as in the boat. */
+typedef struct M723_BOAT_s {
+    M723_BASE base; // 0x0
+    M723_PTMF state; // 0x10
+    M723_BOATWORK w; // 0x1C
 } M723_BOAT;
 
 /* A team player's computer brain (sub5.c). */
@@ -304,12 +367,6 @@ typedef struct M723_TEAM_s {
     M723_TEAMCOM com; // 0x8C
 } M723_TEAM;
 
-/* A team player's swimmer (sub6.c); placeholder. */
-typedef struct M723_SWIM_s {
-    u8 pad0[0x34];
-    HuVecF rot; // 0x34
-} M723_SWIM;
-
 typedef struct M723_WORK_s {
     OMOBJMAN *objman; // 0x0
     MGTIMER *timer; // 0x4
@@ -332,10 +389,9 @@ M723_BASE *fn_1_3A0(M723_BASE *this, s16 prio, u16 mdlNum, u16 mtnNum);
 M723_BASE *fn_1_458(M723_BASE *this, s16 del);
 M723_HOOKMDL *fn_1_54C(M723_HOOKMDL *this, s16 layer);
 M723_HOOKMDL *fn_1_5E4(M723_HOOKMDL *this, s16 del);
-void fn_1_F654(M723_BOAT *this, HuVecF force);
-u8 fn_1_E244(M723_SWIM *this, HuVecF *pos);
-u8 fn_1_DFD0(M723_SWIM *this, HuVecF pos);
-u8 fn_1_E23C(M723_SWIM *this);
+M723_SHOT *fn_1_11DCC(M723_SHOT *this, s16 grpNo, s16 no);
+M723_SHOT *fn_1_11EC4(M723_SHOT *this, s16 del);
+void fn_1_12180(M723_SHOT *this, HuVecF start, HuVecF target);
 
 /* Prototypes (tools/addprotos.py appends here). */
 
@@ -465,4 +521,39 @@ void fn_1_D51C(M723_TEAM *this);
 void fn_1_D8B8(M723_TEAM *this);
 void fn_1_D8EC(M723_TEAM *this);
 void fn_1_D910(void);
+M723_SWIM *fn_1_DA54(M723_SWIM *this, s16 grpNo, s16 *mdl, HuVecF *pos);
+M723_SWIM *fn_1_DB2C(M723_SWIM *this, s16 del);
+void fn_1_DBC8(M723_SWIM *this);
+void fn_1_DDC4(M723_SWIM *this);
+u8 fn_1_DFD0(M723_SWIM *this, HuVecF target);
+u8 fn_1_E23C(M723_SWIM *this);
+u8 fn_1_E244(M723_SWIM *this, HuVecF *pos);
+void fn_1_E338(M723_SWIM *this);
+void fn_1_E45C(M723_SWIM *this);
+void fn_1_E7A0(M723_SWIM *this);
+void fn_1_E9F8(M723_SWIM *this);
+M723_BOAT *fn_1_ECC0(M723_BOAT *this, s16 *mdl);
+M723_BOATWORK *fn_1_ED98(M723_BOATWORK *this, s16 del);
+M723_BOATSPOT *fn_1_EE20(M723_BOATSPOT *this, s16 del);
+M723_BOATSPOT *fn_1_EE84(M723_BOATSPOT *this, s16 del);
+M723_BOATSPOT *fn_1_EEDC(M723_BOATSPOT *this);
+M723_BOATBODY *fn_1_EF18(M723_BOATBODY *this, s16 del);
+M723_BOAT *fn_1_EF70(M723_BOAT *this, s16 del);
+void fn_1_F048(M723_BOAT *this);
+void fn_1_F654(M723_BOAT *this, HuVecF force);
+void fn_1_F760(M723_BOAT *this, u8 flowF, float scale);
+void fn_1_F914(M723_BOAT *this);
+void fn_1_FA00(M723_BOAT *this);
+void fn_1_FADC(M723_BOAT *this);
+void fn_1_FBC8(M723_BOAT *this);
+void fn_1_FEBC(M723_BOAT *this);
+void fn_1_100B0(M723_BOAT *this);
+void fn_1_102E0(M723_BOAT *this);
+void fn_1_10890(M723_BOAT *this);
+void fn_1_10B74(M723_BOAT *this);
+void fn_1_11100(M723_BOAT *this);
+void fn_1_11404(M723_BOAT *this);
+void fn_1_116A8(M723_BOAT *this);
+void fn_1_117A0(M723_BOAT *this);
+void fn_1_11AD4(M723_BOAT *this);
 #endif
