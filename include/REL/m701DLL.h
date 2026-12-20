@@ -479,6 +479,30 @@ typedef struct M701_SCENE_s {
     M701_STAGE stage; /* 0x34 */
 } M701_SCENE;
 
+/* An instrument on the stage (the xylophone bars, drums and piano keys share this base,
+ * 0x34 bytes): it plays its note when a player stands on it. */
+typedef struct M701_INSTR_s {
+    M701_LISTENER listener; /* 0x00 */
+    M701_HOOKOBJ hook; /* 0x10: draws the hit box */
+    M701_EVRECV recv; /* 0x18 */
+    u8 hit[4]; /* 0x1C: each player is standing on it */
+    M701_MODEL model; /* 0x20 */
+    u8 pad22[2];
+    M701_PTMF state; /* 0x24 */
+    u8 done; /* 0x30 */
+} M701_INSTR;
+
+/* A xylophone bar (0x5C). */
+typedef struct M701_BAR_s {
+    M701_INSTR base; /* 0x00 */
+    HuVecF pos; /* 0x34 */
+    float rotY; /* 0x40 */
+    s32 no; /* 0x44 */
+    float time; /* 0x48 */
+    s32 step; /* 0x4C */
+    M701_PTMF demo; /* 0x50 */
+} M701_BAR;
+
 /* A game object holding one model. */
 typedef struct M701_MODELOBJ_s {
     M701_LISTENER listener; /* 0x00 */
@@ -1184,4 +1208,16 @@ M701_MODEL *fn_1_8EB4(M701_MODEL *model, s16 del);
 M701_MODEL *fn_1_8F14(M701_MODEL *model, s16 del);
 void *fn_1_8F94(void *obj, s16 del);
 void fn_1_8FF0(void);
+M701_INSTR *fn_1_9038(M701_INSTR *instr, u32 dataNum);
+void fn_1_91DC(M701_INSTR *instr, s32 player, s32 kind, s32 sel);
+void fn_1_92CC(M701_INSTR *instr, s32 player);
+void fn_1_92DC(M701_INSTR *instr);
+void fn_1_9324(M701_INSTR *instr);
+void fn_1_9358(M701_INSTR *instr, M701_EVMSG *msg);
+M701_BAR *fn_1_9410(M701_BAR *bar, s32 no, u32 dataNum);
+M701_BAR *fn_1_9718(M701_BAR *bar, s16 del);
+void fn_1_9830(M701_BAR *bar);
+void fn_1_9834(M701_BAR *bar);
+void fn_1_99C8(M701_BAR *bar);
+void fn_1_9C44(M701_BAR *bar, Mtx *view);
 #endif

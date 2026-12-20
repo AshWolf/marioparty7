@@ -21,6 +21,11 @@ static inline void M701_VecFree(M701_VECTOR *vec)
         M701_PTMF next = lbl;        \
         (obj)->state = next;         \
     }
+#define M701_SETSTATE2(obj, field, lbl) \
+    {                                   \
+        M701_PTMF next = lbl;           \
+        (obj)->field = next;            \
+    }
 
 /* MgActorColNormalSet copies the ground normal under the actor into its second argument. */
 void MgActorColNormalSet(MGACTOR *actorP, HuVecF *normal);
@@ -32,7 +37,6 @@ void *fn_1_C9E4(void *obj);
 void *fn_1_B564(void *obj, s32 no);
 void *fn_1_CFC0(void *obj);
 void *fn_1_D224(void *obj);
-void *fn_1_9410(void *obj, s32 no, u32 dataNum);
 void *fn_1_9F54(void *obj, s32 no, u32 dataNum);
 void *fn_1_A744(void *obj, u32 dataNum);
 
@@ -2568,4 +2572,274 @@ void fn_1_8FF0(void)
 {
     lbl_1_bss_98 = fn_1_2680(30);
     lbl_1_bss_9C = 0.27240694f;
+}
+
+/* ---- the instruments (tenth file) ---- */
+
+extern void *lbl_1_data_5D0[];
+extern void *lbl_1_data_610[];
+extern void *lbl_1_data_64C[];
+
+s32 lbl_1_data_3A8 = 6;
+float lbl_1_data_3AC[6] = { 1.5f, 2.5f, 3.0f, 4.0f, 4.5f, 5.0f };
+s32 lbl_1_data_3C4[6] = { 6, 7, 8, 9, 10, 11 };
+M701_PTMF lbl_1_data_434 = { 0, 0x30, (void *)8 };
+M701_PTMF lbl_1_data_440 = { 0, 0x30, (void *)8 };
+M701_PTMF lbl_1_data_44C = { 0, -1, fn_1_9324 };
+
+const u32 lbl_1_rodata_5A8[6] = { 0x4D5, 0x4D6, 0x4D7, 0x4D8, 0x4D9, 0x4DA };
+const u32 lbl_1_rodata_5C0[2] = { 0x4E6, 0x4E7 };
+const u32 lbl_1_rodata_5C8[12] = { 0x4E9, 0x4EA, 0x4EB, 0x4EC, 0x4ED, 0x4EE, 0x4F4, 0x4F3, 0x4F2, 0x4F1, 0x4F0, 0x4EF };
+const u32 lbl_1_rodata_5F8[11] = { 0x4DB, 0x4DD, 0x4DF, 0x4E1, 0x4E3, 0x4E5, 0x4DC, 0x4DE, 0x4E0, 0x4E2, 0x4E4 };
+
+static inline void M701_InstrInit(M701_INSTR *instr, u32 dataNum)
+{
+    HuVecF zero;
+    s32 i;
+    fn_1_1B4D0(&instr->listener, 4);
+    fn_1_1DA64(&instr->hook);
+    instr->listener.vtbl = lbl_1_data_64C;
+    instr->hook.vtbl = lbl_1_data_64C + 4;
+    fn_1_16C14(&instr->recv);
+    instr->listener.vtbl = lbl_1_data_610;
+    instr->hook.vtbl = lbl_1_data_610 + 4;
+    instr->recv.vtbl = lbl_1_data_610 + 8;
+    fn_1_1F1A0(&instr->model, dataNum);
+    instr->done = 0;
+    fn_1_16D1C(&instr->recv, 0);
+    fn_1_1FA18(&instr->model, 1);
+    fn_1_1F64C(&instr->model, 0x40000082);
+    fn_1_1F9E0(&instr->model, 3);
+    fn_1_201CC(&instr->model);
+    fn_1_1F9E0(&instr->hook.model, 3);
+    zero.x = 0.0f;
+    zero.y = 0.0f;
+    zero.z = 0.0f;
+    fn_1_1F76C(&instr->hook.model, &zero);
+    for (i = 0; i < 4; i++) {
+        instr->hit[i] = 0;
+    }
+    M701_SETSTATE(instr, lbl_1_data_434);
+    fn_1_1F64C(&instr->hook.model, 1);
+}
+
+M701_INSTR *fn_1_9038(M701_INSTR *instr, u32 dataNum)
+{
+    M701_InstrInit(instr, dataNum);
+    return instr;
+}
+
+static inline void M701_InstrPlay(M701_INSTR *instr)
+{
+    fn_1_1F684(&instr->model, 0x40000082);
+    Hu3DMotionTimeSet(instr->model.id, 0.0f);
+    Hu3DMotionShapeTimeSet(instr->model.id, 0.0f);
+}
+
+void fn_1_91DC(M701_INSTR *instr, s32 player, s32 kind, s32 sel)
+{
+    if (instr->hit[player] != 1) {
+        switch (kind) {
+            case 0:
+                fn_1_E050(lbl_1_rodata_5C0[sel]);
+                break;
+            case 1:
+                fn_1_E050(lbl_1_rodata_5C8[sel]);
+                break;
+        }
+        M701_InstrPlay(instr);
+        instr->hit[player] = 1;
+    }
+}
+
+void fn_1_92CC(M701_INSTR *instr, s32 player)
+{
+    instr->hit[player] = 0;
+}
+
+void fn_1_92DC(M701_INSTR *instr)
+{
+    if (fn_1_11F24(&instr->state)) {
+        M701_CALLPTMF1(instr->state, instr);
+    }
+}
+
+void fn_1_9324(M701_INSTR *instr)
+{
+    M701_INSTR *self = instr;
+    ((void (*)(M701_INSTR *))self->listener.vtbl[13])(self);
+}
+
+void fn_1_9358(M701_INSTR *instr, M701_EVMSG *msg)
+{
+    switch (msg->p1) {
+        case 0:
+            M701_SETSTATE(instr, lbl_1_data_440);
+            break;
+        case 1:
+            M701_SETSTATE(instr, lbl_1_data_44C);
+            break;
+        case 3:
+            instr->done = 1;
+            break;
+    }
+}
+
+M701_PTMF lbl_1_data_4CC = { 0, 0x30, (void *)8 };
+M701_PTMF lbl_1_data_4D8 = { 0, -1, fn_1_9324 };
+
+char *const lbl_1_rodata_628[12] = { "mokkin_a", "mokkin_b", "mokkin_c", "mokkin_d", "mokkin_e", "mokkin_f",
+    "mokkin_xa", "mokkin_xb", "mokkin_xc", "mokkin_xd", "mokkin_xe", "mokkin_xf" };
+
+M701_BAR *fn_1_9410(M701_BAR *bar, s32 no, u32 dataNum)
+{
+    char *names[12];
+    HSF_OBJECT *obj;
+    M701_InstrInit(&bar->base, dataNum);
+    bar->base.listener.vtbl = lbl_1_data_5D0;
+    bar->base.hook.vtbl = lbl_1_data_5D0 + 4;
+    bar->base.recv.vtbl = lbl_1_data_5D0 + 8;
+    bar->no = no;
+    bar->time = 0.0f;
+    bar->step = 0;
+    memcpy(names, lbl_1_rodata_628, sizeof(names));
+    obj = fn_1_1FC78(&bar->base.model, names[bar->no]);
+    {
+        float z = obj->mesh.base.pos.z;
+        float y = obj->mesh.base.pos.y;
+        float x = obj->mesh.base.pos.x;
+        bar->pos.x = x;
+        bar->pos.y = y;
+        bar->pos.z = z;
+    }
+    M701_SETSTATE2(bar, demo, lbl_1_data_4CC);
+    bar->rotY = obj->mesh.base.rot.y;
+    return bar;
+}
+
+static inline void M701_InstrFini(M701_INSTR *instr)
+{
+    instr->listener.vtbl = lbl_1_data_610;
+    instr->hook.vtbl = lbl_1_data_610 + 4;
+    instr->recv.vtbl = lbl_1_data_610 + 8;
+    if (&instr->model && &instr->model) {
+        fn_1_1F604(&instr->model, -1);
+    }
+    fn_1_16C30(&instr->recv, 0);
+    if (instr) {
+        instr->listener.vtbl = lbl_1_data_64C;
+        instr->hook.vtbl = lbl_1_data_64C + 4;
+        fn_1_1DAB8(&instr->hook, 0);
+    }
+    fn_1_1B5AC(&instr->listener, 0);
+}
+
+M701_BAR *fn_1_9718(M701_BAR *bar, s16 del)
+{
+    if (bar) {
+        bar->base.listener.vtbl = lbl_1_data_5D0;
+        bar->base.hook.vtbl = lbl_1_data_5D0 + 4;
+        bar->base.recv.vtbl = lbl_1_data_5D0 + 8;
+        if (bar) {
+            M701_InstrFini(&bar->base);
+        }
+        if (del > 0) {
+            fn_1_1216C(bar);
+        }
+    }
+    return bar;
+}
+
+void fn_1_9830(M701_BAR *bar) { }
+
+/* The demo before the game: the bars play the opening phrase. */
+void fn_1_9834(M701_BAR *bar)
+{
+    if (bar->step < lbl_1_data_3A8 && bar->time >= lbl_1_data_3AC[bar->step]) {
+        if (bar->no == lbl_1_data_3C4[bar->step]) {
+            fn_1_E050(lbl_1_rodata_5A8[bar->step]);
+            M701_InstrPlay(&bar->base);
+        }
+        bar->step++;
+    }
+    if (bar->time >= lbl_1_data_3AC[lbl_1_data_3A8 - 1]) {
+        M701_SETSTATE2(bar, demo, lbl_1_data_4D8);
+    }
+    bar->time += 0.016666666666666666;
+}
+
+static inline float M701_Abs(float x)
+{
+    return x < 0.0f ? -x : x;
+}
+
+/* Plays the bar for each player who steps on it. */
+void fn_1_99C8(M701_BAR *bar)
+{
+    M701_WORLD *world = lbl_1_bss_8;
+    s32 i;
+    for (i = 0; i < 4; i++) {
+        HuVecF ppos = world->players[i].pos;
+        HuVecF d;
+        Mtx rot;
+        Mtx inv;
+        PSVECSubtract(&bar->pos, &ppos, &d);
+        if (M701_Abs(d.y) <= 40.0f) {
+            PSMTXRotRad(rot, 'Y', 0.017453292f * bar->rotY);
+            PSMTXTranspose(rot, inv);
+            PSMTXMultVec(inv, &d, &d);
+            if (M701_Abs(d.z) <= 35.5f && M701_Abs(d.x) <= 97.5f) {
+                s32 no = bar->no;
+                if (bar->base.hit[i] != 1) {
+                    fn_1_E050(lbl_1_rodata_5C8[no]);
+                    M701_InstrPlay(&bar->base);
+                    bar->base.hit[i] = 1;
+                }
+            }
+            else {
+                bar->base.hit[i] = 0;
+            }
+        }
+        else {
+            bar->base.hit[i] = 0;
+        }
+    }
+}
+
+const GXColor lbl_1_rodata_670 = { 0xFF, 0x00, 0x00, 0x00 };
+
+/* Draws the bar's hit box (a debug outline). */
+void fn_1_9C44(M701_BAR *bar, Mtx *view)
+{
+    Mtx trans;
+    Mtx mtx;
+    GXColor color;
+    PSMTXTrans(trans, bar->pos.x, bar->pos.y, bar->pos.z);
+    PSMTXRotRad(mtx, 'y', 0.017453292f * bar->rotY);
+    PSMTXConcat(trans, mtx, mtx);
+    PSMTXConcat(*view, mtx, mtx);
+    GXLoadPosMtxImm(mtx, GX_PNMTX0);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumTexGens(0);
+    color = lbl_1_rodata_670;
+    GXSetTevColor(GX_TEVREG0, color);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_C0);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_KONST);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXBegin(GX_LINESTRIP, GX_VTXFMT0, 5);
+    GXPosition3f32(-97.5f, 0.0f, -35.5f);
+    GXPosition3f32(97.5f, 0.0f, -35.5f);
+    GXPosition3f32(97.5f, 0.0f, 35.5f);
+    GXPosition3f32(-97.5f, 0.0f, 35.5f);
+    GXPosition3f32(-97.5f, 0.0f, -35.5f);
 }
