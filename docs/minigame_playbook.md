@@ -1165,6 +1165,19 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
+- C++ REL lessons from m717 (Dec 20):
+  - m717 (dart blowpipe with the microphone) is the m724 framework again: sub1 math and sound,
+    sub4 collision and sub6 ptmf port straight from m724/m747. Its players reuse m724's walk
+    script (9 action PTMFs, a 0x14 action list); the host in sub5 has its own copy of the same
+    script engine, so the player code in sub2 was a template for sub5.
+  - Element-wise float stores through `addi rA, rB, ofs; addi r0, rA, 4` are the VecStore
+    macro (`((float *)&dst)[1] = src.y`), not plain `dst.y = src.y`.
+  - A `switch` with a single case explains `cmpwi; beq L; b end` where an `if` gives `bne end`.
+  - A local aggregate of PTMFs or pointers to data is a zero template copied from rodata, then
+    one store per element; write `T a[n] = {{0}}` and assign each element.
+  - Local declaration order decides stack slots: if the stack offsets of two locals are
+    swapped, swap their declarations.
+  - A struct sized with a trailing u8 needs explicit padding when the memset size says so.
 - C++ REL lessons from m724 (Dec 20):
   - m724 is the m747/m754 framework (base 0x10, vtable at 4, new/delete fn_1_3C5C/3CBC); sub1
     is m747's math and sound lib with an extra z-range pair on the two 3D sound calls, sub3 is
@@ -1251,8 +1264,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll and m724dll are all-C; leftovers in nonmatching_functions.md.
-  Next: smallest first per tools/rel_queue.py (m717dll, m723dll, m704dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll and m717dll are all-C; leftovers in nonmatching_functions.md.
+  Next: smallest first per tools/rel_queue.py (m723dll, m704dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;

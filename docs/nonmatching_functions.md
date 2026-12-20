@@ -54,6 +54,61 @@ runs). Note anything about behaviour that should be tested in game.
 | m713dll | sub6 | fn_1_FBA0 | 0x78 | 88.67 | PTMF call written as C; target calls __ptmf_scall (fn_1_FE14). Needs an in-game test |
 | m715dll | main | fn_1_164 | 0x410 | 95.22 |  |
 | m715dll | main | fn_1_6D8 | 0x3D8 | 94.93 | logicchk.py clean (same 23 calls). Needs an in-game test. |
+| m717dll | main | fn_1_10F4 | 0x680 | 97.16 | Game sequence (turns, results); register differences |
+| m717dll | main | fn_1_1774 | 0x2D0 | 98.17 | Stage setup; register differences |
+| m717dll | main | fn_1_1C30 | 0x5CC | 91.75 | Intro and ending camera; order differences. Needs an in-game test |
+| m717dll | main | fn_1_480 | 0x48 | 99.17 | Object hook; virtual call through the vtable |
+| m717dll | main | fn_1_5B4 | 0x50 | 99.25 | Hook model update; virtual call |
+| m717dll | main | fn_1_850 | 0x8A4 | 97.14 | Game setup (players, darts, targets, host); register differences |
+| m717dll | sub2 | fn_1_3F10 | 0x360 | 87.70 | Camera init; order differences. Needs an in-game test |
+| m717dll | sub2 | fn_1_48A0 | 0x110 | 99.93 | Camera update; one register |
+| m717dll | sub2 | fn_1_49B0 | 0x2A0 | 92.56 | Camera move; order differences. Needs an in-game test |
+| m717dll | sub2 | fn_1_4C50 | 0xAC | 99.88 | Camera key; one register |
+| m717dll | sub2 | fn_1_4EE0 | 0xF4 | 77.64 | Camera quake; register and order differences. Needs an in-game test |
+| m717dll | sub2 | fn_1_503C | 0x1E4 | 99.77 | Camera follow; one register |
+| m717dll | sub2 | fn_1_5220 | 0x464 | 95.07 | Camera states; register differences |
+| m717dll | sub2 | fn_1_5EF4 | 0x4D8 | 92.38 | Camera spline; order differences. Needs an in-game test |
+| m717dll | sub2 | fn_1_63CC | 0x174 | 98.55 | Camera roll; register differences |
+| m717dll | sub2 | fn_1_6580 | 0x858 | 93.04 | Camera keys; order differences. Needs an in-game test |
+| m717dll | sub2 | fn_1_6F00 | 0x384 | 97.49 | Player setup; register differences |
+| m717dll | sub2 | fn_1_74DC | 0x364 | 90.25 | Player walk; float temporaries differ. Needs an in-game test |
+| m717dll | sub2 | fn_1_7A68 | 0x6C | 88.15 | Player fires a dart; register differences. Needs an in-game test |
+| m717dll | sub2 | fn_1_7CAC | 0x28C | 95.61 | Player script run; ptmf call |
+| m717dll | sub2 | fn_1_826C | 0x54 | 84.76 | Script step: wait for intro; inline temporaries. Needs an in-game test |
+| m717dll | sub2 | fn_1_82C0 | 0x12C | 87.20 | Script step: pose; register differences. Needs an in-game test |
+| m717dll | sub2 | fn_1_83EC | 0x16C | 98.85 | Script step: ride lift; register differences |
+| m717dll | sub2 | fn_1_8558 | 0x1B8 | 97.73 | Script step: get off lift; register differences |
+| m717dll | sub2 | fn_1_8710 | 0x48 | 49.11 | Player state call through a ptmf (ptmf scall pattern) |
+| m717dll | sub2 | fn_1_8758 | 0x3B4 | 97.00 | Player intro state; register differences |
+| m717dll | sub2 | fn_1_8B0C | 0x304 | 96.68 | Player wait state; register differences |
+| m717dll | sub2 | fn_1_8E10 | 0x344 | 96.60 | Player turn state; register differences |
+| m717dll | sub2 | fn_1_9154 | 0x350 | 96.65 | Player aim state; register differences |
+| m717dll | sub2 | fn_1_9524 | 0x430 | 95.21 | Player result state; register differences |
+| m717dll | sub2 | fn_1_995C | 0x398 | 89.49 | Computer player aim; order differences. Needs an in-game test |
+| m717dll | sub3 | fn_1_9E40 | 0x23C | 99.27 | Score setup; one extra register move |
+| m717dll | sub3 | fn_1_A2A4 | 0x48 | 49.11 | Score state call through a ptmf (ptmf scall pattern) |
+| m717dll | sub3 | fn_1_ADF4 | 0x154 | 88.82 | Dart update; ptmf call inside a loop. Needs an in-game test |
+| m717dll | sub3 | fn_1_AF4C | 0x55C | 92.64 | Dart flight and hit; register and order differences. Needs an in-game test |
+| m717dll | sub3 | fn_1_B4A8 | 0x240 | 78.25 | Dart stuck in the wall; temporaries differ. Needs an in-game test |
+| m717dll | sub3 | fn_1_B6E8 | 0x1EC | 88.04 | Dart stuck in a target; temporaries differ. Needs an in-game test |
+| m717dll | sub3 | fn_1_B8D4 | 0x42C | 99.64 | Dart against targets; one register |
+| m717dll | sub3 | fn_1_BD00 | 0x48 | 49.11 | Darts state call through a ptmf (ptmf scall pattern) |
+| m717dll | sub3 | fn_1_BDB8 | 0x1A4 | 90.75 | Darts state; ptmf call inside a loop. Needs an in-game test |
+| m717dll | sub3 | fn_1_C1FC | 0x2FC | 99.45 | Targets setup; one extra register move |
+| m717dll | sub3 | fn_1_C584 | 0x5CC | 99.12 | Targets update; register differences |
+| m717dll | sub3 | fn_1_CB50 | 0x48 | 49.11 | Targets state call through a ptmf (ptmf scall pattern) |
+| m717dll | sub3 | fn_1_CDF0 | 0x174 | 98.12 | Mic question; extra sign extensions |
+| m717dll | sub3 | fn_1_D0A4 | 0x48 | 49.11 | Mic state call through a ptmf (ptmf scall pattern) |
+| m717dll | sub5 | fn_1_10114 | 0x48 | 49.11 | Host state call through a ptmf (ptmf scall pattern) |
+| m717dll | sub5 | fn_1_1015C | 0x338 | 98.35 | Host intro; ptmf call inlined |
+| m717dll | sub5 | fn_1_10494 | 0x434 | 97.88 | Host shows darts left; inline spills differ |
+| m717dll | sub5 | fn_1_10D84 | 0x210 | 98.94 | Sparkle emit; register differences |
+| m717dll | sub5 | fn_1_10F98 | 0x448 | 99.25 | Sparkle hook; compare operand order |
+| m717dll | sub5 | fn_1_113E0 | 0x448 | 99.25 | Sparkle hook; compare operand order |
+| m717dll | sub5 | fn_1_EBD8 | 0x294 | 87.46 | Host walk; float temporaries differ. Needs an in-game test |
+| m717dll | sub5 | fn_1_F148 | 0x288 | 97.90 | Host script run; ptmf call |
+| m717dll | sub5 | fn_1_F3D0 | 0x3B8 | 90.17 | Host walk step; inlined walk temporaries differ. Needs an in-game test |
+| m717dll | sub5 | fn_1_F788 | 0x3B8 | 90.17 | Host slow walk step; inlined walk temporaries differ. Needs an in-game test |
 | m719Dll | main | fn_1_68F8 | 0x31C | 99.92 |  |
 | m719Dll | vehicle | fn_1_9E08 | 0x1C8 | 93.03 | logicchk.py: same calls; only difference is a string pooled under another name. Needs an in-game test. |
 | m719Dll | vehicle | fn_1_9FD0 | 0x4F8 | 97.55 |  |

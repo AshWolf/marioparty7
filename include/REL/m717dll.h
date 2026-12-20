@@ -427,8 +427,6 @@ typedef struct M717_WORK_s {
 
 extern M717_WORK lbl_1_bss_0;
 
-/* Functions of files not yet written (move to addprotos output as each file is done). */
-
 /* Prototypes (tools/addprotos.py appends here). */
 
 float fn_1_21FC(float start, float end, s32 time, s32 maxTime);
