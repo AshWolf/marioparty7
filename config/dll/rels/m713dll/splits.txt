@@ -5,3 +5,48 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/executor.c:
+	.text       start:0x00000000 end:0x000000A0
+
+REL/m713dll/main.c:
+	.text       start:0x000000A0 end:0x000029B4
+	.rodata     start:0x00000000 end:0x00000278
+	.data       start:0x00000000 end:0x000000E0
+	.bss        start:0x00000000 end:0x000001C0
+
+REL/m713dll/sub1.c:
+	.text       start:0x000029B4 end:0x0000620C
+	.ctors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000278 end:0x00000690
+	.data       start:0x000000E0 end:0x00000140
+
+REL/m713dll/sub2.c:
+	.text       start:0x0000620C end:0x00008C9C
+	.ctors      start:0x00000004 end:0x00000008
+	.rodata     start:0x00000690 end:0x00000818
+	.data       start:0x00000140 end:0x00000220
+
+REL/m713dll/sub3.c:
+	.text       start:0x00008C9C end:0x0000A4EC
+	.rodata     start:0x00000818 end:0x00000850
+
+REL/m713dll/sub4.c:
+	.text       start:0x0000A4EC end:0x0000B118
+	.rodata     start:0x00000850 end:0x00000870
+
+REL/m713dll/sub5.c:
+	.text       start:0x0000B118 end:0x0000D0C0
+	.rodata     start:0x00000870 end:0x00000908
+
+REL/m713dll/sub6.c:
+	.text       start:0x0000D0C0 end:0x0000FD40
+	.rodata     start:0x00000908 end:0x000009E0
+	.data       start:0x00000220 end:0x000002B8
+
+REL/m713dll/sub7.c:
+	.text       start:0x0000FD40 end:0x0000FE88
+
+REL/m713dll/runtime.c:
+	.text       start:0x0000FE88 end:0x000108CC
+	.rodata     start:0x000009E0 end:0x000009F8

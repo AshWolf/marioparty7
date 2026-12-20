@@ -1297,6 +1297,25 @@ config.libs = [
             ),
         ],
     ),
+    Rel(
+        "m713dll",  # Minigame m713
+        objects=[
+            Object(NonMatching, "REL/m713dll/main.c"),
+            Object(NonMatching, "REL/m713dll/sub1.c"),
+            Object(NonMatching, "REL/m713dll/sub2.c"),
+            Object(NonMatching, "REL/m713dll/sub3.c"),
+            Object(NonMatching, "REL/m713dll/sub4.c"),
+            Object(NonMatching, "REL/m713dll/sub5.c"),
+            Object(NonMatching, "REL/m713dll/sub6.c"),
+            Object(Matching, "REL/m713dll/sub7.c"),
+            Object(
+                Matching,
+                "REL/m713dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
