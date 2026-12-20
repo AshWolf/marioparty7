@@ -92,12 +92,6 @@ typedef struct M724_WALL_s {
     s32 objNum; // 0x1CC
 } M724_WALL; // size 0x1D0
 
-void fn_1_250C(HuVecF *in, HuVecF *out);
-float fn_1_2934(float x, float z);
-void *fn_1_3C5C(u32 size);
-void *fn_1_3C8C(u32 size);
-void fn_1_3CBC(void *p);
-void fn_1_3CE4(void *p);
 
 u8 fn_1_67E0(M724_COLOBJ *a, M724_COLOBJ *b);
 u8 fn_1_68BC(M724_COLOBJ *a, M724_COLOBJ *b);
@@ -110,4 +104,29 @@ M724_WALL *fn_1_749C(M724_WALL *this, s16 del);
 void fn_1_74E8(M724_WALL *this, HuVecF *pt, s32 num);
 void fn_1_7678(M724_WALL *this);
 void fn_1_773C(M724_WALL *this, s32 objNo, s32 segNo);
+float fn_1_1980(float start, float end, s32 time, s32 maxTime);
+float fn_1_19E4(float start, float end, s32 time, s32 maxTime);
+float fn_1_1A60(float start, float end, s32 time, s32 maxTime);
+float fn_1_1AE4(float start, float mid, float end, float t);
+float fn_1_1B48(float pos, float *speed);
+HuVecF fn_1_1B9C(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_1DB8(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_201C(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_2298(HuVecF start, HuVecF mid, HuVecF end, float t);
+void fn_1_250C(HuVecF *in, HuVecF *out);
+void fn_1_26BC(float *angle);
+void fn_1_275C(HuVecF *angle);
+float fn_1_2934(float x, float z);
+void fn_1_2A68(float *x, float *z, float max);
+void fn_1_2C10(s32 *x, s32 *z, float max);
+void fn_1_2E60(float *x, float *z, float max, float speed);
+void fn_1_303C(s32 seNo, HuVecF pos, float zMin, float zMax, float volMin, float volMax, float panMin, float panMax, s32 cameraBit);
+void fn_1_33C4(s32 seNo, HuVecF pos, s32 vol, float panMin, float panMax, s32 cameraBit);
+void fn_1_3698(s32 seNo, HuVecF pos, float zMin, float zMax, float volMin, float volMax, float panMin, float panMax, s32 cameraBit);
+float fn_1_3A30(HuVecF pos, s32 cameraBit);
+void *fn_1_3C5C(u32 size);
+void *fn_1_3C8C(u32 size);
+void fn_1_3CBC(void *p);
+void fn_1_3CE4(void *p);
+void fn_1_3D0C(void);
 #endif

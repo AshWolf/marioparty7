@@ -1320,7 +1320,7 @@ config.libs = [
         "m724dll",  # Minigame m724
         objects=[
             Object(NonMatching, "REL/m724dll/main.c"),
-            Object(NonMatching, "REL/m724dll/sub1.c"),
+            Object(Matching, "REL/m724dll/sub1.c"),
             Object(NonMatching, "REL/m724dll/sub2.c"),
             Object(Matching, "REL/m724dll/sub3.c"),
             Object(NonMatching, "REL/m724dll/sub4.c"),
