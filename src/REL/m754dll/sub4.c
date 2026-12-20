@@ -1,5 +1,13 @@
-#include "math.h"
+#include "REL/nomath.h"
 #include "REL/m754dll.h"
+
+/* Stores a vector into a float[3]-style field (the game indexes the copy's members). */
+#define M754_VecStore(dst, src) \
+    { \
+        ((float *)&(dst))[0] = (src).x; \
+        ((float *)&(dst))[1] = (src).y; \
+        ((float *)&(dst))[2] = (src).z; \
+    }
 
 /* The stage: the turning tiles, the rails and posts between them, and their models. */
 
@@ -45,7 +53,7 @@ M754_STAGE *fn_1_AB8C(M754_STAGE *this, s16 *tmplMdl)
     }
     memset(&this->w, 0, sizeof(M754_STAGEWORK));
     for (i = 0; i < 7; i++) {
-        this->w.tmplMdl[i] = tmplMdl[i];
+        this->w.tmplMdl[i] = (s16)(s32)tmplMdl[i];
     }
     fn_1_AE60(this);
     return this;
@@ -131,27 +139,41 @@ static inline s16 M754_GameColMdlGet(M754_GAME *game, s32 no)
     return mdlId;
 }
 
+static inline s16 M754_GameColMdlGet2(M754_GAME *game, s32 no)
+{
+    return game->colMdl[no];
+}
+
 /* Builds the course: a random route, the tiles, rails, cells and the four end posts. */
 void fn_1_AE60(M754_STAGE *this)
 {
-    s32 unused3 = 0;
-    s32 unused2 = 0;
-    s32 unused1 = 0;
-    s32 railNo = 0;
-    s32 postNo = 0;
-    s32 unused5 = 0;
-    s32 unused4 = 0;
+    s32 unused3;
+    s32 unused2;
+    s32 unused1;
+    s32 railNo;
+    s32 postNo;
+    s32 unused5;
+    s32 unused4;
     s32 row;
     s32 col;
     s32 z;
     s32 x;
-    s32 colNo;
-    s32 no;
-    s16 mdlId;
     s32 m;
+    s32 no;
+    s32 colNo;
+    s32 mdlId;
+    s32 endColNo;
+    s32 endMdlId;
     HuVecF pos;
 
     this->w.route = frand() % 6;
+    unused3 = 0;
+    unused2 = 0;
+    unused1 = 0;
+    railNo = 0;
+    postNo = 0;
+    unused5 = 0;
+    unused4 = 0;
     for (row = 0; row < 5; row++) {
         for (col = 0; col < 4; col++) {
             fn_1_B510(this, lbl_1_rodata_1208[row * 4 + col], col, row);
@@ -171,8 +193,9 @@ void fn_1_AE60(M754_STAGE *this)
     }
     for (z = 0; z <= 5; z++) {
         for (x = 0; x <= 4; x++) {
-            colNo = z * 5 + x + 21;
-            mdlId = M754_GameColMdlGet(lbl_1_bss_0.game, colNo);
+            colNo = (z * 5) + x;
+            colNo += 21;
+            mdlId = M754_GameColMdlGet2(lbl_1_bss_0.game, colNo);
             pos.x = -1500.0f + 750.0f * x;
             pos.y = 0.0f;
             pos.z = -1875.0f + 750.0f * z;
@@ -182,9 +205,7 @@ void fn_1_AE60(M754_STAGE *this)
             no = x + z * 5;
             this->w.cell[no].mdlId = mdlId;
             this->w.cell[no].colNo = colNo;
-            this->w.cell[no].pos.x = pos.x;
-            this->w.cell[no].pos.y = pos.y;
-            this->w.cell[no].pos.z = pos.z;
+            M754_VecStore(this->w.cell[no].pos, pos);
         }
     }
     {
@@ -192,11 +213,11 @@ void fn_1_AE60(M754_STAGE *this)
         float endRot[4] = { 0.0f, 90.0f, 180.0f, 270.0f };
 
         for (m = 0; m < 4; m++) {
-            colNo = m + 51;
-            mdlId = M754_GameColMdlGet(lbl_1_bss_0.game, colNo);
-            MgActorColMapMaskSet(colNo, 3);
-            Hu3DModelPosSetV(mdlId, &endPos[m]);
-            Hu3DModelRotSet(mdlId, 0.0f, endRot[m], 0.0f);
+            endColNo = m + 51;
+            endMdlId = M754_GameColMdlGet2(lbl_1_bss_0.game, endColNo);
+            MgActorColMapMaskSet(endColNo, 3);
+            Hu3DModelPosSetV(endMdlId, &endPos[m]);
+            Hu3DModelRotSet(endMdlId, 0.0f, endRot[m], 0.0f);
         }
     }
     {
@@ -207,11 +228,6 @@ void fn_1_AE60(M754_STAGE *this)
     }
 }
 
-static inline s32 M754_GameColMdlGet2(M754_GAME *game, s32 no)
-{
-    return game->colMdl[no];
-}
-
 /* Makes tile (col, row) of the given type. */
 void fn_1_B510(M754_STAGE *this, s32 type, s32 col, s32 row)
 {
@@ -219,11 +235,9 @@ void fn_1_B510(M754_STAGE *this, s32 type, s32 col, s32 row)
     s16 mdlId;
     float rot;
     s16 colNo;
-    float speed;
-    M754_TILE *tile;
 
     if (no < 20) {
-        u16 tmpl[3] = { 0, 1, 2 };
+        s16 tmpl[3] = { 0, 1, 2 };
         HuVecF pos = { 0.0f, 0.0f, 0.0f };
 
         pos.x = -1125.0f + 750.0f * col;
@@ -254,15 +268,12 @@ void fn_1_B510(M754_STAGE *this, s32 type, s32 col, s32 row)
         Hu3DModelCameraSet(mdlId, 3);
         this->w.tile[no].mdlId[2] = mdlId;
         this->w.tile[no].colNo = colNo;
-        this->w.tile[no].pos.x = pos.x;
-        this->w.tile[no].pos.y = pos.y;
-        this->w.tile[no].pos.z = pos.z;
+        M754_VecStore(this->w.tile[no].pos, pos);
         this->w.tile[no].baseRot = rot;
         {
             float speeds[3] = { 0.0f, 3.0f, 3.0f };
 
-            speed = !(frand() & 1) ? -speeds[type] : speeds[type];
-            this->w.tile[no].speed = speed;
+            this->w.tile[no].speed = !(frand() & 1) ? -speeds[type] : speeds[type];
         }
         {
             float waits[3] = { 0.0f, 0.5f, 0.5f };
@@ -276,9 +287,7 @@ void fn_1_B510(M754_STAGE *this, s32 type, s32 col, s32 row)
         this->w.tile[no].col.mask = 0x300000;
         this->w.tile[no].col.hit = 0;
         this->w.tile[no].col.end.x = 200.0f;
-        this->w.tile[no].col.pos.x = pos.x;
-        this->w.tile[no].col.pos.y = pos.y;
-        this->w.tile[no].col.pos.z = pos.z;
+        M754_VecStore(this->w.tile[no].col.pos, pos);
         this->w.tile[no].colObjNo = fn_1_6E74(lbl_1_bss_0.colman, &this->w.tile[no].col);
     }
 }
@@ -309,9 +318,7 @@ void fn_1_B9FC(M754_STAGE *this, s32 railNo, s32 postNo, float x, float z, float
         Hu3DModelRotSet(mdlId, 0.0f, rot, 0.0f);
         Hu3DModelCameraSet(mdlId, 3);
         this->w.rail[railNo].mdlId[1] = mdlId;
-        this->w.rail[railNo].pos.x = pos.x;
-        this->w.rail[railNo].pos.y = pos.y;
-        this->w.rail[railNo].pos.z = pos.z;
+        M754_VecStore(this->w.rail[railNo].pos, pos);
         this->w.rail[railNo].rot = rot;
     }
 }
@@ -335,9 +342,7 @@ void fn_1_BBC8(M754_STAGE *this, s32 no, float x, float z, float rot)
             Hu3DModelRotSet(mdlId, 0.0f, rot, 0.0f);
             Hu3DModelCameraSet(mdlId, 3);
             this->w.post[no].mdlId = mdlId;
-            this->w.post[no].pos.x = pos.x;
-            this->w.post[no].pos.y = pos.y;
-            this->w.post[no].pos.z = pos.z;
+            M754_VecStore(this->w.post[no].pos, pos);
             this->w.post[no].rot = rot;
         }
     }
@@ -365,15 +370,16 @@ void fn_1_BD18(M754_STAGE *this)
     s32 j;
     s32 camBit;
     s32 mask;
+    s32 p;
     s32 quarter;
     M754_PLAYER *player;
 
-    for (i = 0; i < 2; i++) {
-        player = lbl_1_bss_0.player[i];
+    for (p = 0; p < 2; p++) {
+        player = lbl_1_bss_0.player[p];
         tmp = M754_PlayerPosGet(player);
-        playerPos[i].x = tmp.x;
-        playerPos[i].y = tmp.y;
-        playerPos[i].z = tmp.z;
+        playerPos[p].x = tmp.x;
+        playerPos[p].y = tmp.y;
+        playerPos[p].z = tmp.z;
     }
     this->w.seF = FALSE;
     for (i = 0; i < 20; i++) {
