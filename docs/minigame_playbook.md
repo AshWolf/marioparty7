@@ -293,6 +293,25 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   The inlined body also keeps `if (a != b || forceF)` as cmplw/bne, which a macro with a literal
   TRUE never does. Where the target emits a helper with no earlier caller, keep the real function
   and use a `static inline` copy of its body at the inlined sites (closer registers than a macro).
+- m754 (second C++ REL, Dec 20): m712's sub1 camera library ported by libport and renamed;
+  sub5 (__ptmf asm) copied from m712. A C++ virtual call through r3 (`lwz r12,4(r3)`) can't be
+  written in C either, so those callers stay NonMatching like the __ptmf_scall ones.
+- In -lang=c a declaration after a statement is a syntax error; to give an array a lower slot,
+  open a nested `{ }` block for it.
+- `addi r3,r3,OFS; addi r0,r3,4` / `+8` when storing a vector's y and z (x folded into one addi)
+  is the field indexed as an array: `((float *)&dst)[1] = src.y` (m754 sub4 M754_VecStore macro;
+  fixed five functions at once).
+- An empty C++ member dtor `if (&member)` check (`addi; cmplwi; beq +4`) comes from an inline
+  dtor called with del 0 (`M754_ColDtor(&tile->col, 0)`); a literal `if (&x->m) {}` is dropped.
+- Getter levels: count the `sth/lha` round trips before a value lands in its register. Each
+  inline local and each inline return adds one once registers run out; pick a getter with or
+  without a local to match, and type the caller's variable s32 when the target `extsh`es it on
+  every use (m754 AE60).
+- The register numbers in a big function follow declaration order (r31 down): when the target
+  uses a different counter for a first small loop, it is a separate variable declared after the
+  main ones (m754 BD18 matched by adding `p` after `i, j, camBit, mask`).
+- `/ 2.0f` vs `* 0.5f`, `cell = prevCell = 3` (stores prevCell first), and `ret = f(); Copy(&dst,
+  &ret)` through a pointer inline all came up again in m754.
 - Also C++ (strings "vector length error", "new.cpp"), sharing about 550 library
   functions: m701, m702, m782, m784.
 
@@ -1147,8 +1166,8 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll (first C++ REL) is all-C: 122/122 functions, 113 match; leftovers in
-  nonmatching_functions.md. Next C++ RELs: the list in the C++ section. Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll and m754dll (C++ RELs) are all-C; leftovers in nonmatching_functions.md.
+  Next C++ RELs: smallest first per tools/rel_queue.py (m733dll, then m747dll...). Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;

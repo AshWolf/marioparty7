@@ -49,6 +49,18 @@ runs). Note anything about behaviour that should be tested in game.
 | m742Dll | c | fn_1_96B4 | 0xBB8 | 97.97 | CPU control; registers and stack only, logicchk 35/35 calls, same jumptable |
 | m744Dll | main | fn_1_43CC | 0xD18 | 100.00 | COM AI. Only two inline stack slots swapped (sqrt and atan2 volatile temps at 0xC/0x10); scoping, helper order and explicit locals did not help. Moving either inline's volatile y to the top or into the if block did not change the slots |
 | m746dll | game | fn_1_1FB4 | 0x1A74 | 98.69 |  |
+| m754dll | main | fn_1_1498 | 0x9AC | 99.91 | lerp temps on other stack slots only |
+| m754dll | main | fn_1_41C | 0x48 | 99.17 | C++ virtual call through r3 (lwz r12,4(r3)) written as a C call; same logic |
+| m754dll | main | fn_1_550 | 0x50 | 99.25 | C++ virtual call through r3 written as a C call; same logic |
+| m754dll | sub1 | fn_1_4180 | 0xA4 | 97.44 | one clrlwi only |
+| m754dll | sub1 | fn_1_4334 | 0x2A0 | 99.93 | temps on other stack slots only |
+| m754dll | sub1 | fn_1_4864 | 0xF4 | 77.72 | inline pointer chain uses 3 registers; logic checked against asm. Needs an in-game test |
+| m754dll | sub1 | fn_1_5F04 | 0x858 | 99.79 | temps on other stack slots only |
+| m754dll | sub3 | fn_1_8D10 | 0x1B8 | 96.91 | member-function pointer call written in C instead of __ptmf_scall; same logic |
+| m754dll | sub3 | fn_1_95EC | 0x590 | 99.99 | one branch target |
+| m754dll | sub3 | fn_1_A5CC | 0x514 | 98.11 | the dist local is kept in memory in the target; stack layout only |
+| m754dll | sub4 | fn_1_AE60 | 0x6B0 | 99.98 | one add operand order (colNo) |
+| m754dll | sub4 | fn_1_C5E8 | 0x48 | 49.11 | member-function pointer call written in C instead of __ptmf_scall (stage update). Needs an in-game test |
 | m760dll | main | fn_1_18B4 | 0x904 | 99.90 |  |
 | m760dll | main | fn_1_33C0 | 0x5C4 | 99.86 |  |
 | m760dll | main | fn_1_47C4 | 0x89C | 98.94 |  |
