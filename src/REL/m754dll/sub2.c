@@ -165,18 +165,19 @@ s16 fn_1_6E74(M754_COLMAN *this, M754_COLOBJ *obj)
             break;
         }
     }
-    if (i < 30) {
-        this->obj[i] = obj;
-        return i;
+    if (i >= 30) {
+        return -1;
     }
-    return -1;
+    this->obj[i] = obj;
+    return i;
 }
 
 void fn_1_6EC8(M754_COLMAN *this, s16 no)
 {
-    if (no >= 0 && no < 30) {
-        this->obj[no] = NULL;
+    if (no < 0 || no >= 30) {
+        return;
     }
+    this->obj[no] = NULL;
 }
 
 static inline u8 M754_HitSphereCyl(M754_COLOBJ *a, M754_COLOBJ *b)
@@ -325,9 +326,9 @@ void fn_1_7418(M754_WALL *this, HuVecF *pt, s32 num)
         seg->dir.x = pt[0].x - pt[1].x;
         seg->dir.z = pt[0].z - pt[1].z;
         seg->lenSq = seg->dir.x * seg->dir.x + seg->dir.z * seg->dir.z;
-        mid.x = (pt[0].x + pt[1].x) * 0.5f;
+        mid.x = (pt[0].x + pt[1].x) / 2.0f;
         mid.y = 0.0f;
-        mid.z = (pt[0].z + pt[1].z) * 0.5f;
+        mid.z = (pt[0].z + pt[1].z) / 2.0f;
         center.x += mid.x;
         center.z += mid.z;
     }
@@ -347,16 +348,19 @@ s16 fn_1_75A8(M754_WALL *this, M754_WALLOBJ *obj)
     }
     if (i < 10) {
         this->obj[i] = obj;
-        return i;
     }
-    return -1;
+    else {
+        return -1;
+    }
+    return i;
 }
 
 void fn_1_7608(M754_WALL *this, s16 no)
 {
-    if (no >= 0 && no < 10) {
-        this->obj[no] = NULL;
+    if (no < 0 || no >= 10) {
+        return;
     }
+    this->obj[no] = NULL;
 }
 
 void fn_1_763C(M754_WALL *this)
@@ -389,7 +393,6 @@ void fn_1_7710(M754_WALL *this, s32 objNo, s32 segNo)
     float dot;
     float t;
     float dist;
-    HuVecF center;
     HuVecF toObj;
     HuVecF toNear;
     float distObj;
@@ -399,14 +402,15 @@ void fn_1_7710(M754_WALL *this, s32 objNo, s32 segNo)
     near.x = near.y = near.z = 0.0f;
     lenSq = seg->lenSq;
     dot = -1.0f * (dir.x * (pt->x - obj->pos->x) + dir.z * (pt->z - obj->pos->z));
-    t = (lenSq != 0.0f) ? dot / lenSq : 0.0f;
+    t = (lenSq) ? dot / lenSq : 0.0f;
     near.x = pt->x + dir.x * t;
     near.z = pt->z + dir.z * t;
     dir.x = obj->pos->x - near.x;
     dir.z = obj->pos->z - near.z;
     dist = fn_1_2DF8(dir.x, dir.z);
     if (dist < obj->radius) {
-        center = this->center;
+        HuVecF center = this->center;
+
         toObj.x = center.x - obj->pos->x;
         toObj.y = 0.0f;
         toObj.z = center.z - obj->pos->z;
