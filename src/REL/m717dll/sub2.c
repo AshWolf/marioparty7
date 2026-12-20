@@ -1132,7 +1132,7 @@ static inline void M717_DoneSet(u16 bit)
 
 static inline s32 M717_BoardPullNum(M717_BOARD *board)
 {
-    return board->pullNum;
+    return board->w.pullNum;
 }
 
 /* Starts pulling the lever if the board takes more pulls and the player is not pulling. */
@@ -1455,7 +1455,7 @@ void fn_1_8B0C(M717_PLAYER *this)
             }
             break;
     }
-    if (lbl_1_bss_0.board->doneF && this->pullMode == 0) {
+    if (lbl_1_bss_0.board->w.doneF && this->pullMode == 0) {
         M717_PlayerStateSet(this, lbl_1_data_480);
     }
 }
@@ -1539,12 +1539,12 @@ s32 fn_1_9954(COL_NARROW_PARAM *a, COL_NARROW_PARAM *b)
 
 static inline HuVecF M717_PiecePos(M717_PIECES *pieces, s32 no)
 {
-    return pieces->piece[no].pos;
+    return pieces->w.piece[no].pos;
 }
 
 static inline HuVecF M717_PieceBasePos(M717_PIECES *pieces, s32 no)
 {
-    return pieces->piece[no].basePos;
+    return pieces->w.piece[no].basePos;
 }
 
 /* Computer: choose a piece, then pull the lever when it passes its spot. */

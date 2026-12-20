@@ -502,12 +502,12 @@ static inline s32 M717_PlayerNo(M717_PLAYER *player)
 
 static inline s32 M717_ScoreGet(M717_SCORE *score, s32 no)
 {
-    return score->player[no].score;
+    return score->w.player[no].score;
 }
 
 static inline u16 M717_PiecesStateGet(M717_PIECES *pieces)
 {
-    return pieces->state;
+    return pieces->w.state;
 }
 
 static inline u16 M717_PiecesState(M717_PIECES *pieces)
@@ -596,12 +596,12 @@ void fn_1_10F4(M717_GAME *this)
                     this->mode++;
                     break;
                 case 4:
-                    if (lbl_1_bss_0.board->doneF) {
+                    if (lbl_1_bss_0.board->w.doneF) {
                         if (lbl_1_bss_0.timer && lbl_1_bss_0.timer->stopF == 0) {
                             lbl_1_bss_0.timer->stopF = 1;
                             lbl_1_bss_0.timer->mode = 1;
                         }
-                        lbl_1_bss_0.pieces->state = 1;
+                        lbl_1_bss_0.pieces->w.state = 1;
                         fn_1_CF64(lbl_1_bss_0.mes);
                         this->mode2 = 0;
                         this->mode++;
