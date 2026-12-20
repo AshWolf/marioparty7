@@ -152,6 +152,34 @@ typedef struct M704_VIEW_s {
     M704_RECT viewEnd; // 0x30
 } M704_VIEW;
 
+/* One camera of the camera module (size 0x70), sub2.c. */
+typedef struct M704_CAMERA_s {
+    s16 mdl[16]; // 0x0, camera motion models
+    s16 cur; // 0x20, the motion playing, -1 none
+    u8 playF; // 0x22
+    u8 pad23;
+    s16 mode; // 0x24, 0 free, 1 quake, 2 sway, 3 follow
+    u8 pad26[2];
+    s32 quakeTime; // 0x28
+    float quakePower; // 0x2C
+    float quakeSpeed; // 0x30
+    float quakeScale; // 0x34
+    float swayAngle; // 0x38
+    u8 swayStopF; // 0x3C
+    u8 pad3D[3];
+    HuVecF pos; // 0x40
+    HuVecF target; // 0x4C
+    HuVecF basePos; // 0x58
+    HuVecF baseTarget; // 0x64
+} M704_CAMERA;
+
+typedef struct M704_CAMWORK_s {
+    s16 mot[16]; // 0x0
+    s16 motNum; // 0x20
+    u8 pad22[2];
+    M704_CAMERA cam[4]; // 0x24
+} M704_CAMWORK; // size 0x1E4
+
 /* The game object (size 0x364). */
 typedef struct M704_GAME_s {
     M704_BASE base; // 0x0
@@ -224,10 +252,6 @@ extern M704_WORK lbl_1_bss_0;
 
 
 /* Defined in files not yet in C. */
-void fn_1_4858(void);
-void fn_1_4D50(void);
-void fn_1_4E78(s32 seNo);
-void fn_1_4F88(s32 a, s32 b);
 M704_PLAYER *fn_1_7380(M704_PLAYER *this, s32 no, s32 team);
 M704_PLAYER *fn_1_74A4(M704_PLAYER *this, s16 del);
 void fn_1_7D60(M704_PLAYER *this);
@@ -315,4 +339,23 @@ void fn_1_216C(M704_GAME *this);
 void fn_1_23D8(M704_GAME *this);
 void fn_1_2594(M704_GAME *this);
 void fn_1_276C(M704_GAME *this, float *x, float *y, float *w, float *h);
+void fn_1_4858(void);
+void fn_1_4BB8(s32 camNo);
+void fn_1_4D50(void);
+void fn_1_4DF8(s32 camNo);
+void fn_1_4E78(s32 dataNum);
+void fn_1_4F88(s16 no, s32 camNo);
+void fn_1_5030(s16 no, s32 camNo);
+void fn_1_50D8(s32 camNo);
+u8 fn_1_5144(s32 camNo);
+void fn_1_51DC(s32 time, float power, s32 camNo);
+void fn_1_52EC(s32 camNo);
+void fn_1_558C(s32 camNo);
+void fn_1_5638(s32 camNo);
+void fn_1_581C(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_58B0(s32 camNo);
+HuVecF fn_1_5D14(HuVecF pos, HuVecF target);
+void fn_1_5DD0(HuVecF pos, HuVecF target, s32 camNo);
+void fn_1_6358(OMOBJ *obj);
+void fn_1_6398(s32 camNo);
 #endif
