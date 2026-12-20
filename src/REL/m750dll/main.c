@@ -512,7 +512,7 @@ void fn_1_FD4(M750_GAME *this)
                         endF = FALSE;
                         score += M750_TableScoreGet(lbl_1_bss_0.table);
                         result = lbl_1_bss_0.result;
-                        result->player[turn].score = score;
+                        result->player[turn].point = score;
                         result->player[turn].num++;
                         this->score[turn] = score;
                         if (++this->orderNo >= 4) {

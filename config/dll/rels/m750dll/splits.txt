@@ -27,16 +27,26 @@ REL/m750dll/sub2.c:
 	.data       start:0x000000B8 end:0x000001E0
 
 REL/m750dll/sub3.c:
-	.text       start:0x00009630 end:0x0000A6F0
-	.rodata     start:0x00000878 end:0x000008D0
-	.data       start:0x000001E0 end:0x000005A4
+	.text       start:0x00009630 end:0x00009CC8
+	.rodata     start:0x00000878 end:0x00000880
+	.data       start:0x000001E0 end:0x00000210
 
 REL/m750dll/sub4.c:
-	.text       start:0x0000A6F0 end:0x0000FC4C
-	.rodata     start:0x000008D0 end:0x00000B50
-	.data       start:0x000005A4 end:0x0000074C
+	.text       start:0x00009CC8 end:0x0000A6F0
+	.rodata     start:0x00000880 end:0x000008D0
+	.data       start:0x00000210 end:0x00000238
 
 REL/m750dll/sub5.c:
+	.text       start:0x0000A6F0 end:0x0000EF3C
+	.rodata     start:0x000008D0 end:0x00000AC8
+	.data       start:0x00000238 end:0x00000740
+
+REL/m750dll/sub6.c:
+	.text       start:0x0000EF3C end:0x0000FC4C
+	.rodata     start:0x00000AC8 end:0x00000B50
+	.data       start:0x00000740 end:0x0000074C
+
+REL/m750dll/sub7.c:
 	.text       start:0x0000FC4C end:0x0000FD94
 
 REL/m750dll/runtime.c:

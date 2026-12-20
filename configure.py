@@ -1286,7 +1286,9 @@ config.libs = [
             Object(NonMatching, "REL/m750dll/sub2.c"),
             Object(NonMatching, "REL/m750dll/sub3.c"),
             Object(NonMatching, "REL/m750dll/sub4.c"),
-            Object(Matching, "REL/m750dll/sub5.c"),
+            Object(NonMatching, "REL/m750dll/sub5.c"),
+            Object(NonMatching, "REL/m750dll/sub6.c"),
+            Object(Matching, "REL/m750dll/sub7.c"),
             Object(
                 Matching,
                 "REL/m750dll/runtime.c",

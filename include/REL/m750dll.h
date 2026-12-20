@@ -191,10 +191,15 @@ typedef struct M750_PLAYER_s {
     M750_PLAYERB b; // 0x74
 } M750_PLAYER; // size 0x9C
 
-/* The card deck (fn_1_9630). */
+/* The card dealer (fn_1_9630). */
 typedef struct M750_DECK_s {
     M750_BASE base; // 0x0
-    u8 pad10[0x1C];
+    M750_PTMF state; // 0x10
+    s16 mdlId; // 0x1C
+    s16 mtnId[4]; // 0x1E
+    s16 curMot; // 0x26
+    s16 mode; // 0x28
+    u8 pad2A[2];
 } M750_DECK; // size 0x2C
 
 /* A card on the table. */
@@ -223,11 +228,16 @@ typedef struct M750_HAND_s {
     u8 pad10[0x3C];
 } M750_HAND; // size 0x4C
 
-/* One player's line on the result board. */
+/* One player's box on the score board. */
 typedef struct M750_RESULTLINE_s {
-    u8 pad0[0x18];
-    s32 score; // 0x18
-    s32 num; // 0x1C
+    s16 boxId; // 0x0
+    u8 pad2[2];
+    MGSCORE *score; // 0x4
+    s16 grpId; // 0x8, three turn marks on, three off
+    u8 padA[2];
+    HuVecF pos; // 0xC
+    s32 point; // 0x18
+    s32 num; // 0x1C, turns played
 } M750_RESULTLINE; // size 0x20
 
 /* The result board (fn_1_9CC8). */
@@ -265,10 +275,6 @@ extern u32 lbl_1_data_A0[4];
 extern float lbl_1_data_B0[2];
 
 /* Defined in other files. */
-M750_DECK *fn_1_9630(M750_DECK *this, s16 mdlId, s16 *mtnId);
-M750_DECK *fn_1_96EC(M750_DECK *this, s16 del);
-M750_RESULT *fn_1_9CC8(M750_RESULT *this);
-M750_RESULT *fn_1_9D2C(M750_RESULT *this, s16 del);
 M750_TABLE *fn_1_A6F0(M750_TABLE *this, s16 *mdlId);
 M750_TABLE *fn_1_A794(M750_TABLE *this, s16 del);
 void fn_1_B384(M750_TABLE *this, s16 playerNo);
@@ -377,4 +383,22 @@ void fn_1_9510(M750_PLAYER *this);
 void fn_1_959C(M750_PLAYER *this);
 void fn_1_95D0(M750_PLAYER *this);
 void fn_1_95F4(void);
+M750_DECK *fn_1_9630(M750_DECK *this, s32 mdlId, s16 *mtnId);
+M750_DECK *fn_1_96EC(M750_DECK *this, s16 del);
+void fn_1_9750(M750_DECK *this);
+void fn_1_97E0(M750_DECK *this, u32 motNo, u8 forceF, u8 noLoopF, float shift);
+void fn_1_9894(M750_DECK *this);
+void fn_1_98DC(M750_DECK *this);
+void fn_1_9B04(M750_DECK *this);
+void fn_1_9B78(M750_DECK *this);
+void fn_1_9CC4(void);
+M750_RESULT *fn_1_9CC8(M750_RESULT *this);
+M750_RESULT *fn_1_9D2C(M750_RESULT *this, s16 del);
+void fn_1_9DDC(M750_RESULT *this);
+void fn_1_A240(M750_RESULT *this);
+void fn_1_A34C(M750_RESULT *this);
+void fn_1_A438(M750_RESULT *this);
+void fn_1_A480(M750_RESULT *this);
+void fn_1_A5E0(M750_RESULT *this);
+void fn_1_A6EC(void);
 #endif
