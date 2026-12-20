@@ -412,7 +412,6 @@ extern void *lbl_1_data_B0[];
 extern void *lbl_1_data_C0[];
 
 void *fn_1_3060(void *obj);
-void *fn_1_2344(void *obj);
 void *fn_1_5400(void *obj);
 void *fn_1_46D8(void *player, u32 dataNum, s32 no);
 void *fn_1_7B00(void *card, s32 no, s32 value);
@@ -895,3 +894,239 @@ M782_GAME *fn_1_233C(M782_THREAD *thread, s16 del)
 #endif
 
 void *lbl_1_data_C0[12] = { NULL, NULL, fn_1_1C9C, fn_1_1D80, fn_1_1E48, fn_1_21B0, NULL, NULL, fn_1_233C, fn_1_2334, fn_1_1E80, NULL };
+
+M782_ROSTER *lbl_1_bss_24;
+s32 lbl_1_bss_38;
+s32 lbl_1_bss_3C;
+s32 lbl_1_bss_40;
+
+void *lbl_1_data_F0[4] = { NULL, NULL, fn_1_263C, fn_1_29FC };
+
+static inline void M782_VecInit(M782_VECTOR *vec)
+{
+    vec->cap = 0;
+    vec->size = 0;
+    vec->data = NULL;
+}
+
+static inline u32 *M782_VecAt(M782_VECTOR *vec, s32 i)
+{
+    return (u32 *)vec->data + i;
+}
+
+M782_ROSTER *fn_1_2344(M782_ROSTER *obj)
+{
+    u8 *base;
+    fn_1_1918C(&obj->listener, 5);
+    base = (u8 *)&obj->a;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_24 = (M782_ROSTER *)base;
+    obj->listener.vtbl = lbl_1_data_F0;
+    M782_VecInit(&obj->a);
+    M782_VecInit(&obj->b);
+    fn_1_274C(obj);
+    fn_1_2934(obj);
+    return obj;
+}
+
+M782_VECTOR *fn_1_23FC(M782_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M782_VecData(vec)) {
+            M782_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_F210(vec);
+        }
+    }
+    return vec;
+}
+
+M782_VECTOR *fn_1_2490(M782_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M782_VecData(vec)) {
+            M782_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_F210(vec);
+        }
+    }
+    return vec;
+}
+
+M782_VECTOR *fn_1_251C(M782_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M782_VecData(vec)) {
+            M782_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_F210(vec);
+        }
+    }
+    return vec;
+}
+
+M782_VECTOR *fn_1_25B0(M782_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M782_VecData(vec)) {
+            M782_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_F210(vec);
+        }
+    }
+    return vec;
+}
+
+M782_ROSTER *fn_1_263C(M782_ROSTER *obj, s16 del)
+{
+    if (obj) {
+        obj->listener.vtbl = lbl_1_data_F0;
+        if (&obj->b && &obj->b && &obj->b && M782_VecData(&obj->b)) {
+            M782_VecFree(&obj->b);
+        }
+        if (&obj->a && &obj->a && &obj->a && M782_VecData(&obj->a)) {
+            M782_VecFree(&obj->a);
+        }
+        if (&obj->a) {
+            lbl_1_bss_24 = NULL;
+        }
+        fn_1_19268(&obj->listener, 0);
+        if (del > 0) {
+            fn_1_F210(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_274C(M782_ROSTER *obj)
+{
+    M782_VECTOR found;
+    void *item;
+    s32 i;
+    M782_VecInit(&found);
+    fn_1_19DD8(3, &found);
+    for (i = 0; i < 8; i++) {
+        item = *(void **)M782_VecAt(&found, i);
+        fn_1_2B6C(&obj->a, (u32 *)M782_VecData(&obj->a) + obj->a.size, 1, (u32 *)&item);
+    }
+    if (found.data) {
+        fn_1_F210(found.data);
+    }
+}
+
+M782_VECTOR *fn_1_2814(M782_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M782_VecData(vec)) {
+            M782_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_F210(vec);
+        }
+    }
+    return vec;
+}
+
+M782_VECTOR *fn_1_28A8(M782_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M782_VecData(vec)) {
+            M782_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_F210(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_2934(M782_ROSTER *obj)
+{
+    M782_VECTOR found;
+    void *item;
+    s32 i;
+    M782_VecInit(&found);
+    fn_1_19DD8(0, &found);
+    for (i = 0; i < 4; i++) {
+        item = *(void **)M782_VecAt(&found, i);
+        fn_1_2B6C(&obj->b, (u32 *)M782_VecData(&obj->b) + obj->b.size, 1, (u32 *)&item);
+    }
+    if (found.data) {
+        fn_1_F210(found.data);
+    }
+}
+
+void fn_1_29FC(M782_ROSTER *obj)
+{
+    fn_1_2A34(obj);
+    fn_1_2AD0(obj);
+}
+
+void fn_1_2A34(M782_ROSTER *obj)
+{
+    M782_VECTOR found;
+    void *item;
+    s32 i;
+    M782_VecInit(&found);
+    fn_1_19DD8(3, &found);
+    for (i = 0; i < 8; i++) {
+        item = *(void **)M782_VecAt(&found, i);
+    }
+    if (found.data) {
+        fn_1_F210(found.data);
+    }
+}
+
+void fn_1_2AD0(M782_ROSTER *obj)
+{
+    M782_VECTOR found;
+    void *item;
+    s32 i;
+    M782_VecInit(&found);
+    fn_1_19DD8(0, &found);
+    for (i = 0; i < 4; i++) {
+        item = *(void **)M782_VecAt(&found, i);
+    }
+    if (found.data) {
+        fn_1_F210(found.data);
+    }
+}
+
+void fn_1_2B6C(M782_VECTOR *vec, u32 *pos, s32 num, u32 *value)
+{
+    M782_VectorInsert(vec, pos, num, value, sizeof(u32), 0x3FFFFFFF);
+}
+
+void *fn_1_2F24(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_24 = NULL;
+        if (del > 0) {
+            fn_1_F210(obj);
+        }
+    }
+    return obj;
+}
+
+void ObjectSetup(void)
+{
+    M782_GAME *game = fn_1_F110(sizeof(M782_GAME));
+
+    if (game) {
+        game = fn_1_1B98(game);
+    }
+    fn_1_1C288(&game->core, 1, 0x2000);
+}
+
+void fn_1_2FE0(void)
+{
+    lbl_1_bss_38 = fn_1_232C(2);
+    lbl_1_bss_3C = fn_1_2318(3.5);
+    lbl_1_bss_40 = fn_1_2318(3.5);
+}

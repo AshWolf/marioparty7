@@ -950,6 +950,13 @@ typedef struct M782_WORLD_s {
 } M782_WORLD;
 
 /* The minigame: a core with a thread that runs its script. */
+/* Lists of the objects with event ids 3 and 0, kept by one listener (bss_24). */
+typedef struct M782_ROSTER_s {
+    M782_LISTENER listener; /* 0x00 */
+    M782_VECTOR a; /* 0x10: event id 3 */
+    M782_VECTOR b; /* 0x1C: event id 0 */
+} M782_ROSTER;
+
 typedef struct M782_GAME_s {
     M782_MGCORE core; /* 0x000 */
     M782_THREAD thread; /* 0x030 */
@@ -1013,4 +1020,20 @@ double fn_1_2318(double sec);
 s32 fn_1_232C(s32 sec);
 void fn_1_2334(M782_THREAD *thread);
 M782_GAME *fn_1_233C(M782_THREAD *thread, s16 del);
+M782_ROSTER *fn_1_2344(M782_ROSTER *obj);
+M782_VECTOR *fn_1_23FC(M782_VECTOR *vec, s16 del);
+M782_VECTOR *fn_1_2490(M782_VECTOR *vec, s16 del);
+M782_VECTOR *fn_1_251C(M782_VECTOR *vec, s16 del);
+M782_VECTOR *fn_1_25B0(M782_VECTOR *vec, s16 del);
+M782_ROSTER *fn_1_263C(M782_ROSTER *obj, s16 del);
+void fn_1_274C(M782_ROSTER *obj);
+M782_VECTOR *fn_1_2814(M782_VECTOR *vec, s16 del);
+M782_VECTOR *fn_1_28A8(M782_VECTOR *vec, s16 del);
+void fn_1_2934(M782_ROSTER *obj);
+void fn_1_29FC(M782_ROSTER *obj);
+void fn_1_2A34(M782_ROSTER *obj);
+void fn_1_2AD0(M782_ROSTER *obj);
+void fn_1_2B6C(M782_VECTOR *vec, u32 *pos, s32 num, u32 *value);
+void *fn_1_2F24(void *obj, s16 del);
+void fn_1_2FE0(void);
 #endif
