@@ -1,0 +1,279 @@
+#ifndef M747DLL_H
+#define M747DLL_H
+
+/*
+ * m747 was written in C++ (same framework as m712). This port keeps it in C so that each
+ * function keeps its fn_1_XXXX name: every method takes its object as an explicit first
+ * argument, vtables and member-function pointers are plain data, `new T(...)` is
+ * fn_1_40F4(sizeof) followed by the constructor, and `delete p` is the deleting destructor
+ * called as dtor(p, 1).
+ */
+
+#include "string.h"
+#include "dolphin.h"
+#include "humath.h"
+#include "game/audio.h"
+#include "game/data.h"
+#include "game/flag.h"
+#include "game/frand.h"
+#include "game/gamemes.h"
+#include "game/gamework.h"
+#include "game/hsfex.h"
+#include "game/hu3d.h"
+#include "game/memory.h"
+#include "game/object.h"
+#include "game/mg/actman.h"
+#include "game/mg/score.h"
+#include "game/mg/seqman.h"
+#include "game/mg/timer.h"
+
+/* A virtual table: two words of RTTI data, then the virtual functions. */
+typedef struct M747_VTBL_s {
+    void *rtti; // 0x0
+    void *rtti2; // 0x4
+    void *func[1]; // 0x8, slot 0 is the per-frame update
+} M747_VTBL;
+
+/* A pointer to member function as MWCC lays it out. vtblOfs -1 means not virtual. */
+typedef struct M747_PTMF_s {
+    s32 thisOfs; // 0x0
+    s32 vtblOfs; // 0x4
+    void *func; // 0x8
+} M747_PTMF;
+
+/* Base class of every scene object: owns one OMOBJ and frees its models. */
+typedef struct M747_BASE_s {
+    OMOBJ *obj; // 0x0
+    M747_VTBL *vtbl; // 0x4
+    s16 prio; // 0x8
+    u16 mdlNum; // 0xA
+    u16 mtnNum; // 0xC
+    u8 padE[2];
+} M747_BASE; // size 0x10
+
+/* Base class of a draw hook: a hook model whose hookData points back at the object. */
+typedef struct M747_HOOK_s {
+    M747_VTBL *vtbl; // 0x0, slot 0 draws (this, mtx)
+    HU3D_MODEL *model; // 0x4
+    s16 mdlId; // 0x8
+    u8 padA[2];
+} M747_HOOK; // size 0xC
+
+/* The stage model table in .rodata (one entry per stage model). */
+typedef struct M747_STAGEMDL_s {
+    u32 dataNum; // 0x0
+    s32 layer; // 0x4, -1 keeps the default
+    u8 shadowMapF; // 0x8
+    u8 shadowF; // 0x9
+    u8 padA[2];
+    u32 attr; // 0xC
+    HuVecF pos; // 0x10
+    char **objList; // 0x1C, shadow map objects (NULL: the whole model)
+} M747_STAGEMDL; // size 0x20
+
+/* The stage motion table in .rodata. */
+typedef struct M747_STAGEMOT_s {
+    u32 dataNum; // 0x0
+    s16 mdlNo; // 0x4, the stage model it plays on
+    u8 setF; // 0x6, start it at once
+    u8 pad7;
+} M747_STAGEMOT; // size 0x8
+
+/* One of the 15 spectators on the stands. */
+typedef struct M747_SPOT_s {
+    s16 mdlId; // 0x0
+    u8 showF; // 0x2
+    u8 pad3;
+    s16 mode; // 0x4
+    u8 pad6[2];
+    float time; // 0x8, delay before it shows up
+    float wait; // 0xC, delay before it cheers
+} M747_SPOT; // size 0x10
+
+/* The game object (size 0x128). */
+typedef struct M747_GAME_s {
+    M747_BASE base; // 0x0
+    s16 bgmNo; // 0x10
+    u8 pad12[2];
+    s32 seNo; // 0x14
+    s16 winner; // 0x18
+    u8 pad1A[0xA];
+    s32 state; // 0x24
+    s32 camState; // 0x28
+    u8 pad2C[8];
+    u8 introF; // 0x34, the intro camera has finished
+    u8 decideF; // 0x35, a team has more balls on the other side
+    u8 startF; // 0x36
+    u8 pad37;
+    M747_SPOT spot[15]; // 0x38
+} M747_GAME; // size 0x128
+
+/* The camera work (size 0x98). */
+typedef struct M747_CAMWORK_s {
+    u8 pad0[0x98];
+} M747_CAMWORK; // size 0x98
+
+/* A collision body registered with the collision manager (fn_1_6E38). */
+typedef struct M747_COLOBJ_s {
+    u8 active; // 0x0
+    u8 pad1;
+    s16 group; // 0x2
+    s16 type; // 0x4, 0 sphere, 1 box (pos..end on xz), 2 cylinder (sphere on xz)
+    u16 mask; // 0x6, groups this body checks against
+    s16 hit; // 0x8, groups hit this frame
+    s16 checked; // 0xA
+    HuVecF pos; // 0xC
+    HuVecF end; // 0x18, end.x is the radius of a sphere or cylinder
+} M747_COLOBJ; // size 0x24
+
+/* The collision manager (size 0x7C). */
+typedef struct M747_COLMAN_s {
+    M747_COLOBJ *obj[30]; // 0x0
+    u8 pad78[4];
+} M747_COLMAN;
+
+/* A body that walls push back (see fn_1_7710). */
+typedef struct M747_WALLOBJ_s {
+    u8 active; // 0x0
+    u8 pad1;
+    s16 seg; // 0x2, wall segment touched this frame (-1 none)
+    s16 prevSeg; // 0x4
+    u8 pad6[2];
+    HuVecF *pos; // 0x8
+    HuVecF push; // 0xC
+    float radius; // 0x18
+} M747_WALLOBJ;
+
+typedef struct M747_WALLSEG_s {
+    HuVecF *pt; // 0x0, the segment's two points
+    HuVecF dir; // 0x4
+    float lenSq; // 0x10
+} M747_WALLSEG; // size 0x14
+
+/* A closed wall outline (size 0x1D0). */
+typedef struct M747_WALL_s {
+    HuVecF *pt; // 0x0
+    s32 num; // 0x4
+    M747_WALLSEG seg[20]; // 0x8
+    HuVecF center; // 0x198
+    M747_WALLOBJ *obj[10]; // 0x1A4
+    u8 pad1CC[4];
+} M747_WALL; // size 0x1D0
+
+/* One per team (size 0x168), made by fn_1_8124. */
+typedef struct M747_PLAYER_s {
+    M747_BASE base; // 0x0
+    M747_PTMF state; // 0x10
+    MGPLAYER *mgPlayer; // 0x1C
+    s32 playerNo; // 0x20
+    s32 padNo; // 0x24
+    s32 camNo; // 0x28
+    s32 charNo; // 0x2C
+    u8 pad30[0x100];
+    u8 comF; // 0x130
+    u8 pad131;
+    s16 comDif; // 0x132
+    u8 pad134[0x34];
+} M747_PLAYER; // size 0x168
+
+/* One of the eight balls on the court (size 0xEC), made by fn_1_C238. */
+typedef struct M747_BALL_s {
+    M747_BASE base; // 0x0
+    M747_PTMF state; // 0x10
+    u8 pad1C[0x10];
+    HuVecF pos; // 0x2C
+    u8 pad38[0xC];
+    HuVecF vel; // 0x44
+    u8 pad50[0x9C];
+} M747_BALL; // size 0xEC
+
+typedef struct M747_WORK_s {
+    OMOBJMAN *objman; // 0x0
+    M747_GAME *game; // 0x4
+    M747_COLMAN *colman; // 0x8
+    M747_WALL *wall[3]; // 0xC
+    M747_PLAYER *player[2]; // 0x18
+    M747_BALL *ball[8]; // 0x20
+} M747_WORK; // size 0x40
+
+extern M747_WORK lbl_1_bss_0;
+extern float lbl_1_bss_40[2];
+extern M747_CAMWORK lbl_1_bss_48;
+extern float lbl_1_bss_E0;
+extern M747_VTBL lbl_1_data_E4;
+extern u32 lbl_1_data_F0[4];
+extern float lbl_1_data_100[2];
+
+void fn_1_100(void);
+void fn_1_144(s16 mode, s16 time);
+void fn_1_164(s16 mode, s16 time);
+void fn_1_168(s16 mode, s16 time);
+void fn_1_16C(s16 mode, s16 time);
+void fn_1_170(s16 mode, s16 time);
+void fn_1_174(s16 mode, s16 time);
+void fn_1_178(s16 mode, s16 time);
+void fn_1_17C(s16 mode, s16 time);
+void fn_1_180(s16 mode, s16 time);
+M747_BASE *fn_1_288(M747_BASE *this, s16 prio, u16 mdlNum, u16 mtnNum);
+M747_BASE *fn_1_340(M747_BASE *this, s16 del);
+void fn_1_3EC(OMOBJ *obj);
+M747_GAME *fn_1_434(M747_GAME *this);
+M747_GAME *fn_1_518(M747_GAME *this, s16 del);
+void fn_1_604(M747_GAME *this);
+void fn_1_B60(M747_GAME *this);
+void fn_1_11F4(M747_GAME *this);
+void fn_1_1458(M747_GAME *this);
+void fn_1_154C(M747_GAME *this);
+void fn_1_15D0(M747_GAME *this);
+float fn_1_1B68(float start, float end, s32 time, s32 maxTime);
+float fn_1_1BCC(float start, float end, s32 time, s32 maxTime);
+float fn_1_1C48(float start, float end, s32 time, s32 maxTime);
+float fn_1_1CCC(float start, float mid, float end, float t);
+float fn_1_1D30(float pos, float *speed);
+HuVecF fn_1_1D84(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_1FA0(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_2204(HuVecF start, HuVecF end, s32 time, s32 maxTime);
+HuVecF fn_1_2480(HuVecF start, HuVecF mid, HuVecF end, float t);
+void fn_1_26F4(HuVecF *in, HuVecF *out);
+void fn_1_28A4(float *angle);
+void fn_1_2944(HuVecF *angle);
+float fn_1_2B1C(float x, float z);
+void fn_1_2C50(float *x, float *z, float max);
+void fn_1_2DF8(s32 *x, s32 *z, float max);
+void fn_1_3048(float *x, float *z, float max, float speed);
+void fn_1_3224(HuVecF *pos, s32 cameraBit);
+void fn_1_34BC(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit);
+void fn_1_3850(s32 seNo, HuVecF *pos, s32 vol, float panMin, float panMax, s32 cameraBit);
+void fn_1_3B24(s32 seNo, HuVecF *pos, float volMin, float volMax, float panMin, float panMax, s32 cameraBit);
+float fn_1_3EC8(HuVecF *pos, s32 cameraBit);
+void *fn_1_40F4(u32 size);
+void *fn_1_4124(u32 size);
+void fn_1_4154(void *p);
+void fn_1_417C(void *p);
+void fn_1_41A4(void);
+u8 fn_1_6D08(M747_COLOBJ *a, M747_COLOBJ *b);
+u8 fn_1_6DE4(M747_COLOBJ *a, M747_COLOBJ *b);
+u8 fn_1_6EA0(M747_COLOBJ *a, M747_COLOBJ *b);
+u8 fn_1_6F48(HuVecF *pos, M747_COLOBJ *c);
+u8 fn_1_6FC4(M747_COLOBJ *a, M747_COLOBJ *b);
+M747_COLMAN *fn_1_73E4(M747_COLMAN *this);
+s16 fn_1_7420(M747_COLMAN *this, M747_COLOBJ *obj);
+void fn_1_7474(M747_COLMAN *this, s16 no);
+void fn_1_74A4(M747_COLMAN *this);
+M747_WALL *fn_1_793C(M747_WALL *this);
+M747_WALL *fn_1_7978(M747_WALL *this, s16 del);
+void fn_1_79C4(M747_WALL *this, HuVecF *pt, s32 num);
+s16 fn_1_7B54(M747_WALL *this, M747_WALLOBJ *obj);
+void fn_1_7BB4(M747_WALL *this, s16 no);
+void fn_1_7BE8(M747_WALL *this);
+void fn_1_7CBC(M747_WALL *this, s32 objNo, s32 segNo);
+/* Defined in the files not yet written in C (sub1, sub3, sub4). */
+void fn_1_41E0(void);
+void fn_1_46D8(void);
+void fn_1_5758(HuVecF pos, HuVecF target, s32 camNo);
+M747_PLAYER *fn_1_8124(M747_PLAYER *this, s32 no, s32 grpNo);
+M747_PLAYER *fn_1_8248(M747_PLAYER *this, s16 del);
+M747_BALL *fn_1_C238(M747_BALL *this, s16 no, s16 *mdlId, HuVecF *pos);
+M747_BALL *fn_1_C388(M747_BALL *this, s16 del);
+void fn_1_C7F8(M747_BALL *this);
+#endif
