@@ -256,6 +256,12 @@ typedef struct M702_MT_s {
     u32 index; /* 0x9C0 */
 } M702_MT;
 
+/* sphere.cpp (math.c): a sphere. */
+typedef struct M702_SPHERE_s {
+    HuVecF pos; /* 0x00 */
+    float radius; /* 0x0C */
+} M702_SPHERE;
+
 /* minigame_core.cpp: a Hu3D model handle. */
 typedef struct M702_MODEL_s {
     s16 id; /* 0x00 */
@@ -752,4 +758,7 @@ float fn_1_20B6C(void);
 float fn_1_20B94(float max);
 float fn_1_20BCC(float min, float max);
 void fn_1_20C1C(void);
+BOOL fn_1_2168C(M702_SPHERE *a, M702_SPHERE *b);
+BOOL fn_1_21734(M702_SPHERE *a, M702_SPHERE *b, float ratio, float push);
+BOOL fn_1_21904(float *t, HuVecF *a0, M702_SPHERE *a1, HuVecF *b0, M702_SPHERE *b1);
 #endif
