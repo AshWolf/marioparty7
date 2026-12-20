@@ -6,50 +6,32 @@ runs). Note anything about behaviour that should be tested in game.
 
 | REL | File | Function | Size | Fuzzy % | Notes |
 |---|---|---|---|---|---|
-| m702DLL | game | ObjectSetup | 0x60 | 80.33 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_11EC | 0x84 | 72.03 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | ObjectSetup | 0x60 | 87.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_1270 | 0xF8 | 63.05 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_1368 | 0x3B8 | 36.07 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_19F4 | 0xEC | 75.41 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_1AE0 | 0x98 | 52.92 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_1B78 | 0x90 | 58.53 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_1C08 | 0x11C | 72.39 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_1AE0 | 0x98 | 65.55 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_1B78 | 0x90 | 63.64 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_1C08 | 0x11C | 86.13 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_1D24 | 0x244 | 76.88 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_1F68 | 0x1E8 | 80.31 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_2150 | 0x120 | 64.29 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_2270 | 0x174 | 99.99 | Registers or stack order differ; same calls and constants |
-| m702DLL | game | fn_1_2410 | 0x88 | 56.68 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2410 | 0x88 | 61.50 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_2498 | 0xDC | 80.76 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_2574 | 0x88 | 48.35 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_25FC | 0x1BC | 47.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_25FC | 0x1BC | 47.30 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_27B8 | 0x34 | 42.54 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2864 | 0x80 | 95.00 | Registers or stack order differ; same calls and constants |
-| m702DLL | game | fn_1_28E4 | 0x5C | 93.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2980 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2988 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2990 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2998 | 0x98 | 49.18 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2998 | 0x98 | 55.37 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_2A0 | 0x1A4 | 74.30 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2A40 | 0x64 | 87.20 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2AA4 | 0x44 | 90.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2AE8 | 0x44 | 90.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2B4C | 0x44 | 90.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2B90 | 0x44 | 90.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2BD4 | 0x5C | 93.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2C30 | 0xAC | 74.07 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_2CDC | 0xCC | 90.45 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2C30 | 0xAC | 77.67 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_2CDC | 0xCC | 99.96 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_2DA8 | 0x8C | 93.34 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_2E68 | 0x238 | 92.30 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_30A0 | 0x50 | 88.65 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_30F4 | 0x8C | 90.86 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_3268 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_3270 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_3358 | 0x294 | 54.67 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_35EC | 0x94 | 91.35 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_3684 | 0x7C | 84.52 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3358 | 0x294 | 54.70 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_3700 | 0x2C | 66.73 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_3734 | 0x5C | 93.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_37EC | 0xE0 | 71.71 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_37EC | 0xE0 | 74.48 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_38CC | 0x50 | 84.45 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_391C | 0x114 | 60.52 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_3A30 | 0x50 | 84.45 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
@@ -58,12 +40,10 @@ runs). Note anything about behaviour that should be tested in game.
 | m702DLL | game | fn_1_3BC8 | 0x38 | 38.57 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_3C00 | 0xC0 | 79.85 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_3CC0 | 0x110 | 47.75 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_3DE0 | 0x2F0 | 90.17 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_40D0 | 0xBC | 87.23 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_3DE0 | 0x2F0 | 91.82 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_40D0 | 0xBC | 97.55 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_418C | 0x40 | 88.75 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_41CC | 0xC0 | 62.06 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_428C | 0x94 | 50.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_4320 | 0x8C | 58.37 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_41CC | 0xC0 | 65.62 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_43AC | 0xB0 | 61.95 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_444 | 0x20 | 85.38 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_445C | 0x228 | 73.93 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
@@ -88,61 +68,42 @@ runs). Note anything about behaviour that should be tested in game.
 | m702DLL | game | fn_1_6020 | 0xE4 | 83.35 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_6104 | 0xE4 | 88.70 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_61E8 | 0xA4 | 80.63 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_628C | 0x7C | 85.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_628C | 0x7C | 95.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_6308 | 0x6A8 | 20.40 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_69B0 | 0x5C | 13.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_6A0C | 0xA4 | 48.02 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_6A0C | 0xA4 | 50.76 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_6AB0 | 0x47C | 91.40 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_6F74 | 0x58 | 69.32 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_6FCC | 0x94 | 50.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_7060 | 0x8C | 58.37 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_70EC | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_70F4 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_70FC | 0xA8 | 80.40 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_7260 | 0xF0 | 75.20 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_7350 | 0x23C | 91.25 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_758C | 0xBC | 86.74 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_7648 | 0x3A0 | 88.29 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_79E8 | 0x5C4 | 61.80 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_79E8 | 0x5C4 | 61.33 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_7D0 | 0x7C | 92.90 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_7FAC | 0x9C | 49.31 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_8048 | 0x94 | 50.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_80DC | 0x8C | 58.37 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_8168 | 0x2A8 | 28.49 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_8410 | 0x408 | 74.53 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_84C | 0x90 | 97.08 | Registers or stack order differ; same calls and constants |
 | m702DLL | game | fn_1_8818 | 0x344 | 49.61 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_8B74 | 0x60 | 86.67 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_8BD4 | 0x58 | 92.73 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_8C44 | 0x57C | 86.57 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_91C0 | 0x160 | 99.99 | Registers or stack order differ; same calls and constants |
 | m702DLL | game | fn_1_9320 | 0xEC | 72.54 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_940C | 0x2EC | 92.15 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_948 | 0xD8 | 84.35 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_96F8 | 0x1A8 | 84.58 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_98A0 | 0x100 | 68.55 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_9A74 | 0x104 | 77.34 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_96F8 | 0x1A8 | 86.05 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_9A74 | 0x104 | 79.88 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_9B78 | 0xEC | 99.90 | Registers or stack order differ; same calls and constants |
 | m702DLL | game | fn_1_9C64 | 0x298 | 90.30 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_9FA8 | 0x258 | 97.97 | Registers or stack order differ; same calls and constants |
 | m702DLL | game | fn_1_A20 | 0x48 | 66.06 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_A200 | 0x1F0 | 52.81 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_A3F0 | 0x84 | 54.48 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A200 | 0x1F0 | 92.96 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_A474 | 0xF8 | 76.48 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_A56C | 0x134 | 59.52 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_A68 | 0x1C8 | 77.47 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_A73C | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_A744 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_A74C | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_A754 | 0x8 | 0.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_A75C | 0xD4 | 57.98 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_A830 | 0x94 | 50.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_A8C4 | 0x8C | 58.37 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m702DLL | game | fn_1_A75C | 0xD4 | 89.38 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_A950 | 0x3E0 | 91.23 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_AD30 | 0x120 | 83.47 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_AE50 | 0xBC | 86.81 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_C30 | 0x94 | 75.05 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | game | fn_1_CC4 | 0x8C | 73.63 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_D50 | 0x268 | 71.56 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | game | fn_1_FB8 | 0x1D8 | 77.56 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | lib | fn_1_10010 | 0x40 | 75.69 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
@@ -183,8 +144,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m702DLL | lib | fn_1_12274 | 0x34 | 36.15 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m702DLL | lib | fn_1_122A8 | 0x78 | 86.30 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m702DLL | lib | fn_1_12320 | 0x60 | 76.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
-| m702DLL | lib | fn_1_12380 | 0x8 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
-| m702DLL | lib | fn_1_12388 | 0x8 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m702DLL | lib | fn_1_12390 | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m702DLL | lib | fn_1_123E8 | 0x8C | 64.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
 | m702DLL | lib | fn_1_12474 | 0x60 | 71.21 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
@@ -533,7 +492,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m702DLL | math | fn_1_2168C | 0xA8 | 68.02 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | math | fn_1_21734 | 0x1D0 | 79.92 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | math | fn_1_21904 | 0x2B0 | 81.73 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
-| m702DLL | post | __exec_table | 0x50 | 92.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | post | fn_1_21C80 | 0x7C | 99.97 | Registers or stack order differ; same calls and constants |
 | m702DLL | post | fn_1_21D60 | 0x48 | 82.22 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m702DLL | post | fn_1_21DA8 | 0x84 | 71.52 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
@@ -974,6 +932,503 @@ runs). Note anything about behaviour that should be tested in game.
 | m776Dll | main | fn_1_BE94 | 0x3DD8 | 82.97 | Needs an in-game test. Ball physics, grouping and scoring; 34/34 calls, constants and symbols match |
 | m776Dll | main | fn_1_FC6C | 0x10A0 | 95.69 | Three 0x2D0-byte rodata tables kept as extern const, not transcribed |
 | m780Dll | sub | fn_1_7274 | 0x69C | 99.01 |  |
+| m782DLL | game | ObjectSetup | 0x60 | 87.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_1074 | 0xB0 | 82.77 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_11E8 | 0x4C | 62.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_1234 | 0xE8 | 70.16 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_148 | 0xAC | 89.77 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_155C | 0x18C | 83.25 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_16E8 | 0x230 | 94.59 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_1AFC | 0x9C | 59.08 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_1B98 | 0x104 | 80.65 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_1C9C | 0xE4 | 99.93 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_1D80 | 0xC8 | 83.52 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_1E80 | 0x1F0 | 93.86 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_1F4 | 0x348 | 63.63 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_2070 | 0x140 | 87.58 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_2344 | 0xB8 | 77.17 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_274C | 0xC8 | 80.82 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_2934 | 0xC8 | 80.82 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_2A34 | 0x9C | 74.56 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_2AD0 | 0x9C | 74.56 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_2B6C | 0x3B8 | 36.07 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_3060 | 0x388 | 75.85 | Stage set-up; the event binds copy the member-function pointer through more temporaries. Needs an in-game test |
+| m782DLL | game | fn_1_33E8 | 0x8C | 94.86 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_3474 | 0x2F8 | 86.22 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_37BC | 0xE0 | 97.23 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_39A8 | 0xB0 | 82.77 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_3AC4 | 0x4C | 62.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_3B54 | 0x3AC | 65.87 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_3FF4 | 0x48 | 66.06 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_46D8 | 0x500 | 84.98 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_4BD8 | 0x2F8 | 89.27 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_4ED0 | 0xE4 | 97.98 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_4FB4 | 0x15C | 97.93 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_5114 | 0x8C | 90.94 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_5400 | 0xA24 | 73.97 | Card table set-up: shuffles, picks and card animations; the original has many inline temporaries. Needs an in-game test |
+| m782DLL | game | fn_1_5C0 | 0x50 | 69.45 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_5F04 | 0x88 | 99.97 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_5F8C | 0x48 | 66.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_5FD8 | 0x2A8 | 92.95 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_614 | 0x1AC | 91.91 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_6280 | 0xB8 | 99.96 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_6338 | 0x1EC | 99.98 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_6524 | 0x28C | 94.97 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_67B0 | 0x3C0 | 90.74 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_6B70 | 0x6C | 99.85 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_6BDC | 0x1C4 | 83.47 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_6C | 0x50 | 99.25 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_6DA0 | 0x400 | 97.36 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_71A0 | 0x48 | 99.94 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_71E8 | 0x48 | 81.50 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_7230 | 0x74 | 89.41 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_72A4 | 0x44 | 99.94 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_72E8 | 0xF4 | 94.84 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_73DC | 0x74 | 89.41 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_7450 | 0x7C | 95.00 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_7580 | 0xB0 | 82.77 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_7630 | 0xB0 | 82.77 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_76E0 | 0xB0 | 82.77 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_7790 | 0x4C | 62.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_77DC | 0x4C | 62.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_7828 | 0x4C | 62.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_7874 | 0x78 | 81.17 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_7A30 | 0xD0 | 96.42 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_7B00 | 0x614 | 70.66 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_7C0 | 0x114 | 90.22 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_8114 | 0xC4 | 97.65 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_826C | 0xF8 | 90.23 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_8428 | 0xB0 | 88.27 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_8954 | 0x7C | 95.00 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | game | fn_1_89D0 | 0xB0 | 82.77 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_8AEC | 0x4C | 62.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_8BB8 | 0xB4 | 82.31 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_8C6C | 0xDC | 85.80 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_8D48 | 0xDC | 85.80 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_8E24 | 0xDC | 85.80 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_8F00 | 0xBC | 90.28 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_8FBC | 0x264 | 86.55 | The std::sort of the player order by group, written as plain C; same sorted result. Needs an in-game test |
+| m782DLL | game | fn_1_9220 | 0xF0 | 84.47 | Median of three for the sort; same result, different code shape. Needs an in-game test |
+| m782DLL | game | fn_1_9310 | 0x32C | 44.37 | std::partition (x < pivot) written as plain C; same result, different code shape. Needs an in-game test |
+| m782DLL | game | fn_1_95C | 0x278 | 92.04 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | game | fn_1_963C | 0x3E8 | 35.64 | std::partition (x <= pivot) written as plain C; same result, different code shape. Needs an in-game test |
+| m782DLL | game | fn_1_9A24 | 0xA0 | 70.08 | Selection sort for short runs; same result, different code shape. Needs an in-game test |
+| m782DLL | lib | fn_1_10054 | 0x8C | 69.63 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_100E0 | 0x13C | 47.71 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1021C | 0x94 | 68.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_102B0 | 0x8C | 69.63 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1033C | 0x90 | 89.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_103CC | 0x1C8 | 61.91 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_10594 | 0x1A0 | 39.99 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_10734 | 0x2D8 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_10A0C | 0xD4 | 42.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_10AE0 | 0x310 | 58.89 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_10DF0 | 0xC8 | 76.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_10EB8 | 0x94 | 75.68 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_10F4C | 0x78 | 90.17 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_10FC4 | 0x58 | 82.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1101C | 0x60 | 71.21 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1107C | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_110D4 | 0xF8 | 30.44 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_111CC | 0x134 | 59.65 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_11300 | 0x5F4 | 23.05 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_118F4 | 0x224 | 33.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_11B18 | 0x5C | 13.04 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_11B74 | 0xA4 | 45.37 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_11C18 | 0x8C | 64.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_11CA4 | 0x60 | 71.21 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_11D04 | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_11D5C | 0x58 | 35.32 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_11DB4 | 0x114 | 56.84 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_11EC8 | 0x44 | 62.88 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_11F0C | 0x90 | 62.47 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_11F9C | 0xB8 | 53.26 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12054 | 0xD0 | 53.17 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12124 | 0xF0 | 49.30 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12214 | 0x3C | 64.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12250 | 0x3C | 65.73 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_122F8 | 0x34 | 76.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1232C | 0x44 | 75.88 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12370 | 0x3C | 79.27 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_123AC | 0x54 | 65.67 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12490 | 0x14 | 79.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_124A4 | 0x194 | 45.82 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12638 | 0x78 | 74.83 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_126B0 | 0x638 | 19.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12CE8 | 0x8C | 69.63 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12D74 | 0x5C | 13.04 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12DD8 | 0x64 | 91.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12E40 | 0x60 | 60.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12EA0 | 0xB8 | 71.76 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12F58 | 0x68 | 69.58 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_12FC0 | 0x60 | 71.21 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_13020 | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_13078 | 0x84 | 53.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_130FC | 0xCC | 60.69 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_131C8 | 0x1AC | 52.92 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_13374 | 0x94 | 55.81 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_13408 | 0x94 | 55.81 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1349C | 0x90 | 53.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1352C | 0xD4 | 70.91 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_13600 | 0x104 | 62.77 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_13704 | 0xD0 | 79.13 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_137D4 | 0x1C8 | 26.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1399C | 0x40 | 74.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_139DC | 0x27C | 34.52 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_13C74 | 0xEC | 46.71 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_13D60 | 0x54 | 53.62 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_13DB4 | 0x2C4 | 32.85 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_14078 | 0x2B8 | 33.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_14330 | 0x7C | 54.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_143AC | 0x7C | 54.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_14428 | 0x9C | 57.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_144C4 | 0x10C | 32.60 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_145D0 | 0xB8 | 37.37 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_14688 | 0x7C8 | 5.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_14E68 | 0x154 | 45.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_14FBC | 0x40 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_14FFC | 0x460 | 7.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1545C | 0x13C | 49.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_15598 | 0x104 | 51.32 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1569C | 0x40 | 36.44 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_156DC | 0xE8 | 37.64 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_157C4 | 0x140 | 75.15 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_15904 | 0x14C | 77.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_15A50 | 0x6F0 | 12.24 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_16140 | 0x2C | 94.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1616C | 0x2C | 94.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_16198 | 0x30 | 48.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_161DC | 0x13C | 37.27 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_16318 | 0xDE0 | 25.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_170F8 | 0x58 | 63.77 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_17150 | 0x84 | 53.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_171D4 | 0x5C | 87.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1725C | 0x28 | 84.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_17288 | 0x28 | 84.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_172B0 | 0x2C | 85.45 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_172DC | 0x54 | 53.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_17330 | 0x4C | 82.84 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1737C | 0x3C | 79.60 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_173B8 | 0x34 | 32.23 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_173EC | 0x64 | 91.56 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_17450 | 0x8C | 69.63 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_174DC | 0x5C | 13.04 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_17538 | 0x180 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_176B8 | 0x704 | 17.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_17DBC | 0x84 | 54.52 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_17E40 | 0x94 | 53.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_17ED4 | 0xE4 | 47.04 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_17FB8 | 0x128 | 46.84 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_180E0 | 0x124 | 44.68 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_18204 | 0x188 | 54.56 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1838C | 0xEC | 38.46 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_18480 | 0x3C | 89.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_184BC | 0x94 | 54.81 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_18550 | 0x140 | 60.75 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_18690 | 0x68 | 50.46 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_186F8 | 0xA8 | 67.07 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_187A0 | 0xA0 | 56.50 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_18840 | 0x84 | 53.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_188C4 | 0x28 | 84.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_188F0 | 0x7C | 54.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1896C | 0x98 | 35.76 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_18A04 | 0x98 | 35.76 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_18A9C | 0x460 | 10.12 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_18F08 | 0xD4 | 54.81 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_18FDC | 0x40 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1901C | 0x168 | 73.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1918C | 0x84 | 70.67 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19210 | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19268 | 0x6C | 73.85 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_192D4 | 0x8C | 70.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19360 | 0x84 | 53.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_193E4 | 0x22C | 48.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19610 | 0xE8 | 54.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_196F8 | 0x34 | 83.85 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1972C | 0x16C | 46.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19898 | 0x1B0 | 23.44 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19A48 | 0x108 | 46.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19B50 | 0x108 | 46.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19C58 | 0x8C | 61.46 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19CE4 | 0xF4 | 51.93 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19DD8 | 0x130 | 52.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19F08 | 0x7C | 54.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_19F84 | 0x84 | 53.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1A008 | 0x7C | 54.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1A084 | 0x10C | 32.60 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1A190 | 0x128 | 41.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1A2B8 | 0x144 | 45.67 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1A3FC | 0x10C | 32.60 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1A508 | 0x460 | 7.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1A974 | 0x154 | 37.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1AAC8 | 0x40 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1AB08 | 0x460 | 7.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1AF74 | 0x154 | 37.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B0C8 | 0x40 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B108 | 0x168 | 73.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B270 | 0x168 | 73.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B3D8 | 0x13C | 37.28 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B514 | 0x5C | 87.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B570 | 0xF0 | 44.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B660 | 0x58 | 73.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B6C8 | 0x28 | 84.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B6F4 | 0x28 | 84.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B720 | 0xC | 99.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. |
+| m782DLL | lib | fn_1_1B72C | 0x64 | 88.32 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B790 | 0x24 | 99.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. |
+| m782DLL | lib | fn_1_1B7B4 | 0x30 | 56.17 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B7E4 | 0x30 | 56.17 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B814 | 0x88 | 42.91 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B89C | 0xB8 | 66.07 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1B954 | 0x6A8 | 8.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1BFFC | 0x54 | 73.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C050 | 0xAC | 91.21 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C0FC | 0x84 | 79.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C180 | 0x108 | 75.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C288 | 0x84 | 71.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C30C | 0x68 | 83.04 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C388 | 0xA4 | 84.61 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C42C | 0x6C | 82.93 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C498 | 0xFC | 71.92 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C594 | 0x74 | 43.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C608 | 0x74 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C67C | 0x60 | 74.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C6DC | 0x60 | 74.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C73C | 0x7C | 61.32 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C7B8 | 0x1E0 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1C998 | 0x80 | 82.91 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1CA70 | 0x24 | 88.89 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1CA98 | 0x60 | 88.67 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1CAF8 | 0x60 | 88.67 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1CB58 | 0x5C | 87.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1CC38 | 0x7C | 3.23 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1CCB4 | 0x9C | 33.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1CD50 | 0x44 | 17.35 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1CD94 | 0xA0 | 2.50 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1CE34 | 0x9C | 33.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1CED0 | 0x6C | 83.89 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1CF3C | 0x114 | 50.93 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D050 | 0xB0 | 31.23 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D100 | 0xB4 | 30.31 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D1B4 | 0x48 | 64.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D1FC | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D234 | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D26C | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D2A0 | 0x7C | 87.52 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D31C | 0x48 | 65.22 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D364 | 0x48 | 49.44 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D3AC | 0x48 | 65.22 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D3F4 | 0x48 | 49.44 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D43C | 0x50 | 63.30 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D48C | 0x3C | 72.27 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D4C8 | 0x48 | 65.22 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D510 | 0x48 | 59.50 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D558 | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D590 | 0x38 | 62.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D5C8 | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D600 | 0x4C | 62.16 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D64C | 0x68 | 52.96 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D6B4 | 0x44 | 68.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D6F8 | 0x44 | 75.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D73C | 0x20 | 83.75 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D75C | 0x20 | 97.50 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. |
+| m782DLL | lib | fn_1_1D77C | 0x68 | 60.23 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D7E4 | 0x44 | 51.82 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D828 | 0x4C | 46.63 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D874 | 0xAC | 63.26 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D920 | 0x98 | 36.61 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1D9B8 | 0x94 | 2.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DA4C | 0x8C | 2.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DAD8 | 0x17C | 13.78 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DC54 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DC84 | 0x64 | 50.64 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DCE8 | 0x64 | 50.64 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DD4C | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DD7C | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DDAC | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DDE4 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DE14 | 0x64 | 50.64 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DE78 | 0x60 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DED8 | 0x60 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DF38 | 0x94 | 46.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1DFCC | 0x94 | 46.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E060 | 0x50 | 44.30 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E0B0 | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E0E8 | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E120 | 0x38 | 63.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E1D0 | 0x84 | 71.85 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E254 | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E288 | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E2BC | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E2F0 | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E324 | 0x34 | 68.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E358 | 0x108 | 64.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E460 | 0xA0 | 47.77 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E500 | 0x68 | 90.77 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E568 | 0x128 | 72.69 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E690 | 0x44 | 69.71 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E6D4 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E704 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E734 | 0x40 | 55.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E774 | 0x40 | 55.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E7B4 | 0x30 | 74.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E7E4 | 0x54 | 81.90 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E860 | 0x90 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E8F0 | 0x74 | 52.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1E964 | 0x1C4 | 31.81 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1EB28 | 0x18C | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1ECB4 | 0x198 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1EE4C | 0x1C4 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1F010 | 0x1C4 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1F1D4 | 0x1D4 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1F3A8 | 0x378 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1F720 | 0x1D0 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1F8F0 | 0x68 | 3.85 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1F958 | 0x58 | 4.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1F9B8 | 0x68 | 67.65 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1FA20 | 0x1C | 74.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1FA3C | 0x1C | 39.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1FA58 | 0x2C | 50.91 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1FA84 | 0x1C | 39.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1FAA0 | 0xD0 | 67.81 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1FB70 | 0x1B8 | 36.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1FD28 | 0x94 | 2.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1FDBC | 0x8C | 2.86 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1FE48 | 0xB0 | 40.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1FEF8 | 0xB0 | 40.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_1FFA8 | 0xB0 | 40.11 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20058 | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20120 | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_201E8 | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_202B0 | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20378 | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20440 | 0xC8 | 30.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20508 | 0xAC | 38.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_205B4 | 0xAC | 38.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20660 | 0xAC | 38.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_2070C | 0xAC | 51.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_207B8 | 0xAC | 51.42 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20864 | 0x50 | 60.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_208C4 | 0x84 | 3.03 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20948 | 0xFC | 32.65 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20A44 | 0x3B0 | 33.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20DF4 | 0x30 | 8.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20E24 | 0x28 | 10.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20E4C | 0x5C | 85.39 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20EA8 | 0x28 | 10.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20ED0 | 0x38 | 7.14 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20F08 | 0x50 | 63.60 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_20F58 | 0x2C | 9.09 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_9AC4 | 0x64 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_9B28 | 0x64 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_9B8C | 0x154 | 54.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_9CE0 | 0xF4 | 66.82 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_9DD4 | 0xF0 | 39.75 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_9EC4 | 0x28 | 80.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_9EEC | 0x28 | 80.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_9F14 | 0x2C | 60.45 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_9F44 | 0x60 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_9FA4 | 0x428 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_A3CC | 0x184 | 21.69 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_A550 | 0x298 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_A7E8 | 0x3E0 | 12.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_ABC8 | 0x2C0 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_AE88 | 0x2C8 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_B150 | 0x3F8 | 6.75 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_B548 | 0x400 | 11.32 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_B948 | 0x2D0 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_BC18 | 0x2C0 | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_BED8 | 0x1A0 | 13.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_C078 | 0x198 | 12.01 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_C210 | 0x44C | 1.02 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_C65C | 0x38 | 71.43 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_C694 | 0x124 | 47.95 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_C7B8 | 0xCC | 57.63 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_C884 | 0x114 | 50.30 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_C998 | 0x19C | 36.50 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_CB34 | 0x784 | 52.50 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D2B8 | 0x100 | 94.89 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D3B8 | 0x3C | 70.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D3F4 | 0x3C | 70.33 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D430 | 0x20 | 75.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D450 | 0x24 | 77.78 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D484 | 0x28 | 99.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. |
+| m782DLL | lib | fn_1_D4AC | 0xDC | 53.40 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D5A8 | 0x44 | 84.71 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D5EC | 0x44 | 84.71 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D668 | 0x48 | 65.22 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D6B0 | 0x48 | 69.67 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D6F8 | 0x1CC | 0.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D8C4 | 0x80 | 70.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D944 | 0x84 | 53.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_D9C8 | 0x9C | 63.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_DA64 | 0xC0 | 60.65 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_DB24 | 0x80 | 70.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_DBA4 | 0x9C | 63.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_DC40 | 0xF0 | 62.87 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_DD30 | 0xDC | 56.51 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_DE0C | 0x148 | 60.99 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_DF54 | 0x7C | 55.48 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_DFD0 | 0x128 | 48.97 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_E0F8 | 0x10C | 32.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_E204 | 0x460 | 10.51 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_E670 | 0x40 | 49.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_E6B0 | 0x168 | 73.59 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_E818 | 0x440 | 37.88 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_EC58 | 0xC8 | 65.76 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_ED20 | 0xC8 | 65.76 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_EDE8 | 0x5C | 87.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_EE4C | 0x28 | 84.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_EE78 | 0x84 | 63.18 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_EEFC | 0xCC | 71.82 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F110 | 0x80 | 86.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F190 | 0x80 | 86.38 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F210 | 0x64 | 79.12 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F274 | 0x64 | 79.12 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F2D8 | 0x94 | 76.08 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F36C | 0x50 | 69.70 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F3BC | 0xE4 | 77.39 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F4A0 | 0x44 | 62.94 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F4E4 | 0x78 | 48.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F55C | 0x68 | 78.35 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F5C4 | 0x58 | 58.64 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F61C | 0xC4 | 71.78 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F6E0 | 0x258 | 48.77 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F938 | 0x6C | 76.19 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_F9A4 | 0x5C | 95.65 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. |
+| m782DLL | lib | fn_1_FA00 | 0xA8 | 94.62 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_FAA8 | 0x54 | 89.24 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_FAFC | 0x68 | 78.62 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_FB64 | 0x54 | 95.48 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. |
+| m782DLL | lib | fn_1_FBB8 | 0x94 | 50.27 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_FC4C | 0x6C | 95.74 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. |
+| m782DLL | lib | fn_1_FCB8 | 0xB8 | 79.52 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_FD70 | 0x40 | 75.69 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_FDB0 | 0x40 | 75.69 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_FDF0 | 0x38 | 70.29 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_FE28 | 0xCC | 50.55 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_FEF4 | 0xCC | 67.00 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | lib | fn_1_FFC0 | 0x94 | 68.57 | Shared engine library; built with the optimizer, whose exact flags are unknown, so unrolling and registers differ. Needs an in-game test |
+| m782DLL | post | fn_1_223EC | 0x7C | 99.97 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | post | fn_1_224CC | 0x48 | 82.22 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | post | fn_1_22514 | 0x84 | 71.52 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | post | fn_1_22598 | 0x60 | 73.79 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | post | fn_1_225F8 | 0x5C | 85.48 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | post | fn_1_22654 | 0x88 | 99.97 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | post | fn_1_226DC | 0x7C | 64.13 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | post | fn_1_22758 | 0xC4 | 84.00 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | post | fn_1_2281C | 0x118 | 98.56 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | post | fn_1_22934 | 0xA0 | 84.62 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | post | fn_1_22A94 | 0x98 | 97.37 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | post | fn_1_22D28 | 0x84 | 96.97 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | scorebox | fn_1_21C1C | 0x98 | 97.24 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | scorebox | fn_1_21CB4 | 0x64 | 95.80 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | scorebox | fn_1_21D20 | 0xCC | 62.10 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | scorebox | fn_1_21E44 | 0x70 | 95.54 | Written from the asm at -O0; code order or temporaries differ. |
+| m782DLL | scorebox | fn_1_21EB4 | 0x254 | 91.16 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | scorebox | fn_1_221EC | 0x40 | 86.88 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | scorebox | fn_1_2226C | 0x40 | 93.44 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
+| m782DLL | scorebox | fn_1_222AC | 0x74 | 89.14 | Written from the asm at -O0; code order or temporaries differ. Needs an in-game test |
 | m785Dll | main | fn_1_156C | 0x268C | 96.77 | Main game loop. Only register numbering differs from the target, so behaviour should be identical |
 | m786dll | main | fn_1_1038C | 0x550 | 99.65 | logicchk clean (registers or order only). Target branches `beq +8; b END` for the unk8 check and puts the lerp result temp above the block-local pos; `if (unk8)`, an empty then-branch and moving pos to function scope did not help |
 | m786dll | main | fn_1_3430 | 0x278 | 99.89 | logicchk clean (registers or order only) |

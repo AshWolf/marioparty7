@@ -1165,6 +1165,26 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
+- Engine REL lessons from m782 (Dec 20):
+  - m782 (two rows of five cards turn in front of each player; stop both rows on the same face
+    to find the three pictures shown, first to find all three wins) is the second engine REL.
+    lib.c, post.c and executor came over from m702 with tools/libmatch + libport (renumbered
+    symbols); the library differences were the camera layout functions (C694-D6F8), the event
+    dispatcher (184BC-19188, a multimap of member-function handlers) and no camera_ut1/hook
+    object. m782 has a scorebox.c (the score box class) where m702 has math.c.
+  - Four game files, split at the .ctors static inits (2298, 2FE0, 8B38): controllers and the
+    factory; the object lists and ObjectSetup; stage, doors, stations, card table and the
+    characters; the group order sort (MSL std::sort, partition and selection sort as plain C).
+  - Idioms that match at -O0 (also raised m702 game 52 -> 80 of 180):
+    - `if (ptr)` and not `if (ptr != NULL)` (the latter compiles to li r0,0; cmplw).
+    - vector frees through `static inline void *VecData(V *v) { void **p = &v->data; return *p; }`
+      and a matching VecFree, used as `if (vec && VecData(vec)) VecFree(vec);`.
+    - member-function pointer state changes as `{ PTMF next = lbl; obj->state = next; }`.
+    - a destructor that tests a member's address first: `if (&obj->member) {...}`.
+  - fn_1_EFF8 (__ptmf_cmpr) returns 1 when the two member-function pointers DIFFER.
+  - The factory's players are 0x54-byte stations, but the controllers take the 0x78-byte
+    character (event id 3) as M782_GPLAYER; the factory casts.
+
 - Engine REL lessons from m702 (Dec 20):
   - m702 (four players knock each other off a round stage; a blob rises through 720 bubbles that
     warp the screen) is the first of the 34 "engine" C++ RELs. About 465 functions are a shared
@@ -1335,9 +1355,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   fn_1_1AA8 alone is 0x254FC bytes (about 38,000 instructions, 328 Hu3DModelPosSet calls; a
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
-  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll, m704dll and m702DLL are all-C; leftovers in nonmatching_functions.md.
-  Next: m782DLL (smallest left per tools/rel_queue.py; an engine REL like m702, so start by porting
-  m702's lib.c to it), then m701, m784, m748 (shares 484 functions with m702)... Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll, m704dll, m702DLL and m782DLL are all-C; leftovers in nonmatching_functions.md.
+  Next: m701DLL (smallest left per tools/rel_queue.py; an engine REL like m702 and m782, so start
+  by porting m782's lib.c, post.c and scorebox.c to it), then m784, m748 (shares 484 functions with m702)... Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
