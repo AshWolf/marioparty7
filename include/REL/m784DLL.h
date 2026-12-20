@@ -555,14 +555,25 @@ typedef struct M784_TIMEROBJ_s M784_TIMEROBJ;
 
 /* A player's controller (the pad, or a computer): vtbl[2] deletes it, vtbl[4] reads it. */
 typedef struct M784_CTRL_s {
-    void **vtbl; /* 0x00 */
+    void **vtbl; /* 0x00: an event receiver */
     u8 pad4[8];
     u32 btn; /* 0x0C: buttons pressed this frame */
     float stickX; /* 0x10 */
     float stickY; /* 0x14 */
     float stick2X; /* 0x18 */
     float stick2Y; /* 0x1C */
+    u8 pad20[8];
+    s32 enable; /* 0x28 */
 } M784_CTRL;
+
+/* The mark on the floor under a player (0x2C). */
+typedef struct M784_MARK_s {
+    M784_LISTENER listener; /* 0x00 */
+    M784_HOOKOBJ hook; /* 0x10 */
+    HuVecF pos; /* 0x18 */
+    s32 playerNo; /* 0x24 */
+    void *anim; /* 0x28 */
+} M784_MARK;
 
 /* A player in the game (0x88): walks along its board and taps the picture it stands by. */
 typedef struct M784_GPLAYER_s {
@@ -1245,4 +1256,17 @@ void fn_1_9A90(M784_GPLAYER *gp, M784_EVMSG *msg);
 u8 fn_1_9D60(M784_GPLAYER *gp, float target, float step);
 M784_CTRL **fn_1_9F44(M784_CTRL **slot, s16 del);
 void fn_1_9FC0(void);
+void fn_1_A100(void);
+void fn_1_A108(void);
+void *fn_1_A110(s32 dataNum);
+M784_MARK *fn_1_A154(M784_MARK *mark, s32 playerNo);
+M784_MARK *fn_1_A2A4(M784_MARK *mark, s16 del);
+void fn_1_A348(M784_MARK *mark);
+void fn_1_A3C8(M784_MARK *mark, Mtx *view);
+void fn_1_A7F8(void);
+void fn_1_A844(void);
+void fn_1_A84C(void);
+M784_CTRL *fn_1_A854(M784_CTRL *ctrl);
+M784_CTRL *fn_1_A8E8(M784_CTRL *ctrl, s16 del);
+void fn_1_A94C(M784_CTRL *ctrl);
 #endif

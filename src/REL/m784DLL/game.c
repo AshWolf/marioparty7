@@ -31,7 +31,6 @@ float lbl_1_bss_C;
 M784_WORLD *lbl_1_bss_10;
 
 /* Functions of later files. */
-void *fn_1_A154(void *obj, s32 no);
 void *fn_1_B798(void *obj);
 
 extern void *lbl_1_data_30[];
@@ -3272,3 +3271,232 @@ void fn_1_9FC0(void)
     lbl_1_data_428[1].y = 0.0f;
     lbl_1_data_428[1].z = 400.0f;
 }
+
+void fn_1_A108(void);
+
+#ifdef __MWERKS__
+asm void fn_1_A100(void)
+{
+    nofralloc
+    subi r3, r3, 0x28
+    b fn_1_9A90
+}
+
+asm void fn_1_A108(void)
+{
+    nofralloc
+    subi r3, r3, 0x28
+    b fn_1_8724
+}
+#else
+void fn_1_A100(void) { }
+void fn_1_A108(void) { }
+#endif
+
+M784_PTMF lbl_1_data_440 = { 0, -1, fn_1_87EC };
+M784_PTMF lbl_1_data_44C = { 0, -1, fn_1_8A4C };
+M784_PTMF lbl_1_data_458 = { 0, -1, fn_1_8B14 };
+M784_PTMF lbl_1_data_464 = { 0, -1, fn_1_8C0C };
+M784_PTMF lbl_1_data_470 = { 0, -1, fn_1_87EC };
+M784_PTMF lbl_1_data_47C = { 0, -1, fn_1_87EC };
+M784_PTMF lbl_1_data_488 = { 0, -1, fn_1_996C };
+char lbl_1_data_494[] = "\x8A\xAE\x97\xB9\x82\xB5\x82\xDC\x82\xB5\x82\xBD" "cam_id = %d\n";
+M784_PTMF lbl_1_data_4B0 = { 0, -1, fn_1_8CC8 };
+M784_PTMF lbl_1_data_4BC = { 0, -1, fn_1_87F0 };
+M784_PTMF lbl_1_data_4C8 = { 0, -1, fn_1_8C0C };
+M784_PTMF lbl_1_data_4D4 = { 0, -1, fn_1_8CC8 };
+M784_PTMF lbl_1_data_4E0 = { 0, -1, fn_1_95AC };
+char lbl_1_data_4EC[] = "\x8F\x9F\x97\x98\x8E\xD2\x82\xCD=%d\x82\xC5\x82\xB7\n";
+void *lbl_1_data_51C[9] = { NULL, NULL, fn_1_8724, fn_1_9A14, NULL, NULL, fn_1_A108, fn_1_A100, fn_1_9A90 };
+
+/* ---- the marks under the players (eleventh file) ---- */
+
+extern void *lbl_1_data_540[];
+extern const u32 lbl_1_rodata_9A0[4];
+const GXColor lbl_1_rodata_9FC = { 0x00, 0x00, 0x20, 0x60 };
+float lbl_1_bss_B0;
+float lbl_1_bss_B4;
+float lbl_1_bss_B8;
+
+static inline void *M784_ReadAnim(s32 dataNum)
+{
+    void *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+    return anim;
+}
+
+void *fn_1_A110(s32 dataNum)
+{
+    void *anim = HuSprAnimRead(HuDataSelHeapReadNum(dataNum, 0x10000000, 2));
+    return anim;
+}
+
+static inline M784_MODEL *M784_MarkModel(M784_MARK *mark)
+{
+    return mark ? &mark->hook.model : NULL;
+}
+
+M784_MARK *fn_1_A154(M784_MARK *mark, s32 playerNo)
+{
+    M784_MARK *base = mark;
+    M784_WORLD *world;
+    s32 side;
+
+    fn_1_1AE5C(&base->listener, 2);
+    fn_1_1D3F0(&base->hook);
+    base->listener.vtbl = lbl_1_data_68;
+    base->hook.vtbl = lbl_1_data_68 + 4;
+    mark->listener.vtbl = lbl_1_data_540;
+    mark->hook.vtbl = lbl_1_data_540 + 4;
+    {
+        void *anim = M784_ReadAnim(0xA20013);
+        void *a = anim;
+        mark->anim = a;
+    }
+    world = M784_GetWorld();
+    mark->playerNo = playerNo;
+    side = world->players[mark->playerNo].unk20;
+    Hu3DModelCameraSet(M784_ModelId(M784_MarkModel(mark)), lbl_1_rodata_9A0[side]);
+    Hu3DModelLayerSet(M784_ModelId(M784_MarkModel(mark)), 1);
+    return mark;
+}
+
+M784_MARK *fn_1_A2A4(M784_MARK *mark, s16 del)
+{
+    if (mark) {
+        mark->listener.vtbl = lbl_1_data_540;
+        mark->hook.vtbl = lbl_1_data_540 + 4;
+        if (mark) {
+            mark->listener.vtbl = lbl_1_data_68;
+            mark->hook.vtbl = lbl_1_data_68 + 4;
+            fn_1_1D444(&mark->hook, 0);
+            fn_1_1AF38(&mark->listener, 0);
+        }
+        if (del > 0) {
+            fn_1_1139C(mark);
+        }
+    }
+    return mark;
+}
+
+void fn_1_A348(M784_MARK *mark)
+{
+    M784_WORLD *world = M784_GetWorld();
+    M784_WPLAYER *wp = &world->players[mark->playerNo];
+    HuVecF *at = &wp->rot;
+
+    mark->pos.x = at->x;
+    mark->pos.y = at->y;
+    mark->pos.z = at->z;
+    mark->pos.y += 1.0f;
+}
+
+void fn_1_A3C8(M784_MARK *mark, Mtx *view)
+{
+    Mtx trans;
+    Mtx mtx;
+    GXColor color;
+
+    PSMTXTrans(trans, mark->pos.x, mark->pos.y, mark->pos.z);
+    PSMTXRotRad(mtx, 'x', 0.0f);
+    PSMTXConcat(trans, mtx, mtx);
+    PSMTXConcat(*view, mtx, mtx);
+    GXLoadPosMtxImm(mtx, GX_PNMTX0);
+    GXSetZMode(GX_FALSE, GX_ALWAYS, GX_FALSE);
+    HuSprTexLoad(mark->anim, 0, GX_TEXMAP0, GX_CLAMP, GX_CLAMP, GX_LINEAR);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetAlphaUpdate(GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+    {
+        GXColor c = lbl_1_rodata_9FC;
+        color = c;
+    }
+    GXSetTevColor(GX_TEVREG0, color);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_A0, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_REG, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(-lbl_1_bss_B8, 0.0f, lbl_1_bss_B8);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXPosition3f32(lbl_1_bss_B8, 0.0f, lbl_1_bss_B8);
+    GXTexCoord2f32(1.0f, 0.0f);
+    GXPosition3f32(lbl_1_bss_B8, 0.0f, -lbl_1_bss_B8);
+    GXTexCoord2f32(1.0f, 1.0f);
+    GXPosition3f32(-lbl_1_bss_B8, 0.0f, -lbl_1_bss_B8);
+    GXTexCoord2f32(0.0f, 1.0f);
+}
+
+void fn_1_A7F8(void)
+{
+    lbl_1_bss_B0 = 0.27240694f;
+    lbl_1_bss_B4 = 100.0f;
+    lbl_1_bss_B8 = 40.0f;
+}
+
+void fn_1_A84C(void);
+
+#ifdef __MWERKS__
+asm void fn_1_A844(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_A3C8
+}
+
+asm void fn_1_A84C(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_A2A4
+}
+#else
+void fn_1_A844(void) { }
+void fn_1_A84C(void) { }
+#endif
+
+void *lbl_1_data_540[10] = { NULL, NULL, fn_1_A2A4, fn_1_A348, NULL, NULL, fn_1_A84C, fn_1_A844, fn_1_A3C8, NULL };
+
+/* ---- the controllers (twelfth file) ---- */
+
+extern void *lbl_1_data_5E4[];
+
+M784_CTRL *fn_1_A854(M784_CTRL *ctrl)
+{
+    fn_1_165A0((M784_EVRECV *)ctrl);
+    ctrl->vtbl = lbl_1_data_5E4;
+    ctrl->stickX = 0.0f;
+    ctrl->stickY = 0.0f;
+    ctrl->stick2X = 0.0f;
+    ctrl->stick2Y = 0.0f;
+    ctrl->enable = 0;
+    fn_1_166A8((M784_EVRECV *)ctrl, 0);
+    return ctrl;
+}
+
+M784_CTRL *fn_1_A8E8(M784_CTRL *ctrl, s16 del)
+{
+    if (ctrl) {
+        ctrl->vtbl = lbl_1_data_5E4;
+        fn_1_165BC((M784_EVRECV *)ctrl, 0);
+        if (del > 0) {
+            fn_1_1139C(ctrl);
+        }
+    }
+    return ctrl;
+}
+
+void fn_1_A94C(M784_CTRL *ctrl) { }
