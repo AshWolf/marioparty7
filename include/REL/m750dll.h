@@ -202,30 +202,83 @@ typedef struct M750_DECK_s {
     u8 pad2A[2];
 } M750_DECK; // size 0x2C
 
+/* A deal layout in .rodata. */
+typedef struct M750_LAYOUT_s {
+    u8 ringF; // 0x0, the cards fly in on a ring (else from a pile)
+    u8 pad1[3];
+    float radius; // 0x4, ring radius at the end
+    float dealRadius; // 0x8, ring radius at the start
+    float z; // 0xC
+    float scale; // 0x10, card scale at the start
+    float y; // 0x14, height at the start
+    float turn; // 0x18, how far the ring turns
+    u8 sparkF[4]; // 0x1C, corners that sparkle
+    float sparkStart; // 0x20
+    float sparkEnd; // 0x24
+} M750_LAYOUT; // size 0x28
+
 /* A card on the table. */
 typedef struct M750_CARD_s {
-    u8 pad0[4];
+    s16 mdlId; // 0x0
+    u8 active; // 0x2
+    u8 openF; // 0x3, fanned out
     s16 no; // 0x4, 0 to 12
-    u8 pad6[2];
-} M750_CARD;
+    s16 slot; // 0x6, place on the table
+    HuVecF pos; // 0x8
+    HuVecF basePos; // 0x14
+    HuVecF frontPos; // 0x20
+    HuVecF handPos; // 0x2C
+    HuVecF rot; // 0x38
+    Mtx mtx; // 0x44
+    u8 pad74[4];
+    s32 wait; // 0x78
+} M750_CARD; // size 0x7C
 
 /* The card table (fn_1_A6F0): the cards in play and the score of the turn. */
 typedef struct M750_TABLE_s {
     M750_BASE base; // 0x0
     M750_PTMF state; // 0x10
-    s16 mode; // 0x1C
-    u8 pad1E[0x5A];
+    s16 mode; // 0x1C, 0 idle, 1 fan out, 2 pick, 3 picked, 4 reveal, 5 gather, 6 turn
+    s16 step; // 0x1E
+    s16 turn; // 0x20, seat the table faces
+    u8 pad22[2];
+    float rot; // 0x24
+    u8 moveF; // 0x28, the cursor moved
+    u8 pad29[3];
+    s32 layout; // 0x2C
+    HuVecF dealStart; // 0x30
+    HuVecF dealEnd; // 0x3C
+    float rotFrom; // 0x48
+    float rotTo; // 0x4C
+    s32 time; // 0x50
+    HuVecF center; // 0x54
+    HuVecF camPos; // 0x60
+    HuVecF camRot; // 0x6C
     s32 cardNum; // 0x78
     s32 cursor; // 0x7C
-    s32 score; // 0x80
-    u8 pad84[0x650];
-    M750_CARD *card[15]; // 0x6D4
+    s32 score; // 0x80, points of the picked card
+    u8 lowerF; // 0x84
+    u8 pad85[3];
+    M750_CARD cards[13]; // 0x88
+    M750_CARD *card[13]; // 0x6D4, by slot
+    u8 lightF; // 0x708
+    u8 pad709;
+    s16 lightId; // 0x70A
+    s16 lightNo; // 0x70C
+    u8 pad70E[2];
 } M750_TABLE; // size 0x710
 
-/* The hand that turns the cards over (fn_1_E89C). */
+/* The hand that points at the card under the cursor (fn_1_E89C). */
 typedef struct M750_HAND_s {
     M750_BASE base; // 0x0
-    u8 pad10[0x3C];
+    M750_PTMF state; // 0x10
+    s16 mdlId; // 0x1C
+    u8 pad1E[2];
+    s32 time2; // 0x20, fade
+    s32 time; // 0x24, move
+    HuVecF target; // 0x28
+    HuVecF start; // 0x34
+    HuVecF pos; // 0x40
 } M750_HAND; // size 0x4C
 
 /* One player's box on the score board. */
@@ -290,18 +343,6 @@ extern u32 lbl_1_data_A0[4];
 extern float lbl_1_data_B0[2];
 
 /* Defined in other files. */
-M750_TABLE *fn_1_A6F0(M750_TABLE *this, s16 *mdlId);
-M750_TABLE *fn_1_A794(M750_TABLE *this, s16 del);
-void fn_1_B384(M750_TABLE *this, s16 playerNo);
-void fn_1_B4CC(M750_TABLE *this);
-void fn_1_B528(M750_TABLE *this);
-void fn_1_B97C(M750_TABLE *this);
-void fn_1_B9C8(M750_TABLE *this, s16 from, s16 to);
-M750_HAND *fn_1_E89C(M750_HAND *this, s16 mdlId);
-M750_HAND *fn_1_E910(M750_HAND *this, s16 del);
-void fn_1_EB2C(M750_HAND *this);
-void fn_1_B970(M750_TABLE *this);
-void fn_1_C100(M750_TABLE *this, s32 ofs);
 
 void fn_1_180(void);
 void fn_1_1C4(s16 mode, s16 time);
@@ -421,4 +462,35 @@ void fn_1_F1A8(M750_SPARK *this, HuVecF *pos, HuVecF *vel, float scale);
 void fn_1_F3B8(M750_SPARK *this);
 void fn_1_F3BC(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
 void fn_1_F804(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+M750_TABLE *fn_1_A6F0(M750_TABLE *this, s16 *mdlId);
+M750_TABLE *fn_1_A794(M750_TABLE *this, s16 del);
+void fn_1_A828(M750_TABLE *this);
+void fn_1_AE04(M750_TABLE *this);
+void fn_1_B384(M750_TABLE *this, s32 playerNo);
+void fn_1_B4CC(M750_TABLE *this);
+void fn_1_B528(M750_TABLE *this);
+void fn_1_B970(M750_TABLE *this);
+void fn_1_B97C(M750_TABLE *this);
+void fn_1_B9C8(M750_TABLE *this, s32 from, s32 to);
+void fn_1_BA5C(M750_TABLE *this, s32 slot);
+void fn_1_BCDC(M750_TABLE *this, s32 slot);
+void fn_1_C044(M750_TABLE *this, s32 slot);
+void fn_1_C100(M750_TABLE *this, s32 ofs);
+void fn_1_C180(M750_TABLE *this);
+void fn_1_C300(M750_TABLE *this);
+void fn_1_CC84(M750_TABLE *this);
+void fn_1_D1F0(M750_TABLE *this);
+void fn_1_D1F4(M750_TABLE *this);
+void fn_1_DC38(M750_TABLE *this);
+void fn_1_E2E8(M750_TABLE *this);
+void fn_1_E6A8(M750_TABLE *this);
+M750_HAND *fn_1_E89C(M750_HAND *this, s32 mdlId);
+M750_HAND *fn_1_E910(M750_HAND *this, s16 del);
+void fn_1_E974(M750_HAND *this);
+void fn_1_EA1C(M750_HAND *this, HuVecF *pos);
+void fn_1_EB2C(M750_HAND *this);
+void fn_1_EBA4(M750_HAND *this, HuVecF *pos);
+void fn_1_EC10(M750_HAND *this);
+void fn_1_EC58(M750_HAND *this);
+void fn_1_EE18(M750_HAND *this);
 #endif
