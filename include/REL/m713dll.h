@@ -309,14 +309,6 @@ extern float lbl_1_bss_128;
 /* sub4.c */
 
 /* sub5.c */
-void fn_1_B118(void);
-void fn_1_B3C4(void);
-void fn_1_B44C(s32 dataNum);
-void fn_1_B53C(s32 type);
-void fn_1_B694(void);
-u8 fn_1_B6F8(void);
-void fn_1_BAF8(void);
-void fn_1_BDC8(HuVecF pos, HuVecF target);
 
 M713_PLAYER *fn_1_29B4(M713_PLAYER *this, s32 no, s32 grpIdx, s16 comDif);
 M713_COM *fn_1_2A84(M713_COM *this, s16 del);
@@ -415,4 +407,20 @@ u8 fn_1_A6F0(HuVecF *pos, M713_COLOBJ *c);
 void fn_1_A76C(HuVecF *in, HuVecF *out);
 u8 fn_1_A8B0(M713_COLOBJ *a, M713_COLOBJ *b);
 void fn_1_ADBC(M713_COLMAN *this);
+void fn_1_B118(void);
+void fn_1_B3C4(void);
+void fn_1_B44C(s32 dataNum);
+void fn_1_B53C(s16 no);
+void fn_1_B5E8(s16 no);
+void fn_1_B694(void);
+u8 fn_1_B6F8(void);
+void fn_1_B764(s32 time, float power);
+void fn_1_B8B0(void);
+void fn_1_BAF8(void);
+void fn_1_BBC0(void);
+void fn_1_BDC8(HuVecF pos, HuVecF target);
+void fn_1_BE60(void);
+void fn_1_BDC8(HuVecF pos, HuVecF target);
+HuVecF fn_1_C230(HuVecF pos, HuVecF target);
+void fn_1_C2EC(OMOBJ *obj);
 #endif
