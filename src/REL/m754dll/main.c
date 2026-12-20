@@ -104,13 +104,13 @@ void fn_1_1E4(s16 mode, s16 time) { }
 void fn_1_1E8(s16 mode, s16 time)
 {
     s32 i;
-    void *p;
+    M754_COLMAN *p;
 
     fn_1_AD54(lbl_1_bss_0.unk18, 1);
     for (i = 0; i < 2; i++) {
         fn_1_7D00(lbl_1_bss_0.player[i], 1);
     }
-    p = lbl_1_bss_0.unkC;
+    p = lbl_1_bss_0.colman;
     if (p) {
         fn_1_37F8(p);
     }
@@ -280,7 +280,7 @@ void fn_1_7B0(M754_GAME *this)
     s32 m;
     s32 r;
     s32 l;
-    void *p;
+    M754_COLMAN *p;
     void *q;
     M754_PLAYER *player;
 
@@ -324,7 +324,7 @@ void fn_1_7B0(M754_GAME *this)
     if (p) {
         p = fn_1_6E38(p);
     }
-    lbl_1_bss_0.unkC = p;
+    lbl_1_bss_0.colman = p;
     {
         s16 colMdl[7] = { 0 };
 
@@ -505,7 +505,7 @@ void fn_1_D04(M754_GAME *this)
             break;
     }
     MgActorExec();
-    fn_1_6EF8(lbl_1_bss_0.unkC);
+    fn_1_6EF8(lbl_1_bss_0.colman);
     fn_1_1498(this);
 }
 

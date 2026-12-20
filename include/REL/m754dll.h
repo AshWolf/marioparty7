@@ -150,11 +150,59 @@ typedef struct M754_CAMWORK_s {
     u8 pad134[4];
 } M754_CAMWORK; // size 0x138
 
+/* A collision body registered with the collision manager (fn_1_6E38). */
+typedef struct M754_COLOBJ_s {
+    u8 active; // 0x0
+    u8 pad1[3];
+    u32 group; // 0x4
+    u16 type; // 0x8, 0 sphere, 1 box (pos..end on xz), 2 cylinder (sphere on xz)
+    u8 padA[2];
+    u32 mask; // 0xC, groups this body checks against
+    u32 hit; // 0x10, groups hit this frame
+    u32 checked; // 0x14
+    HuVecF pos; // 0x18
+    HuVecF end; // 0x24, end.x is the radius of a sphere or cylinder
+} M754_COLOBJ;
+
+/* The collision manager (size 0x7C). */
+typedef struct M754_COLMAN_s {
+    M754_COLOBJ *obj[30]; // 0x0
+    u8 pad78[4];
+} M754_COLMAN;
+
+/* A body that walls push back (see fn_1_7710). */
+typedef struct M754_WALLOBJ_s {
+    u8 active; // 0x0
+    u8 pad1;
+    s16 seg; // 0x2, wall segment touched this frame (-1 none)
+    s16 prevSeg; // 0x4
+    u8 pad6[2];
+    HuVecF *pos; // 0x8
+    HuVecF push; // 0xC
+    float radius; // 0x18
+} M754_WALLOBJ;
+
+typedef struct M754_WALLSEG_s {
+    HuVecF *pt; // 0x0, the segment's two points
+    HuVecF dir; // 0x4
+    float lenSq; // 0x10
+} M754_WALLSEG; // size 0x14
+
+/* A closed wall outline (size 0x1D0). */
+typedef struct M754_WALL_s {
+    HuVecF *pt; // 0x0
+    s32 num; // 0x4
+    M754_WALLSEG seg[20]; // 0x8
+    HuVecF center; // 0x198
+    M754_WALLOBJ *obj[10]; // 0x1A4
+    u8 pad1CC[4];
+} M754_WALL; // size 0x1D0
+
 typedef struct M754_WORK_s {
     OMOBJMAN *objman; // 0x0
     MGTIMER *timer; // 0x4
     M754_GAME *game; // 0x8
-    void *unkC; // 0xC, made by fn_1_6E38 (size 0x7C)
+    M754_COLMAN *colman; // 0xC
     M754_PLAYER *player[2]; // 0x10
     void *unk18; // 0x18, made by fn_1_AB8C (size 0x11C4)
 } M754_WORK; // size 0x1C
@@ -217,8 +265,6 @@ extern const M754_VIEW lbl_1_rodata_444[2];
 extern const M754_VIEW lbl_1_rodata_4C4[2];
 
 /* sub1.c / sub2.c */
-void *fn_1_6E38(void *this);
-void fn_1_6EF8(void *this);
 M754_PLAYER *fn_1_7B68(M754_PLAYER *this, s32 no, s32 grpNo);
 M754_PLAYER *fn_1_7D00(M754_PLAYER *this, s16 del);
 void *fn_1_AB8C(void *this, s16 *colMdl);
@@ -247,4 +293,20 @@ void fn_1_5878(HuVecF pos, HuVecF target, s32 camNo);
 void fn_1_5D50(HuVecF pos, HuVecF target, s32 camNo);
 void fn_1_5EC4(OMOBJ *obj);
 void fn_1_5F04(s32 camNo);
+u8 fn_1_675C(M754_COLOBJ *a, M754_COLOBJ *b);
+u8 fn_1_6838(M754_COLOBJ *a, M754_COLOBJ *b);
+u8 fn_1_68F4(M754_COLOBJ *a, M754_COLOBJ *b);
+u8 fn_1_699C(HuVecF *pos, M754_COLOBJ *c);
+u8 fn_1_6A18(M754_COLOBJ *a, M754_COLOBJ *b);
+M754_COLMAN *fn_1_6E38(M754_COLMAN *this);
+s16 fn_1_6E74(M754_COLMAN *this, M754_COLOBJ *obj);
+void fn_1_6EC8(M754_COLMAN *this, s16 no);
+void fn_1_6EF8(M754_COLMAN *this);
+M754_WALL *fn_1_7390(M754_WALL *this);
+M754_WALL *fn_1_73CC(M754_WALL *this, s16 del);
+void fn_1_7418(M754_WALL *this, HuVecF *pt, s32 num);
+s16 fn_1_75A8(M754_WALL *this, M754_WALLOBJ *obj);
+void fn_1_7608(M754_WALL *this, s16 no);
+void fn_1_763C(M754_WALL *this);
+void fn_1_7710(M754_WALL *this, s32 objNo, s32 segNo);
 #endif
