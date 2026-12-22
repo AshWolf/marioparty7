@@ -1968,31 +1968,6 @@ M748_MODEL *fn_1_168E0(M748_MODEL *model, s16 del)
 
 
 
-static inline s16 M748_CharMotAdd(M748_CHARMODEL *chr, u32 dataNum)
-{
-    s16 motId = CharMotionCreate(chr->charNo, dataNum);
-    M748_CHARMOT entry;
-    entry.dataNum = dataNum;
-    entry.motId = motId;
-    fn_1_12EE0(&chr->motions, (M748_CHARMOT *)chr->motions.data + chr->motions.size, 1, &entry);
-    CharMotionDataClose(chr->charNo);
-    return motId;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* Motion id for a data number, loading it the first time it is asked for. */
 
 

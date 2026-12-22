@@ -1173,6 +1173,20 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   `python3 tools/callcnt.py <Rel> <file> [lo hi]`: it lists functions whose C calls something
   fewer times than the asm (unrolled tree recursion also shows up; an empty body is the alarm).
 
+- Porting pitfall found Dec 20 (m748): libport renames only what the libmatch map covers.
+  A call in the reference REL's lib to one of its own game functions keeps the reference's
+  name, and MWCC accepts it as an implicit declaration, so the port builds and calls an
+  unrelated function. m748's lib called six m702 game addresses (vector inserts, thread
+  start and yield, timer set-up). `tools/callcheck.py` now catches both forms (no prototype,
+  or a shared file calling a game function its original asm never names) and runs at the
+  end of `tools/check_all.sh`. After a port, map the reference's game-side callees by hand:
+  compare the bl lists of each mapped lib function in the two builds' asm.
+
+- Eight-player minigames (MgDataTbl type 8; REL names from include/ovl_table.h, which is
+  inferred but fits m784 being two players per board): m707, m777, m778, m779, m780, m781,
+  m782, m783, m784, m789, m790, m791. Not yet in C: m777, m779, m781, m783 (all C++ engine
+  RELs). Their libs should port from m782/m784 first, then m748/m702.
+
 - Engine REL lessons from m748 (Dec 20):
   - m748 (four players on rides on a round field catch floating items for points while
     flyers drop feathers that knock them back; a pie of the scores shows the standings) is the

@@ -9,4 +9,7 @@ if ! ninja >/tmp/ninja.log 2>&1; then
 fi
 n=$(build/tools/dtk shasum -c config/GP7E01/build.sha1 2>/dev/null | grep -c 'OK')
 echo "$n OK"
-[ "$n" = 130 ]
+[ "$n" = 130 ] || exit 1
+# Calls a port carried over from another REL (no prototype, or a shared file calling a game
+# function the original never calls) build fine but run the wrong code.
+python3 tools/callcheck.py || { echo "CALLCHECK FAILED"; exit 1; }
