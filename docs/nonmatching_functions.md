@@ -1656,7 +1656,6 @@ runs). Note anything about behaviour that should be tested in game.
 | m748DLL | lib | fn_1_1FCA4 | 0x60 | 88.67 | Needs an in-game test. Shared engine code ported from m702/m784. |
 | m748DLL | lib | fn_1_1FD04 | 0x60 | 88.67 | Needs an in-game test. Shared engine code ported from m702/m784. |
 | m748DLL | lib | fn_1_1FD64 | 0x5C | 87.57 | Needs an in-game test. Shared engine code ported from m702/m784. |
-| m748DLL | lib | fn_1_1FDC0 | 0x80 | 79.56 | Needs an in-game test. Shared engine code ported from m702/m784. |
 | m748DLL | lib | fn_1_1FE44 | 0x7C | 96.13 | Shared engine code ported from m702/m784; same logic as there. |
 | m748DLL | lib | fn_1_1FEC0 | 0x9C | 87.79 | Needs an in-game test. Shared engine code ported from m702/m784. |
 | m748DLL | lib | fn_1_1FF5C | 0x44 | 82.00 | Needs an in-game test. Shared engine code ported from m702/m784. |
@@ -2794,11 +2793,11 @@ runs). Note anything about behaviour that should be tested in game.
 | m784DLL | lib | fn_1_E204 | 0x198 | 12.01 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
 | m784DLL | lib | fn_1_E39C | 0x44C | 1.02 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
 | m784DLL | lib | fn_1_E7E8 | 0x38 | 71.43 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
-| m784DLL | lib | fn_1_E820 | 0x124 | 36.97 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_E820 | 0x124 | 47.95 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
 | m784DLL | lib | fn_1_E944 | 0xCC | 57.63 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
 | m784DLL | lib | fn_1_EA10 | 0x114 | 50.30 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
 | m784DLL | lib | fn_1_EB24 | 0x19C | 36.50 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
-| m784DLL | lib | fn_1_ECC0 | 0x784 | 49.01 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
+| m784DLL | lib | fn_1_ECC0 | 0x784 | 52.50 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
 | m784DLL | lib | fn_1_F444 | 0x100 | 94.89 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
 | m784DLL | lib | fn_1_F544 | 0x3C | 70.33 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
 | m784DLL | lib | fn_1_F580 | 0x3C | 70.33 | Library, ported from m701 and m782 by libmatch/libport. Needs an in-game test |
