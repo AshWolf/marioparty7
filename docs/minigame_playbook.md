@@ -1185,7 +1185,10 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 - Eight-player minigames (MgDataTbl type 8; REL names from include/ovl_table.h, which is
   inferred but fits m784 being two players per board): m707, m777, m778, m779, m780, m781,
   m782, m783, m784, m789, m790, m791. Not yet in C: m777, m779, m781, m783 (all C++ engine
-  RELs). Their libs should port from m782/m784 first, then m748/m702.
+  RELs). `tools/libplan.py <Rel>` (Dec 22) counts identical-mnemonic twins in each finished
+  engine lib: m777 441 of 746 functions have a twin (best m784/m702, 435), m779 398 of 808
+  (best m748, 390), m781 433 of 702 (best m784/m702, 430), m783 462 of 753 (best m784, 453).
+  So port the lib from m784 for m777, m781 and m783, and from m748 for m779.
 
 - Engine REL lessons from m748 (Dec 20):
   - m748 (four players on rides on a round field catch floating items for points while
