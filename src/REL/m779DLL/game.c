@@ -3371,8 +3371,8 @@ void fn_1_A1AC(M779_FLAG *flag)
 void fn_1_A304(M779_FLAG *flag, Mtx *view)
 {
     if (flag->active) {
-        Mtx rot;
         Mtx m;
+        Mtx rot;
         GXColor color;
         PSMTXRotRad(rot, 'y', 0.017453292f * flag->rot.y);
         PSMTXTrans(m, flag->pos.x, flag->pos.y, flag->pos.z + flag->bob);
@@ -3388,7 +3388,7 @@ void fn_1_A304(M779_FLAG *flag, Mtx *view)
         color = lbl_1_rodata_4F8;
         GXSetTevColor(GX_TEVREG0, color);
         GXSetNumChans(0);
-        GXSetChanCtrl(GX_COLOR0A0, GX_TRUE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT0, GX_DF_CLAMP, GX_AF_SPOT);
+        GXSetChanCtrl(GX_COLOR0A0, GX_TRUE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT0, GX_DF_CLAMP, GX_AF_NONE);
         GXSetNumTexGens(1);
         GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
         GXSetNumTevStages(1);
@@ -4059,9 +4059,8 @@ void fn_1_C00C(M779_SWIMMER *sw)
 
 void fn_1_C03C(M779_SWIMMER *sw)
 {
-    u8 started;
     M779_CALLPTMF1(sw->state, sw);
-    started = fn_1_1F9F0() == 2;
+    fn_1_1F9F0() == 2;
     sw->frame++;
 }
 
@@ -4199,9 +4198,7 @@ void fn_1_C658(M779_SWIMMER *sw)
             {
                 HuVecF rot;
                 HuVecF pos;
-                rot.x = 0.0f;
-                rot.y = sw->rotY;
-                rot.z = 0.0f;
+                M779_VecSet(&rot, 0.0f, sw->rotY, 0.0f);
                 pos = sw->pos;
                 fn_1_AC4C(sw->flag, &pos, &rot);
             }
@@ -4252,9 +4249,7 @@ void fn_1_D36C(M779_SWIMMER *sw)
     if (--sw->diveTimer < 0) {
         HuVecF rot;
         sw->done = 1;
-        rot.x = 0.0f;
-        rot.y = sw->rotY;
-        rot.z = 0.0f;
+        M779_VecSet(&rot, 0.0f, sw->rotY, 0.0f);
         M779_SETSTATE(sw, lbl_1_data_36C);
     }
     M779_SwimMot(sw, 0);
@@ -4294,9 +4289,7 @@ u8 fn_1_D4D8(M779_SWIMMER *sw, HuVecF *stick)
         rad = 3.141592653589793 * sw->rotY / 180.0;
         c = cos(rad);
         s = sin(rad);
-        dir.x = s;
-        dir.y = 0.0f;
-        dir.z = c;
+        M779_VecSet(&dir, s, 0.0f, c);
         dot = PSVECDotProduct(&dir, stick);
         spd = 7.0f * (1.6666666666666667 * dot);
         PSVECScale(&dir, &mv, spd * sw->speed);
