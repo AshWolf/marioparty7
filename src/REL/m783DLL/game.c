@@ -154,17 +154,78 @@ typedef struct M783_RACE_s {
     M783_LISTENER listener; /* 0x04 */
 } M783_RACE;
 
-/* A team's rope and lamp (TODO). */
+/* A team's rope: a chain of point bodies between the two runners' lamps, drawn as a tube by
+   its own hook (vtbl lbl_1_data_3C8). When a runner reaches the goal the rope is cut into
+   pieces that fall away. */
 struct M783_TEAM_s {
-    u32 unk0; /* 0x00 */
+    M783_MODEL model; /* 0x00 */
     void **vtbl; /* 0x04 */
-    u8 pad8[0x44 - 0x8];
-};
+    s32 index; /* 0x08: team number, picks the texture and camera */
+    float segLen; /* 0x0C: rope length / 1.2 */
+    u8 cut : 1; /* 0x10 */
+    M783_VECTOR bodies; /* 0x14: M783_BODY, the inner rope points */
+    M783_VECTOR points; /* 0x20: HuVecF *: lamp A, each body, lamp B */
+    HuVecF *pinned; /* 0x2C: point that stays put once both lamps are under water */
+    HuVecF *posA; /* 0x30: runner A's body position */
+    HuVecF *posB; /* 0x34: runner B's body position */
+    M783_VECTOR pieces; /* 0x38: M783_ROPEPIECE * after the cut */
+}; /* 0x44 */
 
-/* The lights along the course (TODO). */
+/* One falling piece of a cut rope: two bodies held len apart. */
+typedef struct M783_ROPEPIECE_s {
+    float len; /* 0x00 */
+    M783_BODY body[2]; /* 0x04, 0x30 */
+} M783_ROPEPIECE; /* 0x5C */
+
+/* One of four creatures; only one shows at a time (lbl_1_bss_148), to one camera. */
+typedef struct M783_PEEKER_s {
+    M783_LISTENER listener; /* 0x00 */
+    M783_MODEL model; /* 0x10 */
+    M783_PTMF state; /* 0x14 */
+    char *objName; /* 0x20: the model object it peeks from */
+    s32 wait; /* 0x24: frames until it tries */
+} M783_PEEKER; /* 0x28 */
+
+typedef struct M783_PEEKERDEF_s {
+    u32 dataNum;
+    char *objName;
+} M783_PEEKERDEF;
+
+/* bind2nd(less<s32>(), *pivot) and its negation for the partitions. */
+typedef struct M783_PIVOT_s {
+    u8 op;
+    s32 *pivot;
+} M783_PIVOT;
+#define M783_LESS(x, pred) ((x) < *(pred)->pivot)
+#define M783_NOTGREATER(x, pred) (!(*(pred)->pivot < (x)))
+
+/* math.h's sqrt, written out (the target inlines it). */
+extern int __float_nan[];
+extern int __float_huge[];
+static inline double M783_Sqrt(double x)
+{
+    if (x > 0.0) {
+        double guess = __frsqrte(x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        guess = .5 * guess * (3.0 - guess * guess * x);
+        return x * guess;
+    }
+    else if (x == 0) {
+        return 0;
+    }
+    else if (x) {
+        return *(float *)__float_nan;
+    }
+    return *(float *)__float_huge;
+}
+
+/* The lamps along the course walls: the lamp model and one flame model per lamp post. */
 typedef struct M783_LIGHTS_s {
-    u8 pad0[0x10];
-} M783_LIGHTS;
+    M783_MODEL model; /* 0x00 */
+    M783_VECTOR flames; /* 0x04: M783_MODEL * */
+} M783_LIGHTS; /* 0x10 */
 
 /* The course (lbl_1_bss_38): the stage model, the lanes, collision, gates and course points. */
 struct M783_COURSE_s {
@@ -318,11 +379,43 @@ extern M783_DTORLINK lbl_1_bss_E8;
 extern M783_VECTOR lbl_1_bss_F4;
 extern s32 lbl_1_bss_100;
 extern u8 lbl_1_bss_104;
+extern HuVecF lbl_1_bss_118;
+extern const u32 lbl_1_rodata_4B0[4];
+extern const HuVecF lbl_1_rodata_518;
+extern const GXVtxDescList lbl_1_rodata_528[3];
+extern const GXVtxAttrFmtList lbl_1_rodata_540[3];
+extern void *lbl_1_data_3C8[4];
+extern s32 lbl_1_bss_108;
+extern s32 lbl_1_bss_10C;
+extern float lbl_1_bss_110;
+extern float lbl_1_bss_114;
+extern char *lbl_1_data_498[12];
+extern M783_PTMF lbl_1_data_4C8;
+extern char *lbl_1_data_500[6];
+extern s32 lbl_1_bss_128;
+extern s32 lbl_1_bss_12C;
+extern float lbl_1_bss_130;
+extern float lbl_1_bss_134;
+extern const M783_PEEKERDEF lbl_1_rodata_5F8[4];
+extern M783_PTMF lbl_1_data_588;
+extern M783_PTMF lbl_1_data_594;
+extern M783_PTMF lbl_1_data_5A0;
+extern void *lbl_1_data_5AC[5];
+extern u8 lbl_1_bss_148;
+extern s32 lbl_1_bss_138;
+extern s32 lbl_1_bss_13C;
+extern float lbl_1_bss_140;
+extern float lbl_1_bss_144;
+extern s32 lbl_1_bss_150;
+extern u8 lbl_1_bss_154;
+extern const s32 lbl_1_rodata_1B0;
 
 /* prototypes */
 M783_CAMDIR *fn_1_0(M783_CAMDIR *dir);
 M783_CAMDIR *fn_1_1F0(M783_CAMDIR *dir, s16 del);
 u16 fn_1_288(HuVecF *pos, float radius);
+M783_VECTOR *fn_1_384(M783_VECTOR *vec, s16 del);
+M783_VECTOR *fn_1_418(M783_VECTOR *vec, s16 del);
 void fn_1_4A4(M783_CAMDIR *dir);
 void fn_1_71C(M783_CAMDIR *dir, M783_EVMSG *msg);
 M783_PCAM *fn_1_A14(M783_PCAM *pc, s32 index);
@@ -474,6 +567,56 @@ void fn_1_9CFC();
 void fn_1_9D04();
 void fn_1_9D0C();
 void fn_1_9D14();
+M783_TEAM *fn_1_9D1C(M783_TEAM *team, s32 index, HuVecF *posA, HuVecF *posB, HuVecF *lampA, HuVecF *lampB, float len);
+void fn_1_9FA4(M783_TEAM *team, s16 del);
+void fn_1_A9C8(M783_TEAM *team);
+void fn_1_B398(M783_TEAM *team, Mtx *mtx);
+void fn_1_B6E4(M783_TEAM *team, Mtx *mtx);
+void fn_1_BB80(HuVecF *pts, HuVecF *out, HuVecF *cam, float radius, s32 num);
+void fn_1_BDC0(M783_TEAM *team, HuVecF *cam, M783_VECTOR *pts);
+M783_ROPEPIECE *fn_1_C468(M783_ROPEPIECE *piece, HuVecF *posA, HuVecF *posB, float len);
+BOOL fn_1_C584(M783_ROPEPIECE *piece);
+M783_VECTOR *fn_1_C924(M783_VECTOR *vec, s16 del);
+M783_VECTOR *fn_1_CA1C(M783_VECTOR *vec, s16 del);
+M783_VECTOR *fn_1_CAB0(M783_VECTOR *vec, s16 del);
+M783_VECTOR *fn_1_CB3C(M783_VECTOR *vec, s16 del);
+M783_VECTOR *fn_1_CBD0(M783_VECTOR *vec, s16 del);
+M783_VECTOR *fn_1_CC5C(M783_VECTOR *vec, s16 del);
+M783_VECTOR *fn_1_CCBC(M783_VECTOR *vec, s16 del);
+void fn_1_CDA4(M783_VECTOR *vec, M783_BODY *pos, u32 num, M783_BODY *value);
+void fn_1_D380(M783_VECTOR *vec, u32 num, HuVecF *value);
+void *fn_1_D4C0(M783_VECTOR *vec, s16 del);
+void fn_1_D54C(M783_VECTOR *vec);
+void fn_1_D5B8(void);
+float fn_1_D62C(float speed);
+M783_LIGHTS *fn_1_D66C(M783_LIGHTS *lights);
+M783_LIGHTS *fn_1_D734(M783_LIGHTS *lights, s16 del);
+void fn_1_D840(M783_LIGHTS *lights);
+M783_MODEL *fn_1_DA54(M783_MODEL *flame, HuVecF *pos);
+M783_MODEL *fn_1_DB20(M783_MODEL *flame, s16 del);
+void fn_1_DB88(M783_MODEL *flame);
+M783_VECTOR *fn_1_DBF0(M783_VECTOR *vec, s16 del);
+M783_VECTOR *fn_1_DCC8(M783_VECTOR *vec, s16 del);
+M783_VECTOR *fn_1_DD5C(M783_VECTOR *vec, s16 del);
+void fn_1_DDE8(void);
+M783_PEEKER *fn_1_DEEC(M783_PEEKER *peeker, u32 dataNum, char *objName);
+M783_PEEKER *fn_1_DF68(M783_PEEKER *peeker, s16 del);
+void fn_1_DFF0(M783_PEEKER *peeker);
+void fn_1_E028(M783_PEEKER *peeker);
+void fn_1_E0F0(M783_PEEKER *peeker);
+void fn_1_E158(M783_PEEKER *peeker);
+void fn_1_E1C4(M783_PEEKER *peeker);
+void fn_1_E34C(M783_PEEKER *peeker);
+void fn_1_E438(void);
+void fn_1_E4AC(s32 *order, s32 num);
+void fn_1_E560(s32 *out);
+void fn_1_E63C(s32 *out);
+void fn_1_E718(s32 *out);
+void fn_1_E8B0(s32 *first, s32 *last);
+void fn_1_EB14(s32 *a, s32 *b, s32 *c);
+s32 *fn_1_EC04(s32 *first, s32 *last, M783_PIVOT *pred);
+s32 *fn_1_EF30(s32 *first, s32 *last, M783_PIVOT *pred);
+void fn_1_F318(s32 *first, s32 *last);
 
 /* ---- File 1 (0x0-0x19D8): the camera director and the four player cameras ---- */
 
@@ -583,6 +726,33 @@ u16 fn_1_288(HuVecF *pos, float radius)
 static inline float M783_Lerp(float t, float a, float b)
 {
     return (1.0 - t) * a + t * b;
+}
+
+/* Vector destructors (std::vector<M783_PCAM *> and another pointer vector). */
+M783_VECTOR *fn_1_384(M783_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M783_VecData(vec)) {
+            M783_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+M783_VECTOR *fn_1_418(M783_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M783_VecData(vec)) {
+            M783_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
 }
 
 /* Moves the split-screen centre while the ease runs. */
@@ -3510,3 +3680,1462 @@ void fn_1_9D14(M783_LISTENER *l, s16 del)
     fn_1_67C4((M783_RUNNER *)((u8 *)l - 0x18), del);
 }
 #endif
+
+/* ---- File 6 (0x9D1C-0xD62C): the team ropes ---- */
+
+HuVecF lbl_1_bss_118;
+
+void fn_1_9FA4(M783_TEAM *team, s16 del);
+void fn_1_A9C8(M783_TEAM *team);
+void fn_1_B398(M783_TEAM *team, Mtx *mtx);
+void fn_1_B6E4(M783_TEAM *team, Mtx *mtx);
+void fn_1_BB80(HuVecF *pts, HuVecF *out, HuVecF *cam, float radius, s32 num);
+void fn_1_BDC0(M783_TEAM *team, HuVecF *cam, M783_VECTOR *pts);
+M783_ROPEPIECE *fn_1_C468(M783_ROPEPIECE *piece, HuVecF *posA, HuVecF *posB, float len);
+BOOL fn_1_C584(M783_ROPEPIECE *piece);
+void fn_1_CDA4(M783_VECTOR *vec, M783_BODY *pos, u32 num, M783_BODY *value);
+void fn_1_D380(M783_VECTOR *vec, u32 num, HuVecF *value);
+void *fn_1_D4C0(M783_VECTOR *vec, s16 del);
+void fn_1_D54C(M783_VECTOR *vec);
+float fn_1_D62C(float speed);
+
+const u32 lbl_1_rodata_4B0[4] = { 0xA1000D, 0xA1000E, 0xA1000F, 0xA10010 }; /* rope textures */
+const HuVecF lbl_1_rodata_518 = { 0.0f, 0.0f, 0.0f };
+const GXVtxDescList lbl_1_rodata_528[3] = {
+    { GX_VA_POS, GX_DIRECT },
+    { GX_VA_TEX0, GX_DIRECT },
+    { GX_VA_NULL, GX_NONE },
+};
+const GXVtxAttrFmtList lbl_1_rodata_540[3] = {
+    { GX_VA_POS, GX_POS_XYZ, GX_F32, 0 },
+    { GX_VA_TEX0, GX_TEX_ST, GX_F32, 0 },
+    { GX_VA_NULL, GX_POS_XYZ, GX_U8, 0 },
+};
+
+void *lbl_1_data_3C8[4] = { NULL, NULL, fn_1_9FA4, fn_1_B398 };
+
+static inline void M783_PieceDelete(M783_ROPEPIECE *piece)
+{
+    if (piece) {
+        __destroy_arr(piece->body, (void *)fn_1_4F7C, sizeof(M783_BODY), 2);
+        fn_1_14B8C(piece);
+    }
+}
+
+/* Pulls a and b together (half each way) when they are more than len apart. */
+static inline void M783_RopeLink(HuVecF *a, HuVecF *b, float len)
+{
+    HuVecF d;
+    float sq;
+    float dist;
+    PSVECSubtract(b, a, &d);
+    sq = PSVECSquareMag(&d);
+    if (sq >= len * len) {
+        dist = M783_Sqrt(sq);
+        PSVECScale(&d, &d, (dist - len) / dist * 0.5f);
+        PSVECAdd(a, &d, a);
+        PSVECSubtract(b, &d, b);
+    }
+}
+
+M783_TEAM *fn_1_9D1C(M783_TEAM *team, s32 index, HuVecF *posA, HuVecF *posB, HuVecF *lampA, HuVecF *lampB, float len)
+{
+    s32 n;
+    s32 i;
+    M783_BODY body;
+    M783_BODY *it;
+    M783_BODY *end;
+    fn_1_205AC((M783_HOOKOBJ *)team);
+    team->vtbl = lbl_1_data_3C8;
+    team->index = index;
+    team->segLen = len / 1.2f;
+    team->cut = 0;
+    team->bodies.cap = 0;
+    team->bodies.size = 0;
+    team->bodies.data = NULL;
+    team->points.cap = 0;
+    team->points.size = 0;
+    team->points.data = NULL;
+    team->pinned = NULL;
+    team->posA = posA;
+    team->posB = posB;
+    team->pieces.cap = 0;
+    team->pieces.size = 0;
+    team->pieces.data = NULL;
+    fn_1_22560(&team->model, 1 << team->index);
+    fn_1_22528(&team->model, 4);
+    n = (s32)(team->segLen / 50.0) | 1;
+    for (i = 1; i < n; i++) {
+        fn_1_4DEC(&body);
+        fn_1_CDA4(&team->bodies, (M783_BODY *)team->bodies.data + team->bodies.size, 1, &body);
+        fn_1_4F7C(&body, -1);
+    }
+    fn_1_1538(&team->points, (u32 *)team->points.data + team->points.size, 1, (u32 *)&lampA);
+    end = (M783_BODY *)team->bodies.data + team->bodies.size;
+    for (it = team->bodies.data; it != end; it++) {
+        fn_1_1538(&team->points, (u32 *)team->points.data + team->points.size, 1, (u32 *)&it);
+    }
+    fn_1_1538(&team->points, (u32 *)team->points.data + team->points.size, 1, (u32 *)&lampB);
+    fn_1_A134(team);
+    return team;
+}
+
+void fn_1_9FA4(M783_TEAM *team, s16 del)
+{
+    M783_ROPEPIECE **it;
+    if (team) {
+        team->vtbl = lbl_1_data_3C8;
+        for (it = team->pieces.data; it != (M783_ROPEPIECE **)team->pieces.data + team->pieces.size;) {
+            M783_ROPEPIECE *piece = *it++;
+            M783_PieceDelete(piece);
+        }
+        if (team->pieces.data) {
+            fn_1_14B8C(team->pieces.data);
+        }
+        if (team->points.data) {
+            fn_1_14B8C(team->points.data);
+        }
+        fn_1_D4C0(&team->bodies, 0);
+        fn_1_20600((M783_HOOKOBJ *)team, 0);
+        if (del > 0) {
+            fn_1_14B8C(team);
+        }
+    }
+}
+
+/* Lays the rope out straight from lamp A to lamp B, with a random bend in the middle. */
+void fn_1_A134(M783_TEAM *team)
+{
+    HuVecF *first = ((HuVecF **)team->points.data)[0];
+    HuVecF *last = ((HuVecF **)team->points.data)[team->points.size - 1];
+    s32 n = team->bodies.size;
+    s32 i;
+    HuVecF pos;
+    HuVecF ofs;
+    float x, y, z;
+    for (i = 0; i < n; i++) {
+        pos.x = (1.0 - (double)(i + 1) / (n + 1)) * first->x + (double)(i + 1) / (n + 1) * last->x;
+        pos.y = (1.0 - (double)(i + 1) / (n + 1)) * first->y + (double)(i + 1) / (n + 1) * last->y;
+        pos.z = (1.0 - (double)(i + 1) / (n + 1)) * first->z + (double)(i + 1) / (n + 1) * last->z;
+        fn_1_5364((M783_BODY *)team->bodies.data + i, &pos);
+    }
+    z = team->segLen * fn_1_258A0(0.1f, 0.5f);
+    y = team->segLen * fn_1_258A0(0.1f, 0.2f);
+    x = team->segLen * fn_1_258A0(-0.2f, 0.2f);
+    ofs.x = x;
+    ofs.y = y;
+    ofs.z = z;
+    PSVECAdd(&ofs, &((M783_BODY *)team->bodies.data)[n / 2].pos, &((M783_BODY *)team->bodies.data)[n / 2].pos);
+    team->pinned = NULL;
+}
+
+/* Each frame: the pieces fall after the cut; otherwise gravity and the rope constraint. */
+void fn_1_A5FC(M783_TEAM *team)
+{
+    M783_ROPEPIECE **it;
+    u32 i;
+    if (team->cut) {
+        for (it = team->pieces.data; it != (M783_ROPEPIECE **)team->pieces.data + team->pieces.size; it++) {
+            if (fn_1_C584(*it)) {
+                M783_PieceDelete(*it);
+                it = (M783_ROPEPIECE **)fn_1_CD14(&team->pieces, (char **)it) - 1;
+            }
+        }
+        return;
+    }
+    if (team->pinned == NULL) {
+        HuVecF *first = ((HuVecF **)team->points.data)[0];
+        HuVecF *last = ((HuVecF **)team->points.data)[team->points.size - 1];
+        if (first->y < 0.0f && last->y < 0.0f) {
+            team->pinned = ((HuVecF **)team->points.data)[team->points.size / 2 - 1];
+        }
+    }
+    for (i = 0; i < team->bodies.size; i++) {
+        ((M783_BODY *)team->bodies.data)[i].pos.y -= 3.0f * lbl_1_bss_114;
+    }
+    fn_1_A9C8(team);
+}
+
+/* Cuts the rope into one falling piece per segment. */
+void fn_1_A814(M783_TEAM *team)
+{
+    HuVecF **it;
+    HuVecF **end;
+    M783_ROPEPIECE **pit;
+    M783_ROPEPIECE *piece;
+    float seg;
+    if (!team->cut) {
+        it = team->points.data;
+        end = (HuVecF **)team->points.data + team->points.size - 1;
+        seg = team->segLen / (u32)(team->points.size - 1);
+        for (pit = team->pieces.data; pit != (M783_ROPEPIECE **)team->pieces.data + team->pieces.size;) {
+            piece = *pit++;
+            M783_PieceDelete(piece);
+        }
+        team->pieces.size = 0;
+        for (; it != end; it++) {
+            piece = fn_1_14A8C(sizeof(M783_ROPEPIECE));
+            if (piece) {
+                piece = fn_1_C468(piece, it[0], it[1], seg);
+            }
+            fn_1_1538(&team->pieces, (u32 *)team->pieces.data + team->pieces.size, 1, (u32 *)&piece);
+        }
+        team->cut = 1;
+    }
+}
+
+/* Keeps the runners within 1.2 rope lengths, then relaxes the rope points (three passes each
+   way); the lamps at the ends stay where the runners hold them. */
+void fn_1_A9C8(M783_TEAM *team)
+{
+    HuVecF first;
+    HuVecF last;
+    HuVecF **it;
+    HuVecF **end;
+    float seg;
+    s32 pass;
+    if (team->pinned == NULL) {
+        M783_RopeLink(team->posA, team->posB, 1.2f * team->segLen);
+    }
+    first = *((HuVecF **)team->points.data)[0];
+    last = *((HuVecF **)team->points.data)[team->points.size - 1];
+    seg = team->segLen / (s32)(team->points.size - 1);
+    for (pass = 0; pass < 3; pass++) {
+        end = (HuVecF **)team->points.data + team->points.size - 1;
+        for (it = team->points.data; it != end; it++) {
+            if (team->pinned != it[0]) {
+                M783_RopeLink(it[0], it[1], seg);
+            }
+        }
+        *((HuVecF **)team->points.data)[0] = first;
+        *((HuVecF **)team->points.data)[team->points.size - 1] = last;
+        for (it = (HuVecF **)team->points.data + team->points.size; it != (HuVecF **)team->points.data + 1; it--) {
+            if (team->pinned != it[-2]) {
+                HuVecF *a = it[-2];
+                HuVecF *b = it[-1];
+                HuVecF d;
+                float sq;
+                PSVECSubtract(a, b, &d);
+                sq = PSVECSquareMag(&d);
+                if (sq >= seg * seg) {
+                    /* The target computes the root but then scales by the squared length. */
+                    M783_Sqrt(sq);
+                    PSVECScale(&d, &d, (sq - seg) / sq * 0.5f);
+                    PSVECAdd(b, &d, b);
+                    PSVECSubtract(a, &d, a);
+                }
+            }
+        }
+        *((HuVecF **)team->points.data)[0] = first;
+        *((HuVecF **)team->points.data)[team->points.size - 1] = last;
+    }
+}
+
+/* Hook draw: the rope as one tube, or one tube per run of points split at the pinned point,
+   or one tube per piece after the cut. */
+void fn_1_B398(M783_TEAM *team, Mtx *mtx)
+{
+    M783_VECTOR pts;
+    HuVecF zero;
+    HuVecF cam;
+    Mtx inv;
+    u32 i;
+    pts.cap = 0;
+    pts.size = 0;
+    pts.data = NULL;
+    zero = lbl_1_bss_118;
+    fn_1_D380(&pts, team->points.size, &zero);
+    fn_1_B6E4(team, mtx);
+    cam = lbl_1_rodata_518;
+    PSMTXInverse(*mtx, inv);
+    PSMTXMultVec(inv, &cam, &cam);
+    if (team->cut) {
+        M783_ROPEPIECE **it;
+        for (it = team->pieces.data; it != (M783_ROPEPIECE **)team->pieces.data + team->pieces.size; it++) {
+            fn_1_4AAC(&pts);
+            fn_1_4470(&pts, (HuVecF *)pts.data + pts.size, 1, &(*it)->body[0].pos);
+            fn_1_4470(&pts, (HuVecF *)pts.data + pts.size, 1, &(*it)->body[1].pos);
+            fn_1_BDC0(team, &cam, &pts);
+        }
+    }
+    else if (team->pinned == NULL) {
+        fn_1_4AAC(&pts);
+        for (i = 0; i < team->points.size; i++) {
+            fn_1_4470(&pts, (HuVecF *)pts.data + pts.size, 1, ((HuVecF **)team->points.data)[i]);
+        }
+        fn_1_BDC0(team, &cam, &pts);
+    }
+    else {
+        fn_1_4AAC(&pts);
+        for (i = 0; i < team->points.size; i++) {
+            fn_1_4470(&pts, (HuVecF *)pts.data + pts.size, 1, ((HuVecF **)team->points.data)[i]);
+            if (((HuVecF **)team->points.data)[i] == team->pinned) {
+                fn_1_BDC0(team, &cam, &pts);
+                fn_1_4AAC(&pts);
+            }
+        }
+        fn_1_BDC0(team, &cam, &pts);
+    }
+    fn_1_4A20(&pts, 0);
+}
+
+/* GX setup for the rope: the team's texture, darker the deeper the rope hangs and fading out
+   above 400. */
+void fn_1_B6E4(M783_TEAM *team, Mtx *mtx)
+{
+    HuVecF **it;
+    HuVecF **end;
+    float minY = -2000.0f;
+    float maxY = 600.0f;
+    float y;
+    float t;
+    float u;
+    s32 c;
+    s32 a;
+    GXColor color;
+    GXLoadPosMtxImm(*mtx, GX_PNMTX0);
+    GXSetNumChans(0);
+    fn_1_13700(lbl_1_rodata_4B0[team->index], 0, GX_TEXMAP0, GX_CLAMP, GX_CLAMP);
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    end = (HuVecF **)team->points.data + team->points.size;
+    y = minY;
+    for (it = team->points.data; it != end; it++) {
+        y = (y > (*it)->y) ? y : (*it)->y;
+    }
+    if ((y - minY) / -minY < 0.0f) {
+        t = 0.0f;
+    }
+    else if ((y - minY) / -minY > 1.0f) {
+        t = 1.0f;
+    }
+    else {
+        t = (y - minY) / -minY;
+    }
+    c = 255.0f * t;
+    if ((maxY - y + 200.0f) / (maxY - 200.0f) < 0.0f) {
+        u = 0.0f;
+    }
+    else if ((maxY - y + 200.0f) / (maxY - 200.0f) > 1.0f) {
+        u = 1.0f;
+    }
+    else {
+        u = (maxY - y + 200.0f) / (maxY - 200.0f);
+    }
+    a = 255.0f * u;
+    color.r = c;
+    color.g = c;
+    color.b = c;
+    color.a = a;
+    GXSetTevColor(GX_TEVREG0, color);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_TEXC, GX_CC_C0, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_A0, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetCullMode(GX_CULL_BACK);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetZCompLoc(GX_FALSE);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetAlphaCompare(GX_GEQUAL, ((u8)a < 255) ? 0 : 0xC0, GX_AOP_AND, GX_LEQUAL, 255);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+    GXClearVtxDesc();
+    GXSetVtxDescv((GXVtxDescList *)lbl_1_rodata_528);
+    GXSetVtxAttrFmtv(GX_VTXFMT0, (GXVtxAttrFmtList *)lbl_1_rodata_540);
+}
+
+/* A ring of num points of the given radius around pts[1], facing the camera, written to out. */
+void fn_1_BB80(HuVecF *pts, HuVecF *out, HuVecF *cam, float radius, s32 num)
+{
+    HuVecF in;
+    HuVecF outDir;
+    HuVecF axis;
+    HuVecF view;
+    HuVecF ofs;
+    Mtx rot;
+    s32 i;
+    PSVECSubtract(&pts[1], &pts[0], &in);
+    PSVECSubtract(&pts[2], &pts[1], &outDir);
+    if (PSVECSquareMag(&in) <= 0.0f) {
+        in = outDir;
+    }
+    else if (PSVECSquareMag(&outDir) <= 0.0f) {
+        outDir = in;
+    }
+    PSVECNormalize(&outDir, &outDir);
+    PSVECNormalize(&in, &in);
+    PSVECAdd(&in, &outDir, &axis);
+    PSVECNormalize(&axis, &axis);
+    PSVECSubtract(&pts[1], cam, &view);
+    PSVECNormalize(&view, &view);
+    PSVECCrossProduct(&axis, &view, &ofs);
+    PSVECNormalize(&ofs, &ofs);
+    PSVECScale(&ofs, &ofs, radius);
+    PSMTXRotAxisRad(rot, &axis, 0.34906584f);
+    PSMTXMultVecSR(rot, &ofs, &ofs);
+    PSMTXRotAxisRad(rot, &axis, 2.443460952792061 / (num - 1));
+    for (i = 0; i < num; i++) {
+        PSVECAdd(&pts[1], &ofs, &out[i]);
+        PSMTXMultVecSR(rot, &ofs, &ofs);
+    }
+}
+
+/* Draws a tube of radius 12 through the points, four vertices around each point. */
+void fn_1_BDC0(M783_TEAM *team, HuVecF *cam, M783_VECTOR *pts)
+{
+    s32 n = pts->size;
+    float radius = 12.0f;
+    M783_VECTOR line;
+    M783_VECTOR ring;
+    HuVecF zero;
+    HuVecF *src;
+    HuVecF *dst;
+    s32 i;
+    s32 j;
+    float v0;
+    float v1;
+    float u;
+    line.cap = 0;
+    line.size = 0;
+    line.data = NULL;
+    zero = lbl_1_bss_118;
+    fn_1_D380(&line, n + 2, &zero);
+    for (i = 0; i < n; i++) {
+        src = (HuVecF *)pts->data + i;
+        dst = (HuVecF *)line.data + (i + 1);
+        *dst = *src;
+    }
+    ((HuVecF *)line.data)[0] = ((HuVecF *)line.data)[1];
+    ((HuVecF *)line.data)[n + 1] = ((HuVecF *)line.data)[n];
+    ring.cap = 0;
+    ring.size = 0;
+    ring.data = NULL;
+    zero = lbl_1_bss_118;
+    fn_1_D380(&ring, n * 4, &zero);
+    for (i = 0; i < n; i++) {
+        fn_1_BB80((HuVecF *)line.data + i, (HuVecF *)ring.data + i * 4, cam, radius, 4);
+    }
+    for (i = 0; i < n - 1; i++) {
+        if (i == 0) {
+            v0 = 0.0;
+        }
+        else if (i == n - 2) {
+            v0 = 2.0 / 3.0;
+        }
+        else {
+            v0 = 1.0 / 3.0;
+        }
+        v1 = 1.0 / 3.0 + v0;
+        GXBegin(GX_TRIANGLESTRIP, GX_VTXFMT0, 8);
+        for (j = 0; j < 4; j++) {
+            HuVecF *a = (HuVecF *)ring.data + (j + i * 4);
+            HuVecF *b = (HuVecF *)ring.data + (j + i * 4 + 4);
+            u = j / 3.0f;
+            GXPosition3f32(a->x, a->y, a->z);
+            GXTexCoord2f32(v0, u);
+            GXPosition3f32(b->x, b->y, b->z);
+            GXTexCoord2f32(v1, u);
+        }
+    }
+    fn_1_4A20(&ring, 0);
+    fn_1_4A20(&line, 0);
+}
+
+/* A falling piece from posA to posB, thrown with a small random push. */
+M783_ROPEPIECE *fn_1_C468(M783_ROPEPIECE *piece, HuVecF *posA, HuVecF *posB, float len)
+{
+    HuVecF push;
+    piece->len = len;
+    __construct_array(piece->body, (void *)fn_1_4DEC, (void *)fn_1_4F7C, sizeof(M783_BODY), 2);
+    fn_1_5364(&piece->body[0], posA);
+    fn_1_5364(&piece->body[1], posB);
+    push.x = fn_1_D62C(fn_1_258A0(8.0f, 16.0f) * (piece->body[0].pos.x / 200.0f));
+    push.y = fn_1_D62C(fn_1_258A0(20.0f, 28.0f));
+    push.z = fn_1_D62C(fn_1_258A0(2.0f, 4.0f));
+    PSVECAdd(&push, &piece->body[0].pos, &piece->body[0].pos);
+    fn_1_546C(&piece->body[0]);
+    fn_1_546C(&piece->body[1]);
+    return piece;
+}
+
+/* Moves a falling piece; TRUE once it is below the course. */
+BOOL fn_1_C584(M783_ROPEPIECE *piece)
+{
+    HuVecF *front;
+    HuVecF d;
+    float len;
+    float sq;
+    float dist;
+    float y;
+    if (piece->body[0].pos.z > piece->body[1].pos.z) {
+        front = &piece->body[0].pos;
+    }
+    else {
+        front = &piece->body[1].pos;
+    }
+    front->z += fn_1_9BA8(0.1);
+    piece->body[0].pos.y -= 2.0f * lbl_1_bss_114;
+    piece->body[1].pos.y -= 2.0f * lbl_1_bss_114;
+    len = piece->len;
+    PSVECSubtract(&piece->body[1].pos, &piece->body[0].pos, &d);
+    sq = PSVECSquareMag(&d);
+    if (!(sq <= 0.0f) && sq != len * len) {
+        dist = M783_Sqrt(sq);
+        PSVECScale(&d, &d, (dist - len) / dist * 0.5f);
+        PSVECAdd(&piece->body[0].pos, &d, &piece->body[0].pos);
+        PSVECSubtract(&piece->body[1].pos, &d, &piece->body[1].pos);
+    }
+    y = (piece->body[0].pos.y < piece->body[1].pos.y) ? piece->body[0].pos.y : piece->body[1].pos.y;
+    return y < -2000.0f;
+}
+
+/* vector<M783_ROPEPIECE *> destructor that also deletes the pieces. */
+M783_VECTOR *fn_1_C924(M783_VECTOR *vec, s16 del)
+{
+    M783_ROPEPIECE **it;
+    if (vec) {
+        for (it = vec->data; it != (M783_ROPEPIECE **)vec->data + vec->size;) {
+            M783_ROPEPIECE *piece = *it++;
+            M783_PieceDelete(piece);
+        }
+        vec->size = 0;
+        if (vec && vec && vec && M783_VecData(vec)) {
+            M783_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+/* from m701DLL/game:fn_1_3668 */
+M783_VECTOR *fn_1_CA1C(M783_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M783_VecData(vec)) {
+            M783_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+/* from m701DLL/game:fn_1_36FC */
+M783_VECTOR *fn_1_CAB0(M783_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M783_VecData(vec)) {
+            M783_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+/* from m701DLL/game:fn_1_3668 */
+M783_VECTOR *fn_1_CB3C(M783_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M783_VecData(vec)) {
+            M783_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+/* from m701DLL/game:fn_1_36FC */
+M783_VECTOR *fn_1_CBD0(M783_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M783_VecData(vec)) {
+            M783_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+/* from m702DLL/game:fn_1_8B74 */
+M783_VECTOR *fn_1_CC5C(M783_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec) {
+            fn_1_D4C0(vec, 0);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+/* from m701DLL/lib:fn_1_14A94 */
+M783_VECTOR *fn_1_CCBC(M783_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        fn_1_D4C0(vec, 0);
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+/* vector<M783_ROPEPIECE *>::erase (declared with char ** for the library's use) */
+char **fn_1_CD14(M783_VECTOR *vec, char **pos)
+{
+    char **end = (char **)vec->data + vec->size;
+    if (end - pos - 1) {
+        char **dst = pos;
+        char **src = pos + 1;
+        while (src < end) {
+            *dst++ = *src++;
+        }
+    }
+    vec->size--;
+    return pos;
+}
+
+/* vector<M783_BODY>::insert(pos, num, value): bodies are copy-constructed and destroyed one
+   by one, since each one sits on the body list. */
+void fn_1_CDA4(M783_VECTOR *vec, M783_BODY *pos, u32 num, M783_BODY *value)
+{
+    const u32 maxNum = 0x5D1745D;
+    M783_BODY *end;
+    M783_BODY *dst;
+    M783_BODY *src;
+    M783_BODY *v;
+    u32 after;
+    if (num == 0) {
+        return;
+    }
+    if (num > maxNum || vec->size > maxNum - num) {
+        fprintf(M783_STDERR, "vector::insert length error\n");
+        fn_800F6464();
+    }
+    if (vec->size + num <= vec->cap) {
+        end = (M783_BODY *)vec->data + vec->size;
+        after = end - pos;
+        v = value;
+        if (num > after) {
+            dst = end;
+            for (; num > after; num--) {
+                fn_1_4E90(dst, value);
+                dst++;
+                vec->size++;
+            }
+            for (src = pos; src < end; src++) {
+                fn_1_4E90(dst, src);
+                dst++;
+                vec->size++;
+            }
+        }
+        else {
+            dst = end;
+            for (src = end - num; src < end; src++) {
+                fn_1_4E90(dst, src);
+                dst++;
+                vec->size++;
+            }
+            if (end - (after - num) <= v && v < end) {
+                v += num;
+            }
+            dst = end;
+            src = pos + (after - num);
+            while (src > pos) {
+                *--dst = *--src;
+            }
+        }
+        for (dst = pos; num != 0; num--) {
+            *dst++ = *v;
+        }
+    }
+    else {
+        M783_VECTOR tmp;
+        u32 newCap;
+        u32 need = vec->size + num;
+        M783_BODY *out;
+        newCap = vec->cap ? vec->cap : 1;
+        while (need > newCap) {
+            if (newCap < maxNum / 2) {
+                newCap *= 2;
+            }
+            else {
+                newCap = maxNum;
+            }
+        }
+        tmp.data = fn_1_14A8C(newCap * sizeof(M783_BODY));
+        if (tmp.data == NULL) {
+            fprintf(M783_STDERR, "Memory allocation failure");
+            fn_800F6464();
+        }
+        tmp.cap = newCap;
+        tmp.size = 0;
+        out = tmp.data;
+        end = (M783_BODY *)vec->data + vec->size;
+        for (src = vec->data; src < pos; src++) {
+            fn_1_4E90(out++, src);
+            tmp.size++;
+        }
+        for (; num != 0; num--) {
+            fn_1_4E90(out++, value);
+            tmp.size++;
+        }
+        for (src = pos; src < end; src++) {
+            fn_1_4E90(out++, src);
+            tmp.size++;
+        }
+        {
+            M783_VECTOR old = *vec;
+            *vec = tmp;
+            tmp = old;
+        }
+        fn_1_D54C(&tmp);
+        if (tmp.data) {
+            fn_1_14B8C(tmp.data);
+        }
+    }
+}
+
+/* vector<HuVecF>(num, value) */
+void fn_1_D380(M783_VECTOR *vec, u32 num, HuVecF *value)
+{
+    HuVecF *it;
+    HuVecF *end;
+    if (num == 0) {
+        return;
+    }
+    if (num > 0x15555555) {
+        fprintf(M783_STDERR, "vector length error\n");
+        fn_800F6464();
+    }
+    vec->data = fn_1_14A8C(num * sizeof(HuVecF));
+    if (vec->data == NULL) {
+        fprintf(M783_STDERR, "Memory allocation failure");
+        fn_800F6464();
+    }
+    vec->cap = num;
+    end = (HuVecF *)vec->data + num;
+    for (it = vec->data; it < end; it++) {
+        *it = *value;
+        vec->size++;
+    }
+}
+
+/* from m702DLL/lib:fn_1_13518 */
+void *fn_1_D4C0(M783_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        fn_1_D54C(vec);
+        if (vec->data) {
+            fn_1_14B8C(vec->data);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+/* vector<M783_BODY>::clear */
+void fn_1_D54C(M783_VECTOR *vec)
+{
+    M783_BODY *begin = vec->data;
+    M783_BODY *it = begin + vec->size;
+    while (it > begin) {
+        it--;
+        fn_1_4F7C(it, -1);
+    }
+    vec->size = 0;
+}
+
+s32 lbl_1_bss_108;
+s32 lbl_1_bss_10C;
+float lbl_1_bss_110;
+float lbl_1_bss_114;
+
+/* Static init of file 6. */
+void fn_1_D5B8(void)
+{
+    lbl_1_bss_108 = fn_1_1B4C(5);
+    lbl_1_bss_10C = fn_1_1B44(30);
+    lbl_1_bss_110 = 40.0f;
+    lbl_1_bss_114 = 0.27240694f;
+}
+
+/* from m702DLL/game:fn_1_2940 */
+float fn_1_D62C(float speed)
+{
+    float perSec = 100.0f * speed;
+    return (1.0 / 60.0) * perSec;
+}
+
+/* ---- File 7 (0xD66C-0xDE5C): the lamps along the course ---- */
+
+M783_MODEL *fn_1_DA54(M783_MODEL *flame, HuVecF *pos);
+M783_MODEL *fn_1_DB20(M783_MODEL *flame, s16 del);
+void fn_1_DB88(M783_MODEL *flame);
+void fn_1_D840(M783_LIGHTS *lights);
+
+char *lbl_1_data_498[12] = {
+    "akari_L1", "akari_L2", "akari_L3", "akari_L4", "akari_R1", "akari_R2",
+    "akari_R3", "akari_R4", "akari_L5", "akari_L7", "akari_L9", "akari_L10",
+};
+M783_PTMF lbl_1_data_4C8 = { 0, -1, fn_1_DB88 };
+char *lbl_1_data_500[6] = { "eyes", "core2", "homura1", "homura3", "homura5", "homura7" };
+
+M783_LIGHTS *fn_1_D66C(M783_LIGHTS *lights)
+{
+    fn_1_21CE8(&lights->model, 0xA10007);
+    lights->flames.cap = 0;
+    lights->flames.size = 0;
+    lights->flames.data = NULL;
+    fn_1_22560(&lights->model, 0xF);
+    fn_1_22528(&lights->model, 1);
+    fn_1_22194(&lights->model, 0x4000);
+    fn_1_22194(&lights->model, 0x400000);
+    fn_1_22194(&lights->model, 0x40000001);
+    fn_1_2366C(&lights->model);
+    fn_1_D840(lights);
+    return lights;
+}
+
+M783_LIGHTS *fn_1_D734(M783_LIGHTS *lights, s16 del)
+{
+    M783_MODEL **it;
+    if (lights) {
+        if (&lights->flames) {
+            for (it = lights->flames.data; it != (M783_MODEL **)lights->flames.data + lights->flames.size;) {
+                fn_1_DB20(*it++, 1);
+            }
+            lights->flames.size = 0;
+            if (&lights->flames && &lights->flames && &lights->flames && M783_VecData(&lights->flames)) {
+                M783_VecFree(&lights->flames);
+            }
+        }
+        if (lights && lights) {
+            fn_1_2214C(&lights->model, -1);
+        }
+        if (del > 0) {
+            fn_1_14B8C(lights);
+        }
+    }
+    return lights;
+}
+
+/* One flame at each lamp post of the lamp model. */
+void fn_1_D840(M783_LIGHTS *lights)
+{
+    M783_MODEL **it;
+    M783_MODEL *flame;
+    HuVecF pos;
+    s32 i;
+    fn_1_3E90(&lights->flames, 12);
+    for (it = lights->flames.data; it != (M783_MODEL **)lights->flames.data + lights->flames.size;) {
+        fn_1_DB20(*it++, 1);
+    }
+    lights->flames.size = 0;
+    for (i = 0; i < 12; i++) {
+        fn_1_22FF8(&lights->model, lbl_1_data_498[i], &pos);
+        flame = fn_1_14A8C(sizeof(M783_MODEL));
+        if (flame) {
+            flame = fn_1_DA54(flame, &pos);
+        }
+        fn_1_1538(&lights->flames, (u32 *)lights->flames.data + lights->flames.size, 1, (u32 *)&flame);
+    }
+}
+
+void fn_1_D94C(M783_LIGHTS *lights)
+{
+    M783_PTMF update = lbl_1_data_4C8;
+    M783_MODEL **it;
+    M783_MODEL **end = (M783_MODEL **)lights->flames.data + lights->flames.size;
+    for (it = lights->flames.data; it != end; it++) {
+        M783_CALLPTMF1(update, *it);
+    }
+}
+
+/* A flame at pos, turned at random, with the lamp's own parts hidden. */
+M783_MODEL *fn_1_DA54(M783_MODEL *flame, HuVecF *pos)
+{
+    char **it;
+    fn_1_21CE8(flame, 0xA10008);
+    fn_1_22560(flame, 0);
+    fn_1_22528(flame, 1);
+    fn_1_22194(flame, 0x40000001);
+    fn_1_222B4(flame, pos);
+    fn_1_223D4(flame, fn_1_25868(360.0f));
+    for (it = lbl_1_data_500; it != lbl_1_data_500 + 6; it++) {
+        fn_1_22E10(flame, *it);
+    }
+    return flame;
+}
+
+M783_MODEL *fn_1_DB20(M783_MODEL *flame, s16 del)
+{
+    if (flame) {
+        if (flame && flame) {
+            fn_1_2214C(flame, -1);
+        }
+        if (del > 0) {
+            fn_1_14B8C(flame);
+        }
+    }
+    return flame;
+}
+
+/* Shows the flame only to the cameras that can see it. */
+void fn_1_DB88(M783_MODEL *flame)
+{
+    float radius = 50.0f;
+    HuVecF pos;
+    fn_1_222FC(flame, &pos);
+    fn_1_22560(flame, fn_1_288(&pos, radius));
+}
+
+/* vector<M783_MODEL *> destructor that also deletes the flames. */
+M783_VECTOR *fn_1_DBF0(M783_VECTOR *vec, s16 del)
+{
+    M783_MODEL **it;
+    if (vec) {
+        for (it = vec->data; it != (M783_MODEL **)vec->data + vec->size;) {
+            fn_1_DB20(*it++, 1);
+        }
+        vec->size = 0;
+        if (vec && vec && vec && M783_VecData(vec)) {
+            M783_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+/* from m701DLL/game:fn_1_3668 */
+M783_VECTOR *fn_1_DCC8(M783_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M783_VecData(vec)) {
+            M783_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+/* from m701DLL/game:fn_1_36FC */
+M783_VECTOR *fn_1_DD5C(M783_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M783_VecData(vec)) {
+            M783_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_14B8C(vec);
+        }
+    }
+    return vec;
+}
+
+s32 lbl_1_bss_128;
+s32 lbl_1_bss_12C;
+float lbl_1_bss_130;
+float lbl_1_bss_134;
+
+/* Static init of file 7. */
+void fn_1_DDE8(void)
+{
+    lbl_1_bss_128 = fn_1_1B4C(5);
+    lbl_1_bss_12C = fn_1_1B44(30);
+    lbl_1_bss_130 = 40.0f;
+    lbl_1_bss_134 = 0.27240694f;
+}
+
+/* ---- File 8 (0xDE5C-0xE4AC): the creatures that peek out of the walls ---- */
+
+
+M783_PEEKER *fn_1_DEEC(M783_PEEKER *peeker, u32 dataNum, char *objName);
+M783_PEEKER *fn_1_DF68(M783_PEEKER *peeker, s16 del);
+void fn_1_DFF0(M783_PEEKER *peeker);
+void fn_1_E028(M783_PEEKER *peeker);
+void fn_1_E0F0(M783_PEEKER *peeker);
+void fn_1_E158(M783_PEEKER *peeker);
+void fn_1_E1C4(M783_PEEKER *peeker);
+void fn_1_E34C(M783_PEEKER *peeker);
+
+const M783_PEEKERDEF lbl_1_rodata_5F8[4] = {
+    { 0xA10009, "body" },
+    { 0xA1000A, "body1" },
+    { 0xA1000B, "body2" },
+    { 0xA1000C, "body3" },
+};
+M783_PTMF lbl_1_data_588 = { 0, -1, fn_1_E0F0 };
+M783_PTMF lbl_1_data_594 = { 0, -1, fn_1_E158 };
+M783_PTMF lbl_1_data_5A0 = { 0, -1, fn_1_E34C };
+void *lbl_1_data_5AC[5] = { NULL, NULL, fn_1_DF68, fn_1_DFF0, NULL };
+u8 lbl_1_bss_148; /* a creature is showing */
+
+/* Hides the creature and waits a random time before it tries again. */
+static inline void M783_PeekerReset(M783_PEEKER *peeker)
+{
+    peeker->wait = fn_1_257E4((s32)fn_1_2F70(0.5)) + 1;
+    fn_1_23048(&peeker->model, 0.0f);
+    fn_1_2366C(&peeker->model);
+    fn_1_22194(&peeker->model, 0x40000002);
+    fn_1_22194(&peeker->model, 1);
+    peeker->state = lbl_1_data_588;
+}
+
+void fn_1_DE5C(void)
+{
+    s32 i;
+    M783_PEEKER *peeker;
+    for (i = 0; i < 4; i++) {
+        const M783_PEEKERDEF *def = &lbl_1_rodata_5F8[i];
+        peeker = fn_1_14A8C(sizeof(M783_PEEKER));
+        if (peeker) {
+            peeker = fn_1_DEEC(peeker, def->dataNum, def->objName);
+        }
+    }
+    lbl_1_bss_148 = FALSE;
+}
+
+M783_PEEKER *fn_1_DEEC(M783_PEEKER *peeker, u32 dataNum, char *objName)
+{
+    fn_1_1E018(&peeker->listener, 6);
+    fn_1_21CE8(&peeker->model, dataNum);
+    peeker->listener.vtbl = lbl_1_data_5AC;
+    peeker->objName = objName;
+    peeker->wait = 0;
+    fn_1_22528(&peeker->model, 1);
+    fn_1_E028(peeker);
+    return peeker;
+}
+
+M783_PEEKER *fn_1_DF68(M783_PEEKER *peeker, s16 del)
+{
+    if (peeker) {
+        peeker->listener.vtbl = lbl_1_data_5AC;
+        if (&peeker->model && &peeker->model) {
+            fn_1_2214C(&peeker->model, -1);
+        }
+        fn_1_1E0F4(&peeker->listener, 0);
+        if (del > 0) {
+            fn_1_14B8C(peeker);
+        }
+    }
+    return peeker;
+}
+
+void fn_1_DFF0(M783_PEEKER *peeker)
+{
+    M783_CALLPTMF1(peeker->state, peeker);
+}
+
+void fn_1_E028(M783_PEEKER *peeker)
+{
+    M783_PeekerReset(peeker);
+}
+
+/* Waits until no other creature shows. */
+void fn_1_E0F0(M783_PEEKER *peeker)
+{
+    if (!lbl_1_bss_148) {
+        lbl_1_bss_148 = TRUE;
+        peeker->state = lbl_1_data_594;
+    }
+}
+
+/* Counts down, then tries to show. */
+void fn_1_E158(M783_PEEKER *peeker)
+{
+    BOOL ready = FALSE;
+    if (peeker->wait > 0 && --peeker->wait == 0) {
+        ready = TRUE;
+    }
+    if ((u8)ready) {
+        fn_1_E1C4(peeker);
+    }
+}
+
+/* Shows the creature to one random camera that can see it, or gives up. */
+void fn_1_E1C4(M783_PEEKER *peeker)
+{
+    HuVecF pos;
+    u16 cams;
+    u16 pick;
+    u16 camBit;
+    fn_1_22FF8(&peeker->model, peeker->objName, &pos);
+    cams = fn_1_288(&pos, 150.0f);
+    pick = 1 << fn_1_257E4(4);
+    camBit = cams & pick;
+    if (camBit == 0) {
+        lbl_1_bss_148 = FALSE;
+        M783_PeekerReset(peeker);
+    }
+    else {
+        fn_1_22560(&peeker->model, camBit);
+        fn_1_221CC(&peeker->model, 0x40000002);
+        fn_1_221CC(&peeker->model, 1);
+        peeker->state = lbl_1_data_5A0;
+    }
+}
+
+/* Hides again once its motion has played. */
+void fn_1_E34C(M783_PEEKER *peeker)
+{
+    if (fn_1_23498(&peeker->model)) {
+        lbl_1_bss_148 = FALSE;
+        M783_PeekerReset(peeker);
+    }
+}
+
+s32 lbl_1_bss_138;
+s32 lbl_1_bss_13C;
+float lbl_1_bss_140;
+float lbl_1_bss_144;
+
+/* Static init of file 8. */
+void fn_1_E438(void)
+{
+    lbl_1_bss_138 = fn_1_1B4C(5);
+    lbl_1_bss_13C = fn_1_1B44(30);
+    lbl_1_bss_140 = 40.0f;
+    lbl_1_bss_144 = 0.27240694f;
+}
+
+/* ---- File 9 (0xE4AC-0xF3B8): player order by group ---- */
+
+
+void fn_1_E8B0(s32 *first, s32 *last);
+void fn_1_EB14(s32 *a, s32 *b, s32 *c);
+s32 *fn_1_EC04(s32 *first, s32 *last, M783_PIVOT *pred);
+s32 *fn_1_EF30(s32 *first, s32 *last, M783_PIVOT *pred);
+void fn_1_F318(s32 *first, s32 *last);
+
+s32 lbl_1_bss_150;
+u8 lbl_1_bss_154;
+
+static inline void M783_GroupOrder(s32 *order, s32 num)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+
+    for (i = 0; i < num; i++) {
+        order[i] = i | (GwPlayerConf[i].grpNo << 16);
+    }
+    fn_1_E8B0(order, order + num);
+    for (j = 0; j < num; j++) {
+        order[j] &= 7;
+    }
+    for (k = 0; k < num; k++) { }
+}
+
+/* from m777DLL/game:fn_1_9330 */
+/* The first num player slots, ordered by their group. */
+void fn_1_E4AC(s32 *order, s32 num)
+{
+    M783_GroupOrder(order, num);
+}
+
+/* from m777DLL/game:fn_1_93E4 */
+void fn_1_E560(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M783_GroupOrder(order, 4);
+    for (i = 0; i < 2; i++) {
+        out[i] = order[i];
+    }
+}
+
+/* from m777DLL/game:fn_1_93E4 */
+void fn_1_E63C(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M783_GroupOrder(order, 4);
+    for (i = 0; i < 4; i++) {
+        out[i] = order[i];
+    }
+}
+
+/* from m777DLL/game:fn_1_93E4 */
+void fn_1_E718(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M783_GroupOrder(order, 4);
+    for (i = 0; i < 4; i++) {
+        out[i] = order[i];
+    }
+}
+
+/* from m777DLL/game:fn_1_9678 */
+/* All eight player slots ordered by their group: which two rowers share each boat. */
+void fn_1_E7F4(s32 *order)
+{
+    M783_GroupOrder(order, 8);
+}
+
+/* from m777DLL/game:fn_1_9734 */
+/* Quicksort with a jittered median of three; short runs go to a selection sort. */
+void fn_1_E8B0(s32 *first, s32 *last)
+{
+    s32 num;
+    s32 *a;
+    s32 *b;
+    s32 *c;
+    s32 *mid;
+    s32 tmp;
+    M783_PIVOT pred;
+
+    for (;;) {
+        num = last - first;
+        if (num <= 1) {
+            return;
+        }
+        if (num <= 20) {
+            fn_1_F318(first, last);
+            return;
+        }
+        if (!lbl_1_bss_154) {
+            lbl_1_bss_150 = -4;
+            lbl_1_bss_154 = 1;
+        }
+        a = first + (num / 4 + lbl_1_bss_150 % 5);
+        if (++lbl_1_bss_150 >= 5) {
+            lbl_1_bss_150 = -4;
+        }
+        b = first + (num * 3 / 4 + lbl_1_bss_150 % 5);
+        if (++lbl_1_bss_150 >= 5) {
+            lbl_1_bss_150 = -4;
+        }
+        c = last - 1;
+        fn_1_EB14(a, b, c);
+        pred.pivot = c;
+        mid = fn_1_EC04(first, c, &pred);
+        if (mid == first) {
+            tmp = *mid;
+            *mid = *c;
+            *c = tmp;
+            mid++;
+            pred.pivot = first;
+            first = fn_1_EF30(mid, last, &pred);
+            continue;
+        }
+        if (mid - first < last - mid) {
+            fn_1_E8B0(first, mid);
+            first = mid;
+        }
+        else {
+            fn_1_E8B0(mid, last);
+            last = mid;
+        }
+    }
+}
+
+/* from m777DLL/game:fn_1_9998 */
+/* Puts the median of *a, *b and *c into *c. */
+void fn_1_EB14(s32 *a, s32 *b, s32 *c)
+{
+    u8 aLeC = *a <= *c;
+    u8 cLeB = *c <= *b;
+    s32 tmp;
+
+    if (aLeC && cLeB) {
+        return;
+    }
+    if (!aLeC && !cLeB) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+        return;
+    }
+    if (*b < *a) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+    }
+    if (aLeC) {
+        tmp = *b;
+        *b = *c;
+        *c = tmp;
+    }
+    else {
+        tmp = *a;
+        *a = *c;
+        *c = tmp;
+    }
+}
+
+/* from m777DLL/game:fn_1_9A88 */
+/* partition(first, last, x < pivot) */
+s32 *fn_1_EC04(s32 *first, s32 *last, M783_PIVOT *pred)
+{
+    u8 inFirst;
+    u8 outLast;
+    s32 *i;
+    s32 *j;
+    s32 tmp;
+
+    if (first == last) {
+        return first;
+    }
+    inFirst = M783_LESS(*first, pred);
+    last--;
+    outLast = !M783_LESS(*last, pred);
+    if (!(inFirst && outLast)) {
+        if (outLast) {
+            if (first == last) {
+                return first;
+            }
+            while (--last != first && !M783_LESS(*last, pred)) { }
+            if (first == last) {
+                return first;
+            }
+        }
+        else if (inFirst) {
+            last++;
+            first++;
+            while (first != last && M783_LESS(*first, pred)) {
+                first++;
+            }
+            if (first == last) {
+                return first;
+            }
+            last--;
+        }
+        tmp = *first;
+        *first = *last;
+        *last = tmp;
+    }
+    j = last;
+    i = first + 1;
+    for (;;) {
+        while (M783_LESS(*i, pred)) {
+            i++;
+        }
+        while (!M783_LESS(*--j, pred)) { }
+        if (i >= j) {
+            return i;
+        }
+        tmp = *i;
+        *i = *j;
+        *j = tmp;
+        i++;
+    }
+}
+
+/* from m777DLL/game:fn_1_9DB4 */
+/* partition(first, last, !(pivot < x)) */
+s32 *fn_1_EF30(s32 *first, s32 *last, M783_PIVOT *pred)
+{
+    u8 inFirst;
+    u8 outLast;
+    s32 *i;
+    s32 *j;
+    s32 tmp;
+
+    if (first == last) {
+        return first;
+    }
+    inFirst = M783_NOTGREATER(*first, pred);
+    last--;
+    outLast = !M783_NOTGREATER(*last, pred);
+    if (!(inFirst && outLast)) {
+        if (outLast) {
+            if (first == last) {
+                return first;
+            }
+            while (--last != first && !M783_NOTGREATER(*last, pred)) { }
+            if (first == last) {
+                return first;
+            }
+        }
+        else if (inFirst) {
+            last++;
+            first++;
+            while (first != last && M783_NOTGREATER(*first, pred)) {
+                first++;
+            }
+            if (first == last) {
+                return first;
+            }
+            last--;
+        }
+        tmp = *first;
+        *first = *last;
+        *last = tmp;
+    }
+    j = last;
+    i = first + 1;
+    for (;;) {
+        while (M783_NOTGREATER(*i, pred)) {
+            i++;
+        }
+        while (!M783_NOTGREATER(*--j, pred)) { }
+        if (i >= j) {
+            return i;
+        }
+        tmp = *i;
+        *i = *j;
+        *j = tmp;
+        i++;
+    }
+}
+
+/* from m777DLL/game:fn_1_A19C */
+/* Selection sort. */
+void fn_1_F318(s32 *first, s32 *last)
+{
+    s32 *end;
+    s32 *it;
+    s32 *min;
+    s32 tmp;
+
+    if (first == last) {
+        return;
+    }
+    for (end = last - 1; first < end; first++) {
+        min = first;
+        if (first != last) {
+            for (it = first + 1; it != last; it++) {
+                if (*it < *min) {
+                    min = it;
+                }
+            }
+        }
+        if (min != first) {
+            tmp = *min;
+            *min = *first;
+            *first = tmp;
+        }
+    }
+}
+
+/* Heap size for the game (read by the library's setup). */
+const s32 lbl_1_rodata_1B0 = 0x20000;
+
+__declspec(section ".ctors") static void (*const lbl_1_ctors[])(void) = {
+    fn_1_18F0, fn_1_2E98, fn_1_3004, fn_1_4B08, fn_1_5F84, fn_1_9974, fn_1_D5B8, fn_1_DDE8, fn_1_E438,
+};
