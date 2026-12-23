@@ -109,6 +109,30 @@ struct M777_BOAT_s {
     float pos; /* 0x2C: distance along the course */
 };
 
+/* Holds the minigame's textures while it exists (lbl_1_bss_5C). */
+typedef struct M777_TEXHOLD_s {
+    u32 unused; /* 0x00 */
+} M777_TEXHOLD;
+
+/* The game's systems: event broadcaster owner, object manager, timer and textures. */
+typedef struct M777_GAMESYS_s {
+    void *owner; /* 0x00 */
+    M777_GOBJMAN objMan; /* 0x04 */
+    s32 time; /* 0x34 */
+    M777_TIMER timer; /* 0x38 */
+    M777_TEXHOLD tex; /* 0x3C */
+    s32 unk40; /* 0x40 */
+    u8 unk44; /* 0x44 */
+} M777_GAMESYS;
+
+/* The minigame (vtbl: lbl_1_data_128). */
+typedef struct M777_GAME_s {
+    M777_MGCORE core; /* 0x000 */
+    M777_THREAD thread; /* 0x030 */
+    M777_EVRECV recv; /* 0x368 */
+    M777_GAMESYS *sys; /* 0x36C */
+} M777_GAME;
+
 /* Prototypes of this file's functions. */
 M777_MODEL *fn_1_0(M777_MODEL *model, s32 no);
 M777_MODEL *fn_1_64(M777_MODEL *model, s16 del);
@@ -163,6 +187,27 @@ void fn_1_1E28(void);
 M777_DROP *fn_1_1E98(M777_DROP *drop, HuVecF *pos, float vel);
 BOOL fn_1_1F3C(M777_DROP *drop);
 M777_SPLASHES *fn_1_2038(M777_SPLASHES *sp);
+M777_SPLASHES *fn_1_20F8(M777_SPLASHES *sp, s16 del);
+BOOL fn_1_2254(HuVecF *pos, float vel);
+void fn_1_2378(M777_SPLASHES *sp);
+void fn_1_24E0(M777_SPLASHES *sp, Mtx *mtx);
+void fn_1_28C8(M777_DROP *drop);
+M777_VECTOR *fn_1_2AD4(M777_VECTOR *vec, s16 del);
+M777_VECTOR *fn_1_2BA8(M777_VECTOR *vec, s16 del);
+M777_VECTOR *fn_1_2C3C(M777_VECTOR *vec, s16 del);
+char **fn_1_2CC8(M777_VECTOR *vec, char **pos);
+void fn_1_2D58(M777_VECTOR *vec, u32 *pos, s32 num, u32 *value);
+void fn_1_3110(void);
+M777_SPLASHES *fn_1_3184(M777_SPLASHES *sp, s16 del);
+void *fn_1_3204(void *obj, s16 del);
+M777_TEXHOLD *fn_1_32AC(M777_TEXHOLD *tex);
+M777_TEXHOLD *fn_1_32F8(M777_TEXHOLD *tex, s16 del);
+void fn_1_3360(void);
+void fn_1_33A4(void);
+void fn_1_3410(void);
+void fn_1_3454(void);
+M777_TEXHOLD *fn_1_3474(M777_TEXHOLD *tex, s16 del);
+M777_GAME *fn_1_34D0(M777_GAME *game);
 /* This file's globals. */
 extern const u32 lbl_1_rodata_10[];
 extern s32 lbl_1_bss_0;
@@ -191,6 +236,18 @@ extern s32 lbl_1_bss_30;
 extern s32 lbl_1_bss_34;
 extern float lbl_1_bss_38;
 extern float lbl_1_bss_3C;
+extern M777_PTMF lbl_1_data_A0;
+extern const float lbl_1_rodata_1B0[][3];
+extern const GXVtxDescList lbl_1_rodata_1C8[];
+extern const GXVtxAttrFmtList lbl_1_rodata_1E8[];
+extern s32 lbl_1_bss_40;
+extern s32 lbl_1_bss_44;
+extern float lbl_1_bss_48;
+extern float lbl_1_bss_4C;
+extern void * lbl_1_data_AC[];
+extern void * lbl_1_data_D0[];
+extern M777_TEXHOLD * lbl_1_bss_5C;
+extern const u32 lbl_1_rodata_258[];
 
 /* Functions used before their definition. */
 #ifdef __MWERKS__
@@ -202,8 +259,24 @@ M777_CAMDIR *fn_1_1160(M777_EVRECV *recv, s16 del);
 #endif
 double fn_1_3260(double x);
 extern M777_SPLASHES *lbl_1_bss_54;
-extern void *lbl_1_data_AC[];
-extern void *lbl_1_data_D0[];
+#ifdef __MWERKS__
+void fn_1_3294(void);
+void fn_1_329C(void);
+void fn_1_32A4(void);
+#else
+M777_SPLASHES *fn_1_3294(M777_HOOKOBJ *hook, s16 del);
+void fn_1_329C(M777_HOOKOBJ *hook, Mtx *mtx);
+M777_SPLASHES *fn_1_32A4(M777_HOOKOBJ *hook, s16 del);
+#endif
+typedef struct M777_WATER_s M777_WATER;
+extern M777_WATER *lbl_1_bss_50;
+void fn_1_88B8(M777_WATER *water, s32 texMap, s32 texMtx, Mtx *mtx);
+void *fn_1_3D54(void *stage);
+void *fn_1_80D8(void *boats);
+void fn_1_507C(void);
+extern void *lbl_1_data_128[];
+extern s32 lbl_1_bss_6C;
+extern s32 lbl_1_bss_70;
 
 /* ==== the stage models and global timings ==== */
 
@@ -1043,5 +1116,454 @@ M777_SPLASHES *fn_1_2038(M777_SPLASHES *sp)
     sp->drops.data = NULL;
     fn_1_1D488(&sp->hook.model, 6);
     return sp;
+}
+
+M777_SPLASHES *fn_1_20F8(M777_SPLASHES *sp, s16 del)
+{
+    M777_DROP **it;
+    if (sp) {
+        sp->listener.vtbl = lbl_1_data_AC;
+        sp->hook.vtbl = lbl_1_data_AC + 4;
+        if (&sp->drops) {
+            for (it = sp->drops.data; it != (M777_DROP **)sp->drops.data + sp->drops.size;) {
+                fn_1_E7E0(*it++);
+            }
+            sp->drops.size = 0;
+            if (&sp->drops && &sp->drops && &sp->drops && M777_VecData(&sp->drops)) {
+                M777_VecFree(&sp->drops);
+            }
+        }
+        if (sp) {
+            sp->listener.vtbl = lbl_1_data_D0;
+            sp->hook.vtbl = lbl_1_data_D0 + 4;
+            fn_1_1AB34(&sp->hook, 0);
+            fn_1_18628(&sp->listener, 0);
+        }
+        if (sp) {
+            lbl_1_bss_54 = NULL;
+        }
+        if (del > 0) {
+            fn_1_E7E0(sp);
+        }
+    }
+    return sp;
+}
+
+/* Adds a splash drop at pos; FALSE when there are already 40. */
+BOOL fn_1_2254(HuVecF *pos, float vel)
+{
+    M777_SPLASHES *sp = lbl_1_bss_54;
+    M777_DROP *drop;
+
+    if (sp == NULL) {
+        return FALSE;
+    }
+    if (sp->drops.size >= 40) {
+        return FALSE;
+    }
+    drop = fn_1_E6E0(sizeof(M777_DROP));
+    if (drop) {
+        drop->pos = *pos;
+        drop->vel = vel;
+        drop->life = 1.0f;
+        drop->decay = 1.0 / fn_1_1144(fn_1_21D6C(2.0f, 3.0f));
+    }
+    fn_1_2D58(&sp->drops, (u32 *)sp->drops.data + sp->drops.size, 1, (u32 *)&drop);
+    return TRUE;
+}
+
+/* Moves the drops and removes the faded ones. */
+void fn_1_2378(M777_SPLASHES *sp)
+{
+    M777_DROP **it;
+    M777_DROP *drop;
+    float sign;
+    float s;
+
+    if (sp->drops.size == 0) {
+        return;
+    }
+    for (it = sp->drops.data; it != (M777_DROP **)sp->drops.data + sp->drops.size; it++) {
+        drop = *it;
+        if (0.0f == drop->vel) {
+            sign = 0.0f;
+        } else {
+            s = drop->vel < 0.0f ? -1.0f : 1.0f;
+            sign = s;
+        }
+        drop->vel += sign * fn_1_3260(2.5);
+        drop->life -= drop->decay;
+        if (drop->life <= 0.0f) {
+            fn_1_E7E0(*it);
+            it = (M777_DROP **)fn_1_2CC8(&sp->drops, (char **)it) - 1;
+        }
+    }
+}
+
+M777_PTMF lbl_1_data_A0 = { 0, -1, fn_1_28C8 };
+
+const float lbl_1_rodata_1B0[2][3] = { { 0.0f, -0.2f, 0.0f }, { 0.2f, 0.0f, 0.0f } };
+const GXVtxDescList lbl_1_rodata_1C8[4] = {
+    { GX_VA_POS, GX_DIRECT },
+    { GX_VA_CLR0, GX_DIRECT },
+    { GX_VA_TEX0, GX_DIRECT },
+    { GX_VA_NULL, GX_NONE },
+};
+const GXVtxAttrFmtList lbl_1_rodata_1E8[4] = {
+    { GX_VA_POS, GX_POS_XYZ, GX_F32, 0 },
+    { GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0 },
+    { GX_VA_TEX0, GX_TEX_ST, GX_U8, 0 },
+    { GX_VA_NULL, GX_POS_XY, GX_U8, 0 },
+};
+
+/* Draw hook: every drop as a quad, its splash texture warped by the water ripple. */
+void fn_1_24E0(M777_SPLASHES *sp, Mtx *mtx)
+{
+    M777_WATER *water;
+    M777_PTMF draw;
+    M777_DROP **it;
+    M777_DROP **end;
+
+    if (sp->drops.size == 0) {
+        return;
+    }
+    water = lbl_1_bss_50;
+    if (water == NULL) {
+        return;
+    }
+    GXLoadPosMtxImm(*mtx, GX_PNMTX0);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    fn_1_88B8(water, GX_TEXMAP0, GX_TEXMTX0, mtx);
+    fn_1_D354(0x9B0015, 0, GX_TEXMAP1, GX_REPEAT, GX_CLAMP);
+    fn_1_D354(0x9B0014, 0, GX_TEXMAP2, GX_CLAMP, GX_CLAMP);
+    GXSetNumTexGens(2);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+    GXSetIndTexMtx(GX_ITM_0, (f32(*)[3])lbl_1_rodata_1B0, 0);
+    GXSetNumIndStages(1);
+    GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD1, GX_TEXMAP1);
+    GXSetIndTexCoordScale(GX_INDTEXSTAGE0, GX_ITS_1, GX_ITS_1);
+    GXSetNumTevStages(2);
+    GXSetTevIndWarp(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_TRUE, GX_FALSE, GX_ITM_0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP2, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_RASC, GX_CC_RASA, GX_CC_CPREV);
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_TEXA, GX_CA_RASA, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetAlphaCompare(GX_GEQUAL, 0, GX_AOP_AND, GX_ALWAYS, 255);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    GXClearVtxDesc();
+    GXSetVtxDescv((GXVtxDescList *)lbl_1_rodata_1C8);
+    GXSetVtxAttrFmtv(GX_VTXFMT0, (GXVtxAttrFmtList *)lbl_1_rodata_1E8);
+    GXBegin(GX_QUADS, GX_VTXFMT0, sp->drops.size * 4);
+    draw = lbl_1_data_A0;
+    end = (M777_DROP **)sp->drops.data + sp->drops.size;
+    for (it = sp->drops.data; it != end; it++) {
+        M777_CALLPTMF1(draw, *it);
+    }
+    GXSetTevDirect(GX_TEVSTAGE0);
+    GXSetNumIndStages(0);
+}
+
+/* One drop's quad: 0.2 of its sideways speed to the left, 0.8 to the right, faded by life. */
+void fn_1_28C8(M777_DROP *drop)
+{
+    float x0 = drop->pos.x - 0.2 * drop->vel;
+    float x1 = drop->pos.x + 0.8 * drop->vel;
+    float z0 = drop->pos.z - 0.2 * drop->vel;
+    float z1 = drop->pos.z + 0.2 * drop->vel;
+    float y = drop->pos.y;
+    s32 alpha = 128.0f * drop->life;
+    u32 color = (alpha & 0xFF) | 0xFFFFFF00;
+
+    GXPosition3f32(x0, y, z0);
+    GXColor1u32(color);
+    GXWGFifo.u8 = 0;
+    GXWGFifo.u8 = 0;
+    GXPosition3f32(x1, y, z0);
+    GXColor1u32(0x00FFFF00);
+    GXWGFifo.u8 = 1;
+    GXWGFifo.u8 = 0;
+    GXPosition3f32(x1, y, z1);
+    GXColor1u32(0x00FFFF00);
+    GXWGFifo.u8 = 1;
+    GXWGFifo.u8 = 1;
+    GXPosition3f32(x0, y, z1);
+    GXColor1u32(color);
+    GXWGFifo.u8 = 0;
+    GXWGFifo.u8 = 1;
+}
+
+/* vector<owned pointer> destructor. */
+M777_VECTOR *fn_1_2AD4(M777_VECTOR *vec, s16 del)
+{
+    void **it;
+    if (vec) {
+        for (it = vec->data; it != (void **)vec->data + vec->size;) {
+            fn_1_E7E0(*it++);
+        }
+        vec->size = 0;
+        if (vec && vec && vec && M777_VecData(vec)) {
+            M777_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+M777_VECTOR *fn_1_2BA8(M777_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M777_VecData(vec)) {
+            M777_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+M777_VECTOR *fn_1_2C3C(M777_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M777_VecData(vec)) {
+            M777_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+/* vector<u32>::erase(pos) */
+char **fn_1_2CC8(M777_VECTOR *vec, char **pos)
+{
+    u32 *end = (u32 *)vec->data + vec->size;
+    u32 *dst;
+    u32 *src;
+    if (end - (u32 *)pos - 1) {
+        dst = (u32 *)pos;
+        for (src = (u32 *)pos + 1; src < end; src++, dst++) {
+            *dst = *src;
+        }
+    }
+    vec->size--;
+    return pos;
+}
+
+/* vector<u32>::insert(pos, num, value) */
+void fn_1_2D58(M777_VECTOR *vec, u32 *pos, s32 num, u32 *value)
+{
+    M777_VectorInsert(vec, pos, num, value, sizeof(u32), 0x3FFFFFFF);
+}
+
+s32 lbl_1_bss_40;
+s32 lbl_1_bss_44;
+float lbl_1_bss_48;
+float lbl_1_bss_4C;
+
+void fn_1_3110(void)
+{
+    lbl_1_bss_40 = fn_1_354(5);
+    lbl_1_bss_44 = fn_1_380(30);
+    lbl_1_bss_48 = 5700.0f;
+    lbl_1_bss_4C = 0.27240694f;
+}
+
+void *lbl_1_data_AC[9] = { NULL, NULL, fn_1_20F8, fn_1_2378, NULL, NULL, fn_1_32A4, fn_1_329C, fn_1_24E0 };
+void *lbl_1_data_D0[8] = { NULL, NULL, fn_1_3184, NULL, NULL, NULL, fn_1_3294, NULL };
+
+/* Base destructor of the splashes. */
+M777_SPLASHES *fn_1_3184(M777_SPLASHES *sp, s16 del)
+{
+    if (sp) {
+        sp->listener.vtbl = lbl_1_data_D0;
+        sp->hook.vtbl = lbl_1_data_D0 + 4;
+        fn_1_1AB34(&sp->hook, 0);
+        fn_1_18628(&sp->listener, 0);
+        if (del > 0) {
+            fn_1_E7E0(sp);
+        }
+    }
+    return sp;
+}
+
+void *fn_1_3204(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_54 = NULL;
+        if (del > 0) {
+            fn_1_E7E0(obj);
+        }
+    }
+    return obj;
+}
+
+/* Per second (in hundredths) to per frame. */
+double fn_1_3260(double x)
+{
+    double v = 100.0 * x;
+    return 0.016666666666666666 * v;
+}
+
+/* Thunks for the hook at 0x10. */
+#ifdef __MWERKS__
+asm void fn_1_3294(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_3184
+}
+
+asm void fn_1_329C(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_24E0
+}
+
+asm void fn_1_32A4(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_20F8
+}
+#else
+M777_SPLASHES *fn_1_3294(M777_HOOKOBJ *hook, s16 del)
+{
+    return fn_1_3184((M777_SPLASHES *)((u8 *)hook - 0x10), del);
+}
+
+void fn_1_329C(M777_HOOKOBJ *hook, Mtx *mtx)
+{
+    fn_1_24E0((M777_SPLASHES *)((u8 *)hook - 0x10), mtx);
+}
+
+M777_SPLASHES *fn_1_32A4(M777_HOOKOBJ *hook, s16 del)
+{
+    return fn_1_20F8((M777_SPLASHES *)((u8 *)hook - 0x10), del);
+}
+#endif
+
+/* ==== the minigame's textures (lbl_1_bss_5C) ==== */
+
+M777_TEXHOLD *lbl_1_bss_5C;
+
+const u32 lbl_1_rodata_258[4] = { 0x9B0012, 0x9B0013, 0x9B0014, 0x9B0015 };
+
+M777_TEXHOLD *fn_1_32AC(M777_TEXHOLD *tex)
+{
+    lbl_1_bss_5C = tex;
+    fn_1_D06C();
+    fn_1_D188((u32 *)lbl_1_rodata_258, 4);
+    return tex;
+}
+
+M777_TEXHOLD *fn_1_32F8(M777_TEXHOLD *tex, s16 del)
+{
+    if (tex) {
+        fn_1_D0EC();
+        if (tex) {
+            lbl_1_bss_5C = NULL;
+        }
+        if (del > 0) {
+            fn_1_E7E0(tex);
+        }
+    }
+    return tex;
+}
+
+/* ==== object factories ==== */
+
+void fn_1_3360(void)
+{
+    M777_CAMDIR *dir = fn_1_E6E0(sizeof(M777_CAMDIR));
+    if (dir) {
+        dir = fn_1_388(dir);
+    }
+}
+
+void fn_1_33A4(void)
+{
+    void *stage = fn_1_E6E0(0x30);
+    void *boats;
+    if (stage) {
+        stage = fn_1_3D54(stage);
+    }
+    boats = fn_1_E6E0(0x138);
+    if (boats) {
+        boats = fn_1_80D8(boats);
+    }
+}
+
+void fn_1_3410(void)
+{
+    M777_SPLASHES *sp = fn_1_E6E0(sizeof(M777_SPLASHES));
+    if (sp) {
+        sp = fn_1_2038(sp);
+    }
+}
+
+void fn_1_3454(void)
+{
+    fn_1_507C();
+}
+
+M777_TEXHOLD *fn_1_3474(M777_TEXHOLD *tex, s16 del)
+{
+    if (tex) {
+        lbl_1_bss_5C = NULL;
+        if (del > 0) {
+            fn_1_E7E0(tex);
+        }
+    }
+    return tex;
+}
+
+/* ==== the minigame ==== */
+
+M777_GAME *fn_1_34D0(M777_GAME *game)
+{
+    M777_GAMESYS *sys;
+    M777_GAMESYS *p;
+
+    fn_1_1B784(&game->core);
+    fn_1_247C8(&game->thread, 0x18000);
+    fn_1_13C90(&game->recv);
+    game->core.vtbl = lbl_1_data_128;
+    game->thread.vtbl = lbl_1_data_128 + 6;
+    game->recv.vtbl = lbl_1_data_128 + 10;
+    sys = fn_1_E6E0(sizeof(M777_GAMESYS));
+    if (sys) {
+        p = sys;
+        fn_1_13564(p);
+        fn_1_18694(&p->objMan);
+        p->time = lbl_1_bss_6C - lbl_1_bss_70;
+        fn_1_24E70(&p->timer, 0);
+        fn_1_32AC(&p->tex);
+        p->unk40 = 0;
+        p->unk44 = 0;
+        fn_1_24F5C(&p->timer, lbl_1_bss_70, 0, 0);
+        sys = p;
+    }
+    game->sys = sys;
+    fn_1_13D98(&game->recv, 0);
+    fn_1_13D98(&game->recv, 1);
+    return game;
 }
 
