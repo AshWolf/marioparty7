@@ -515,9 +515,6 @@ M777_GAME *fn_1_3C6C(M777_EVRECV *recv, s16 del);
 void fn_1_45E4(M777_EVRECV *recv, M777_EVMSG *msg);
 M777_STAGE *fn_1_45EC(M777_EVRECV *recv, s16 del);
 #endif
-void *fn_1_22BD8(void *shadow, s32 a, HuVecF *dir, float dist);
-void fn_1_22EAC(void *shadow, s32 a);
-void fn_1_23A90(s32 a);
 void __construct_array(void *block, void *ctor, void *dtor, u32 size, u32 num);
 void __destroy_arr(void *block, void *dtor, u32 size, u32 num);
 #ifdef __MWERKS__
@@ -2106,7 +2103,7 @@ M777_STAGE *fn_1_3D54(M777_STAGE *stage)
     HuVecF lightPos;
     HuVecF lightDir;
     GXColor lightColor;
-    void *shadow;
+    M777_SHADOW *shadow;
 
     lbl_1_bss_58 = stage;
     fn_1_1854C(&stage->listener, 3);

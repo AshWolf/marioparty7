@@ -244,6 +244,23 @@ typedef struct M777_LISTENER_s {
     s32 eventId; /* 0x0C */
 } M777_LISTENER;
 
+/* scene_shadow.cpp: one Hu3D multi-shadow per set bit, framed around the tagged points it should cover. */
+typedef struct M777_SHADOW_s {
+    M777_LISTENER listener; /* 0x00 */
+    M777_FITVIEW fit; /* 0x10 */
+    u16 bits; /* 0x34: shadow cameras */
+    u8 useTags : 1; /* 0x36 */
+    HuVecF dir; /* 0x38: light direction */
+    M777_VECTOR tags[16]; /* 0x44: tag ids to frame, per camera */
+    M777_VECTOR points[16]; /* 0x104: extra M777_TAGPT pointers for the next update */
+} M777_SHADOW; /* 0x1C4 */
+
+/* An iterator passed by value (the second word is unused). */
+typedef struct M777_ITER_s {
+    u32 *p;
+    u32 pad;
+} M777_ITER;
+
 /* game_object_man.cpp: objects listed by event id, with hooks run before and after them. */
 typedef struct M777_GOBJMAN_s {
     M777_TREE lists; /* 0x00: map<s32, M777_LINKNODE *> */
@@ -905,4 +922,30 @@ float fn_1_21D0C(void);
 float fn_1_21D34(float max);
 float fn_1_21D6C(float min, float max);
 void fn_1_21DBC(void);
+HuVecF *fn_1_2282C(HuVecF *dir, HuVecF *up);
+float fn_1_228C8(HuVecF *eye, HuVecF *dir, HuVecF *target, float half, float ang);
+void fn_1_2296C(s16 bit, HuVecF *dir, HuVecF *target, float w, float h, float fov);
+M777_SHADOW *fn_1_22BD8(M777_SHADOW *shadow, u16 bits, HuVecF *dir, float fov);
+M777_SHADOW *fn_1_22DF0(M777_SHADOW *shadow, s16 del);
+void fn_1_22E84(M777_SHADOW *shadow);
+void fn_1_22E98(M777_SHADOW *shadow);
+void fn_1_22EAC(M777_SHADOW *shadow, u8 half);
+void fn_1_22F08(M777_SHADOW *shadow, GXColor *col);
+void fn_1_22F98(M777_SHADOW *shadow, u8 r, u8 g, u8 b, u8 a);
+void fn_1_2302C(M777_SHADOW *shadow, float lvl);
+void fn_1_23068(M777_SHADOW *shadow, HuVecF *dir);
+void fn_1_2309C(M777_SHADOW *shadow, M777_VECTOR *src, u16 mask);
+void fn_1_2323C(M777_SHADOW *shadow, u32 point, u16 mask);
+void fn_1_232EC(M777_SHADOW *shadow, u32 id, u16 mask);
+void fn_1_233A4(M777_SHADOW *shadow, M777_VECTOR *ids, u16 mask);
+void fn_1_23450(M777_SHADOW *shadow, u32 id, u16 mask);
+void fn_1_23514(M777_SHADOW *shadow, M777_VECTOR *ids, u16 mask);
+void fn_1_236B4(M777_SHADOW *shadow);
+void fn_1_23A90(void *unused);
+M777_VECTOR *fn_1_23A94(M777_VECTOR *vec);
+M777_VECTOR *fn_1_23AC4(M777_VECTOR *vec);
+void fn_1_23AF4(M777_VECTOR *vec, u32 *pos, M777_ITER *first, M777_ITER *last, u8 *tag);
+void fn_1_23FEC(M777_VECTOR *vec, u32 *pos, M777_ITER *first, M777_ITER *last, u8 *tag);
+M777_VECTOR *fn_1_244E4(M777_VECTOR *vec, M777_VECTOR *src);
+void fn_1_24560(M777_VECTOR *vec, u32 *first, u32 *last, u8 *tag);
 #endif
