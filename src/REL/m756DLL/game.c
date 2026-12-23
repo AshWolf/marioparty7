@@ -141,6 +141,34 @@ typedef struct M756_CAMOBJ_s {
     M756_DEBUGCAM debug; /* 0x90 */
 } M756_CAMOBJ;
 
+/* The effect sprites (0x1C, lbl_1_bss_1C): three particle sprites. */
+typedef struct M756_SPRITES_s {
+    M756_LISTENER listener; /* 0x00 */
+    ANIMDATA *anims[3]; /* 0x10 */
+} M756_SPRITES;
+
+/* A spray of particles thrown up and falling (0x28, in the list at lbl_1_bss_30C). */
+typedef struct M756_SPRAY_s {
+    M756_LINKNODE node; /* 0x00 */
+    s16 model; /* 0x08: particle model */
+    u8 padA[2];
+    HuVecF pos; /* 0x0C */
+    HuVecF vel; /* 0x18 */
+    s32 unk24; /* 0x24 */
+} M756_SPRAY;
+
+/* A ring of light spreading on the ground (0x28, in the list at lbl_1_bss_330). */
+typedef struct M756_RIPPLE_s {
+    M756_LINKNODE node; /* 0x00 */
+    M756_MODEL model; /* 0x08: drawn by its hook */
+    u8 padA[2];
+    HuVecF pos; /* 0x0C */
+    float scale; /* 0x18 */
+    float maxScale; /* 0x1C */
+    s32 frame; /* 0x20 */
+    s32 alpha; /* 0x24 */
+} M756_RIPPLE;
+
 /* ---- prototypes ---- */
 float fn_1_0(float a, float b);
 float fn_1_B8(float a, float b, float max);
@@ -237,34 +265,34 @@ void fn_1_5740(M756_CAMOBJ *cam);
 void *fn_1_5778(void *obj, s16 del);
 M756_VECTOR *fn_1_57D4(M756_VECTOR *vec, s16 del);
 void fn_1_5C10(void);
-void * fn_1_5C70();
-void * fn_1_5D54();
-void * fn_1_5E24();
-void * fn_1_5E5C();
-void * fn_1_5E74();
-void * fn_1_5E98();
-void * fn_1_5FC4();
-void * fn_1_601C();
-void * fn_1_6084();
-void * fn_1_6154();
-void * fn_1_6184();
-void * fn_1_6260();
-void * fn_1_655C();
-void * fn_1_6628();
-void * fn_1_6680();
-void * fn_1_6704();
-void * fn_1_6748();
-void * fn_1_6834();
-void * fn_1_6864();
-void * fn_1_688C();
-void * fn_1_6998();
-void * fn_1_6DC4();
-void * fn_1_6E20();
-void * fn_1_6E80();
-void * fn_1_6F70();
-void * fn_1_6FC8();
-void * fn_1_7028();
-void * fn_1_70BC();
+M756_FITTARGET *fn_1_5C6C(M756_FITTARGET *t);
+M756_SPRITES *fn_1_5C70(M756_SPRITES *spr);
+M756_SPRITES *fn_1_5D54(M756_SPRITES *spr, s16 del);
+ANIMDATA *fn_1_5E24(s32 no);
+void fn_1_5E5C(M756_SPRITES *spr, s32 ch);
+void fn_1_5E74(M756_SPRITES *spr);
+M756_SPRAY *fn_1_5E98(M756_SPRAY *spray, HuVecF *pos, HuVecF *vel);
+M756_LINKNODE *fn_1_5FC4(M756_LINKNODE *node, s16 del);
+M756_SPRAY *fn_1_601C(M756_SPRAY *spray, s16 del);
+void fn_1_6084(void);
+void fn_1_6154(void);
+void fn_1_6184(M756_SPRAY *spray);
+void fn_1_6260(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+M756_RIPPLE *fn_1_655C(M756_RIPPLE *ripple, HuVecF *pos);
+M756_LINKNODE *fn_1_6628(M756_LINKNODE *node, s16 del);
+M756_RIPPLE *fn_1_6680(M756_RIPPLE *ripple, s16 del);
+void fn_1_6704(HU3D_MODEL *model, Mtx *mtx);
+void fn_1_6748(void);
+void fn_1_6834(void);
+void fn_1_6864(M756_RIPPLE *ripple);
+void fn_1_688C(M756_RIPPLE *ripple);
+void fn_1_6998(M756_RIPPLE *ripple, Mtx *mtx);
+void *fn_1_6DC4(void *obj, s16 del);
+void fn_1_6E20(M756_LINKNODE *head, void (*func)(void *));
+void fn_1_6E80(M756_LINKNODE *list, void (*func)(M756_LINKNODE *));
+M756_LINKNODE *fn_1_6F70(M756_LINKNODE *node, s16 del);
+void fn_1_6FC8(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *));
+void fn_1_7028(void);
 void * fn_1_7114();
 void * fn_1_7464();
 void * fn_1_75FC();
@@ -2107,3 +2135,465 @@ M756_PTMF lbl_1_data_230 = { 0, -1, fn_1_5438 };
 M756_PTMF lbl_1_data_23C = { 0, -1, fn_1_4364 };
 M756_PTMF lbl_1_data_248 = { 0, -1, fn_1_524C };
 void *lbl_1_data_254[5] = { NULL, NULL, fn_1_4298, fn_1_543C, fn_1_5574 };
+
+/* ---- sixth file (5C6C-70BC): effect sprites, particle sprays and ground ripples ---- */
+
+M756_SPRITES *lbl_1_bss_1C;
+M756_DTORLINK lbl_1_bss_300;
+M756_LINKNODE lbl_1_bss_30C;
+float lbl_1_bss_314;
+s8 lbl_1_bss_318;
+float lbl_1_bss_31C;
+s8 lbl_1_bss_320;
+M756_DTORLINK lbl_1_bss_324;
+M756_LINKNODE lbl_1_bss_330;
+
+void *lbl_1_data_2A0[6];
+
+const u32 lbl_1_rodata_1C8[3] = { 0x860014, 0x860015, 0x860016 };
+const GXColor lbl_1_rodata_1EC = { 0xFF, 0xFF, 0xFF, 0xFF };
+const GXColor lbl_1_rodata_228 = { 0, 0, 0, 0 };
+const GXVtxDescList lbl_1_rodata_22C[3] = { { GX_VA_POS, GX_DIRECT }, { GX_VA_TEX0, GX_DIRECT }, { GX_VA_NULL, GX_NONE } };
+const GXVtxAttrFmtList lbl_1_rodata_244[3] = { { GX_VA_POS, GX_POS_XYZ, GX_F32, 0 }, { GX_VA_TEX0, GX_TEX_ST, GX_F32, 0 },
+    { GX_VA_NULL, GX_POS_XYZ, GX_F32, 0 } };
+
+M756_FITTARGET *fn_1_5C6C(M756_FITTARGET *t)
+{
+    return t;
+}
+
+M756_SPRITES *fn_1_5C70(M756_SPRITES *spr)
+{
+    M756_SPRITES *self = spr;
+    s32 i;
+
+    fn_1_1D548(&self->listener.node);
+    self->listener.vtbl = lbl_1_data_50;
+    self->listener.eventId = 0;
+    fn_1_1D60C(&self->listener.node, &lbl_1_bss_3B4);
+    lbl_1_bss_1C = spr;
+    spr->listener.vtbl = lbl_1_data_2A0;
+    for (i = 0; i < 3; i++) {
+        spr->anims[i] = HuSprAnimRead(HuDataSelHeapReadNum(lbl_1_rodata_1C8[i], HU_MEMNUM_OVL, HEAP_MODEL));
+        HuSprAnimLock(spr->anims[i]);
+    }
+    return spr;
+}
+
+void fn_1_6084(void);
+void fn_1_6748(void);
+
+M756_SPRITES *fn_1_5D54(M756_SPRITES *spr, s16 del)
+{
+    s32 i;
+
+    if (spr) {
+        spr->listener.vtbl = lbl_1_data_2A0;
+        fn_1_6084();
+        fn_1_6748();
+        for (i = 0; i < 3; i++) {
+            HuSprAnimKill(spr->anims[i]);
+        }
+        if (spr->anims) {
+            lbl_1_bss_1C = NULL;
+        }
+        if (spr) {
+            spr->listener.vtbl = lbl_1_data_50;
+            if (spr) {
+                fn_1_1D554(&spr->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_12308(spr);
+        }
+    }
+    return spr;
+}
+
+ANIMDATA *fn_1_5E24(s32 no)
+{
+    M756_SPRITES *spr = lbl_1_bss_1C;
+    return spr->anims[no];
+}
+
+void fn_1_5E5C(M756_SPRITES *spr, s32 ch)
+{
+    spr->listener.eventId &= ~(1 << ch);
+}
+
+void fn_1_6154(void);
+void fn_1_6834(void);
+
+void fn_1_5E74(M756_SPRITES *spr)
+{
+    fn_1_6154();
+    fn_1_6834();
+}
+
+void fn_1_6260(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+
+/* A spray of ten particles at pos moving with vel. */
+M756_SPRAY *fn_1_5E98(M756_SPRAY *spray, HuVecF *pos, HuVecF *vel)
+{
+    ANIMDATA *anim;
+
+    fn_1_1D548(&spray->node);
+    spray->pos = *pos;
+    spray->vel = *vel;
+    fn_1_1D60C(&spray->node, &lbl_1_bss_30C);
+    anim = lbl_1_bss_1C->anims[2];
+    spray->model = Hu3DParticleCreate(anim, 10);
+    Hu3DModelPosSetV(spray->model, &spray->pos);
+    Hu3DModelLayerSet(spray->model, 7);
+    Hu3DParticleScaleSet(spray->model, 30.0f + 50.0f * fn_1_21AE8());
+    Hu3DParticleHookSet(spray->model, fn_1_6260);
+    Hu3DParticleTPLvlSet(spray->model, 0.0f);
+    Hu3DParticleBlendModeSet(spray->model, HU3D_PARTICLE_BLEND_NORMAL);
+    spray->unk24 = 0;
+    return spray;
+}
+
+M756_LINKNODE *fn_1_5FC4(M756_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1D554(node, 0);
+        if (del > 0) {
+            fn_1_12308(node);
+        }
+    }
+    return node;
+}
+
+static inline void M756_SprayDelete(M756_SPRAY *spray)
+{
+    Hu3DModelKill(spray->model);
+    if (spray) {
+        fn_1_1D554(&spray->node, 0);
+    }
+}
+
+M756_SPRAY *fn_1_601C(M756_SPRAY *spray, s16 del)
+{
+    if (spray) {
+        M756_SprayDelete(spray);
+        if (del > 0) {
+            fn_1_12308(spray);
+        }
+    }
+    return spray;
+}
+
+/* Deletes every spray. */
+void fn_1_6084(void)
+{
+    u8 empty;
+
+    do {
+        M756_LINKNODE *node = lbl_1_bss_30C.next;
+        M756_SPRAY *spray = (M756_SPRAY *)node;
+        if (spray) {
+            M756_SprayDelete(spray);
+            fn_1_12308(spray);
+        }
+        empty = 0;
+        if (lbl_1_bss_30C.prev == &lbl_1_bss_30C && lbl_1_bss_30C.prev == lbl_1_bss_30C.next) {
+            empty = 1;
+        }
+    } while (!empty);
+}
+
+void fn_1_6E20(M756_LINKNODE *head, void (*func)(void *));
+void fn_1_6184(M756_SPRAY *spray);
+
+void fn_1_6154(void)
+{
+    fn_1_6E20(&lbl_1_bss_30C, (void (*)(void *))fn_1_6184);
+}
+
+/* Falls under gravity; deleted once below -100 and falling. */
+void fn_1_6184(M756_SPRAY *spray)
+{
+    HU3D_PARTICLE *particle = Hu3DData[spray->model].hookData;
+    (void)particle;
+    spray->vel.y -= 0.27240694444444447;
+    PSVECAdd(&spray->vel, &spray->pos, &spray->pos);
+    Hu3DModelPosSetV(spray->model, &spray->pos);
+    if (spray->pos.y < -100.0f && spray->vel.y < 0.0f && spray) {
+        M756_SprayDelete(spray);
+        fn_1_12308(spray);
+    }
+}
+
+/* The spray's particles: on the first frame each gets a random speed (up to 50 per second
+ * per axis), a random drift and size; then they move and fade by a quarter of their age. */
+void fn_1_6260(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx)
+{
+    HU3D_PARTICLE_DATA *end = &particle->data[particle->maxCnt];
+    HU3D_PARTICLE_DATA *data;
+
+    if (particle->count == 0) {
+        for (data = particle->data; data != end; data++) {
+            if (!lbl_1_bss_318) {
+                lbl_1_bss_314 = 50.0 / fn_1_1748(1.0f);
+                lbl_1_bss_318 = 1;
+            }
+            if (!lbl_1_bss_320) {
+                lbl_1_bss_31C = 50.0f;
+                lbl_1_bss_320 = 1;
+            }
+            data->vel.x = lbl_1_bss_314 * fn_1_21B48(-1.0f, 1.0f);
+            data->vel.y = lbl_1_bss_314 * fn_1_21B48(-1.0f, 1.0f);
+            data->vel.z = lbl_1_bss_314 * fn_1_21B48(-1.0f, 1.0f);
+            data->pos.x = fn_1_21B48(-lbl_1_bss_31C, lbl_1_bss_31C);
+            data->pos.y = fn_1_21B48(4.0f * -lbl_1_bss_31C, 2.0f * lbl_1_bss_31C);
+            data->pos.z = fn_1_21B48(-lbl_1_bss_31C, lbl_1_bss_31C);
+            data->color.r = lbl_1_rodata_1EC.r;
+            data->color.g = lbl_1_rodata_1EC.g;
+            data->color.b = lbl_1_rodata_1EC.b;
+            data->color.a = lbl_1_rodata_1EC.a;
+            data->scale = 30.0f + 50.0f * fn_1_21AE8();
+        }
+    }
+    for (data = particle->data; data != end; data++) {
+        s32 alpha;
+        PSVECAdd(&data->vel, &data->pos, &data->pos);
+        alpha = data->color.a - particle->emitCnt / 4;
+        if (alpha < 0) {
+            alpha = 0;
+            data->scale = 0.0f;
+            particle->dataCnt = -1;
+        }
+        data->color.a = alpha;
+    }
+    particle->emitCnt++;
+    DCStoreRangeNoSync(particle->data, particle->maxCnt * sizeof(HU3D_PARTICLE_DATA));
+}
+
+void fn_1_6704(HU3D_MODEL *model, Mtx *mtx);
+
+/* A ripple at pos, growing to 500 over a second. */
+M756_RIPPLE *fn_1_655C(M756_RIPPLE *ripple, HuVecF *pos)
+{
+    fn_1_1D548(&ripple->node);
+    fn_1_1EF78(&ripple->model, (HU3D_MODEL_HOOK)fn_1_6704);
+    ripple->pos = *pos;
+    fn_1_1D60C(&ripple->node, &lbl_1_bss_330);
+    fn_1_1F880(&ripple->model, ripple);
+    fn_1_1F6D4(&ripple->model, 3);
+    ripple->alpha = 0;
+    ripple->frame = 0;
+    ripple->scale = 0.0f;
+    ripple->maxScale = 500.0f;
+    return ripple;
+}
+
+M756_LINKNODE *fn_1_6628(M756_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1D554(node, 0);
+        if (del > 0) {
+            fn_1_12308(node);
+        }
+    }
+    return node;
+}
+
+static inline void M756_RippleDelete(M756_RIPPLE *ripple)
+{
+    if (&ripple->model && &ripple->model) {
+        fn_1_1F2F8(&ripple->model, -1);
+    }
+    if (ripple) {
+        fn_1_1D554(&ripple->node, 0);
+    }
+}
+
+M756_RIPPLE *fn_1_6680(M756_RIPPLE *ripple, s16 del)
+{
+    if (ripple) {
+        M756_RippleDelete(ripple);
+        if (del > 0) {
+            fn_1_12308(ripple);
+        }
+    }
+    return ripple;
+}
+
+void fn_1_6998(M756_RIPPLE *ripple, Mtx *mtx);
+
+void fn_1_6704(HU3D_MODEL *model, Mtx *mtx)
+{
+    M756_RIPPLE *ripple = model->hookData;
+    fn_1_6998(ripple, mtx);
+}
+
+/* Deletes every ripple. */
+void fn_1_6748(void)
+{
+    u8 empty;
+
+    do {
+        M756_LINKNODE *node = lbl_1_bss_330.next;
+        M756_RIPPLE *ripple = (M756_RIPPLE *)node;
+        if (ripple) {
+            M756_RippleDelete(ripple);
+            fn_1_12308(ripple);
+        }
+        empty = 0;
+        if (lbl_1_bss_330.prev == &lbl_1_bss_330 && lbl_1_bss_330.prev == lbl_1_bss_330.next) {
+            empty = 1;
+        }
+    } while (!empty);
+}
+
+void fn_1_6E80(M756_LINKNODE *list, void (*func)(M756_LINKNODE *));
+void fn_1_6864(M756_RIPPLE *ripple);
+
+void fn_1_6834(void)
+{
+    fn_1_6E80(&lbl_1_bss_330, (void (*)(M756_LINKNODE *))fn_1_6864);
+}
+
+void fn_1_688C(M756_RIPPLE *ripple);
+
+void fn_1_6864(M756_RIPPLE *ripple)
+{
+    fn_1_688C(ripple);
+}
+
+/* Grows over a second and fades as it grows; deleted when gone. */
+void fn_1_688C(M756_RIPPLE *ripple)
+{
+    ripple->scale = ripple->maxScale * (ripple->frame / fn_1_1748(1.0f));
+    ripple->alpha = 255.0 * (1.0 - ripple->scale / ripple->maxScale);
+    if (ripple->alpha < 0 && ripple) {
+        M756_RippleDelete(ripple);
+        fn_1_12308(ripple);
+    }
+    ripple->frame++;
+}
+
+/* Draws the ripple: a textured square on the ground, black with the ripple's alpha. */
+void fn_1_6998(M756_RIPPLE *ripple, Mtx *mtx)
+{
+    Mtx m;
+    GXColor col;
+    GXColor tev;
+    ANIMDATA *anim;
+
+    PSMTXScale(m, ripple->scale, 1.0f, ripple->scale);
+    mtxTransCat(m, ripple->pos.x, 0.0f, ripple->pos.z);
+    PSMTXConcat(*mtx, m, m);
+    GXLoadPosMtxImm(m, GX_PNMTX0);
+    GXSetNumChans(0);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    anim = lbl_1_bss_1C->anims[1];
+    HuSprTexLoad(anim, 0, GX_TEXMAP0, GX_CLAMP, GX_CLAMP, GX_LINEAR);
+    PSMTXIdentity(m);
+    GXLoadTexMtxImm(m, GX_TEXMTX0, GX_MTX2x4);
+    GXSetNumTexGens(1);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    col = lbl_1_rodata_228;
+    col.a = ripple->alpha;
+    tev = col;
+    GXSetTevColor(GX_TEVREG0, tev);
+    GXSetNumTevStages(1);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ONE);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_A0, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+    GXSetCullMode(GX_CULL_BACK);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+    GXSetAlphaCompare(GX_GREATER, 0, GX_AOP_AND, GX_ALWAYS, 0xFF);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_INV);
+    GXClearVtxDesc();
+    GXSetVtxDescv((GXVtxDescList *)lbl_1_rodata_22C);
+    GXSetVtxAttrFmtv(GX_VTXFMT0, (GXVtxAttrFmtList *)lbl_1_rodata_244);
+    GXBegin(GX_QUADS, GX_VTXFMT0, 4);
+    GXPosition3f32(-0.5f, 1.0f, -0.5f);
+    GXTexCoord2f32(0.0f, 1.0f);
+    GXPosition3f32(0.5f, 1.0f, -0.5f);
+    GXTexCoord2f32(0.0f, 0.0f);
+    GXPosition3f32(0.5f, 1.0f, 0.5f);
+    GXTexCoord2f32(1.0f, 0.0f);
+    GXPosition3f32(-0.5f, 1.0f, 0.5f);
+    GXTexCoord2f32(1.0f, 1.0f);
+}
+
+void *fn_1_6DC4(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_1C = NULL;
+        if (del > 0) {
+            fn_1_12308(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_6FC8(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *));
+
+void fn_1_6E20(M756_LINKNODE *head, void (*func)(void *))
+{
+    M756_LINKNODE *end = head;
+    M756_LINKNODE *first = head->prev;
+    M756_LINKNODE *f = first;
+    fn_1_6FC8(f, end, func);
+}
+
+/* Calls func on every node of list, moving each to the back first, so that func may delete it. */
+void fn_1_6E80(M756_LINKNODE *list, void (*func)(M756_LINKNODE *))
+{
+    if (!(list->next == list && list->next == list->prev)) {
+        M756_LINKNODE tmp;
+        fn_1_1D548(&tmp);
+        fn_1_1D63C(list, &tmp);
+        while (!(tmp.next == &tmp && tmp.next == tmp.prev)) {
+            M756_LINKNODE *node = tmp.next;
+            fn_1_1D5B8(node);
+            fn_1_1D60C(node, list);
+            func(node);
+        }
+        fn_1_1D554(&tmp, 0);
+    }
+}
+
+M756_LINKNODE *fn_1_6F70(M756_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1D554(node, 0);
+        if (del > 0) {
+            fn_1_12308(node);
+        }
+    }
+    return node;
+}
+
+void fn_1_6FC8(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *))
+{
+    while (it != end) {
+        func(it);
+        {
+            M756_LINKNODE *next = it->prev;
+            it = next;
+        }
+    }
+}
+
+M756_LINKNODE *fn_1_70BC(M756_LINKNODE *node, s16 del);
+
+void fn_1_7028(void)
+{
+    M756_LINKNODE *spray = &lbl_1_bss_30C;
+    M756_LINKNODE *ripple = &lbl_1_bss_330;
+    fn_1_1D548(spray);
+    fn_1_12038(spray, (void (*)(void *, s32))fn_1_70BC, &lbl_1_bss_300);
+    fn_1_1D548(ripple);
+    fn_1_12038(ripple, (void (*)(void *, s32))fn_1_6F70, &lbl_1_bss_324);
+}
+
+void *lbl_1_data_2A0[6] = { NULL, NULL, fn_1_5D54, fn_1_5E5C, fn_1_5E74, NULL };
