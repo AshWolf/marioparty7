@@ -173,6 +173,20 @@ struct M781_FIELD_s {
     u8 unk54[0xB8 - 0x54];
 };
 
+/* A computer player's brain (0x40, M781_PLOBJ.ai). States: 0 initial (wander near the middle),
+   1 yabai (danger: back to the middle), 2 kaihi (dodge, unused), 3 totsugeki (charge a target). */
+typedef struct M781_AI_s {
+    M781_PLOBJ *pl; /* 0x00 */
+    HuVecF steer; /* 0x04 */
+    s32 level; /* 0x10: 0 easiest */
+    float speed; /* 0x14: (level + 1) / 4 */
+    float slack; /* 0x18: 1 - speed */
+    float chargeEnd; /* 0x1C */
+    M781_PLOBJ *target; /* 0x20 */
+    u8 side; /* 0x24: which way to circle the edge */
+    M781_SM sm; /* 0x28 */
+} M781_AI;
+
 /* One character's model offset (lbl_1_rodata_DC). */
 typedef struct M781_CHAROFS_s {
     s32 charNo;
@@ -245,6 +259,52 @@ void fn_1_68F4(M781_TREENODE *x, M781_TREENODE *root);
 void fn_1_7058(M781_VECTOR *vec, u32 *pos, s32 num, u32 *value);
 void fn_1_94F4(M781_PLOBJ *pl);
 BOOL fn_1_B2E8(M781_FIELD *field, HuVecF *pos);
+
+extern M781_PTMF lbl_1_data_1B8, lbl_1_data_1C4, lbl_1_data_1D0, lbl_1_data_1DC, lbl_1_data_1E8, lbl_1_data_1F4;
+extern M781_PTMF lbl_1_data_200, lbl_1_data_20C, lbl_1_data_218, lbl_1_data_224, lbl_1_data_230, lbl_1_data_23C;
+extern M781_DTORLINK lbl_1_bss_CC;
+
+void fn_1_6EC4(void);
+M781_VECTOR *fn_1_6F38(M781_VECTOR *vec, s16 del);
+M781_VECTOR *fn_1_6FCC(M781_VECTOR *vec, s16 del);
+void fn_1_7410(void *p);
+void fn_1_7414(void *p);
+M781_AI *fn_1_7418(M781_AI *ai, M781_PLOBJ *pl);
+M781_SM *fn_1_7BB4(M781_SM *sm, s16 del);
+M781_TREE *fn_1_7C48(M781_TREE *tree, s16 del);
+BOOL fn_1_7CCC(M781_AI *ai, M781_PLOBJ *other);
+M781_PLOBJ *fn_1_7ED0(M781_AI *ai);
+M781_PLOBJ *fn_1_8154(M781_AI *ai);
+void fn_1_8260(M781_AI *ai);
+BOOL fn_1_82D4(M781_AI *ai);
+BOOL fn_1_8430(M781_AI *ai);
+BOOL fn_1_8438(M781_AI *ai);
+void fn_1_8768(M781_AI *ai);
+void fn_1_876C(M781_AI *ai);
+void fn_1_8D94(M781_AI *ai);
+void fn_1_8D98(M781_AI *ai);
+void fn_1_8D9C(M781_AI *ai);
+void fn_1_8FD4(M781_AI *ai);
+void fn_1_8FD8(M781_AI *ai);
+void fn_1_8FDC(M781_AI *ai);
+void fn_1_8FE0(M781_AI *ai);
+void fn_1_8FE4(M781_AI *ai);
+void fn_1_9044(M781_AI *ai);
+void fn_1_9498(M781_AI *ai);
+void fn_1_949C(M781_AI *ai, HuVecF *v, float s);
+BOOL fn_1_9764(float *t, HuVecF *p0, HuVecF *p1, float r0, HuVecF *q0, HuVecF *q1, float r1);
+M781_TREE *fn_1_9A58(M781_TREE *tree, s16 del);
+M781_STATEPAIR *fn_1_9AD4(M781_TREE *tree, s32 *key);
+void fn_1_9C3C(M781_TREENODE **result, M781_TREE *tree, s32 *key);
+void fn_1_9D48(M781_TREE *tree, M781_TREENODE *node);
+void *fn_1_A1A8(M781_TREE *tree);
+void *fn_1_A1B0(M781_TREE *tree);
+M781_TREE *fn_1_A1B4(M781_TREE *tree, u8 *comp, u8 *alloc);
+M781_TREENODE *fn_1_A1F4(M781_TREE *tree, M781_TREENODE *parent, u8 left, u8 leftmost, M781_STATEPAIR *value);
+void fn_1_A3A4(void *alloc, void *p);
+void fn_1_A3A8(void *p);
+void fn_1_A3AC(void *alloc, void *p, s32 num);
+void fn_1_A3D4(void *p);
 
 /* from m777DLL/game:ObjectSetup */
 void ObjectSetup(void)
@@ -2210,6 +2270,614 @@ void fn_1_6DFC(M781_TREENODE *x, M781_TREENODE **root)
     y->right = x;
     x->parentColor = (u32)y | (x->parentColor & 1);
 }
+
+M781_VECTOR lbl_1_bss_D8;
+M781_DTORLINK lbl_1_bss_CC;
+
+/* Static init: the line-up vector and its destructor. */
+void fn_1_6EC4(void)
+{
+    M781_VECTOR *vec = &lbl_1_bss_D8;
+    M781_VecInit(vec);
+    fn_1_10DD4(vec, (void (*)(void *, s32))fn_1_6F38, &lbl_1_bss_CC);
+}
+
+M781_VECTOR *fn_1_6F38(M781_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M781_VecData(vec)) {
+            M781_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_110A4(vec);
+        }
+    }
+    return vec;
+}
+
+M781_VECTOR *fn_1_6FCC(M781_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M781_VecData(vec)) {
+            M781_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_110A4(vec);
+        }
+    }
+    return vec;
+}
+
+/* from m777DLL/game:fn_1_2D58 */
+void fn_1_7058(M781_VECTOR *vec, u32 *pos, s32 num, u32 *value)
+{
+    M781_VectorInsert(vec, pos, num, value, sizeof(u32), 0x3FFFFFFF);
+}
+
+void fn_1_7410(void *p) { }
+
+void fn_1_7414(void *p) { }
+
+static inline void M781_AiSMAdd(M781_SM *sm, s32 id, char *name, M781_PTMF update, M781_PTMF enter, M781_PTMF leave)
+{
+    M781_STATEDEF def = { NULL };
+    def.name = name;
+    def.update = update;
+    def.enter = enter;
+    def.leave = leave;
+    fn_1_9AD4(&sm->map, &id)->def = def;
+}
+
+static inline void M781_AiSMSet(M781_SM *sm, s32 next)
+{
+    M781_TREENODE *it;
+    M781_TREENODE *res;
+    M781_PTMF leave;
+    M781_PTMF enter;
+
+    fn_1_9C3C(&res, &sm->map, &next);
+    it = res;
+    if (sm->cur >= 0) {
+        leave = fn_1_9AD4(&sm->map, &sm->cur)->def.leave;
+        M781_CALLPTMF1(leave, sm->owner);
+    }
+    enter = ((M781_STATEPAIR *)&it->key)->def.enter;
+    M781_CALLPTMF1(enter, sm->owner);
+    sm->cur = next;
+}
+
+static inline void M781_AiSMUpdate(M781_SM *sm)
+{
+    M781_PTMF update;
+
+    if (sm->cur >= 0) {
+        update = fn_1_9AD4(&sm->map, &sm->cur)->def.update;
+        M781_CALLPTMF1(update, sm->owner);
+    }
+}
+
+/* The brain: four states; level from the player's computer level; random side. */
+M781_AI *fn_1_7418(M781_AI *ai, M781_PLOBJ *pl)
+{
+    u8 comp;
+    u8 alloc;
+
+    ai->pl = pl;
+    ai->sm.owner = ai;
+    ai->sm.cur = -1;
+    fn_1_A1B4(&ai->sm.map, &comp, &alloc);
+    ai->level = fn_1_21C24(pl->player);
+    ai->speed = (ai->level + 1) * 0.25;
+    ai->slack = 1.0 - ai->level * 0.25;
+    M781_AiSMAdd(&ai->sm, 0, "initial", lbl_1_data_1B8, lbl_1_data_1C4, lbl_1_data_1D0);
+    M781_AiSMAdd(&ai->sm, 1, "yabai", lbl_1_data_1DC, lbl_1_data_1E8, lbl_1_data_1F4);
+    M781_AiSMAdd(&ai->sm, 2, "kaihi", lbl_1_data_200, lbl_1_data_20C, lbl_1_data_218);
+    M781_AiSMAdd(&ai->sm, 3, "totsugeki", lbl_1_data_224, lbl_1_data_230, lbl_1_data_23C);
+    M781_AiSMSet(&ai->sm, 0);
+    ai->side = fn_1_23048() > 0.5;
+    return ai;
+}
+
+/* M781_SM destructor (the brain's). */
+M781_SM *fn_1_7BB4(M781_SM *sm, s16 del)
+{
+    if (sm) {
+        if (&sm->map) {
+            if (&sm->map && M781_TreeRoot(&sm->map)) {
+                fn_1_9D48(&sm->map, M781_TreeRoot(&sm->map));
+            }
+        }
+        if (del > 0) {
+            fn_1_110A4(sm);
+        }
+    }
+    return sm;
+}
+
+M781_TREE *fn_1_7C48(M781_TREE *tree, s16 del)
+{
+    if (tree) {
+        if (tree && M781_TreeRoot(tree)) {
+            fn_1_9D48(tree, M781_TreeRoot(tree));
+        }
+        if (del > 0) {
+            fn_1_110A4(tree);
+        }
+    }
+    return tree;
+}
+
+/* TRUE when other is a standing opponent further out than this player and less than 100 to
+   either side of the line from the centre through it (in reach for a charge). */
+static inline BOOL M781_AiInLine(M781_AI *ai, M781_PLOBJ *other)
+{
+    HuVecF side;
+    HuVecF o;
+    float r;
+    float ro;
+    float d;
+
+    if (other->dead) {
+        return FALSE;
+    }
+    if (other == ai->pl) {
+        return FALSE;
+    }
+    if (fn_1_5CA8(other, ai->pl)) {
+        return FALSE;
+    }
+    side.x = -ai->pl->pos.z;
+    side.z = ai->pl->pos.x;
+    side.y = 0.0f;
+    r = PSVECMag(&side);
+    if (0.0f == r) {
+        return FALSE;
+    }
+    PSVECScale(&side, &side, 1.0f / r);
+    o = other->pos;
+    o.y = 0.0f;
+    ro = PSVECMag(&o);
+    if (ro < r) {
+        return FALSE;
+    }
+    d = PSVECDotProduct(&side, &other->pos);
+    return (float)fabs(d) < 100.0f;
+}
+
+BOOL fn_1_7CCC(M781_AI *ai, M781_PLOBJ *other)
+{
+    return M781_AiInLine(ai, other);
+}
+
+static inline M781_PLOBJ *M781_AiFindTarget(M781_AI *ai)
+{
+    s32 i;
+    M781_PLOBJ *pl;
+
+    if (ai->level == 0) {
+        return NULL;
+    }
+    for (i = 0; i < lbl_1_bss_C8; i++) {
+        pl = ((M781_PLOBJ **)lbl_1_bss_C4)[i];
+        if (M781_AiInLine(ai, pl)) {
+            return pl;
+        }
+    }
+    return NULL;
+}
+
+M781_PLOBJ *fn_1_7ED0(M781_AI *ai)
+{
+    return M781_AiFindTarget(ai);
+}
+
+/* The nearest standing player. */
+M781_PLOBJ *fn_1_8154(M781_AI *ai)
+{
+    M781_PLOBJ *best = NULL;
+    float min = 0.0f;
+    s32 i;
+    M781_PLOBJ *pl;
+    float d;
+
+    for (i = 0; i < lbl_1_bss_C8; i++) {
+        pl = ((M781_PLOBJ **)lbl_1_bss_C4)[i];
+        if (!pl->dead && pl != ai->pl) {
+            d = PSVECSquareDistance(&ai->pl->pos, &pl->pos);
+            if (!best || min > d) {
+                best = pl;
+                min = d;
+            }
+        }
+    }
+    return best;
+}
+
+void fn_1_8260(M781_AI *ai)
+{
+    M781_AiSMUpdate(&ai->sm);
+}
+
+/* Past 600 from the centre: go to yabai. */
+static inline BOOL M781_AiDanger(M781_AI *ai)
+{
+    float r;
+
+    if (ai->level == 0) {
+        return FALSE;
+    }
+    r = PSVECMag(&ai->pl->pos);
+    if (r > 600.0f) {
+        M781_AiSMSet(&ai->sm, 1);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+BOOL fn_1_82D4(M781_AI *ai)
+{
+    return M781_AiDanger(ai);
+}
+
+BOOL fn_1_8430(M781_AI *ai)
+{
+    return FALSE;
+}
+
+/* A target in line: charge it. */
+static inline BOOL M781_AiCharge(M781_AI *ai)
+{
+    ai->target = M781_AiFindTarget(ai);
+    if (ai->target) {
+        M781_AiSMSet(&ai->sm, 3);
+        return TRUE;
+    }
+    return FALSE;
+}
+
+BOOL fn_1_8438(M781_AI *ai)
+{
+    return M781_AiCharge(ai);
+}
+
+void fn_1_8768(M781_AI *ai) { }
+
+/* Circles along the edge: adds the side direction to the stick. */
+static inline void M781_AiCircle(M781_AI *ai, HuVecF *in)
+{
+    if (ai->side) {
+        ai->pl->stickX += -in->z;
+        ai->pl->stickY += in->x;
+    }
+    else {
+        ai->pl->stickX += in->z;
+        ai->pl->stickY += -in->x;
+    }
+}
+
+/* initial: update. Charge or flee if needed; otherwise head for the middle when near the edge. */
+void fn_1_876C(M781_AI *ai)
+{
+    HuVecF in;
+    float r;
+
+    if (M781_AiDanger(ai) || M781_AiCharge(ai)) {
+        return;
+    }
+    PSVECScale(&ai->pl->pos, &in, -1.0f);
+    PSVECNormalize(&in, &in);
+    if (ai->level >= 2) {
+        ai->pl->stickX = in.x;
+        ai->pl->stickY = in.z;
+        r = PSVECMag(&ai->pl->pos);
+        if (r > 610.0f) {
+            M781_AiCircle(ai, &in);
+        }
+    }
+    else {
+        r = PSVECMag(&ai->pl->pos);
+        if (r > 600.0f) {
+            ai->pl->stickX = in.x;
+            ai->pl->stickY = in.z;
+            M781_AiCircle(ai, &in);
+        }
+    }
+}
+
+void fn_1_8D94(M781_AI *ai) { }
+
+void fn_1_8D98(M781_AI *ai) { }
+
+/* yabai: update. Back to the middle; back to initial inside 500. */
+void fn_1_8D9C(M781_AI *ai)
+{
+    HuVecF in;
+    float r;
+
+    r = PSVECMag(&ai->pl->pos);
+    if (r < 500.0f) {
+        M781_AiSMSet(&ai->sm, 0);
+    }
+    PSVECScale(&ai->pl->pos, &in, -1.0f);
+    PSVECNormalize(&in, &in);
+    ai->pl->stickX = in.x;
+    ai->pl->stickY = in.z;
+    r = PSVECMag(&ai->pl->pos);
+    if (r > 710.0f) {
+        M781_AiCircle(ai, &in);
+    }
+}
+
+void fn_1_8FD4(M781_AI *ai) { }
+
+void fn_1_8FD8(M781_AI *ai) { }
+
+void fn_1_8FDC(M781_AI *ai) { }
+
+void fn_1_8FE0(M781_AI *ai) { }
+
+/* totsugeki: enter. Charge for 2 to 5 seconds, less on lower levels. */
+void fn_1_8FE4(M781_AI *ai)
+{
+    ai->chargeEnd = lbl_1_bss_20 + ai->speed * fn_1_230A8(2.0f, 5.0f);
+}
+
+/* totsugeki: update. Run at the target while it stays in line. */
+void fn_1_9044(M781_AI *ai)
+{
+    HuVecF d;
+
+    if (M781_AiDanger(ai)) {
+        return;
+    }
+    PSVECSubtract(&ai->target->pos, &ai->pl->pos, &d);
+    ai->pl->stickX = d.x;
+    ai->pl->stickY = d.z;
+    if (M781_AiInLine(ai, ai->target)) {
+        ai->chargeEnd += 1.0 / 60;
+    }
+    if (lbl_1_bss_20 > ai->chargeEnd) {
+        M781_AiSMSet(&ai->sm, 0);
+    }
+}
+
+void fn_1_9498(M781_AI *ai) { }
+
+void fn_1_949C(M781_AI *ai, HuVecF *v, float s)
+{
+    PSVECScale(v, v, s);
+    PSVECAdd(v, &ai->steer, &ai->steer);
+}
+
+static inline void M781_AiKill(M781_AI *ai)
+{
+    if (&ai->sm) {
+        if (&ai->sm.map) {
+            if (&ai->sm.map && M781_TreeRoot(&ai->sm.map)) {
+                fn_1_9D48(&ai->sm.map, M781_TreeRoot(&ai->sm.map));
+            }
+        }
+    }
+}
+
+/* A computer player's turn: make the brain on the first call, then run it; the stick is
+   kept within the unit circle. */
+void fn_1_94F4(M781_PLOBJ *pl)
+{
+    M781_AI *ai;
+    M781_AI *old;
+    float x;
+    float y;
+    float len;
+    float inv;
+
+    if (pl->ai == NULL) {
+        ai = fn_1_10FA4(sizeof(M781_AI));
+        if (ai) {
+            ai = fn_1_7418(ai, pl);
+        }
+        if (pl->ai != ai) {
+            old = pl->ai;
+            if (old) {
+                M781_AiKill(old);
+                fn_1_110A4(old);
+            }
+            pl->ai = ai;
+        }
+    }
+    else {
+        ai = pl->ai;
+        M781_AiSMUpdate(&ai->sm);
+    }
+    x = pl->stickX;
+    y = pl->stickY;
+    len = x * x + y * y;
+    if (len > 1.0f) {
+        inv = 1.0f / sqrtf(len);
+        x *= inv;
+        y *= inv;
+        pl->stickX = x;
+        pl->stickY = y;
+    }
+}
+
+/* When, as t in [0, 1], two moving spheres (p0 to p1 radius r0, q0 to q1 radius r1) touch. */
+BOOL fn_1_9764(float *t, HuVecF *p0, HuVecF *p1, float r0, HuVecF *q0, HuVecF *q1, float r1)
+{
+    HuVecF dp;
+    HuVecF dq;
+    HuVecF dv;
+    HuVecF d0;
+    float a;
+    float b;
+    float c;
+    float disc;
+    float root;
+    u8 still;
+    float s;
+
+    PSVECSubtract(p1, p0, &dp);
+    PSVECSubtract(q1, q0, &dq);
+    PSVECSubtract(&dp, &dq, &dv);
+    a = PSVECDotProduct(&dv, &dv);
+    still = FALSE;
+    if (a < 0.0000001192093f && a > -0.0000001192093f) {
+        still = TRUE;
+    }
+    if (still) {
+        return FALSE;
+    }
+    PSVECSubtract(p0, q0, &d0);
+    b = PSVECDotProduct(&d0, &dv);
+    c = PSVECDotProduct(&d0, &d0);
+    disc = b * b - a * (c - (r0 + r1) * (r0 + r1));
+    root = sqrtf(disc);
+    *t = (-b - root) / a;
+    s = *t;
+    return s >= 0.0f && s <= 1.0f;
+}
+
+M781_TREE *fn_1_9A58(M781_TREE *tree, s16 del)
+{
+    if (tree) {
+        if (M781_TreeRoot(tree)) {
+            fn_1_9D48(tree, M781_TreeRoot(tree));
+        }
+        if (del > 0) {
+            fn_1_110A4(tree);
+        }
+    }
+    return tree;
+}
+
+/* map<s32, M781_STATEDEF>::operator[] (the brain's map). */
+M781_STATEPAIR *fn_1_9AD4(M781_TREE *tree, s32 *key)
+{
+    M781_TREENODE *found = NULL;
+    M781_TREENODE *parent = M781_TREE_END(tree);
+    M781_TREENODE *node = tree->root;
+    u8 left = TRUE;
+    u8 leftmost = TRUE;
+    M781_STATEPAIR pair;
+
+    while (node) {
+        parent = node;
+        if (M781_StateLess(&tree->comp, key, (s32 *)&node->key)) {
+            node = node->left;
+            left = TRUE;
+        }
+        else {
+            found = parent;
+            node = node->right;
+            left = FALSE;
+            leftmost = FALSE;
+        }
+    }
+    if (found == NULL || M781_StateLess(&tree->comp, (s32 *)&found->key, key)) {
+        pair.key = *key;
+        return (M781_STATEPAIR *)&fn_1_A1F4(tree, parent, left, leftmost, &pair)->key;
+    }
+    return (M781_STATEPAIR *)&found->key;
+}
+
+void fn_1_9C3C(M781_TREENODE **result, M781_TREE *tree, s32 *key)
+{
+    M781_TREENODE *node = tree->root;
+    M781_TREENODE *lower = M781_TREE_END(tree);
+
+    while (node) {
+        if (!M781_StateLess(&tree->comp, (s32 *)&node->key, key)) {
+            lower = node;
+            node = node->left;
+        }
+        else {
+            node = node->right;
+        }
+    }
+    if (lower == M781_TREE_END(tree) || M781_StateLess(&tree->comp, key, (s32 *)&lower->key)) {
+        *result = M781_TREE_END(tree);
+    }
+    else {
+        *result = lower;
+    }
+}
+
+void fn_1_9D48(M781_TREE *tree, M781_TREENODE *node)
+{
+    if (node->left) {
+        fn_1_9D48(tree, node->left);
+    }
+    if (node->right) {
+        fn_1_9D48(tree, node->right);
+    }
+    fn_1_A3A4(fn_1_A1B0(tree), &node->key);
+    fn_1_A3AC(fn_1_A1A8(tree), node, 1);
+}
+
+void *fn_1_A1A8(M781_TREE *tree)
+{
+    return &tree->root;
+}
+
+void *fn_1_A1B0(M781_TREE *tree)
+{
+    return NULL;
+}
+
+M781_TREE *fn_1_A1B4(M781_TREE *tree, u8 *comp, u8 *alloc)
+{
+    tree->size = 0;
+    tree->root = NULL;
+    tree->comp = *comp;
+    tree->leftmost = M781_TREE_END(tree);
+    return tree;
+}
+
+M781_TREENODE *fn_1_A1F4(M781_TREE *tree, M781_TREENODE *parent, u8 left, u8 leftmost, M781_STATEPAIR *value)
+{
+    M781_TREENODE *node;
+    M781_STATEPAIR *dst;
+
+    if (tree->size > (u32)-1 - 1) {
+        fprintf(M781_STDERR, "tree::insert length error\n");
+        fn_800F6464();
+    }
+    node = fn_1_10FA4(0x38);
+    if (node == NULL) {
+        fprintf(M781_STDERR, "Memory allocation failure");
+        fn_800F6464();
+    }
+    dst = (M781_STATEPAIR *)&node->key;
+    if (dst) {
+        *dst = *value;
+    }
+    node->right = NULL;
+    node->left = NULL;
+    node->parentColor = (u32)parent | (node->parentColor & 1);
+    if (left) {
+        parent->left = node;
+    }
+    else {
+        parent->right = node;
+    }
+    tree->size++;
+    fn_1_68F4(node, tree->root);
+    if (leftmost) {
+        tree->leftmost = node;
+    }
+    return node;
+}
+
+void fn_1_A3A4(void *alloc, void *p) { }
+
+void fn_1_A3A8(void *p) { }
+
+void fn_1_A3AC(void *alloc, void *p, s32 num)
+{
+    fn_1_110A4(p);
+}
+
+void fn_1_A3D4(void *p) { }
 
 /* ---- game .data (target order) ---- */
 
