@@ -298,6 +298,84 @@ typedef struct M716_TAGPOS_s {
     HuVecF pos[4];
 } M716_TAGPOS;
 
+typedef struct M716_CURTAIN_s {
+    M716_LISTENER listener; /* 0x00 */
+    s16 stage; /* 0x10: background 0 */
+    s16 lights; /* 0x12: background 1 */
+    u8 closing; /* 0x14 */
+    u8 closed; /* 0x15 */
+    u8 lit; /* 0x16 */
+    u8 pad17;
+    s32 seClose; /* 0x18 */
+    u8 sePlayed; /* 0x1C */
+    u8 pad1D[3];
+    s32 seOpen; /* 0x20 */
+    M716_PTMF state; /* 0x24 */
+    M716_EVDISPATCH disp; /* 0x30 */
+} M716_CURTAIN;
+
+typedef struct M716_PAPER_s {
+    M716_LISTENER listener; /* 0x00 */
+    M716_MODEL model; /* 0x10 */
+    u8 pad12[2];
+    HuVecF pos; /* 0x14 */
+    HuVecF rot; /* 0x20 */
+    HuVecF dir; /* 0x2C */
+    HuVecF spin; /* 0x38 */
+    u8 falling; /* 0x44 */
+    u8 pad45[3];
+    float speed; /* 0x48 */
+} M716_PAPER;
+
+struct M716_BOARD_s {
+    M716_PAPER *papers[80];
+};
+
+typedef struct M716_BOARD_s M716_CONFETTI;
+
+typedef struct M716_PAPERDATA_s {
+    u32 dataNum[5];
+} M716_PAPERDATA;
+
+typedef struct M716_WINSIZE_s {
+    s32 kind; /* 0x00 */
+    s32 unk4; /* 0x04 */
+    float x; /* 0x08 */
+    float y; /* 0x0C */
+    float z; /* 0x10 */
+} M716_WINSIZE;
+
+struct M716_MIC_s {
+    s16 id; /* 0x00 */
+    u8 pad2[2];
+    s32 timer; /* 0x04 */
+    u8 open; /* 0x08 */
+    u8 pad9[3];
+    s32 mode; /* 0x0C: 0 opens and closes, 1 opens only, 2 closes only */
+    s32 wait; /* 0x10: 0 until read or timeout, 1 timeout, 2 until told */
+    u8 done; /* 0x14 */
+    u8 pad15[3];
+    M716_WINSIZE size0; /* 0x18 */
+    M716_WINSIZE size1; /* 0x2C */
+    float y; /* 0x40 */
+    M716_VECTOR words; /* 0x44: vector<u32> of message numbers */
+    M716_PTMF state; /* 0x50 */
+};
+
+typedef struct M716_MIC_s M716_MESWIN;
+
+typedef struct M716_COMKEYS_s {
+    s32 key[4];
+} M716_COMKEYS;
+
+typedef struct M716_PLAYERMOTS_s {
+    u32 dataNum[8];
+} M716_PLAYERMOTS;
+
+struct M716_GTIMER_s {
+    M716_MODEL *model; /* 0x00 */
+};
+
 /* ---- prototypes ---- */
 M716_CTRL *fn_1_0(M716_CTRL *ctrl, struct M716_GPLAYER_s *player);
 M716_CTRL *fn_1_14(M716_CTRL *ctrl, s16 del);
@@ -472,74 +550,77 @@ void *fn_1_9354(void *obj, s16 del);
 void fn_1_93B0(M716_EVDISPATCH *disp, M716_BOUND *bound, s32 key);
 void fn_1_9460(M716_PTMFHANDLER *handler, M716_EVMSG *msg);
 M716_PTMFHANDLER *fn_1_94AC(M716_PTMFHANDLER *handler, s16 del);
-void * fn_1_9518();
-void * fn_1_96D8();
-void * fn_1_9760();
-void * fn_1_9888();
-void * fn_1_988C();
-void * fn_1_9940();
-void * fn_1_99E0();
-void * fn_1_9A3C();
-void * fn_1_9B80();
-void * fn_1_9C08();
-void * fn_1_9DEC();
-void * fn_1_A114();
-void * fn_1_A33C();
-void * fn_1_A3A0();
-void * fn_1_A700();
-void * fn_1_A75C();
-void * fn_1_A7D8();
-void * fn_1_A804();
-void * fn_1_A80C();
-void * fn_1_A8BC();
-void * fn_1_A928();
-void * fn_1_A974();
-void * fn_1_AB10();
-void * fn_1_ABC0();
-void * fn_1_AC08();
-void * fn_1_AC0C();
-void * fn_1_AC10();
-void * fn_1_AC14();
-void * fn_1_AC18();
-void * fn_1_AC1C();
-void * fn_1_AD40();
-void * fn_1_AF3C();
-void * fn_1_AFDC();
-void * fn_1_B070();
-void * fn_1_B1AC();
-void * fn_1_B1F0();
-void * fn_1_B224();
-void * fn_1_B2F4();
-void * fn_1_B7A4();
-void * fn_1_B85C();
-void * fn_1_B8EC();
-void * fn_1_B96C();
-void * fn_1_B970();
-void * fn_1_BB04();
-void * fn_1_BC70();
-void * fn_1_BD40();
-void * fn_1_BE90();
-void * fn_1_BF2C();
-void * fn_1_C064();
-void * fn_1_C14C();
-void * fn_1_C1F8();
-void * fn_1_C23C();
-void * fn_1_C30C();
-void * fn_1_C3C0();
-void * fn_1_C474();
-void * fn_1_C4F4();
-void * fn_1_C574();
-void * fn_1_C5CC();
-void * fn_1_C610();
-void * fn_1_C810();
-void * fn_1_C85C();
-void * fn_1_C994();
-void * fn_1_CCE0();
-void * fn_1_CD5C();
-void * fn_1_CDB8();
-void * fn_1_CE68();
-void * fn_1_CED4();
-void * fn_1_CF20();
+M716_CURTAIN *fn_1_9518(M716_CURTAIN *curtain);
+M716_CURTAIN *fn_1_96D8(M716_CURTAIN *curtain, s16 del);
+void fn_1_9760(M716_CURTAIN *curtain);
+void fn_1_9888(M716_CURTAIN *curtain);
+void fn_1_988C(M716_CURTAIN *curtain);
+void fn_1_9940(M716_CURTAIN *curtain);
+void fn_1_99E0(M716_CURTAIN *curtain, M716_EVMSG *msg);
+M716_PAPER *fn_1_9A3C(M716_PAPER *paper, u32 dataNum);
+M716_PAPER *fn_1_9B80(M716_PAPER *paper, s16 del);
+void fn_1_9C08(M716_PAPER *paper);
+void fn_1_9DEC(M716_PAPER *paper);
+M716_CONFETTI *fn_1_A114(M716_CONFETTI *confetti);
+M716_CONFETTI *fn_1_A33C(M716_CONFETTI *confetti, s16 del);
+void fn_1_A3A0(M716_CONFETTI *confetti);
+void *fn_1_A700(void *obj, s16 del);
+M716_PAPER **fn_1_A75C(M716_PAPER **slot, s16 del);
+void fn_1_A7D8(M716_PAPER **slot);
+void fn_1_A804(M716_PAPER **slot, M716_PAPER *paper);
+void fn_1_A80C(M716_EVDISPATCH *disp, M716_BOUND *bound, s32 key);
+M716_PTMFHANDLER *fn_1_A8BC(M716_PTMFHANDLER *handler, s16 del);
+void fn_1_A928(M716_PTMFHANDLER *handler, M716_EVMSG *msg);
+M716_MESWIN *fn_1_A974(M716_MESWIN *win, M716_VECTOR *words);
+M716_MESWIN *fn_1_AB10(M716_MESWIN *win, s16 del);
+void fn_1_ABC0(M716_MESWIN *win);
+void fn_1_AC08(M716_MESWIN *win);
+void fn_1_AC0C(void);
+void fn_1_AC10(void);
+void fn_1_AC14(void);
+void fn_1_AC18(void);
+void fn_1_AC1C(M716_MESWIN *win);
+void fn_1_AD40(M716_MESWIN *win, M716_MICREQ *req);
+void fn_1_AF3C(M716_MESWIN *win);
+M716_VECTOR *fn_1_AFDC(M716_VECTOR *vec, M716_VECTOR *src);
+void fn_1_B070(M716_VECTOR *vec, u32 *first, u32 *last);
+M716_WINSIZE *fn_1_B1AC(M716_WINSIZE *size, float value, s32 kind);
+void fn_1_B1F0(M716_WINSIZE *size, float a, float b, s32 kind);
+M716_CTRL *fn_1_B224(M716_GPLAYER *gp, s32 no);
+M716_GPLAYER *fn_1_B2F4(M716_GPLAYER *gp, s32 no);
+M716_GPLAYER *fn_1_B7A4(M716_GPLAYER *gp, s16 del);
+void fn_1_B85C(M716_GPLAYER *gp, u32 dataNum, u8 loop, float shift);
+void fn_1_B8EC(M716_GPLAYER *gp);
+void fn_1_B96C(M716_GPLAYER *gp);
+void fn_1_B970(M716_GPLAYER *gp);
+void fn_1_BB04(M716_GPLAYER *gp);
+void fn_1_BC70(M716_GPLAYER *gp);
+void fn_1_BD40(M716_GPLAYER *gp);
+void fn_1_BE90(M716_GPLAYER *gp);
+void fn_1_BF2C(M716_GPLAYER *gp);
+void fn_1_C064(M716_GPLAYER *gp);
+void fn_1_C14C(M716_GPLAYER *gp, M716_EVMSG *msg);
+void fn_1_C1F8(M716_GPLAYER *gp, M716_EVMSG *msg);
+void fn_1_C23C(M716_GPLAYER *gp, M716_EVMSG *msg);
+void fn_1_C30C(M716_GPLAYER *gp);
+void fn_1_C3C0(M716_GPLAYER *gp);
+void fn_1_C474(M716_GPLAYER *gp);
+void fn_1_C4F4(M716_GPLAYER *gp);
+void fn_1_C574(M716_GPLAYER *gp);
+void fn_1_C5CC(M716_GPLAYER *gp);
+void fn_1_C610(M716_GPLAYER *gp);
+struct M716_GTIMER_s *fn_1_C694(struct M716_GTIMER_s *path);
+void fn_1_C774(struct M716_GTIMER_s *path, s16 del);
+float fn_1_C810(struct M716_GTIMER_s *path);
+u8 fn_1_C85C(struct M716_GTIMER_s *path, s32 no, HuVecF *pos, HuVecF *rot);
+float fn_1_C93C(HuVecF *dir);
+u8 fn_1_C994(float *angle, float *target, float *speed);
+M716_CTRL **fn_1_CCE0(M716_CTRL **slot, s16 del);
+void *fn_1_CD5C(void *obj, s16 del);
+void fn_1_CDB8(M716_EVDISPATCH *disp, M716_BOUND *bound, s32 key);
+M716_PTMFHANDLER *fn_1_CE68(M716_PTMFHANDLER *handler, s16 del);
+void fn_1_CED4(M716_PTMFHANDLER *handler, M716_EVMSG *msg);
+void fn_1_CF20(void);
 
 /* ---- part 1: controllers, factory, game object (0-23A0) ---- */
 
@@ -548,6 +629,7 @@ M716_COUNTER *lbl_1_bss_0; /* the counter (7AF0) */
 M716_SCORES *lbl_1_bss_4; /* the referee (3FF8) */
 void *lbl_1_bss_8; /* the judge (9518) */
 void *lbl_1_bss_C; /* the panel (5DC4) */
+struct M716_GTIMER_s *lbl_1_bss_10; /* the entrance path (C694) */
 
 extern void *lbl_1_data_6C[];
 extern void *lbl_1_data_7C[];
@@ -3749,3 +3831,1254 @@ void *lbl_1_data_5B0[4] = { NULL, NULL, fn_1_849C, fn_1_85C0 };
 void *lbl_1_data_5C0[4] = { NULL, NULL, fn_1_7810, fn_1_78B0 };
 void *lbl_1_data_5D0[4] = { NULL, NULL, fn_1_7258, fn_1_749C };
 void *lbl_1_data_600[4] = { NULL, NULL, fn_1_94AC, fn_1_9460 };
+
+/* ---- part 5: curtain judge, confetti (9518-A974) ---- */
+
+/* The stage curtain (0x38, lbl_1_bss_8, event id 0): the two background models' motions,
+ * the curtain closing while the count runs and the lights after the result. */
+
+extern void *lbl_1_data_638[];
+extern M716_PTMF lbl_1_data_610;
+extern M716_PTMF lbl_1_data_61C;
+
+void fn_1_A80C(M716_EVDISPATCH *disp, M716_BOUND *bound, s32 key);
+
+const s32 lbl_1_rodata_2F8[2] = { 0x57B, 0x57C };
+
+M716_CURTAIN *fn_1_9518(M716_CURTAIN *curtain)
+{
+    M716_FACTORY *factory;
+    M716_BOUND bound;
+
+    lbl_1_bss_8 = curtain;
+    fn_1_1B810(&curtain->listener, 0);
+    curtain->listener.vtbl = lbl_1_data_638;
+    curtain->closing = 0;
+    curtain->closed = 0;
+    curtain->lit = 0;
+    curtain->seClose = -1;
+    curtain->sePlayed = 0;
+    curtain->seOpen = -1;
+    fn_1_1AB40(&curtain->disp, 1);
+    bound.ptmf = lbl_1_data_610;
+    bound.obj = curtain;
+    fn_1_A80C(&curtain->disp, &bound, 3);
+    factory = lbl_1_bss_18;
+    curtain->stage = factory->bg0->id;
+    curtain->lights = factory->bg1->id;
+    Hu3DModelAttrSet(curtain->stage, 0x40000002);
+    Hu3DModelAttrSet(curtain->lights, 0x40000001);
+    M716_SETSTATE(curtain, lbl_1_data_61C);
+    return curtain;
+}
+
+M716_CURTAIN *fn_1_96D8(M716_CURTAIN *curtain, s16 del)
+{
+    if (curtain) {
+        curtain->listener.vtbl = lbl_1_data_638;
+        fn_1_1ABD4(&curtain->disp, -1);
+        fn_1_1B8EC(&curtain->listener, 0);
+        if (curtain) {
+            lbl_1_bss_8 = NULL;
+        }
+        if (del > 0) {
+            fn_1_114BC(curtain);
+        }
+    }
+    return curtain;
+}
+
+void fn_1_9760(M716_CURTAIN *curtain)
+{
+    s32 time;
+
+    if (fn_1_11274(&curtain->state)) {
+        M716_CALLPTMF1(curtain->state, curtain);
+    }
+    if (curtain->closing) {
+        time = Hu3DMotionTimeGet(curtain->stage);
+        if (time >= 15 && !curtain->sePlayed) {
+            curtain->seClose = HuAudFXPlay(lbl_1_rodata_2F8[1]);
+            curtain->sePlayed = 1;
+        }
+        if (time >= 48) {
+            curtain->closed = 1;
+        }
+    }
+    if (curtain->lit) {
+        if (Hu3DMotionTimeGet(curtain->lights) >= 347.0f) {
+            Hu3DMotionTimeSet(curtain->lights, 308.0f);
+        }
+    } else if (Hu3DMotionTimeGet(curtain->lights) >= 298.0f) {
+        Hu3DMotionTimeSet(curtain->lights, 0.0f);
+    }
+}
+
+void fn_1_9888(M716_CURTAIN *curtain) { }
+
+/* Closes the curtain. */
+void fn_1_988C(M716_CURTAIN *curtain)
+{
+    s32 time;
+
+    if (!curtain->closing) {
+        curtain->closing = 1;
+        time = Hu3DMotionTimeGet(curtain->stage);
+        Hu3DModelAttrReset(curtain->stage, 0x40000002);
+        Hu3DModelAttrReset(curtain->stage, 0x40000004);
+        Hu3DMotionTimeSet(curtain->stage, time);
+        HuAudFXStop(curtain->seOpen);
+        curtain->sePlayed = 0;
+    }
+}
+
+/* Opens the curtain again. */
+void fn_1_9940(M716_CURTAIN *curtain)
+{
+    float time;
+
+    if (curtain->closing) {
+        curtain->closing = 0;
+        curtain->closed = 0;
+        time = Hu3DMotionTimeGet(curtain->stage);
+        Hu3DModelAttrReset(curtain->stage, 0x40000002);
+        Hu3DModelAttrSet(curtain->stage, 0x40000004);
+        Hu3DMotionTimeSet(curtain->stage, time);
+        HuAudFXStop(curtain->seClose);
+        curtain->seOpen = HuAudFXPlay(lbl_1_rodata_2F8[0]);
+    }
+}
+
+/* Event 3: the lights come on for the result. */
+void fn_1_99E0(M716_CURTAIN *curtain, M716_EVMSG *msg)
+{
+    s32 value = **(s32 **)((u8 *)msg + 8);
+
+    curtain->lit = 1;
+    Hu3DMotionTimeSet(curtain->lights, 308.0f);
+}
+
+/* One piece of confetti (0x4C, event id 7). */
+
+extern void *lbl_1_data_628[];
+
+static inline M716_PAPER *M716_PaperInit(M716_PAPER *paper, u32 dataNum)
+{
+    fn_1_1B810(&paper->listener, 7);
+    fn_1_1F3D4(&paper->model, dataNum);
+    paper->listener.vtbl = lbl_1_data_628;
+    paper->falling = 0;
+    paper->pos.x = 0.0f;
+    paper->pos.y = 0.0f;
+    paper->pos.z = 0.0f;
+    paper->rot.x = 0.0f;
+    paper->rot.y = 0.0f;
+    paper->rot.z = 0.0f;
+    paper->dir.x = 0.0f;
+    paper->dir.y = 0.0f;
+    paper->dir.z = 0.0f;
+    paper->spin.x = 0.0f;
+    paper->spin.y = 0.0f;
+    paper->spin.z = 0.0f;
+    paper->speed = 0.0f;
+    fn_1_1FC14(&paper->model, 6);
+    fn_1_1F880(&paper->model, 1);
+    return paper;
+}
+
+M716_PAPER *fn_1_9A3C(M716_PAPER *paper, u32 dataNum)
+{
+    return M716_PaperInit(paper, dataNum);
+}
+
+M716_PAPER *fn_1_9B80(M716_PAPER *paper, s16 del)
+{
+    if (paper) {
+        paper->listener.vtbl = lbl_1_data_628;
+        if (&paper->model && &paper->model) {
+            fn_1_1F838(&paper->model, -1);
+        }
+        fn_1_1B8EC(&paper->listener, 0);
+        if (del > 0) {
+            fn_1_114BC(paper);
+        }
+    }
+    return paper;
+}
+
+static inline float M716_Wrap360(float angle)
+{
+    if (angle > 360.0f) {
+        angle -= 360.0f;
+    }
+    if (angle < -360.0f) {
+        angle += 360.0f;
+    }
+    return angle;
+}
+
+/* Drifts down while spinning, then hides once below the floor. */
+void fn_1_9C08(M716_PAPER *paper)
+{
+    HuVecF step;
+
+    if (paper->falling) {
+        PSVECScale(&paper->dir, &step, paper->speed);
+        PSVECAdd(&paper->pos, &step, &paper->pos);
+        PSVECAdd(&paper->rot, &paper->spin, &paper->rot);
+        if (paper->rot.x > 360.0f) {
+            paper->rot.x -= 360.0f;
+        }
+        if (paper->rot.x < -360.0f) {
+            paper->rot.x += 360.0f;
+        }
+        if (paper->rot.y > 360.0f) {
+            paper->rot.y -= 360.0f;
+        }
+        if (paper->rot.y < -360.0f) {
+            paper->rot.y += 360.0f;
+        }
+        if (paper->rot.z > 360.0f) {
+            paper->rot.z -= 360.0f;
+        }
+        if (paper->rot.z < -360.0f) {
+            paper->rot.z += 360.0f;
+        }
+        if (paper->pos.y <= 0.0f) {
+            fn_1_1F880(&paper->model, 1);
+            paper->falling = 0;
+        } else {
+            fn_1_1F9A0(&paper->model, &paper->pos);
+            fn_1_1FA30(&paper->model, &paper->rot);
+        }
+    }
+}
+
+static inline void M716_PaperDrop(M716_PAPER *paper)
+{
+    double z;
+    double y;
+    double x;
+    double rz;
+    double ry;
+    double rx;
+    double dz;
+    double dx;
+    double sz;
+    double sy;
+    double sx;
+
+    if (paper->falling != 1) {
+        z = fn_1_24034(-200.0f, 200.0f);
+        y = fn_1_24034(700.0f, 1300.0f);
+        x = fn_1_24034(-200.0f, 200.0f);
+        paper->pos.x = x;
+        paper->pos.y = y;
+        paper->pos.z = z;
+        rz = fn_1_23F78(360);
+        ry = fn_1_23F78(360);
+        rx = fn_1_23F78(360);
+        paper->rot.x = rx;
+        paper->rot.y = ry;
+        paper->rot.z = rz;
+        dz = fn_1_24034(-0.1f, 0.1f);
+        dx = fn_1_24034(-0.1f, 0.1f);
+        paper->dir.x = dx;
+        paper->dir.y = -1.0f;
+        paper->dir.z = dz;
+        sz = fn_1_24034(-12.0f, 12.0f);
+        sy = fn_1_24034(-12.0f, 12.0f);
+        sx = fn_1_24034(-12.0f, 12.0f);
+        paper->spin.x = sx;
+        paper->spin.y = sy;
+        paper->spin.z = sz;
+        PSVECNormalize(&paper->dir, &paper->dir);
+        paper->speed = fn_1_24034(3.3333333f, 10.0f);
+        paper->falling = 1;
+        fn_1_1F9A0(&paper->model, &paper->pos);
+        fn_1_1FA30(&paper->model, &paper->rot);
+        fn_1_1F8B8(&paper->model, 1);
+    }
+}
+
+/* Starts a piece falling from a random spot above the stage. */
+void fn_1_9DEC(M716_PAPER *paper)
+{
+    M716_PaperDrop(paper);
+}
+
+/* The confetti (80 pieces in five colors). */
+
+
+const M716_PAPERDATA lbl_1_rodata_34C = { { 0x5F000F, 0x5F0010, 0x5F0011, 0x5F0012, 0x5F0013 } };
+
+void fn_1_A7D8(M716_PAPER **slot);
+M716_PAPER **fn_1_A75C(M716_PAPER **slot, s16 del);
+
+M716_CONFETTI *fn_1_A114(M716_CONFETTI *confetti)
+{
+    M716_PAPERDATA data;
+    M716_PAPER *paper;
+    M716_PAPER *old;
+    s32 i;
+
+    __construct_array(confetti->papers, (void *)fn_1_A7D8, (void *)fn_1_A75C, 4, 80);
+    data = lbl_1_rodata_34C;
+    for (i = 0; i < 80; i++) {
+        paper = fn_1_113BC(sizeof(M716_PAPER));
+        if (paper) {
+            paper = M716_PaperInit(paper, data.dataNum[i / 16]);
+        }
+        if (confetti->papers[i] != paper) {
+            old = confetti->papers[i];
+            if (old) {
+                ((M716_PAPER * (*)(M716_PAPER *, s16)) old->listener.vtbl[2])(old, 1);
+            }
+            confetti->papers[i] = paper;
+        }
+    }
+    return confetti;
+}
+
+M716_CONFETTI *fn_1_A33C(M716_CONFETTI *confetti, s16 del)
+{
+    if (confetti) {
+        __destroy_arr(confetti->papers, (void *)fn_1_A75C, 4, 80);
+        if (del > 0) {
+            fn_1_114BC(confetti);
+        }
+    }
+    return confetti;
+}
+
+/* Drops all of the confetti. */
+void fn_1_A3A0(M716_CONFETTI *confetti)
+{
+    s32 i;
+
+    for (i = 0; i < 80; i++) {
+        M716_PaperDrop(confetti->papers[i]);
+    }
+}
+
+void *fn_1_A700(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_8 = NULL;
+        if (del > 0) {
+            fn_1_114BC(obj);
+        }
+    }
+    return obj;
+}
+
+M716_PAPER **fn_1_A75C(M716_PAPER **slot, s16 del)
+{
+    if (slot) {
+        M716_PAPER *paper = *slot;
+        if (paper) {
+            ((M716_PAPER * (*)(M716_PAPER *, s16)) paper->listener.vtbl[2])(paper, 1);
+        }
+        if (del > 0) {
+            fn_1_114BC(slot);
+        }
+    }
+    return slot;
+}
+
+void fn_1_A804(M716_PAPER **slot, M716_PAPER *paper);
+
+void fn_1_A7D8(M716_PAPER **slot)
+{
+    fn_1_A804(slot, NULL);
+}
+
+void fn_1_A804(M716_PAPER **slot, M716_PAPER *paper)
+{
+    *slot = paper;
+}
+
+extern void *lbl_1_data_648[];
+
+void fn_1_A80C(M716_EVDISPATCH *disp, M716_BOUND *bound, s32 key)
+{
+    M716_PTMFHANDLER *handler = fn_1_113BC(sizeof(M716_PTMFHANDLER));
+
+    if (handler) {
+        handler->vtbl = lbl_1_data_AC;
+        handler->vtbl = lbl_1_data_648;
+        handler->ptmf = bound->ptmf;
+        handler->obj = bound->obj;
+    }
+    fn_1_1AD14(disp, (M716_EVHANDLER *)handler, key);
+}
+
+M716_PTMFHANDLER *fn_1_A8BC(M716_PTMFHANDLER *handler, s16 del)
+{
+    if (handler) {
+        handler->vtbl = lbl_1_data_648;
+        if (handler) {
+            handler->vtbl = lbl_1_data_AC;
+        }
+        if (del > 0) {
+            fn_1_114BC(handler);
+        }
+    }
+    return handler;
+}
+
+void fn_1_A928(M716_PTMFHANDLER *handler, M716_EVMSG *msg)
+{
+    M716_CALLPTMF2(handler->ptmf, handler->obj, msg);
+}
+
+M716_PTMF lbl_1_data_610 = { 0, -1, fn_1_99E0 };
+M716_PTMF lbl_1_data_61C = { 0, -1, fn_1_9888 };
+void *lbl_1_data_628[4] = { NULL, NULL, fn_1_9B80, fn_1_9C08 };
+void *lbl_1_data_638[4] = { NULL, NULL, fn_1_96D8, fn_1_9760 };
+void *lbl_1_data_648[4] = { NULL, NULL, fn_1_A8BC, fn_1_A928 };
+
+/* ---- message window (A974-B224) ---- */
+
+/* A window size: kind 0 uses one value for all three, otherwise x and y share one. */
+
+/* The message window the referee asks things through (0x5C). */
+
+extern M716_PTMF lbl_1_data_658;
+extern M716_PTMF lbl_1_data_664;
+extern M716_PTMF lbl_1_data_670;
+extern M716_PTMF lbl_1_data_67C;
+extern M716_PTMF lbl_1_data_688;
+
+
+const M716_COMKEYS lbl_1_rodata_374 = { { 0x100, 0x100, 0x100, 0x100 } };
+
+M716_WINSIZE *fn_1_B1AC(M716_WINSIZE *size, float value, s32 kind);
+M716_VECTOR *fn_1_AFDC(M716_VECTOR *vec, M716_VECTOR *src);
+void fn_1_AF3C(M716_MESWIN *win);
+
+M716_MESWIN *fn_1_A974(M716_MESWIN *win, M716_VECTOR *words)
+{
+    struct { float x; float y; } pos;
+    M716_WINSIZE size;
+
+    win->timer = 0;
+    win->open = 0;
+    win->done = 0;
+    fn_1_B1AC(&win->size0, 0.0f, 0);
+    fn_1_B1AC(&win->size1, 0.0f, 0);
+    fn_1_AFDC(&win->words, words);
+    HuWinInit(0);
+    pos.x = 544.0f;
+    pos.y = 68.0f;
+    win->size1 = *fn_1_B1AC(&size, 16.0f, 0);
+    win->y = 346.0f;
+    win->id = HuWinExCreate(win->size1.x, win->y, pos.x, pos.y, 19);
+    HuWinDispOff(win->id);
+    M716_SETSTATE(win, lbl_1_data_658);
+    return win;
+}
+
+M716_MESWIN *fn_1_AB10(M716_MESWIN *win, s16 del)
+{
+    if (win) {
+        HuWinExKill(win->id);
+        if (&win->words && &win->words && &win->words && win->words.data) {
+            fn_1_114BC(win->words.data);
+        }
+        if (del > 0) {
+            fn_1_114BC(win);
+        }
+    }
+    return win;
+}
+
+void fn_1_ABC0(M716_MESWIN *win)
+{
+    if (fn_1_11274(&win->state)) {
+        M716_CALLPTMF1(win->state, win);
+    }
+}
+
+void fn_1_AC08(M716_MESWIN *win) { }
+
+void fn_1_AC0C(void) { }
+
+void fn_1_AC10(void) { }
+
+void fn_1_AC14(void) { }
+
+void fn_1_AC18(void) { }
+
+/* Showing a message: waits as asked, then closes or keeps the window. */
+void fn_1_AC1C(M716_MESWIN *win)
+{
+    win->timer--;
+    switch (win->wait) {
+        case 0:
+            if (HuWinStatGet(win->id) != 0 && win->timer > 0) {
+                return;
+            }
+            break;
+        case 1:
+            if (win->timer > 0) {
+                return;
+            }
+            break;
+        case 2:
+            if (!win->done && win->timer > 0) {
+                return;
+            }
+            break;
+    }
+    win->done = 0;
+    if (win->mode == 0 || win->mode == 2) {
+        fn_1_AF3C(win);
+    } else {
+        win->open = 0;
+        HuWinHomeClear(win->id);
+        win->words.size = 0;
+        M716_SETSTATE(win, lbl_1_data_664);
+    }
+}
+
+/* Shows a message, inserting the value and word asked for. */
+void fn_1_AD40(M716_MESWIN *win, M716_MICREQ *req)
+{
+    M716_COMKEYS keys;
+    M716_ROSTER *roster;
+    M716_GPLAYER *gp;
+    s16 pad;
+    s32 i;
+
+    win->timer = req->time;
+    win->mode = req->mode;
+    win->wait = req->kind;
+    HuWinActivePadSet(win->id, req->pads);
+    HuWinHomeClear(win->id);
+    HuWinDispOn(win->id);
+    HuWinInsertMesSet(win->id, req->value + 0x10000, 0);
+    HuWinInsertMesSet(win->id, (u32)req->word, 1);
+    HuWinAttrSet(win->id, 0x4000);
+    if (win->mode == 0 || win->mode == 1) {
+        HuWinExOpen(win->id);
+    }
+    HuWinMesSet(win->id, *(u32 *)win->words.data);
+    M716_SETSTATE(win, lbl_1_data_670);
+    keys = lbl_1_rodata_374;
+    roster = lbl_1_bss_2C;
+    for (i = 0; i < 4; i++) {
+        if (roster->com[i] == 0) {
+            gp = M716_RosterAt(roster, i);
+            pad = GwPlayerConf[gp->no].padNo;
+            keys.key[pad] = -1;
+        }
+    }
+    HuWinComKeySet(keys.key[0], keys.key[1], keys.key[2], keys.key[3]);
+    win->open = 1;
+    M716_SETSTATE(win, lbl_1_data_67C);
+}
+
+/* Closes the window. */
+void fn_1_AF3C(M716_MESWIN *win)
+{
+    HuWinHomeClear(win->id);
+    win->words.size = 0;
+    if (win->mode == 0 || win->mode == 2) {
+        HuWinExClose(win->id);
+    }
+    win->open = 0;
+    HuWinDispOff(win->id);
+    M716_SETSTATE(win, lbl_1_data_688);
+}
+
+void fn_1_B070(M716_VECTOR *vec, u32 *first, u32 *last);
+
+M716_VECTOR *fn_1_AFDC(M716_VECTOR *vec, M716_VECTOR *src)
+{
+    vec->cap = 0;
+    vec->size = 0;
+    vec->data = NULL;
+    fn_1_B070(vec, (u32 *)src->data, (u32 *)src->data + src->size);
+    return vec;
+}
+
+/* Copies a range of message numbers into an empty vector. */
+void fn_1_B070(M716_VECTOR *vec, u32 *first, u32 *last)
+{
+    u32 n = last - first;
+    u32 *dst;
+    u32 *data;
+
+    vec->cap = n;
+    vec->size = n;
+    if (vec->size > 0x3FFFFFFF) {
+        fprintf(M716_STDERR, "vector length error\n");
+        fn_800F6464();
+    }
+    if (vec->size != 0) {
+        data = fn_1_113BC(vec->size * sizeof(u32));
+        if (data == NULL) {
+            fprintf(M716_STDERR, "Memory allocation failure");
+            fn_800F6464();
+        }
+        vec->data = data;
+        for (dst = vec->data; first < last; first++, dst++) {
+            *dst = *first;
+        }
+    }
+}
+
+void fn_1_B1F0(M716_WINSIZE *size, float a, float b, s32 kind);
+
+M716_WINSIZE *fn_1_B1AC(M716_WINSIZE *size, float value, s32 kind)
+{
+    fn_1_B1F0(size, size->x, value, kind);
+    return size;
+}
+
+void fn_1_B1F0(M716_WINSIZE *size, float a, float b, s32 kind)
+{
+    size->kind = kind;
+    size->unk4 = 0;
+    if (kind == 0) {
+        size->x = b;
+        size->y = b;
+        size->z = b;
+    } else {
+        size->x = a;
+        size->y = a;
+        size->z = b;
+    }
+}
+
+/* Makes the controller for a player: the computer's, or the pad's. */
+M716_CTRL *fn_1_B224(M716_GPLAYER *gp, s32 no)
+{
+    if (GwPlayerConf[no].type != 0) {
+        M716_COMCTRL *ctrl;
+        gp->com = 1;
+        ctrl = fn_1_113BC(0x44);
+        if (ctrl) {
+            ctrl = fn_1_3F0(ctrl, gp, GwPlayerConf[no].comDif);
+        }
+        return (M716_CTRL *)ctrl;
+    } else {
+        M716_CTRL *ctrl = fn_1_113BC(0x24);
+        if (ctrl) {
+            ctrl = fn_1_E4(ctrl, gp);
+        }
+        return ctrl;
+    }
+}
+
+M716_PTMF lbl_1_data_658 = { 0, -1, fn_1_AC08 };
+M716_PTMF lbl_1_data_664 = { 0, -1, fn_1_AC08 };
+M716_PTMF lbl_1_data_670 = { 0, -1, fn_1_AC1C };
+M716_PTMF lbl_1_data_67C = { 0, -1, fn_1_AC1C };
+M716_PTMF lbl_1_data_688 = { 0, -1, fn_1_AC08 };
+
+/* ---- the players (B2F4-C694) ---- */
+
+extern void *lbl_1_data_7E4[];
+extern M716_PTMF lbl_1_data_6E8;
+extern M716_PTMF lbl_1_data_6F4;
+extern M716_PTMF lbl_1_data_700;
+extern M716_PTMF lbl_1_data_70C;
+extern M716_PTMF lbl_1_data_718;
+extern M716_PTMF lbl_1_data_724;
+extern M716_PTMF lbl_1_data_73C;
+extern M716_PTMF lbl_1_data_748;
+extern M716_PTMF lbl_1_data_75C;
+extern M716_PTMF lbl_1_data_76C;
+extern M716_PTMF lbl_1_data_778;
+extern M716_PTMF lbl_1_data_784;
+extern M716_PTMF lbl_1_data_790;
+extern M716_PTMF lbl_1_data_79C;
+extern M716_PTMF lbl_1_data_7A8;
+extern M716_PTMF lbl_1_data_7B4;
+extern float lbl_1_data_730;
+extern float lbl_1_data_734;
+extern float lbl_1_data_738;
+extern float lbl_1_data_754;
+extern float lbl_1_data_758;
+extern float lbl_1_data_768;
+
+
+/* Where the players stand to answer, and the motions they use. */
+const HuVecF lbl_1_rodata_388 = { 0.0f, 0.0f, -100.0f };
+const M716_PLAYERMOTS lbl_1_rodata_394 = { { 0xB00000, 0xB00001, 0xB00002, 0xAA007B, 0xB0001E, 0xB0001F, 0xB00006, 0xB00007 } };
+/* Frame of the entrance path at which each player has arrived. */
+const s32 lbl_1_rodata_3B4[4] = { 0x3A, 0x58, 0x76, 0x94 };
+
+void fn_1_CDB8(M716_EVDISPATCH *disp, M716_BOUND *bound, s32 key);
+void fn_1_B85C(M716_GPLAYER *gp, u32 dataNum, u8 loop, float shift);
+u8 fn_1_C994(float *angle, float *target, float *speed);
+float fn_1_C93C(HuVecF *dir);
+
+static inline void M716_PlayerBind(M716_EVDISPATCH *disp, M716_PTMF *ptmf, void *obj, s32 key)
+{
+    M716_BOUND bound;
+    bound.ptmf = *ptmf;
+    bound.obj = obj;
+    fn_1_CDB8(disp, &bound, key);
+}
+
+static inline void M716_PlayerMotion(M716_GPLAYER *gp, u32 dataNum, u32 attr)
+{
+    if (gp->motion != dataNum) {
+        fn_1_147A8(&gp->player.chr, dataNum, 8.0f, 0.0f, attr);
+        gp->motion = dataNum;
+    }
+}
+
+M716_GPLAYER *fn_1_B2F4(M716_GPLAYER *gp, s32 no)
+{
+    M716_CTRL *ctrl;
+    M716_CHARMODEL *chr;
+
+    fn_1_1B810(&gp->listener, 5);
+    fn_1_22F70(&gp->player, no, 0);
+    gp->listener.vtbl = lbl_1_data_7E4;
+    gp->no = no;
+    gp->motion = -1;
+    gp->val5C = 0;
+    gp->flag60 = 0;
+    gp->com = 0;
+    gp->ctrl = NULL;
+    fn_1_1AB40(&gp->disp, 0);
+    M716_PlayerBind(&gp->disp, &lbl_1_data_6E8, gp, 0);
+    M716_PlayerBind(&gp->disp, &lbl_1_data_6F4, gp, 3);
+    M716_PlayerBind(&gp->disp, &lbl_1_data_700, gp, 4);
+    fn_1_14620(&gp->player.chr, (u32 *)&lbl_1_rodata_394, 8);
+    if (GwPlayerConf[no].type != 0) {
+        M716_COMCTRL *com;
+        gp->com = 1;
+        com = fn_1_113BC(0x44);
+        if (com) {
+            com = fn_1_3F0(com, gp, GwPlayerConf[no].comDif);
+        }
+        ctrl = (M716_CTRL *)com;
+    } else {
+        ctrl = fn_1_113BC(0x24);
+        if (ctrl) {
+            ctrl = fn_1_E4(ctrl, gp);
+        }
+    }
+    if (gp->ctrl != ctrl) {
+        M716_CTRL *old = gp->ctrl;
+        if (old) {
+            ((M716_CTRL * (*)(M716_CTRL *, s16)) old->vtbl[2])(old, 1);
+        }
+        gp->ctrl = ctrl;
+    }
+    gp->charNo = fn_1_230A0(&gp->player);
+    chr = gp ? &gp->player.chr : NULL;
+    gp->model = chr->model.id;
+    gp->pos.x = 0.0f;
+    gp->pos.y = 0.0f;
+    gp->pos.z = 0.0f;
+    gp->vel.x = 0.0f;
+    gp->vel.y = 0.0f;
+    gp->vel.z = 0.0f;
+    gp->pos.x = 0.0f;
+    gp->pos.y = 0.0f;
+    gp->pos.z = 1500.0f;
+    gp->rotY = 0.0f;
+    gp->count = lbl_1_rodata_3B4[no] - 1;
+    fn_1_1F9A0(&gp->player.chr.model, &gp->pos);
+    fn_1_1FAC0(&gp->player.chr.model, gp->rotY);
+    Hu3DModelShadowSet(gp->model);
+    Hu3DModelLayerSet(gp->model, 4);
+    M716_SETSTATE(gp, lbl_1_data_70C);
+    fn_1_B85C(gp, 0xB00000, 1, 8.0f);
+    return gp;
+}
+
+M716_GPLAYER *fn_1_B7A4(M716_GPLAYER *gp, s16 del)
+{
+    if (gp) {
+        gp->listener.vtbl = lbl_1_data_7E4;
+        fn_1_1ABD4(&gp->disp, -1);
+        if (&gp->ctrl) {
+            M716_CTRL *ctrl = gp->ctrl;
+            if (ctrl) {
+                ((M716_CTRL * (*)(M716_CTRL *, s16)) ctrl->vtbl[2])(ctrl, 1);
+            }
+        }
+        fn_1_22FD8(&gp->player, 0);
+        fn_1_1B8EC(&gp->listener, 0);
+        if (del > 0) {
+            fn_1_114BC(gp);
+        }
+    }
+    return gp;
+}
+
+/* Changes the motion if it isn't already playing. */
+void fn_1_B85C(M716_GPLAYER *gp, u32 dataNum, u8 loop, float shift)
+{
+    u32 attr;
+
+    if (gp->motion != dataNum) {
+        if (loop) {
+            attr = 0x40000001;
+        } else {
+            attr = 0;
+        }
+        fn_1_147A8(&gp->player.chr, dataNum, shift, 0.0f, attr);
+        gp->motion = dataNum;
+    }
+}
+
+void fn_1_B8EC(M716_GPLAYER *gp)
+{
+    M716_CTRL *ctrl = gp->ctrl;
+
+    fn_1_6C(ctrl);
+    if (fn_1_11274(&gp->state)) {
+        M716_CALLPTMF1(gp->state, gp);
+    }
+    fn_1_1FAC0(&gp->player.chr.model, gp->rotY);
+    fn_1_1F9A0(&gp->player.chr.model, &gp->pos);
+}
+
+void fn_1_B96C(M716_GPLAYER *gp) { }
+
+struct M716_GTIMER_s;
+float fn_1_C810(struct M716_GTIMER_s *path);
+u8 fn_1_C85C(struct M716_GTIMER_s *path, s32 no, HuVecF *pos, HuVecF *rot);
+
+/* Walking in along the entrance path, then turning to face the stage. */
+void fn_1_B970(M716_GPLAYER *gp)
+{
+    struct M716_GTIMER_s *path = lbl_1_bss_10;
+    HuVecF pos;
+    HuVecF rot;
+
+    if (fn_1_C810(path) < gp->count) {
+        fn_1_C85C(path, gp->no, &pos, &rot);
+        rot.z = 0.0f;
+        rot.x = 0.0f;
+        Hu3DModelPosSetV(gp->model, &pos);
+        Hu3DModelRotSetV(gp->model, &rot);
+        gp->pos = pos;
+        gp->rotY = rot.y;
+    } else {
+        gp->vel = gp->pos;
+        M716_SETSTATE(gp, lbl_1_data_718);
+        M716_PlayerMotion(gp, 0xB00001, 0x40000001);
+    }
+}
+
+static inline void M716_PlayerStep(M716_GPLAYER *gp, HuVecF *dir, float *speed)
+{
+    float angle;
+    HuVecF step;
+    Mtx rot;
+
+    angle = fn_1_C93C(dir);
+    fn_1_C994(&gp->rotY, &angle, speed);
+    step.x = 0.0f;
+    step.y = 0.0f;
+    step.z = 5.0f;
+    PSMTXRotRad(rot, 'y', 0.017453292f * gp->rotY);
+    PSMTXMultVec(rot, &step, &step);
+    PSVECAdd(&gp->pos, &step, &gp->pos);
+}
+
+/* Walking up to the mic. */
+void fn_1_BB04(M716_GPLAYER *gp)
+{
+    HuVecF dir;
+    float dist;
+
+    PSVECSubtract(&lbl_1_rodata_388, &gp->pos, &dir);
+    dist = PSVECMag(&dir);
+    if (dist <= 10.0f) {
+        gp->pos.x = lbl_1_rodata_388.x;
+        gp->pos.y = lbl_1_rodata_388.y;
+        gp->pos.z = lbl_1_rodata_388.z;
+        M716_SETSTATE(gp, lbl_1_data_724);
+    } else {
+        M716_PlayerStep(gp, &dir, &lbl_1_data_730);
+    }
+}
+
+/* At the mic: turning to face the camera. */
+void fn_1_BC70(M716_GPLAYER *gp)
+{
+    if (fn_1_C994(&gp->rotY, &lbl_1_data_734, &lbl_1_data_738)) {
+        gp->flag58 = 0;
+        M716_SETSTATE(gp, lbl_1_data_73C);
+        M716_PlayerMotion(gp, 0xB00000, 0x40000001);
+    }
+}
+
+/* Walking back to their place. */
+void fn_1_BD40(M716_GPLAYER *gp)
+{
+    HuVecF dir;
+    float dist;
+
+    PSVECSubtract(&gp->vel, &gp->pos, &dir);
+    dist = PSVECMag(&dir);
+    if (dist <= 10.0f) {
+        gp->pos.x = gp->vel.x;
+        gp->pos.y = gp->vel.y;
+        gp->pos.z = gp->vel.z;
+        M716_SETSTATE(gp, lbl_1_data_748);
+    } else {
+        M716_PlayerStep(gp, &dir, &lbl_1_data_754);
+    }
+}
+
+/* Turning towards their place before walking back. */
+void fn_1_BE90(M716_GPLAYER *gp)
+{
+    HuVecF dir;
+    float angle;
+
+    PSVECSubtract(&gp->vel, &gp->pos, &dir);
+    angle = fn_1_C93C(&dir);
+    if (fn_1_C994(&gp->rotY, &angle, &lbl_1_data_758)) {
+        M716_SETSTATE(gp, lbl_1_data_75C);
+    }
+}
+
+/* Back in place: turning to face the stage. */
+void fn_1_BF2C(M716_GPLAYER *gp)
+{
+    M716_STAGE *stage = lbl_1_bss_34;
+    HuVecF at;
+    HuVecF dir;
+    float angle;
+
+    at = fn_1_3EE0(stage);
+    PSVECSubtract(&at, &gp->pos, &dir);
+    angle = fn_1_C93C(&dir);
+    if (fn_1_C994(&gp->rotY, &angle, &lbl_1_data_768)) {
+        gp->flag58 = 0;
+        M716_SETSTATE(gp, lbl_1_data_76C);
+        M716_PlayerMotion(gp, 0xB00000, 0x40000001);
+    }
+}
+
+/* Waiting for a win or lose motion to end. */
+void fn_1_C064(M716_GPLAYER *gp)
+{
+    M716_CTRL *ctrl = gp->ctrl;
+
+    if (gp->motion == 0xAA007B || gp->motion == 0xB0001E) {
+        if (CharMotionEndCheck(gp->charNo)) {
+            M716_SETSTATE(gp, lbl_1_data_778);
+            M716_PlayerMotion(gp, 0xB00000, 0x40000001);
+        }
+    }
+}
+
+/* Event 0: walk in. */
+void fn_1_C14C(M716_GPLAYER *gp, M716_EVMSG *msg)
+{
+    M716_PlayerMotion(gp, 0xB00002, 0x40000001);
+    M716_SETSTATE(gp, lbl_1_data_784);
+}
+
+/* Event 3. */
+void fn_1_C1F8(M716_GPLAYER *gp, M716_EVMSG *msg)
+{
+    M716_SETSTATE(gp, lbl_1_data_790);
+}
+
+/* Event 4: the end, winners cheer. */
+void fn_1_C23C(M716_GPLAYER *gp, M716_EVMSG *msg)
+{
+    if (gp->flag60) {
+        M716_PlayerMotion(gp, 0xB00006, 0);
+        fn_1_1EC18(gp->no);
+    } else {
+        M716_PlayerMotion(gp, 0xB00007, 0);
+    }
+}
+
+/* Goes up to the mic. */
+void fn_1_C30C(M716_GPLAYER *gp)
+{
+    gp->flag58 = 1;
+    M716_PlayerMotion(gp, 0xB00001, 0x40000001);
+    M716_SETSTATE(gp, lbl_1_data_79C);
+}
+
+/* Goes back to their place. */
+void fn_1_C3C0(M716_GPLAYER *gp)
+{
+    gp->flag58 = 1;
+    M716_PlayerMotion(gp, 0xB00001, 0x40000001);
+    M716_SETSTATE(gp, lbl_1_data_7A8);
+}
+
+/* A good stop: a happy motion if standing. */
+void fn_1_C474(M716_GPLAYER *gp)
+{
+    if (gp->motion == 0xB00000) {
+        M716_PlayerMotion(gp, 0xAA007B, 0);
+    }
+}
+
+/* A poor stop: a sad motion if standing. */
+void fn_1_C4F4(M716_GPLAYER *gp)
+{
+    if (gp->motion == 0xB00000) {
+        M716_PlayerMotion(gp, 0xB0001E, 0);
+    }
+}
+
+/* Keeps the count the player stopped at. */
+void fn_1_C574(M716_GPLAYER *gp)
+{
+    M716_COUNTER *counter = lbl_1_bss_0;
+    M716_DISPLAY *disp = counter->display;
+    gp->val5C = disp->count;
+}
+
+void fn_1_C5CC(M716_GPLAYER *gp)
+{
+    M716_SETSTATE(gp, lbl_1_data_7B4);
+}
+
+/* Says the number. */
+void fn_1_C610(M716_GPLAYER *gp)
+{
+    CharMotionVoiceOnSet(gp->charNo, 0x1F, 0);
+    M716_PlayerMotion(gp, 0xB0001F, 0);
+}
+
+/* ---- the entrance path (C694-CFA0) ---- */
+
+/* The entrance path model (4 bytes, lbl_1_bss_10): one motion object per player. */
+
+extern char *lbl_1_data_7D4[4];
+
+struct M716_GTIMER_s *fn_1_C694(struct M716_GTIMER_s *path)
+{
+    M716_MODEL *model;
+    s16 id;
+
+    lbl_1_bss_10 = path;
+    path->model = NULL;
+    model = fn_1_113BC(sizeof(M716_MODEL));
+    if (model) {
+        model = fn_1_1F3D4(model, 0x5F0007);
+    }
+    if (path->model != model) {
+        M716_MODEL *old = path->model;
+        if (old) {
+            if (old) {
+                fn_1_1F838(old, -1);
+            }
+            fn_1_114BC(old);
+        }
+        path->model = model;
+    }
+    id = path->model->id;
+    Hu3DMotionCalc(id);
+    Hu3DModelTPLvlSet(id, 0.0f);
+    return path;
+}
+
+void fn_1_C774(struct M716_GTIMER_s *path, s16 del)
+{
+    if (path) {
+        if (path) {
+            M716_MODEL *model = path->model;
+            if (model) {
+                if (model) {
+                    fn_1_1F838(model, -1);
+                }
+                fn_1_114BC(model);
+            }
+        }
+        if (path) {
+            lbl_1_bss_10 = NULL;
+        }
+        if (del > 0) {
+            fn_1_114BC(path);
+        }
+    }
+}
+
+float fn_1_C810(struct M716_GTIMER_s *path)
+{
+    s16 id = path->model->id;
+    return Hu3DMotionTimeGet(id);
+}
+
+/* Where the player is on the path now; TRUE once the path motion has ended. */
+u8 fn_1_C85C(struct M716_GTIMER_s *path, s32 no, HuVecF *pos, HuVecF *rot)
+{
+    s16 id = path->model->id;
+    HSF_OBJECT *obj = Hu3DModelObjPtrGet(id, lbl_1_data_7D4[no]);
+
+    if (obj) {
+        pos->x = obj->mesh.curr.pos.x;
+        pos->y = obj->mesh.curr.pos.y;
+        pos->z = obj->mesh.curr.pos.z;
+        rot->x = obj->mesh.curr.rot.x;
+        rot->y = obj->mesh.curr.rot.y;
+        rot->z = obj->mesh.curr.rot.z;
+        rot->y += 90.0f;
+    }
+    return Hu3DMotionEndCheck(id) != 0;
+}
+
+/* The heading of a direction, in degrees. */
+float fn_1_C93C(HuVecF *dir)
+{
+    return (180.0 * atan2(dir->x, dir->z)) / 3.141592653589793;
+}
+
+/* Turns an angle towards a target, slower near it; TRUE once there. */
+u8 fn_1_C994(float *angle, float *target, float *speed)
+{
+    float t;
+    float diff;
+    s32 dir;
+    float rate;
+    float step;
+
+    *angle = fmod(*angle, 360.0);
+    if (*angle > 180.0f) {
+        *angle -= 360.0f;
+    } else if (*angle <= -180.0f) {
+        *angle += 360.0f;
+    }
+    t = fmod(*target, 360.0);
+    if (t > 180.0f) {
+        t -= 360.0f;
+    } else if (t <= -180.0f) {
+        t += 360.0f;
+    }
+    if (*angle == t) {
+        return 1;
+    }
+    diff = fabs(*angle - t);
+    dir = 1;
+    if (*angle < t) {
+        dir *= -1;
+    }
+    if (diff > 180.0f) {
+        dir *= -1;
+    }
+    rate = 0.0f;
+    if (diff > 180.0f) {
+        rate = (360.0 - fabs(*angle - t)) / 180.0;
+    } else {
+        rate = fabs(*angle - t) / 180.0;
+    }
+    if (rate < 0.2f) {
+        rate = 0.2f;
+    }
+    step = *speed * rate;
+    if (diff > step) {
+        *angle -= step * dir;
+        return 0;
+    }
+    *angle = t;
+    return 1;
+}
+
+M716_CTRL **fn_1_CCE0(M716_CTRL **slot, s16 del)
+{
+    if (slot) {
+        M716_CTRL *ctrl = *slot;
+        if (ctrl) {
+            ((M716_CTRL * (*)(M716_CTRL *, s16)) ctrl->vtbl[2])(ctrl, 1);
+        }
+        if (del > 0) {
+            fn_1_114BC(slot);
+        }
+    }
+    return slot;
+}
+
+void *fn_1_CD5C(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_10 = NULL;
+        if (del > 0) {
+            fn_1_114BC(obj);
+        }
+    }
+    return obj;
+}
+
+extern void *lbl_1_data_7F4[];
+
+void fn_1_CDB8(M716_EVDISPATCH *disp, M716_BOUND *bound, s32 key)
+{
+    M716_PTMFHANDLER *handler = fn_1_113BC(sizeof(M716_PTMFHANDLER));
+
+    if (handler) {
+        handler->vtbl = lbl_1_data_AC;
+        handler->vtbl = lbl_1_data_7F4;
+        handler->ptmf = bound->ptmf;
+        handler->obj = bound->obj;
+    }
+    fn_1_1AD14(disp, (M716_EVHANDLER *)handler, key);
+}
+
+M716_PTMFHANDLER *fn_1_CE68(M716_PTMFHANDLER *handler, s16 del)
+{
+    if (handler) {
+        handler->vtbl = lbl_1_data_7F4;
+        if (handler) {
+            handler->vtbl = lbl_1_data_AC;
+        }
+        if (del > 0) {
+            fn_1_114BC(handler);
+        }
+    }
+    return handler;
+}
+
+void fn_1_CED4(M716_PTMFHANDLER *handler, M716_EVMSG *msg)
+{
+    M716_CALLPTMF2(handler->ptmf, handler->obj, msg);
+}
+
+s32 lbl_1_bss_50;
+s32 lbl_1_bss_54;
+s32 lbl_1_bss_58;
+
+void fn_1_CF20(void)
+{
+    lbl_1_bss_50 = fn_1_2434(2);
+    lbl_1_bss_54 = fn_1_2420(3.5);
+    lbl_1_bss_58 = fn_1_2420(3.5);
+}
+
+M716_PTMF lbl_1_data_6E8 = { 0, -1, fn_1_C14C };
+M716_PTMF lbl_1_data_6F4 = { 0, -1, fn_1_C1F8 };
+M716_PTMF lbl_1_data_700 = { 0, -1, fn_1_C23C };
+M716_PTMF lbl_1_data_70C = { 0, -1, fn_1_B96C };
+M716_PTMF lbl_1_data_718 = { 0, -1, fn_1_BF2C };
+M716_PTMF lbl_1_data_724 = { 0, -1, fn_1_BC70 };
+float lbl_1_data_730 = 12.0f;
+float lbl_1_data_734 = 0.0f;
+float lbl_1_data_738 = 12.0f;
+M716_PTMF lbl_1_data_73C = { 0, -1, fn_1_B96C };
+M716_PTMF lbl_1_data_748 = { 0, -1, fn_1_BF2C };
+float lbl_1_data_754 = 12.0f;
+float lbl_1_data_758 = 12.0f;
+M716_PTMF lbl_1_data_75C = { 0, -1, fn_1_BD40 };
+float lbl_1_data_768 = 12.0f;
+M716_PTMF lbl_1_data_76C = { 0, -1, fn_1_B96C };
+M716_PTMF lbl_1_data_778 = { 0, -1, fn_1_B96C };
+M716_PTMF lbl_1_data_784 = { 0, -1, fn_1_B970 };
+M716_PTMF lbl_1_data_790 = { 0, -1, fn_1_B96C };
+M716_PTMF lbl_1_data_79C = { 0, -1, fn_1_BB04 };
+M716_PTMF lbl_1_data_7A8 = { 0, -1, fn_1_BE90 };
+M716_PTMF lbl_1_data_7B4 = { 0, -1, fn_1_C064 };
+char *lbl_1_data_7D4[4] = { "mota", "motb", "motc", "motd" };
+void *lbl_1_data_7E4[4] = { NULL, NULL, fn_1_B7A4, fn_1_B8EC };
+void *lbl_1_data_7F4[5] = { NULL, NULL, fn_1_CE68, fn_1_CED4, NULL };
