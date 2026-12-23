@@ -2499,3 +2499,626 @@ M779_FITTARGET *fn_1_82D8(M779_FITTARGET *t)
 {
     return t;
 }
+/* ---- effects (sixth file): the sprite bank and three particle effects ---- */
+
+M779_SPRITES *lbl_1_bss_1C;
+M779_DTORLINK lbl_1_bss_438;
+M779_LINKNODE lbl_1_bss_444;
+s8 lbl_1_bss_44C;
+M779_DTORLINK lbl_1_bss_450;
+M779_LINKNODE lbl_1_bss_45C;
+s8 lbl_1_bss_464;
+M779_DTORLINK lbl_1_bss_468;
+M779_LINKNODE lbl_1_bss_474;
+s8 lbl_1_bss_47C;
+
+const u32 lbl_1_rodata_3C8[2] = { 0x9D0011, 0x9D0012 };
+const GXColor lbl_1_rodata_418[8] = {
+    { 0xFF, 0xFF, 0xFF, 0xFF }, { 0xFF, 0xFF, 0xC0, 0xFF }, { 0xFF, 0xFF, 0x80, 0xFF }, { 0xFF, 0xF4, 0xFF, 0xFF },
+    { 0xFF, 0xE0, 0xC0, 0xFF }, { 0xFF, 0xE0, 0x7E, 0xFF }, { 0xE0, 0xFF, 0xFF, 0xFF }, { 0xE0, 0xFF, 0xC0, 0xFF },
+};
+
+/* The particles' start speeds; z is set on first use from the frame rate. */
+HuVecF lbl_1_data_250 = { 0.0f, 0.0f, 0.0f };
+HuVecF lbl_1_data_25C = { 0.0f, 0.0f, 0.0f };
+HuVecF lbl_1_data_268 = { 0.0f, 0.0f, 0.0f };
+void *lbl_1_data_274[5] = { NULL, NULL, fn_1_83C0, fn_1_84CC, fn_1_84E4 };
+
+static inline M779_SPRITES *M779_GetSprites(void)
+{
+    return lbl_1_bss_1C;
+}
+
+static inline ANIMDATA *M779_SprAnim(s32 no)
+{
+    M779_SPRITES *spr = M779_GetSprites();
+    return spr->anims[no];
+}
+
+static inline void M779_NodeInit(M779_LINKNODE *node)
+{
+    M779_LINKNODE *n = node;
+    fn_1_1EDB8(n);
+}
+
+static inline void M779_EffectDelete(M779_EFFECT *eff)
+{
+    Hu3DModelKill(eff->model);
+    if (eff) {
+        fn_1_1EDC4(&eff->node, 0);
+    }
+}
+
+M779_SPRITES *fn_1_82DC(M779_SPRITES *spr)
+{
+    M779_SPRITES *self = spr;
+    M779_LISTENER *base = &self->listener;
+    ANIMDATA **p;
+    s32 i;
+
+    M779_ListenerInit(base);
+    fn_1_1EE7C(&base->node, &lbl_1_bss_4DC);
+    p = spr->anims;
+    if (p) {
+        p = (ANIMDATA **)((u8 *)p - 0x10);
+    }
+    lbl_1_bss_1C = (M779_SPRITES *)p;
+    spr->listener.vtbl = lbl_1_data_274;
+    for (i = 0; i < 2; i++) {
+        spr->anims[i] = HuSprAnimRead(HuDataSelHeapReadNum(lbl_1_rodata_3C8[i], HU_MEMNUM_OVL, HEAP_MODEL));
+        HuSprAnimLock(spr->anims[i]);
+    }
+    return spr;
+}
+
+M779_SPRITES *fn_1_83C0(M779_SPRITES *spr, s16 del)
+{
+    s32 i;
+
+    if (spr) {
+        spr->listener.vtbl = lbl_1_data_274;
+        fn_1_86C0();
+        fn_1_8C50();
+        fn_1_922C();
+        for (i = 0; i < 2; i++) {
+            HuSprAnimKill(spr->anims[i]);
+        }
+        if (spr->anims) {
+            lbl_1_bss_1C = NULL;
+        }
+        if (spr) {
+            spr->listener.vtbl = lbl_1_data_2C;
+            if (spr) {
+                fn_1_1EDC4(&spr->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_13A6C(spr);
+        }
+    }
+    return spr;
+}
+
+ANIMDATA *fn_1_8494(s32 no)
+{
+    M779_SPRITES *spr = M779_GetSprites();
+    return spr->anims[no];
+}
+
+void fn_1_84CC(M779_SPRITES *spr, s32 ch)
+{
+    spr->listener.eventId &= ~(u32)(1 << ch);
+}
+
+void fn_1_84E4(M779_SPRITES *spr)
+{
+    fn_1_8790();
+    fn_1_8D20();
+    fn_1_92FC();
+}
+
+/* ---- spray: thirty drops thrown out of a jet ---- */
+
+M779_SPLASH2 *fn_1_850C(M779_SPLASH2 *fx, HuVecF *pos)
+{
+    HuVecF p;
+
+    M779_NodeInit(&fx->node);
+    fn_1_1EE7C(&fx->node, &lbl_1_bss_444);
+    fx->model = Hu3DParticleCreate(M779_SprAnim(0), 30);
+    p = *pos;
+    p.y = 0.0f;
+    Hu3DModelPosSetV(fx->model, pos);
+    Hu3DModelLayerSet(fx->model, 6);
+    Hu3DParticleHookSet(fx->model, fn_1_8844);
+    Hu3DParticleTPLvlSet(fx->model, 0.0f);
+    Hu3DParticleBlendModeSet(fx->model, 0);
+    fx->unkC = 0;
+    return fx;
+}
+
+M779_LINKNODE *fn_1_8600(M779_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1EDC4(node, 0);
+        if (del > 0) {
+            fn_1_13A6C(node);
+        }
+    }
+    return node;
+}
+
+M779_EFFECT *fn_1_8658(M779_EFFECT *eff, s16 del)
+{
+    if (eff) {
+        M779_EffectDelete(eff);
+        if (del > 0) {
+            fn_1_13A6C(eff);
+        }
+    }
+    return eff;
+}
+
+static inline u8 M779_SpraysEmpty(void)
+{
+    u8 empty = 0;
+    if (lbl_1_bss_444.prev == &lbl_1_bss_444 && lbl_1_bss_444.prev == lbl_1_bss_444.next) {
+        empty = 1;
+    }
+    return empty;
+}
+
+void fn_1_86C0(void)
+{
+    while (!M779_SpraysEmpty()) {
+        M779_LINKNODE *node = lbl_1_bss_444.next;
+        M779_LINKNODE *n = node;
+        M779_EFFECT *eff = (M779_EFFECT *)n;
+        if (eff) {
+            M779_EffectDelete(eff);
+            fn_1_13A6C(eff);
+        }
+    }
+}
+
+void fn_1_8790(void)
+{
+    fn_1_96E0(&lbl_1_bss_444, (void (*)(void *))fn_1_87C0);
+}
+
+void fn_1_87C0(M779_EFFECT *eff)
+{
+    HU3D_PARTICLE *particle = Hu3DData[eff->model].hookData;
+    if (particle->dataCnt < 0 && eff) {
+        M779_EffectDelete(eff);
+        fn_1_13A6C(eff);
+    }
+}
+
+void fn_1_8844(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx)
+{
+    HU3D_PARTICLE_DATA *end = &particle->data[particle->maxCnt];
+    HU3D_PARTICLE_DATA *data;
+    HU3D_PARTICLE_DATA *d;
+    s32 cnt;
+
+    if (particle->count == 0) {
+        for (data = particle->data; data != end; data++) {
+            Mtx rotX;
+            Mtx rotY;
+            HuVecF v;
+            if (!lbl_1_bss_44C) {
+                lbl_1_data_250.z = 400.0 / fn_1_11B8(1.0);
+                lbl_1_bss_44C = 1;
+            }
+            PSMTXRotRad(rotX, 'X', 0.017453292f * (90.0f * -fn_1_23358()));
+            PSMTXRotRad(rotY, 'Y', 0.017453292f * (360.0f * fn_1_23358() - 180.0f));
+            PSMTXConcat(rotY, rotX, rotX);
+            PSMTXMultVec(rotX, &lbl_1_data_250, &v);
+            data->vel.x = v.x;
+            data->vel.y = v.y;
+            data->vel.z = v.z;
+            data->pos.x = data->pos.y = data->pos.z = 0.0f;
+            data->color.r = 0xFF;
+            data->color.g = 0xFF;
+            data->color.b = 0xFF;
+            data->color.a = 0x80;
+            data->scale = 20.0f + 30.0f * fn_1_23358();
+        }
+    }
+    cnt = 0;
+    for (d = particle->data; d != end; d++) {
+        s32 alpha;
+        PSVECScale(&d->vel, &d->vel, 0.9f);
+        PSVECAdd(&d->vel, &d->pos, &d->pos);
+        alpha = d->color.a - 5;
+        if (alpha <= 0) {
+            d->scale = 0.0f;
+            particle->dataCnt = -1;
+            alpha = 0;
+        }
+        d->color.a = alpha;
+        cnt++;
+    }
+    particle->emitCnt = cnt;
+    DCStoreRangeNoSync(particle->data, particle->maxCnt * sizeof(HU3D_PARTICLE_DATA));
+}
+
+/* ---- splash: thirty drops where an item lands in the water ---- */
+
+M779_SPLASH *fn_1_8A9C(M779_SPLASH *fx, HuVecF *pos)
+{
+    HuVecF p;
+
+    M779_NodeInit(&fx->node);
+    fn_1_1EE7C(&fx->node, &lbl_1_bss_45C);
+    fx->model = Hu3DParticleCreate(M779_SprAnim(0), 30);
+    p = *pos;
+    p.y = 0.0f;
+    Hu3DModelPosSetV(fx->model, pos);
+    Hu3DModelLayerSet(fx->model, 6);
+    Hu3DParticleHookSet(fx->model, fn_1_8DD4);
+    Hu3DParticleTPLvlSet(fx->model, 0.0f);
+    Hu3DParticleBlendModeSet(fx->model, 0);
+    fx->unkC = 0;
+    return fx;
+}
+
+M779_LINKNODE *fn_1_8B90(M779_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1EDC4(node, 0);
+        if (del > 0) {
+            fn_1_13A6C(node);
+        }
+    }
+    return node;
+}
+
+M779_EFFECT *fn_1_8BE8(M779_EFFECT *eff, s16 del)
+{
+    if (eff) {
+        M779_EffectDelete(eff);
+        if (del > 0) {
+            fn_1_13A6C(eff);
+        }
+    }
+    return eff;
+}
+
+static inline u8 M779_SplashesEmpty(void)
+{
+    u8 empty = 0;
+    if (lbl_1_bss_45C.prev == &lbl_1_bss_45C && lbl_1_bss_45C.prev == lbl_1_bss_45C.next) {
+        empty = 1;
+    }
+    return empty;
+}
+
+void fn_1_8C50(void)
+{
+    while (!M779_SplashesEmpty()) {
+        M779_LINKNODE *node = lbl_1_bss_45C.next;
+        M779_LINKNODE *n = node;
+        M779_EFFECT *eff = (M779_EFFECT *)n;
+        if (eff) {
+            M779_EffectDelete(eff);
+            fn_1_13A6C(eff);
+        }
+    }
+}
+
+void fn_1_8D20(void)
+{
+    fn_1_9740(&lbl_1_bss_45C, (void (*)(void *))fn_1_8D50);
+}
+
+void fn_1_8D50(M779_EFFECT *eff)
+{
+    HU3D_PARTICLE *particle = Hu3DData[eff->model].hookData;
+    if (particle->dataCnt < 0 && eff) {
+        M779_EffectDelete(eff);
+        fn_1_13A6C(eff);
+    }
+}
+
+void fn_1_8DD4(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx)
+{
+    HU3D_PARTICLE_DATA *end = &particle->data[particle->maxCnt];
+    HU3D_PARTICLE_DATA *data;
+    HU3D_PARTICLE_DATA *d;
+    s32 cnt;
+
+    if (particle->count == 0) {
+        for (data = particle->data; data != end; data++) {
+            Mtx rotX;
+            Mtx rotY;
+            HuVecF v;
+            if (!lbl_1_bss_464) {
+                lbl_1_data_25C.z = 400.0 / fn_1_11B8(1.0);
+                lbl_1_bss_464 = 1;
+            }
+            PSMTXRotRad(rotX, 'X', 0.017453292f * (30.0f * -fn_1_23358()));
+            PSMTXRotRad(rotY, 'Y', 0.017453292f * (360.0f * fn_1_23358() - 180.0f));
+            PSMTXConcat(rotY, rotX, rotX);
+            PSMTXMultVec(rotX, &lbl_1_data_25C, &v);
+            data->vel.x = v.x;
+            data->vel.y = v.y;
+            data->vel.z = v.z;
+            data->pos.x = v.x * fn_1_11B8(0.5);
+            data->pos.y = v.y * fn_1_11B8(0.5);
+            data->pos.z = v.z * fn_1_11B8(0.5);
+            data->color.r = 0xFF;
+            data->color.g = 0xFF;
+            data->color.b = 0xFF;
+            data->color.a = 0x80;
+            data->scale = 50.0f + 100.0f * fn_1_23358();
+        }
+    }
+    cnt = 0;
+    for (d = particle->data; d != end; d++) {
+        s32 alpha;
+        PSVECScale(&d->vel, &d->vel, 0.9f);
+        PSVECAdd(&d->vel, &d->pos, &d->pos);
+        alpha = d->color.a - 5;
+        if (alpha <= 0) {
+            d->scale = 0.0f;
+            particle->dataCnt = -1;
+            alpha = 0;
+        }
+        d->color.a = alpha;
+        cnt++;
+    }
+    particle->emitCnt = cnt;
+    DCStoreRangeNoSync(particle->data, particle->maxCnt * sizeof(HU3D_PARTICLE_DATA));
+}
+
+/* ---- sparkles: ten coloured stars spinning out where an item is caught ---- */
+
+M779_CATCHFX *fn_1_9074(M779_CATCHFX *fx, HuVecF *pos)
+{
+    M779_NodeInit(&fx->node);
+    fn_1_1EE7C(&fx->node, &lbl_1_bss_474);
+    fx->model = Hu3DParticleCreate(M779_SprAnim(1), 10);
+    Hu3DModelPosSetV(fx->model, pos);
+    Hu3DModelLayerSet(fx->model, 6);
+    Hu3DParticleScaleSet(fx->model, 20.0f + 30.0f * fn_1_23358());
+    Hu3DParticleHookSet(fx->model, fn_1_93B0);
+    Hu3DParticleTPLvlSet(fx->model, 0.0f);
+    Hu3DParticleBlendModeSet(fx->model, 0);
+    fx->unkC = 0;
+    return fx;
+}
+
+M779_LINKNODE *fn_1_916C(M779_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1EDC4(node, 0);
+        if (del > 0) {
+            fn_1_13A6C(node);
+        }
+    }
+    return node;
+}
+
+M779_EFFECT *fn_1_91C4(M779_EFFECT *eff, s16 del)
+{
+    if (eff) {
+        M779_EffectDelete(eff);
+        if (del > 0) {
+            fn_1_13A6C(eff);
+        }
+    }
+    return eff;
+}
+
+static inline u8 M779_SparklesEmpty(void)
+{
+    u8 empty = 0;
+    if (lbl_1_bss_474.prev == &lbl_1_bss_474 && lbl_1_bss_474.prev == lbl_1_bss_474.next) {
+        empty = 1;
+    }
+    return empty;
+}
+
+void fn_1_922C(void)
+{
+    while (!M779_SparklesEmpty()) {
+        M779_LINKNODE *node = lbl_1_bss_474.next;
+        M779_LINKNODE *n = node;
+        M779_EFFECT *eff = (M779_EFFECT *)n;
+        if (eff) {
+            M779_EffectDelete(eff);
+            fn_1_13A6C(eff);
+        }
+    }
+}
+
+void fn_1_92FC(void)
+{
+    fn_1_97A0(&lbl_1_bss_474, (void (*)(void *))fn_1_932C);
+}
+
+void fn_1_932C(M779_EFFECT *eff)
+{
+    HU3D_PARTICLE *particle = Hu3DData[eff->model].hookData;
+    if (particle->dataCnt < 0 && eff) {
+        M779_EffectDelete(eff);
+        fn_1_13A6C(eff);
+    }
+}
+
+void fn_1_93B0(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx)
+{
+    HU3D_PARTICLE_DATA *end = &particle->data[particle->maxCnt];
+    HU3D_PARTICLE_DATA *data;
+    HU3D_PARTICLE_DATA *d;
+
+    if (particle->count == 0) {
+        for (data = particle->data; data != end; data++) {
+            Mtx rotX;
+            Mtx rotY;
+            HuVecF v;
+            GXColor *color;
+            if (!lbl_1_bss_47C) {
+                lbl_1_data_268.z = 300.0 / fn_1_11B8(1.0);
+                lbl_1_bss_47C = 1;
+            }
+            PSMTXRotRad(rotX, 'X', 0.017453292f * (180.0f * fn_1_23358() - 90.0f));
+            PSMTXRotRad(rotY, 'Y', 0.017453292f * (360.0f * fn_1_23358() - 180.0f));
+            PSMTXConcat(rotY, rotX, rotX);
+            PSMTXMultVec(rotX, &lbl_1_data_268, &v);
+            data->vel.x = v.x;
+            data->vel.y = v.y;
+            data->vel.z = v.z;
+            data->pos.x = data->pos.y = data->pos.z = 0.0f;
+            color = (GXColor *)&lbl_1_rodata_418[fn_1_232D4() & 7];
+            data->color.r = color->r;
+            data->color.g = color->g;
+            data->color.b = color->b;
+            data->color.a = color->a;
+            data->zRot = 3.141592653589793 * (360.0f * fn_1_23358()) / 180.0;
+        }
+    }
+    for (d = particle->data; d != end; d++) {
+        s32 alpha;
+        PSVECAdd(&d->vel, &d->pos, &d->pos);
+        alpha = d->color.a;
+        alpha -= particle->emitCnt;
+        if (alpha < 0) {
+            alpha = 0;
+            d->scale = 0.0f;
+            particle->dataCnt = -1;
+        }
+        d->color.a = alpha;
+        d->zRot = 3.141592653589793 * (5.0 + 180.0 * (d->zRot / 3.141592653589793)) / 180.0;
+    }
+    particle->emitCnt++;
+    DCStoreRangeNoSync(particle->data, particle->maxCnt * sizeof(HU3D_PARTICLE_DATA));
+}
+
+void *fn_1_9684(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_1C = NULL;
+        if (del > 0) {
+            fn_1_13A6C(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_96E0(M779_LINKNODE *head, void (*func)(void *))
+{
+    M779_LINKNODE *end = head;
+    M779_LINKNODE *first = head->prev;
+    M779_LINKNODE *f = first;
+    fn_1_98C0(f, end, func);
+}
+
+void fn_1_9740(M779_LINKNODE *head, void (*func)(void *))
+{
+    M779_LINKNODE *end = head;
+    M779_LINKNODE *first = head->prev;
+    M779_LINKNODE *f = first;
+    fn_1_9860(f, end, func);
+}
+
+void fn_1_97A0(M779_LINKNODE *head, void (*func)(void *))
+{
+    M779_LINKNODE *end = head;
+    M779_LINKNODE *first = head->prev;
+    M779_LINKNODE *f = first;
+    fn_1_9800(f, end, func);
+}
+
+void fn_1_9800(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *))
+{
+    while (it != end) {
+        func(it);
+        {
+            M779_LINKNODE *next = it->prev;
+            it = next;
+        }
+    }
+}
+
+void fn_1_9860(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *))
+{
+    while (it != end) {
+        func(it);
+        {
+            M779_LINKNODE *next = it->prev;
+            it = next;
+        }
+    }
+}
+
+void fn_1_98C0(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *))
+{
+    while (it != end) {
+        func(it);
+        {
+            M779_LINKNODE *next = it->prev;
+            it = next;
+        }
+    }
+}
+
+void fn_1_9920(void)
+{
+    M779_LINKNODE *sprays = &lbl_1_bss_444;
+    M779_LINKNODE *splashes;
+    M779_LINKNODE *sparkles;
+
+    fn_1_1EDB8(sprays);
+    {
+        M779_LINKNODE *h = sprays;
+        fn_1_1379C(h, (void (*)(void *, s32))fn_1_9A80, &lbl_1_bss_438);
+    }
+    splashes = &lbl_1_bss_45C;
+    fn_1_1EDB8(splashes);
+    {
+        M779_LINKNODE *h = splashes;
+        fn_1_1379C(h, (void (*)(void *, s32))fn_1_9A28, &lbl_1_bss_450);
+    }
+    sparkles = &lbl_1_bss_474;
+    fn_1_1EDB8(sparkles);
+    {
+        M779_LINKNODE *h = sparkles;
+        fn_1_1379C(h, (void (*)(void *, s32))fn_1_99D0, &lbl_1_bss_468);
+    }
+}
+
+M779_LINKNODE *fn_1_99D0(M779_LINKNODE *head, s16 del)
+{
+    if (head) {
+        fn_1_1EDC4(head, 0);
+        if (del > 0) {
+            fn_1_13A6C(head);
+        }
+    }
+    return head;
+}
+
+M779_LINKNODE *fn_1_9A28(M779_LINKNODE *head, s16 del)
+{
+    if (head) {
+        fn_1_1EDC4(head, 0);
+        if (del > 0) {
+            fn_1_13A6C(head);
+        }
+    }
+    return head;
+}
+
+M779_LINKNODE *fn_1_9A80(M779_LINKNODE *head, s16 del)
+{
+    if (head) {
+        fn_1_1EDC4(head, 0);
+        if (del > 0) {
+            fn_1_13A6C(head);
+        }
+    }
+    return head;
+}

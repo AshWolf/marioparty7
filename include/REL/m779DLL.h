@@ -856,13 +856,25 @@ typedef struct M779_DROPPER_s {
     M779_MODEL models[4]; /* 0x10: left, right items and their shadows (?) */
 } M779_DROPPER;
 
-typedef struct M779_SPLASH_s {
-    u8 data[0x10];
-} M779_SPLASH;
+/* The sprite bank (0x18, lbl_1_bss_1C): the drop and star particle textures. */
+typedef struct M779_SPRITES_s {
+    M779_LISTENER listener; /* 0x00 */
+    ANIMDATA *anims[2]; /* 0x10 */
+} M779_SPRITES;
 
-typedef struct M779_CATCHFX_s {
-    u8 data[0x10];
-} M779_CATCHFX;
+/* A particle effect (0x10), in one of the lists at lbl_1_bss_444, 45C or 474. */
+typedef struct M779_EFFECT_s {
+    M779_LINKNODE node; /* 0x00 */
+    s16 model; /* 0x08: particle model */
+    u8 padA[2];
+    s32 unkC; /* 0x0C */
+} M779_EFFECT;
+
+typedef M779_EFFECT M779_SPLASH; /* an item landing in the water */
+typedef M779_EFFECT M779_CATCHFX; /* sparkles for a caught item */
+typedef M779_EFFECT M779_SPLASH2; /* spray from a jet */
+
+extern M779_SPRITES *lbl_1_bss_1C;
 
 typedef struct M779_SPLASHMAN_s M779_SPLASHMAN;
 
@@ -890,9 +902,6 @@ typedef struct M779_JETS_s {
     u8 pad12[2];
 } M779_JETS;
 
-typedef struct M779_SPLASH2_s {
-    u8 data[0x10];
-} M779_SPLASH2;
 
 extern M779_JETS *lbl_1_bss_34;
 
@@ -977,7 +986,6 @@ typedef struct M779_GAME_s {
 
 /* Game functions used before their definitions are written. */
 void *fn_1_9AD8(void *obj);
-void *fn_1_82DC(void *obj);
 void fn_1_E904(s32 *order);
 void *fn_1_AF58(void *obj, s32 player, s32 team, BOOL first);
 void fn_1_B498(void);
@@ -989,9 +997,6 @@ void fn_1_27244(void);
 void fn_1_AEB4(void);
 u8 fn_1_BB14(HuVecF *out, HuVecF *pos);
 void fn_1_BA60(HuVecF *out);
-M779_SPLASH2 *fn_1_850C(M779_SPLASH2 *fx, HuVecF *pos);
-M779_SPLASH *fn_1_8A9C(M779_SPLASH *splash, HuVecF *pos);
-M779_CATCHFX *fn_1_9074(M779_CATCHFX *fx, HuVecF *pos);
 void fn_1_9CEC(M779_SPLASHMAN *man);
 void fn_1_B9D8(void);
 
@@ -1202,4 +1207,41 @@ M779_VECTOR *fn_1_7E60(M779_VECTOR *vec, s16 del);
 void fn_1_7EE4(M779_VECTOR *vec, u32 *pos, s32 num, u32 *value);
 void fn_1_829C(void);
 M779_FITTARGET *fn_1_82D8(M779_FITTARGET *t);
+M779_SPRITES *fn_1_82DC(M779_SPRITES *spr);
+M779_SPRITES *fn_1_83C0(M779_SPRITES *spr, s16 del);
+ANIMDATA *fn_1_8494(s32 no);
+void fn_1_84CC(M779_SPRITES *spr, s32 ch);
+void fn_1_84E4(M779_SPRITES *spr);
+M779_SPLASH2 *fn_1_850C(M779_SPLASH2 *fx, HuVecF *pos);
+M779_LINKNODE *fn_1_8600(M779_LINKNODE *node, s16 del);
+M779_EFFECT *fn_1_8658(M779_EFFECT *eff, s16 del);
+void fn_1_86C0(void);
+void fn_1_8790(void);
+void fn_1_87C0(M779_EFFECT *eff);
+void fn_1_8844(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+M779_SPLASH *fn_1_8A9C(M779_SPLASH *fx, HuVecF *pos);
+M779_LINKNODE *fn_1_8B90(M779_LINKNODE *node, s16 del);
+M779_EFFECT *fn_1_8BE8(M779_EFFECT *eff, s16 del);
+void fn_1_8C50(void);
+void fn_1_8D20(void);
+void fn_1_8D50(M779_EFFECT *eff);
+void fn_1_8DD4(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+M779_CATCHFX *fn_1_9074(M779_CATCHFX *fx, HuVecF *pos);
+M779_LINKNODE *fn_1_916C(M779_LINKNODE *node, s16 del);
+M779_EFFECT *fn_1_91C4(M779_EFFECT *eff, s16 del);
+void fn_1_922C(void);
+void fn_1_92FC(void);
+void fn_1_932C(M779_EFFECT *eff);
+void fn_1_93B0(HU3D_MODEL *model, HU3D_PARTICLE *particle, Mtx mtx);
+void *fn_1_9684(void *obj, s16 del);
+void fn_1_96E0(M779_LINKNODE *head, void (*func)(void *));
+void fn_1_9740(M779_LINKNODE *head, void (*func)(void *));
+void fn_1_97A0(M779_LINKNODE *head, void (*func)(void *));
+void fn_1_9800(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *));
+void fn_1_9860(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *));
+void fn_1_98C0(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *));
+void fn_1_9920(void);
+M779_LINKNODE *fn_1_99D0(M779_LINKNODE *head, s16 del);
+M779_LINKNODE *fn_1_9A28(M779_LINKNODE *head, s16 del);
+M779_LINKNODE *fn_1_9A80(M779_LINKNODE *head, s16 del);
 #endif
