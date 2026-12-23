@@ -24,6 +24,15 @@ static inline void M777_VecFree(M777_VECTOR *vec)
 
 typedef struct M777_BOAT_s M777_BOAT;
 typedef struct M777_SPLASHES_s M777_SPLASHES;
+typedef struct M777_WATER_s M777_WATER;
+
+/* A value that wraps around within [min, max). */
+typedef struct M777_WRAP_s {
+    float min; /* 0x00 */
+    float max; /* 0x04 */
+    float range; /* 0x08 */
+    float value; /* 0x0C */
+} M777_WRAP;
 
 /* An eased value: num frames from from to to. */
 typedef struct M777_EASE_s {
@@ -140,7 +149,7 @@ typedef struct M777_STAGE_s {
 typedef struct M777_ROWER_s {
     M777_PLAYER player; /* 0x00 */
     M777_FLAG flag; /* 0x18 */
-    u8 wave[0x10]; /* 0x2C: fn_1_7194 */
+    M777_WRAP wave; /* 0x2C: the stroke's phase, wrapping in [0, 1) */
     s32 waveTime; /* 0x3C */
 } M777_ROWER;
 
@@ -169,6 +178,20 @@ typedef struct M777_RACE_s {
     M777_EVRECV recv; /* 0x00 */
     M777_LISTENER listener; /* 0x04 */
 } M777_RACE;
+
+
+/* The water surface (lbl_1_bss_50): a copy of the screen and a ripple texture. */
+struct M777_WATER_s {
+    M777_LISTENER listener; /* 0x00 */
+    M777_HOOKOBJ hook; /* 0x10 */
+    GXTexObj screenTex; /* 0x18 */
+    GXTexObj rippleTex; /* 0x38 */
+    M777_VECTOR screenBuf; /* 0x58 */
+    M777_VECTOR rippleBuf; /* 0x64 */
+    Mtx mtx[4]; /* 0x70 */
+    float scrollX; /* 0x130 */
+    float scrollY; /* 0x134 */
+};
 
 /* Prototypes of this file's functions. */
 M777_MODEL *fn_1_0(M777_MODEL *model, s32 no);
@@ -288,6 +311,37 @@ void fn_1_6664(M777_BOAT *boat);
 void fn_1_6720(M777_BOAT *boat);
 void fn_1_6890(M777_BOAT *boat);
 void fn_1_696C(M777_BOAT *boat);
+M777_RACE *fn_1_6970(M777_RACE *race, s16 del);
+void fn_1_69F0(M777_RACE *race, M777_EVMSG *msg);
+void fn_1_6EB0(M777_RACE *race);
+M777_INPUT **fn_1_6EB4(M777_INPUT **ptr, s16 del);
+M777_INPUT **fn_1_6F30(M777_INPUT **ptr);
+M777_TAGPT *fn_1_6F5C(M777_TAGPT *pt);
+M777_MODEL **fn_1_6F88(M777_MODEL **ptr, s16 del);
+M777_ROWER **fn_1_6FE0(M777_ROWER **ptr, s16 del);
+M777_ROWER **fn_1_7060(M777_ROWER **ptr);
+void fn_1_708C(M777_INPUT **ptr, M777_INPUT *in);
+void fn_1_7094(M777_ROWER **ptr, M777_ROWER *rower);
+void fn_1_709C(M777_VECTOR *vec, s32 num, void *value);
+M777_WRAP *fn_1_7194(M777_WRAP *w, float a, float b, float value);
+void fn_1_7284(M777_WRAP *w, float value);
+void fn_1_72C0(M777_WRAP *w, float delta);
+BOOL fn_1_7304(M777_WRAP *w, float value);
+float fn_1_734C(M777_WRAP *w, float value);
+float fn_1_7478(M777_WRAP *w, float x);
+float fn_1_7514(M777_WRAP *w);
+float fn_1_751C(M777_WRAP *w, float a, float b);
+float fn_1_7734(float x);
+void fn_1_7754(void);
+M777_VECTOR *fn_1_778C(M777_VECTOR *vec, s16 del);
+M777_VECTOR *fn_1_7820(M777_VECTOR *vec, s16 del);
+void fn_1_78BC(void **first, void **last, M777_LESSFN comp);
+void fn_1_7C9C(void **a, void **b, void **c, M777_LESSFN comp);
+void fn_1_7DBC(void **first, void **last, M777_LESSFN comp);
+void fn_1_7E78(void);
+M777_WATER *fn_1_80D8(M777_WATER *water);
+M777_VECTOR *fn_1_8298(M777_VECTOR *vec, s16 del);
+M777_VECTOR *fn_1_832C(M777_VECTOR *vec, s16 del);
 /* This file's globals. */
 extern const u32 lbl_1_rodata_10[];
 extern s32 lbl_1_bss_0;
@@ -367,6 +421,25 @@ extern M777_PTMF lbl_1_data_210;
 extern M777_PTMF lbl_1_data_238;
 extern M777_PTMF lbl_1_data_244;
 extern void * lbl_1_data_250[];
+extern void * lbl_1_data_260[];
+extern s32 lbl_1_bss_134;
+extern s8 lbl_1_bss_138;
+extern s32 lbl_1_bss_A8;
+extern s32 lbl_1_bss_AC;
+extern float lbl_1_bss_B0;
+extern float lbl_1_bss_B4;
+extern s32 lbl_1_bss_B8;
+extern s32 lbl_1_bss_BC;
+extern s32 lbl_1_bss_C0;
+extern M777_DTORLINK lbl_1_bss_C4;
+extern M777_VECTOR lbl_1_bss_D0;
+extern s32 lbl_1_bss_DC;
+extern M777_DTORLINK lbl_1_bss_E0;
+extern M777_TAGPT lbl_1_bss_EC[];
+extern float lbl_1_bss_124;
+extern float lbl_1_bss_128;
+extern float lbl_1_bss_12C;
+extern u32 lbl_1_data_2D0;
 
 /* Functions used before their definition. */
 #ifdef __MWERKS__
@@ -387,10 +460,8 @@ M777_SPLASHES *fn_1_3294(M777_HOOKOBJ *hook, s16 del);
 void fn_1_329C(M777_HOOKOBJ *hook, Mtx *mtx);
 M777_SPLASHES *fn_1_32A4(M777_HOOKOBJ *hook, s16 del);
 #endif
-typedef struct M777_WATER_s M777_WATER;
 extern M777_WATER *lbl_1_bss_50;
 void fn_1_88B8(M777_WATER *water, s32 texMap, s32 texMtx, Mtx *mtx);
-void *fn_1_80D8(void *boats);
 #ifdef __MWERKS__
 void fn_1_3C54(void);
 void fn_1_3C5C(void);
@@ -409,30 +480,18 @@ M777_STAGE *fn_1_45EC(M777_EVRECV *recv, s16 del);
 void *fn_1_22BD8(void *shadow, s32 a, HuVecF *dir, float dist);
 void fn_1_22EAC(void *shadow, s32 a);
 void fn_1_23A90(s32 a);
-u8 fn_1_7304(void *wave, float a);
-double fn_1_7514(void *wave);
-float fn_1_734C(void *wave, float a);
-void fn_1_72C0(void *wave, float a);
-float fn_1_751C(void *wave, float a, float b);
-void fn_1_7284(void *wave, float a);
 void fn_1_9678(s32 (*teams)[2]);
-extern M777_VECTOR lbl_1_bss_D0;
-extern M777_TAGPT lbl_1_bss_EC[2];
-extern s32 lbl_1_bss_DC;
-extern void *lbl_1_data_260[];
-void *fn_1_7060(void *p);
-void *fn_1_6FE0(void *p, s16 del);
-M777_TAGPT *fn_1_6F5C(M777_TAGPT *pt);
-void *fn_1_6F30(void *p);
-void *fn_1_6EB4(void *p, s16 del);
-void fn_1_7194(void *obj, float a, float b, float c);
 void __construct_array(void *block, void *ctor, void *dtor, u32 size, u32 num);
 void __destroy_arr(void *block, void *dtor, u32 size, u32 num);
-extern float lbl_1_bss_124;
-extern float lbl_1_bss_128;
-extern float lbl_1_bss_12C;
-extern float lbl_1_bss_B0;
-void fn_1_78BC(void **first, void **last, M777_LESSFN comp);
+#ifdef __MWERKS__
+void fn_1_78AC(void);
+void fn_1_78B4(void);
+#else
+void fn_1_78AC(M777_LISTENER *listener);
+M777_RACE *fn_1_78B4(M777_LISTENER *listener, s16 del);
+#endif
+extern void *lbl_1_data_2D4[];
+void fn_1_912C(M777_VECTOR *vec, u32 num, void *value);
 
 /* ==== the stage models and global timings ==== */
 
@@ -2199,7 +2258,7 @@ M777_ROWER *fn_1_45F4(M777_ROWER *rower, s32 playerNo)
     s32 frames;
     fn_1_20754(&rower->player, playerNo, 4);
     fn_1_12C(&rower->flag);
-    fn_1_7194(rower->wave, 0.0f, 1.0f, 0.75f);
+    fn_1_7194(&rower->wave, 0.0f, 1.0f, 0.75f);
     frames = fn_1_380(1);
     rower->waveTime = frames;
     fn_1_1D488(&rower->player.chr.model, 6);
@@ -2257,12 +2316,12 @@ float fn_1_47E4(M777_ROWER *rower, float in)
     float time;
 
     idle = fabs(in) <= 0.0;
-    if (idle && fn_1_7304(rower->wave, 0.75f)) {
+    if (idle && fn_1_7304(&rower->wave, 0.75f)) {
         return 0.0f;
     }
     maxTime = rower->flag.maxTime;
     step = 1.5 / fn_1_1144(maxTime / 60.0);
-    target = 2.0 * fabs(1.0 + -2.0 * fn_1_7514(rower->wave)) - 1.0;
+    target = 2.0 * fabs(1.0 + -2.0 * fn_1_7514(&rower->wave)) - 1.0;
     accel = 0.0f;
     if (idle) {
         tick = FALSE;
@@ -2270,7 +2329,7 @@ float fn_1_47E4(M777_ROWER *rower, float in)
             tick = TRUE;
         }
         if (rower->waveTime <= 0) {
-            v = fn_1_734C(rower->wave, 0.75f);
+            v = fn_1_734C(&rower->wave, 0.75f);
             if (0.0f == v) {
                 sign = 0.0f;
             } else {
@@ -2281,7 +2340,7 @@ float fn_1_47E4(M777_ROWER *rower, float in)
             accel = 0.0f;
         }
     } else {
-        if (fn_1_7514(rower->wave) < 0.5) {
+        if (fn_1_7514(&rower->wave) < 0.5) {
             a = 0.6f * (target - in);
             if (a < 0.1f * step) {
                 accel = 0.1f * step;
@@ -2301,16 +2360,16 @@ float fn_1_47E4(M777_ROWER *rower, float in)
             }
         }
         if (accel > 0.0f) {
-            if (fabs(fn_1_734C(rower->wave, 0.5f)) < 0.1 || fabs(fn_1_734C(rower->wave, 0.0f)) < 0.1) {
+            if (fabs(fn_1_734C(&rower->wave, 0.5f)) < 0.1 || fabs(fn_1_734C(&rower->wave, 0.0f)) < 0.1) {
                 accel *= 1.2;
             }
         }
         rower->waveTime = fn_1_380(1);
     }
-    phase = fn_1_7514(rower->wave);
-    fn_1_72C0(rower->wave, accel);
-    d0 = fn_1_751C(rower->wave, phase, 0.75f);
-    d1 = fn_1_734C(rower->wave, 0.75f);
+    phase = fn_1_7514(&rower->wave);
+    fn_1_72C0(&rower->wave, accel);
+    d0 = fn_1_751C(&rower->wave, phase, 0.75f);
+    d1 = fn_1_734C(&rower->wave, 0.75f);
     if (0.0f == d0) {
         s0 = 0.0f;
     } else {
@@ -2324,22 +2383,22 @@ float fn_1_47E4(M777_ROWER *rower, float in)
     if (s0 != s1) {
         /* Passed the rest position: stop there when the stick is let go. */
         if (idle) {
-            fn_1_7284(rower->wave, 0.75f);
+            fn_1_7284(&rower->wave, 0.75f);
             fn_1_1D12C(&rower->player.chr.model, HU3D_MOTATTR | 2);
             fn_1_1215C(&rower->player.chr, 0xAA0096, fn_1_2CC(0.2), 0.0f, HU3D_MOTATTR | 1);
             fn_1_200(&rower->flag);
         }
         return 0.0f;
     }
-    if (phase < 0.5 && fn_1_7514(rower->wave) >= 0.5) {
+    if (phase < 0.5 && fn_1_7514(&rower->wave) >= 0.5) {
         fn_1_4F3C(rower);
     }
-    time = maxTime * (1.0 - fn_1_7514(rower->wave));
+    time = maxTime * (1.0 - fn_1_7514(&rower->wave));
     fn_1_1D0F4(&rower->player.chr.model, HU3D_MOTATTR | 2);
     fn_1_1208C(&rower->player.chr, 0xAA0097, 0);
     fn_1_12288(&rower->player.chr, time);
     fn_1_270(&rower->flag, time);
-    return fn_1_7514(rower->wave) >= 0.5 ? accel / step : 0.0f;
+    return fn_1_7514(&rower->wave) >= 0.5 ? accel / step : 0.0f;
 }
 
 char lbl_1_data_1F8[6] = "all_l";
@@ -2431,7 +2490,7 @@ static inline M777_ROWER *M777_RowerNew(s32 playerNo)
         s32 frames;
         fn_1_20754(&r->player, playerNo, 4);
         fn_1_12C(&r->flag);
-        fn_1_7194(r->wave, 0.0f, 1.0f, 0.75f);
+        fn_1_7194(&r->wave, 0.0f, 1.0f, 0.75f);
         frames = fn_1_380(1);
         r->waveTime = frames;
         fn_1_1D488(&r->player.chr.model, 6);
@@ -2808,4 +2867,598 @@ void fn_1_6890(M777_BOAT *boat)
 }
 
 void fn_1_696C(M777_BOAT *boat) { }
+
+void *lbl_1_data_260[9] = { NULL, NULL, fn_1_6970, fn_1_69F0, NULL, NULL, fn_1_78B4, fn_1_78AC, fn_1_6EB0 };
+
+M777_RACE *fn_1_6970(M777_RACE *race, s16 del)
+{
+    if (race) {
+        race->recv.vtbl = lbl_1_data_260;
+        race->listener.vtbl = lbl_1_data_260 + 4;
+        fn_1_18628(&race->listener, 0);
+        fn_1_13CAC(&race->recv, 0);
+        if (del > 0) {
+            fn_1_E7E0(race);
+        }
+    }
+    return race;
+}
+
+static inline void M777_BoatsState(M777_PTMF *state)
+{
+    M777_PTMF func = *state;
+    M777_BOAT **it;
+    M777_BOAT **end = (M777_BOAT **)lbl_1_bss_D0.data + lbl_1_bss_D0.size;
+    for (it = lbl_1_bss_D0.data; it != end; it++) {
+        M777_CALLPTMF1(func, *it);
+    }
+}
+
+/* Game events: 1 start, 2 a boat finished, 3 time up, 4 the result. */
+void fn_1_69F0(M777_RACE *race, M777_EVMSG *msg)
+{
+    switch (msg->p1) {
+        case 1:
+            M777_BoatsState(&lbl_1_data_1C8);
+            break;
+        case 3:
+            M777_BoatsState(&lbl_1_data_1D4);
+            break;
+        case 2:
+            M777_BoatsState(&lbl_1_data_1E0);
+            break;
+        case 4:
+            M777_BoatsState(&lbl_1_data_1EC);
+            break;
+    }
+}
+
+void fn_1_6EB0(M777_RACE *race) { }
+
+/* auto_ptr<M777_INPUT> destructor. */
+M777_INPUT **fn_1_6EB4(M777_INPUT **ptr, s16 del)
+{
+    M777_INPUT *in;
+    if (ptr) {
+        in = *ptr;
+        if (in) {
+            in = ((M777_INPUT *(*)(M777_INPUT *, s16))in->vtbl[2])(in, 1);
+        }
+        if (del > 0) {
+            fn_1_E7E0(ptr);
+        }
+    }
+    return ptr;
+}
+
+M777_INPUT **fn_1_6F30(M777_INPUT **ptr)
+{
+    fn_1_708C(ptr, NULL);
+    return ptr;
+}
+
+M777_TAGPT *fn_1_6F5C(M777_TAGPT *pt)
+{
+    return fn_1_11354(pt, 0);
+}
+
+/* auto_ptr<M777_MODEL> destructor. */
+M777_MODEL **fn_1_6F88(M777_MODEL **ptr, s16 del)
+{
+    if (ptr) {
+        fn_1_C4(*ptr, 1);
+        if (del > 0) {
+            fn_1_E7E0(ptr);
+        }
+    }
+    return ptr;
+}
+
+/* auto_ptr<M777_ROWER> destructor. */
+M777_ROWER **fn_1_6FE0(M777_ROWER **ptr, s16 del)
+{
+    M777_ROWER *rower;
+    if (ptr) {
+        rower = *ptr;
+        if (rower) {
+            fn_1_1A8(&rower->flag, -1);
+            fn_1_207BC(&rower->player, 0);
+            fn_1_E7E0(rower);
+        }
+        if (del > 0) {
+            fn_1_E7E0(ptr);
+        }
+    }
+    return ptr;
+}
+
+M777_ROWER **fn_1_7060(M777_ROWER **ptr)
+{
+    fn_1_7094(ptr, NULL);
+    return ptr;
+}
+
+void fn_1_708C(M777_INPUT **ptr, M777_INPUT *in)
+{
+    *ptr = in;
+}
+
+void fn_1_7094(M777_ROWER **ptr, M777_ROWER *rower)
+{
+    *ptr = rower;
+}
+
+/* vector<u32>(num, *value) into an empty vector. */
+void fn_1_709C(M777_VECTOR *vec, s32 num, void *value)
+{
+    u32 *data;
+    u32 *p;
+    u32 n;
+
+    if (num == 0) {
+        return;
+    }
+    if ((u32)num > 0x3FFFFFFF) {
+        fprintf(M777_STDERR, "vector length error\n");
+        fn_800F6464();
+    }
+    data = fn_1_E6E0(num * 4);
+    if (data == NULL) {
+        fprintf(M777_STDERR, "Memory allocation failure");
+        fn_800F6464();
+    }
+    vec->data = data;
+    vec->size = num;
+    vec->cap = num;
+    for (n = num, p = vec->data; n != 0; n--) {
+        *p++ = *(u32 *)value;
+    }
+}
+
+M777_WRAP *fn_1_7194(M777_WRAP *w, float a, float b, float value)
+{
+    w->min = a < b ? a : b;
+    w->max = a > b ? a : b;
+    w->range = w->max - w->min;
+    w->value = fn_1_7478(w, value);
+    return w;
+}
+
+void fn_1_7284(M777_WRAP *w, float value)
+{
+    w->value = fn_1_7478(w, value);
+}
+
+void fn_1_72C0(M777_WRAP *w, float delta)
+{
+    w->value = fn_1_7478(w, w->value + delta);
+}
+
+BOOL fn_1_7304(M777_WRAP *w, float value)
+{
+    return w->value == fn_1_7478(w, value);
+}
+
+/* Shortest signed distance from the current value to value. */
+float fn_1_734C(M777_WRAP *w, float value)
+{
+    float cur = fn_1_7478(w, w->value);
+    float d = fn_1_7478(w, value) - cur;
+    float ad = fn_1_7734(d);
+    float res;
+    s32 sign;
+
+    if (ad < w->range * 0.5f) {
+        res = d;
+    } else {
+        if (d < 0.0f) {
+            sign = 1;
+        } else {
+            sign = -1;
+        }
+        res = (w->range - ad) * sign;
+    }
+    return res;
+}
+
+float fn_1_7478(M777_WRAP *w, float x)
+{
+    if (x < w->min) {
+        return w->max - (float)fmod(w->min - x, w->range);
+    } else if (x >= w->max) {
+        return w->min + (float)fmod(x - w->max, w->range);
+    } else {
+        return x;
+    }
+}
+
+float fn_1_7514(M777_WRAP *w)
+{
+    return w->value;
+}
+
+/* Shortest signed distance from a to b. */
+float fn_1_751C(M777_WRAP *w, float a, float b)
+{
+    float wb;
+    float wa;
+    float d;
+    float ad;
+    float res;
+    s32 sign;
+
+    if (b < w->min) {
+        wb = w->max - (float)fmod(w->min - b, w->range);
+    } else if (b >= w->max) {
+        wb = w->min + (float)fmod(b - w->max, w->range);
+    } else {
+        wb = b;
+    }
+    if (a < w->min) {
+        wa = w->max - (float)fmod(w->min - a, w->range);
+    } else if (a >= w->max) {
+        wa = w->min + (float)fmod(a - w->max, w->range);
+    } else {
+        wa = a;
+    }
+    d = wb - wa;
+    ad = d < 0.0f ? -d : d;
+    if (ad < w->range * 0.5f) {
+        res = d;
+    } else {
+        if (d < 0.0f) {
+            sign = 1;
+        } else {
+            sign = -1;
+        }
+        res = (w->range - ad) * sign;
+    }
+    return res;
+}
+
+float fn_1_7734(float x)
+{
+    if (x < 0.0f) {
+        x = -x;
+    }
+    return x;
+}
+
+/* At exit: the camera's two look-at points. */
+void fn_1_7754(void)
+{
+    __destroy_arr(lbl_1_bss_EC, (void *)fn_1_115E8, sizeof(M777_TAGPT), 2);
+}
+
+M777_VECTOR *fn_1_778C(M777_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M777_VecData(vec)) {
+            M777_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+M777_VECTOR *fn_1_7820(M777_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M777_VecData(vec)) {
+            M777_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+/* Thunks for the listener at 0x4. */
+#ifdef __MWERKS__
+asm void fn_1_78AC(void)
+{
+    nofralloc
+    subi r3, r3, 0x4
+    b fn_1_6EB0
+}
+
+asm void fn_1_78B4(void)
+{
+    nofralloc
+    subi r3, r3, 0x4
+    b fn_1_6970
+}
+#else
+void fn_1_78AC(M777_LISTENER *listener)
+{
+    fn_1_6EB0((M777_RACE *)((u8 *)listener - 0x4));
+}
+
+M777_RACE *fn_1_78B4(M777_LISTENER *listener, s16 del)
+{
+    return fn_1_6970((M777_RACE *)((u8 *)listener - 0x4), del);
+}
+#endif
+
+/* A second copy of std::sort for the boats (see fn_1_1168). */
+s32 lbl_1_bss_134;
+s8 lbl_1_bss_138;
+
+void fn_1_78BC(void **first, void **last, M777_LESSFN comp)
+{
+    s32 num;
+    void **a;
+    void **b;
+    void **c;
+    void **i;
+    void **j;
+    void *tmp;
+
+    for (;;) {
+        num = last - first;
+        if (num <= 1) {
+            return;
+        }
+        if (num <= 20) {
+            fn_1_7DBC(first, last, comp);
+            return;
+        }
+        if (!lbl_1_bss_138) {
+            lbl_1_bss_134 = -4;
+            lbl_1_bss_138 = 1;
+        }
+        a = first + (num / 4 + lbl_1_bss_134 % 5);
+        if (++lbl_1_bss_134 >= 5) {
+            lbl_1_bss_134 = -4;
+        }
+        b = first + (num * 3 / 4 + lbl_1_bss_134 % 5);
+        if (++lbl_1_bss_134 >= 5) {
+            lbl_1_bss_134 = -4;
+        }
+        c = last - 1;
+        fn_1_7C9C(a, b, c, comp);
+        i = first;
+        j = c;
+        while (comp(*i, *c)) {
+            i++;
+        }
+        while (--j != i && !comp(*j, *c)) { }
+        if (i < j) {
+            tmp = *i;
+            *i = *j;
+            *j = tmp;
+            i++;
+            for (;;) {
+                while (comp(*i, *c)) {
+                    i++;
+                }
+                while (!comp(*--j, *c)) { }
+                if (i >= j) {
+                    break;
+                }
+                tmp = *i;
+                *i = *j;
+                *j = tmp;
+                i++;
+            }
+        }
+        if (i == first) {
+            /* Everything was >= the pivot: split off the run equal to it. */
+            tmp = *i;
+            *i = *c;
+            *c = tmp;
+            i++;
+            j = last;
+            if (!comp(*first, *--j)) {
+                while (i != last && !comp(*first, *i)) {
+                    i++;
+                }
+                if (i < j) {
+                    tmp = *i;
+                    *i = *j;
+                    *j = tmp;
+                }
+            }
+            if (i < j) {
+                for (;;) {
+                    while (!comp(*first, *i)) {
+                        i++;
+                    }
+                    while (comp(*first, *--j)) { }
+                    if (i >= j) {
+                        break;
+                    }
+                    tmp = *i;
+                    *i = *j;
+                    *j = tmp;
+                    i++;
+                }
+            }
+            first = i;
+            continue;
+        }
+        if (i - first < last - i) {
+            fn_1_78BC(first, i, comp);
+            first = i;
+        } else {
+            fn_1_78BC(i, last, comp);
+            last = i;
+        }
+    }
+}
+
+/* Puts the median of *a, *b and *c into *c. */
+void fn_1_7C9C(void **a, void **b, void **c, M777_LESSFN comp)
+{
+    u8 aLeC = !comp(*c, *a);
+    u8 cLeB = !comp(*b, *c);
+    void *tmp;
+
+    if (aLeC && cLeB) {
+        return;
+    }
+    if (!aLeC && !cLeB) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+        return;
+    }
+    if (comp(*b, *a)) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+    }
+    if (aLeC) {
+        tmp = *b;
+        *b = *c;
+        *c = tmp;
+    } else {
+        tmp = *a;
+        *a = *c;
+        *c = tmp;
+    }
+}
+
+/* Selection sort. */
+void fn_1_7DBC(void **first, void **last, M777_LESSFN comp)
+{
+    void **end;
+    void **it;
+    void **min;
+    void *tmp;
+
+    if (first == last) {
+        return;
+    }
+    for (end = last - 1; first < end; first++) {
+        min = first;
+        if (min != last) {
+            for (it = min + 1; it != last; it++) {
+                if (comp(*it, *min)) {
+                    min = it;
+                }
+            }
+        }
+        if (min != first) {
+            tmp = *min;
+            *min = *first;
+            *first = tmp;
+        }
+    }
+}
+
+s32 lbl_1_bss_A8;
+s32 lbl_1_bss_AC;
+float lbl_1_bss_B0; /* the finish line */
+float lbl_1_bss_B4;
+s32 lbl_1_bss_B8;
+s32 lbl_1_bss_BC;
+s32 lbl_1_bss_C0;
+M777_DTORLINK lbl_1_bss_C4;
+M777_VECTOR lbl_1_bss_D0; /* the boats */
+s32 lbl_1_bss_DC; /* the winning boat, -1 while racing */
+M777_DTORLINK lbl_1_bss_E0;
+M777_TAGPT lbl_1_bss_EC[2]; /* the camera's look-at points */
+float lbl_1_bss_124; /* rowing acceleration */
+float lbl_1_bss_128; /* top speed */
+float lbl_1_bss_12C; /* drag */
+
+void fn_1_7E78(void)
+{
+    M777_VECTOR *vec;
+
+    lbl_1_bss_A8 = fn_1_354(5);
+    lbl_1_bss_AC = 1800;
+    lbl_1_bss_B0 = 5700.0f;
+    lbl_1_bss_B4 = 0.27240694f;
+    lbl_1_bss_B8 = 120;
+    lbl_1_bss_BC = 210;
+    lbl_1_bss_C0 = 210;
+    lbl_1_data_198[0].y = 20.0f;
+    lbl_1_data_198[0].z = 750.0f;
+    lbl_1_data_198[1].y = 20.0f;
+    lbl_1_data_198[1].z = 250.0f;
+    lbl_1_data_198[2].y = 20.0f;
+    lbl_1_data_198[2].z = -250.0f;
+    lbl_1_data_198[3].y = 20.0f;
+    lbl_1_data_198[3].z = -750.0f;
+    vec = &lbl_1_bss_D0;
+    vec->cap = 0;
+    vec->size = 0;
+    vec->data = NULL;
+    fn_1_E510(&lbl_1_bss_D0, (void (*)(void *, s32))fn_1_778C, &lbl_1_bss_C4);
+    __construct_array(lbl_1_bss_EC, (void *)fn_1_6F5C, (void *)fn_1_115E8, sizeof(M777_TAGPT), 2);
+    fn_1_E510(NULL, (void (*)(void *, s32))fn_1_7754, &lbl_1_bss_E0);
+    lbl_1_bss_124 = fn_1_3260(0.25);
+    lbl_1_bss_128 = fn_1_3260(5.0);
+    lbl_1_bss_12C = fn_1_3260(0.04);
+}
+
+u32 lbl_1_data_2D0 = 0;
+
+M777_WATER *fn_1_80D8(M777_WATER *water)
+{
+    M777_WATER *base;
+    u32 size;
+    M777_VECTOR *vec;
+
+    base = water;
+    fn_1_1854C(&base->listener, 5);
+    fn_1_1AAE0(&base->hook);
+    base->listener.vtbl = lbl_1_data_D0;
+    base->hook.vtbl = lbl_1_data_D0 + 4;
+    lbl_1_bss_50 = water;
+    water->listener.vtbl = lbl_1_data_2D4;
+    water->hook.vtbl = lbl_1_data_2D4 + 4;
+    size = GXGetTexBufferSize(320, 240, GX_TF_RGB565, GX_FALSE, 0);
+    vec = &water->screenBuf;
+    vec->cap = 0;
+    vec->size = 0;
+    vec->data = NULL;
+    fn_1_912C(vec, size, &lbl_1_data_2D0);
+    vec = &water->rippleBuf;
+    vec->cap = 0;
+    vec->size = 0;
+    vec->data = NULL;
+    water->scrollX = 0.0f;
+    water->scrollY = 0.0f;
+    fn_1_D278(0x9B0013);
+    fn_1_1D488(&water->hook.model, 4);
+    PSMTXIdentity(water->mtx[0]);
+    PSMTXIdentity(water->mtx[1]);
+    PSMTXIdentity(water->mtx[2]);
+    PSMTXIdentity(water->mtx[3]);
+    fn_1_1ABEC(&water->screenTex, water->screenBuf.data, 320, 240, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, 1, 0);
+    fn_1_1C330(&water->rippleTex, fn_1_D278(0x9B0012), &water->rippleBuf, 0);
+    return water;
+}
+
+M777_VECTOR *fn_1_8298(M777_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M777_VecData(vec)) {
+            M777_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+M777_VECTOR *fn_1_832C(M777_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M777_VecData(vec)) {
+            M777_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
 
