@@ -401,6 +401,57 @@ typedef struct M779_SCOREBOX_s {
     float y; /* 0x28 */
 } M779_SCOREBOX;
 
+/* An eased value: max frames from from to to (sub2.cpp). */
+typedef struct M779_EASE_s {
+    s32 max; /* 0x00 */
+    s32 count; /* 0x04 */
+    float cur; /* 0x08 */
+    float from; /* 0x0C */
+    float to; /* 0x10 */
+} M779_EASE;
+
+/* A 2D sprite drawn by the sprite manager (0x50, sub2.cpp), sorted by prio. */
+typedef struct M779_SPR2D_s {
+    u32 dataNum; /* 0x00: -1 for a plain rectangle */
+    s32 prio; /* 0x04 */
+    s32 bmpNum; /* 0x08 */
+    s32 bmpNo; /* 0x0C */
+    float u0; /* 0x10 */
+    float u1; /* 0x14 */
+    float v0; /* 0x18 */
+    float v1; /* 0x1C */
+    float w; /* 0x20 */
+    float h; /* 0x24 */
+    float x; /* 0x28 */
+    float y; /* 0x2C */
+    float sx; /* 0x30 */
+    float sy; /* 0x34 */
+    GXColor color; /* 0x38 */
+    M779_EASE fade; /* 0x3C */
+} M779_SPR2D;
+
+/* The sprite manager (0x14, lbl_1_bss_F04): draws every M779_SPR2D in a sprite group's function. */
+typedef struct M779_SPRMAN_s {
+    M779_LISTENER listener; /* 0x00 */
+    s16 grp; /* 0x10 */
+    u8 pad12[2];
+} M779_SPRMAN;
+
+typedef BOOL (*M779_SPRLESS)(M779_SPR2D *a, M779_SPR2D *b);
+
+/* A row of icons on a score box (0x50, sub1.cpp): each icon is a pair of sprites. */
+typedef struct M779_ICON_s {
+    M779_SPR2D spr[2]; /* 0x00 */
+} M779_ICON;
+
+typedef struct M779_ICONROW_s {
+    M779_LISTENER listener; /* 0x00 */
+    M779_SCOREBOX box; /* 0x10 */
+    M779_VECTOR icons; /* 0x3C: vector<M779_ICON> */
+    s32 num; /* 0x48 */
+    s32 value; /* 0x4C: icons lit */
+} M779_ICONROW;
+
 /* ---- The game (game.c) ---- */
 
 /* A member-function pointer: called through __ptmf_scall when func is set. */
@@ -1372,4 +1423,47 @@ void fn_1_EC24(s32 *a, s32 *b, s32 *c);
 s32 *fn_1_ED14(s32 *first, s32 *last, M779_PIVOT *pred);
 s32 *fn_1_F040(s32 *first, s32 *last, M779_PIVOT *pred);
 void fn_1_F428(s32 *first, s32 *last);
+M779_SPRMAN *fn_1_283AC(M779_SPRMAN *man);
+M779_SPRMAN *fn_1_28458(M779_SPRMAN *man, s16 del);
+void fn_1_284F8(M779_SPRMAN *man);
+void fn_1_28610(HUSPRITE *sp);
+M779_SPR2D *fn_1_287BC(M779_SPR2D *spr, u32 dataNum, s32 prio);
+M779_SPR2D *fn_1_28870(M779_SPR2D *spr, GXColor *color, float w, float h, s32 prio);
+M779_SPR2D *fn_1_28984(M779_SPR2D *spr, M779_SPR2D *src);
+void fn_1_28A7C(M779_SPR2D *spr);
+M779_SPR2D *fn_1_28B98(M779_SPR2D *spr, s16 del);
+float fn_1_28CCC(M779_SPR2D *spr);
+float fn_1_28CDC(M779_SPR2D *spr);
+float fn_1_28CEC(M779_SPR2D *spr);
+s32 fn_1_28CF4(M779_SPR2D *spr);
+void fn_1_28CFC(M779_SPR2D *spr, u32 dataNum, u8 setSize);
+void fn_1_28E0C(M779_SPR2D *spr, s32 bmpNo);
+void fn_1_28E14(M779_SPR2D *spr, float u0, float u1, float v0, float v1);
+void fn_1_28E28(M779_SPR2D *spr, GXColor *color);
+void fn_1_28E4C(M779_SPR2D *spr, u8 r, u8 g, u8 b, u8 a);
+void fn_1_28E60(M779_SPR2D *spr, float x, float y);
+void fn_1_28E6C(M779_SPR2D *spr, float w, float h);
+void fn_1_28E78(M779_SPR2D *spr, float scale);
+void fn_1_28E84(M779_SPR2D *spr, float sx, float sy);
+void fn_1_28E90(M779_SPR2D *spr, float alpha, float sec);
+void fn_1_28F48(float alpha, float sec);
+float fn_1_28FFC(void);
+void fn_1_2900C(M779_SPR2D *spr);
+BOOL fn_1_29038(M779_SPR2D *a, M779_SPR2D *b);
+void fn_1_29058(void);
+void fn_1_29188(M779_SPR2D *spr);
+void *fn_1_2956C(void *obj, s16 del);
+void fn_1_295C8(M779_EASE *ease, float to, s32 num);
+void fn_1_2960C(M779_EASE *ease, float from, float to, s32 num);
+float fn_1_29640(M779_EASE *ease);
+void fn_1_29720(M779_VECTOR *vec);
+M779_SPR2D **fn_1_29924(M779_SPR2D **first, M779_SPR2D **last, M779_SPR2D **out, M779_SPR2D **value);
+M779_SPR2D **fn_1_29958(M779_SPR2D **first, M779_SPR2D **last, M779_SPR2D **out);
+void fn_1_2999C(M779_SPR2D **first, M779_SPR2D **last, M779_SPRLESS less);
+void fn_1_29D7C(M779_SPR2D **a, M779_SPR2D **b, M779_SPR2D **c, M779_SPRLESS less);
+void fn_1_29E9C(M779_SPR2D **first, M779_SPR2D **last, M779_SPRLESS less);
+void fn_1_29F58(void);
+M779_VECTOR *fn_1_2A050(M779_VECTOR *vec, s16 del);
+M779_VECTOR *fn_1_2A0E4(M779_VECTOR *vec, s16 del);
+M779_SPR2D **fn_1_2A170(M779_VECTOR *vec, M779_SPR2D **first, M779_SPR2D **last);
 #endif
