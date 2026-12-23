@@ -167,10 +167,20 @@ struct M781_PLOBJ_s {
 
 /* The playing field (lbl_1_bss_88, 0xB8): a disc that tilts under the players. */
 struct M781_FIELD_s {
-    M781_LISTENER listener; /* 0x00 */
-    u8 unk10[0x34];
-    M781_PLANE plane; /* 0x44 */
-    u8 unk54[0xB8 - 0x54];
+    M781_LISTENER listener; /* 0x00: event id 0, vtbl lbl_1_data_31C */
+    HuVecF pos; /* 0x10: rises from -4000 to -200 in the demo */
+    HuVecF from; /* 0x1C: tilt eases from this normal... */
+    HuVecF to; /* 0x28: ...to this one */
+    Quaternion rot; /* 0x34 */
+    M781_PLANE plane; /* 0x44: the surface the players stand on */
+    M781_MODEL *model; /* 0x54: the disc */
+    M781_MODEL *model2; /* 0x58: under it, 100 lower */
+    s32 time; /* 0x5C: frames to the next tilt */
+    M781_EASE tilt; /* 0x60 */
+    M781_EASE rise; /* 0x74 */
+    M781_EASE angle; /* 0x88: tilt angle in degrees, 10 to 25 over the game */
+    u32 unk9C; /* 0x9C */
+    M781_SM sm; /* 0xA0: 0 demo, 1 game, 2 stop */
 };
 
 /* A computer player's brain (0x40, M781_PLOBJ.ai). States: 0 initial (wander near the middle),
@@ -305,6 +315,38 @@ void fn_1_A3A4(void *alloc, void *p);
 void fn_1_A3A8(void *p);
 void fn_1_A3AC(void *alloc, void *p, s32 num);
 void fn_1_A3D4(void *p);
+
+extern M781_PTMF lbl_1_data_2A0, lbl_1_data_2AC, lbl_1_data_2B8, lbl_1_data_2C4, lbl_1_data_2D0, lbl_1_data_2DC;
+extern M781_PTMF lbl_1_data_2E8, lbl_1_data_2F4, lbl_1_data_300;
+extern void *lbl_1_data_31C[];
+
+M781_FIELD *fn_1_AB50(M781_FIELD *field, s16 del);
+void fn_1_AE84(M781_FIELD *field, float sec, float deg);
+void fn_1_B038(M781_FIELD *field);
+float fn_1_B360(float t);
+void fn_1_B3B8(M781_FIELD *field);
+void fn_1_B410(M781_FIELD *field);
+void fn_1_B500(M781_FIELD *field);
+void fn_1_B504(M781_FIELD *field);
+void fn_1_B554(M781_FIELD *field);
+void fn_1_B788(M781_FIELD *field);
+void fn_1_B78C(M781_FIELD *field);
+void fn_1_B828(M781_FIELD *field);
+void fn_1_B82C(M781_FIELD *field);
+M781_TREE *fn_1_B830(M781_TREE *tree, s16 del);
+M781_STATEPAIR *fn_1_B8AC(M781_TREE *tree, s32 *key);
+void fn_1_BA14(M781_TREENODE **result, M781_TREE *tree, s32 *key);
+void fn_1_BB20(M781_TREE *tree, M781_TREENODE *node);
+void *fn_1_BF80(M781_TREE *tree);
+void *fn_1_BF88(M781_TREE *tree);
+M781_TREE *fn_1_BF8C(M781_TREE *tree, u8 *comp, u8 *alloc);
+M781_TREENODE *fn_1_BFCC(M781_TREE *tree, M781_TREENODE *parent, u8 left, u8 leftmost, M781_STATEPAIR *value);
+float fn_1_C17C(float sec);
+void fn_1_C190(void *alloc, void *p);
+void fn_1_C194(void *p);
+void fn_1_C198(void *alloc, void *p, s32 num);
+void fn_1_C1C0(void *p);
+void fn_1_C1C4(s32 *order, s32 num);
 
 /* from m777DLL/game:ObjectSetup */
 void ObjectSetup(void)
@@ -1016,6 +1058,21 @@ void fn_1_2470(HuVecF *pos)
     }
 }
 
+
+/* from m781DLL/lib:fn_1_12D90 */
+M781_MODEL *fn_1_2564(M781_MODEL *vec, s16 del)
+{
+    if (vec) {
+        if (vec) {
+            fn_1_1F274(vec, -1);
+        }
+        if (del > 0) {
+            fn_1_110A4(vec);
+        }
+    }
+    return vec;
+}
+
 M781_SPARK *fn_1_25C4(M781_SPARK *spark, s16 del)
 {
     if (spark) {
@@ -1045,20 +1102,6 @@ void fn_1_2668(M781_SPARK *spark)
             p = M781_VDEL(p, 1);
         }
     }
-}
-
-/* from m781DLL/lib:fn_1_12D90 */
-M781_MODEL *fn_1_2564(M781_MODEL *vec, s16 del)
-{
-    if (vec) {
-        if (vec) {
-            fn_1_1F274(vec, -1);
-        }
-        if (del > 0) {
-            fn_1_110A4(vec);
-        }
-    }
-    return vec;
 }
 
 /* auto_ptr<T> destructor (T has a virtual destructor). */
@@ -2879,6 +2922,742 @@ void fn_1_A3AC(void *alloc, void *p, s32 num)
 
 void fn_1_A3D4(void *p) { }
 
+/* ---- the field (A3D8-C1C4) ---- */
+
+const HuVecF lbl_1_rodata_2E0 = { 0.0f, 1.0f, 0.0f };
+
+static inline void M781_FieldSMAdd(M781_SM *sm, s32 id, char *name, M781_PTMF update, M781_PTMF enter, M781_PTMF leave)
+{
+    M781_STATEDEF def = { NULL };
+    def.name = name;
+    def.update = update;
+    def.enter = enter;
+    def.leave = leave;
+    fn_1_B8AC(&sm->map, &id)->def = def;
+}
+
+static inline void M781_FieldSMSet(M781_SM *sm, s32 next)
+{
+    M781_TREENODE *it;
+    M781_TREENODE *res;
+    M781_PTMF leave;
+    M781_PTMF enter;
+
+    fn_1_BA14(&res, &sm->map, &next);
+    it = res;
+    if (sm->cur >= 0) {
+        leave = fn_1_B8AC(&sm->map, &sm->cur)->def.leave;
+        M781_CALLPTMF1(leave, sm->owner);
+    }
+    enter = ((M781_STATEPAIR *)&it->key)->def.enter;
+    M781_CALLPTMF1(enter, sm->owner);
+    sm->cur = next;
+}
+
+static inline void M781_FieldSMUpdate(M781_SM *sm)
+{
+    M781_PTMF update;
+
+    if (sm->cur >= 0) {
+        update = fn_1_B8AC(&sm->map, &sm->cur)->def.update;
+        M781_CALLPTMF1(update, sm->owner);
+    }
+}
+
+/* The field: two models, flat, waiting for the demo state. */
+M781_FIELD *fn_1_A3D8(M781_FIELD *field, M781_MODEL *model, M781_MODEL *model2)
+{
+    u8 comp;
+    u8 alloc;
+    M781_EASE ease;
+
+    fn_1_1AEF0(&field->listener, 0);
+    field->listener.vtbl = lbl_1_data_31C;
+    field->model = model;
+    field->model2 = model2;
+    field->time = 0;
+    fn_1_2AE0(&field->tilt, 0.0f, 0);
+    fn_1_2AE0(&field->rise, 0.0f, 0);
+    fn_1_2AE0(&field->angle, 0.0f, 0);
+    field->sm.owner = field;
+    field->sm.cur = -1;
+    fn_1_BF8C(&field->sm.map, &comp, &alloc);
+    field->time = fn_1_F4(1);
+    field->from.x = 0.0f;
+    field->from.y = 1.0f;
+    field->from.z = 0.0f;
+    field->to.x = 0.0f;
+    field->to.y = 1.0f;
+    field->to.z = 0.0f;
+    field->rot.x = 0.0f;
+    field->rot.y = 0.0f;
+    field->rot.z = 0.0f;
+    field->rot.w = 1.0f;
+    fn_1_2AE0(&ease, 0.0f, 0);
+    field->tilt = ease;
+    M781_FieldSMAdd(&field->sm, 0, "demo", lbl_1_data_2A0, lbl_1_data_2AC, lbl_1_data_2B8);
+    M781_FieldSMAdd(&field->sm, 1, "game", lbl_1_data_2C4, lbl_1_data_2D0, lbl_1_data_2DC);
+    M781_FieldSMAdd(&field->sm, 2, "stop", lbl_1_data_2E8, lbl_1_data_2F4, lbl_1_data_300);
+    field->pos.x = 0.0f;
+    field->pos.y = 0.0f;
+    field->pos.z = 0.0f;
+    return field;
+}
+
+M781_SM *fn_1_AA38(M781_SM *sm, s16 del)
+{
+    if (sm) {
+        if (&sm->map) {
+            if (&sm->map && M781_TreeRoot(&sm->map)) {
+                fn_1_BB20(&sm->map, M781_TreeRoot(&sm->map));
+            }
+        }
+        if (del > 0) {
+            fn_1_110A4(sm);
+        }
+    }
+    return sm;
+}
+
+M781_TREE *fn_1_AACC(M781_TREE *tree, s16 del)
+{
+    if (tree) {
+        if (tree && M781_TreeRoot(tree)) {
+            fn_1_BB20(tree, M781_TreeRoot(tree));
+        }
+        if (del > 0) {
+            fn_1_110A4(tree);
+        }
+    }
+    return tree;
+}
+
+M781_FIELD *fn_1_AB50(M781_FIELD *field, s16 del)
+{
+    if (field) {
+        field->listener.vtbl = lbl_1_data_31C;
+        if (&field->sm) {
+            if (&field->sm.map) {
+                if (&field->sm.map && M781_TreeRoot(&field->sm.map)) {
+                    fn_1_BB20(&field->sm.map, M781_TreeRoot(&field->sm.map));
+                }
+            }
+        }
+        fn_1_1AFCC(&field->listener, 0);
+        if (del > 0) {
+            fn_1_110A4(field);
+        }
+    }
+    return field;
+}
+
+/* The demo state. */
+void fn_1_AC08(M781_FIELD *field)
+{
+    M781_FieldSMSet(&field->sm, 0);
+}
+
+/* The game state: the field starts to tilt. */
+void fn_1_ACDC(M781_FIELD *field)
+{
+    M781_FieldSMSet(&field->sm, 1);
+}
+
+/* The stop state: the field levels out. */
+void fn_1_ADB0(M781_FIELD *field)
+{
+    M781_FieldSMSet(&field->sm, 2);
+}
+
+/* A new tilt: from the current normal to a random one deg degrees off vertical, over sec. */
+static inline void M781_FieldTilt(M781_FIELD *field, float sec, float deg)
+{
+    HuVecF *to;
+    float rad;
+    float s;
+    float mag;
+    float scale;
+
+    field->from.x = field->plane.n.x;
+    field->from.y = field->plane.n.y;
+    field->from.z = field->plane.n.z;
+    to = &field->to;
+    to->y = 0.0f;
+    to->x = fn_1_230A8(-1.0f, 1.0f);
+    to->z = fn_1_230A8(-1.0f, 1.0f);
+    rad = 0.017453292f * deg;
+    s = sin(rad);
+    mag = PSVECMag(to);
+    scale = (mag > s) ? s / mag : 1.0f;
+    PSVECScale(to, to, scale);
+    to->y = cos(rad);
+    PSVECNormalize(to, to);
+    fn_1_2B24(&field->tilt, 0.0f, 1.0f, fn_1_C17C(sec));
+}
+
+void fn_1_AE84(M781_FIELD *field, float sec, float deg)
+{
+    M781_FieldTilt(field, sec, deg);
+}
+
+/* Per frame: the state, then the tilt eased between from and to, the models and the plane. */
+void fn_1_B038(M781_FIELD *field)
+{
+    float t;
+    HuVecF n;
+    HuVecF pos;
+    MtxPtr mtx;
+
+    M781_FieldSMUpdate(&field->sm);
+    t = fn_1_B360(fn_1_2B58(&field->tilt));
+    n.x = (1.0 - t) * field->from.x + t * field->to.x;
+    n.y = (1.0 - t) * field->from.y + t * field->to.y;
+    n.z = (1.0 - t) * field->from.z + t * field->to.z;
+    PSVECNormalize(&n, &n);
+    fn_1_1E99C((M781_QUAT *)&field->rot, (HuVecF *)&lbl_1_rodata_2E0, &n);
+    mtx = fn_1_1F81C(field->model);
+    PSMTXQuat(mtx, &field->rot);
+    PSMTXTransApply(mtx, mtx, field->pos.x, field->pos.y, field->pos.z);
+    pos = field->pos;
+    pos.y -= 100.0f;
+    fn_1_1F3DC(field->model2, &pos);
+    fn_1_21A34(&field->plane, &n, &field->pos);
+}
+
+/* TRUE when pos is on the disc (within 925 of its centre). */
+BOOL fn_1_B2E8(M781_FIELD *field, HuVecF *pos)
+{
+    float d = PSVECSquareDistance(pos, &field->pos);
+    double r = 925.0;
+    return d < r * r;
+}
+
+/* Smoothstep. */
+float fn_1_B360(float t)
+{
+    float t2 = t * t;
+    float t3 = t2 * t;
+    return 3.0f * t2 - 2.0f * t3;
+}
+
+/* demo: enter. The field rises over two seconds. */
+void fn_1_B3B8(M781_FIELD *field)
+{
+    fn_1_2B24(&field->rise, 0.0f, 1.0f, fn_1_F4(2));
+    fn_1_D4D0(0x794);
+}
+
+/* demo: update. */
+void fn_1_B410(M781_FIELD *field)
+{
+    float t = fn_1_B360(fn_1_2B58(&field->rise));
+    field->pos.y = t * -200.0f + (1.0f - t) * -4000.0f;
+}
+
+void fn_1_B500(M781_FIELD *field) { }
+
+/* game: enter. The tilt grows from 10 to 25 degrees over thirty seconds. */
+void fn_1_B504(M781_FIELD *field)
+{
+    fn_1_2B24(&field->angle, 10.0f, 25.0f, fn_1_F4(30));
+}
+
+/* game: update. A new tilt every 2.5 seconds. */
+void fn_1_B554(M781_FIELD *field)
+{
+    float deg = fn_1_2B58(&field->angle);
+    u8 now = FALSE;
+
+    if (field->time > 0) {
+        if (--field->time == 0) {
+            now = TRUE;
+        }
+    }
+    if (now) {
+        field->time = fn_1_C17C(2.5f);
+        M781_FieldTilt(field, 1.4f, deg);
+        fn_1_D4D0(0x795);
+    }
+}
+
+void fn_1_B788(M781_FIELD *field) { }
+
+/* stop: enter. Level out over a second. */
+void fn_1_B78C(M781_FIELD *field)
+{
+    field->from.x = field->plane.n.x;
+    field->from.y = field->plane.n.y;
+    field->from.z = field->plane.n.z;
+    field->to.x = 0.0f;
+    field->to.y = 1.0f;
+    field->to.z = 0.0f;
+    fn_1_2B24(&field->tilt, 0.0f, 1.0f, fn_1_F4(1));
+}
+
+void fn_1_B828(M781_FIELD *field) { }
+
+void fn_1_B82C(M781_FIELD *field) { }
+
+M781_TREE *fn_1_B830(M781_TREE *tree, s16 del)
+{
+    if (tree) {
+        if (M781_TreeRoot(tree)) {
+            fn_1_BB20(tree, M781_TreeRoot(tree));
+        }
+        if (del > 0) {
+            fn_1_110A4(tree);
+        }
+    }
+    return tree;
+}
+
+/* map<s32, M781_STATEDEF>::operator[] (the field's map). */
+M781_STATEPAIR *fn_1_B8AC(M781_TREE *tree, s32 *key)
+{
+    M781_TREENODE *found = NULL;
+    M781_TREENODE *parent = M781_TREE_END(tree);
+    M781_TREENODE *node = tree->root;
+    u8 left = TRUE;
+    u8 leftmost = TRUE;
+    M781_STATEPAIR pair;
+
+    while (node) {
+        parent = node;
+        if (M781_StateLess(&tree->comp, key, (s32 *)&node->key)) {
+            node = node->left;
+            left = TRUE;
+        }
+        else {
+            found = parent;
+            node = node->right;
+            left = FALSE;
+            leftmost = FALSE;
+        }
+    }
+    if (found == NULL || M781_StateLess(&tree->comp, (s32 *)&found->key, key)) {
+        pair.key = *key;
+        return (M781_STATEPAIR *)&fn_1_BFCC(tree, parent, left, leftmost, &pair)->key;
+    }
+    return (M781_STATEPAIR *)&found->key;
+}
+
+void fn_1_BA14(M781_TREENODE **result, M781_TREE *tree, s32 *key)
+{
+    M781_TREENODE *node = tree->root;
+    M781_TREENODE *lower = M781_TREE_END(tree);
+
+    while (node) {
+        if (!M781_StateLess(&tree->comp, (s32 *)&node->key, key)) {
+            lower = node;
+            node = node->left;
+        }
+        else {
+            node = node->right;
+        }
+    }
+    if (lower == M781_TREE_END(tree) || M781_StateLess(&tree->comp, key, (s32 *)&lower->key)) {
+        *result = M781_TREE_END(tree);
+    }
+    else {
+        *result = lower;
+    }
+}
+
+void fn_1_BB20(M781_TREE *tree, M781_TREENODE *node)
+{
+    if (node->left) {
+        fn_1_BB20(tree, node->left);
+    }
+    if (node->right) {
+        fn_1_BB20(tree, node->right);
+    }
+    fn_1_C190(fn_1_BF88(tree), &node->key);
+    fn_1_C198(fn_1_BF80(tree), node, 1);
+}
+
+void *fn_1_BF80(M781_TREE *tree)
+{
+    return &tree->root;
+}
+
+void *fn_1_BF88(M781_TREE *tree)
+{
+    return NULL;
+}
+
+M781_TREE *fn_1_BF8C(M781_TREE *tree, u8 *comp, u8 *alloc)
+{
+    tree->size = 0;
+    tree->root = NULL;
+    tree->comp = *comp;
+    tree->leftmost = M781_TREE_END(tree);
+    return tree;
+}
+
+M781_TREENODE *fn_1_BFCC(M781_TREE *tree, M781_TREENODE *parent, u8 left, u8 leftmost, M781_STATEPAIR *value)
+{
+    M781_TREENODE *node;
+    M781_STATEPAIR *dst;
+
+    if (tree->size > (u32)-1 - 1) {
+        fprintf(M781_STDERR, "tree::insert length error\n");
+        fn_800F6464();
+    }
+    node = fn_1_10FA4(0x38);
+    if (node == NULL) {
+        fprintf(M781_STDERR, "Memory allocation failure");
+        fn_800F6464();
+    }
+    dst = (M781_STATEPAIR *)&node->key;
+    if (dst) {
+        *dst = *value;
+    }
+    node->right = NULL;
+    node->left = NULL;
+    node->parentColor = (u32)parent | (node->parentColor & 1);
+    if (left) {
+        parent->left = node;
+    }
+    else {
+        parent->right = node;
+    }
+    tree->size++;
+    fn_1_68F4(node, tree->root);
+    if (leftmost) {
+        tree->leftmost = node;
+    }
+    return node;
+}
+
+/* from m777DLL/game:fn_1_1144 */
+float fn_1_C17C(float sec)
+{
+    return 60.0f * sec;
+}
+
+void fn_1_C190(void *alloc, void *p) { }
+
+void fn_1_C194(void *p) { }
+
+void fn_1_C198(void *alloc, void *p, s32 num)
+{
+    fn_1_110A4(p);
+}
+
+void fn_1_C1C0(void *p) { }
+
+/* ---- the player order by group (C1C4-D0D0, as in m777) ---- */
+
+/* bind2nd(less<s32>(), *pivot) and its negation for the partitions. */
+typedef struct M781_PIVOT_s {
+    u8 op;
+    s32 *pivot;
+} M781_PIVOT;
+
+void fn_1_C5C8(s32 *first, s32 *last);
+void fn_1_C82C(s32 *a, s32 *b, s32 *c);
+s32 *fn_1_C91C(s32 *first, s32 *last, M781_PIVOT *pred);
+s32 *fn_1_CC48(s32 *first, s32 *last, M781_PIVOT *pred);
+void fn_1_D030(s32 *first, s32 *last);
+
+s32 lbl_1_bss_E8;
+u8 lbl_1_bss_EC;
+
+static inline void M781_GroupOrder(s32 *order, s32 num)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+
+    for (i = 0; i < num; i++) {
+        order[i] = i | (GwPlayerConf[i].grpNo << 16);
+    }
+    fn_1_C5C8(order, order + num);
+    for (j = 0; j < num; j++) {
+        order[j] &= 7;
+    }
+    for (k = 0; k < num; k++) { }
+}
+
+/* from m777DLL/game:fn_1_9330 */
+void fn_1_C1C4(s32 *order, s32 num)
+{
+    M781_GroupOrder(order, num);
+}
+
+/* from m777DLL/game:fn_1_93E4 */
+void fn_1_C278(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M781_GroupOrder(order, 4);
+    for (i = 0; i < 2; i++) {
+        out[i] = order[i];
+    }
+}
+
+/* from m777DLL/game:fn_1_93E4 */
+void fn_1_C354(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M781_GroupOrder(order, 4);
+    for (i = 0; i < 2; i++) {
+        out[i] = order[i];
+    }
+}
+
+/* from m777DLL/game:fn_1_93E4 */
+void fn_1_C430(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M781_GroupOrder(order, 4);
+    for (i = 0; i < 2; i++) {
+        out[i] = order[i];
+    }
+}
+
+/* from m777DLL/game:fn_1_9678 */
+void fn_1_C50C(s32 *order)
+{
+    M781_GroupOrder(order, 8);
+}
+
+/* from m777DLL/game:fn_1_9734 */
+void fn_1_C5C8(s32 *first, s32 *last)
+{
+    s32 num;
+    s32 *a;
+    s32 *b;
+    s32 *c;
+    s32 *mid;
+    s32 tmp;
+    M781_PIVOT pred;
+
+    for (;;) {
+        num = last - first;
+        if (num <= 1) {
+            return;
+        }
+        if (num <= 20) {
+            fn_1_D030(first, last);
+            return;
+        }
+        if (!lbl_1_bss_EC) {
+            lbl_1_bss_E8 = -4;
+            lbl_1_bss_EC = 1;
+        }
+        a = first + (num / 4 + lbl_1_bss_E8 % 5);
+        if (++lbl_1_bss_E8 >= 5) {
+            lbl_1_bss_E8 = -4;
+        }
+        b = first + (num * 3 / 4 + lbl_1_bss_E8 % 5);
+        if (++lbl_1_bss_E8 >= 5) {
+            lbl_1_bss_E8 = -4;
+        }
+        c = last - 1;
+        fn_1_C82C(a, b, c);
+        pred.pivot = c;
+        mid = fn_1_C91C(first, c, &pred);
+        if (mid == first) {
+            tmp = *mid;
+            *mid = *c;
+            *c = tmp;
+            mid++;
+            pred.pivot = first;
+            first = fn_1_CC48(mid, last, &pred);
+            continue;
+        }
+        if (mid - first < last - mid) {
+            fn_1_C5C8(first, mid);
+            first = mid;
+        }
+        else {
+            fn_1_C5C8(mid, last);
+            last = mid;
+        }
+    }
+}
+
+/* from m777DLL/game:fn_1_9998 */
+void fn_1_C82C(s32 *a, s32 *b, s32 *c)
+{
+    u8 aLeC = *a <= *c;
+    u8 cLeB = *c <= *b;
+    s32 tmp;
+
+    if (aLeC && cLeB) {
+        return;
+    }
+    if (!aLeC && !cLeB) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+        return;
+    }
+    if (*b < *a) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+    }
+    if (aLeC) {
+        tmp = *b;
+        *b = *c;
+        *c = tmp;
+    }
+    else {
+        tmp = *a;
+        *a = *c;
+        *c = tmp;
+    }
+}
+
+/* from m777DLL/game:fn_1_9A88 */
+s32 *fn_1_C91C(s32 *first, s32 *last, M781_PIVOT *pred)
+{
+    u8 inFirst;
+    u8 outLast;
+    s32 *i;
+    s32 *j;
+    s32 tmp;
+
+    if (first == last) {
+        return first;
+    }
+    inFirst = M781_LESS(*first, pred);
+    last--;
+    outLast = !M781_LESS(*last, pred);
+    if (!(inFirst && outLast)) {
+        if (outLast) {
+            if (first == last) {
+                return first;
+            }
+            while (--last != first && !M781_LESS(*last, pred)) { }
+            if (first == last) {
+                return first;
+            }
+        }
+        else if (inFirst) {
+            last++;
+            first++;
+            while (first != last && M781_LESS(*first, pred)) {
+                first++;
+            }
+            if (first == last) {
+                return first;
+            }
+            last--;
+        }
+        tmp = *first;
+        *first = *last;
+        *last = tmp;
+    }
+    j = last;
+    i = first + 1;
+    for (;;) {
+        while (M781_LESS(*i, pred)) {
+            i++;
+        }
+        while (!M781_LESS(*--j, pred)) { }
+        if (i >= j) {
+            return i;
+        }
+        tmp = *i;
+        *i = *j;
+        *j = tmp;
+        i++;
+    }
+}
+
+/* from m777DLL/game:fn_1_9DB4 */
+s32 *fn_1_CC48(s32 *first, s32 *last, M781_PIVOT *pred)
+{
+    u8 inFirst;
+    u8 outLast;
+    s32 *i;
+    s32 *j;
+    s32 tmp;
+
+    if (first == last) {
+        return first;
+    }
+    inFirst = M781_NOTGREATER(*first, pred);
+    last--;
+    outLast = !M781_NOTGREATER(*last, pred);
+    if (!(inFirst && outLast)) {
+        if (outLast) {
+            if (first == last) {
+                return first;
+            }
+            while (--last != first && !M781_NOTGREATER(*last, pred)) { }
+            if (first == last) {
+                return first;
+            }
+        }
+        else if (inFirst) {
+            last++;
+            first++;
+            while (first != last && M781_NOTGREATER(*first, pred)) {
+                first++;
+            }
+            if (first == last) {
+                return first;
+            }
+            last--;
+        }
+        tmp = *first;
+        *first = *last;
+        *last = tmp;
+    }
+    j = last;
+    i = first + 1;
+    for (;;) {
+        while (M781_NOTGREATER(*i, pred)) {
+            i++;
+        }
+        while (!M781_NOTGREATER(*--j, pred)) { }
+        if (i >= j) {
+            return i;
+        }
+        tmp = *i;
+        *i = *j;
+        *j = tmp;
+        i++;
+    }
+}
+
+/* from m777DLL/game:fn_1_A19C */
+void fn_1_D030(s32 *first, s32 *last)
+{
+    s32 *end;
+    s32 *it;
+    s32 *min;
+    s32 tmp;
+
+    if (first == last) {
+        return;
+    }
+    for (end = last - 1; first < end; first++) {
+        min = first;
+        if (first != last) {
+            for (it = first + 1; it != last; it++) {
+                if (*it < *min) {
+                    min = it;
+                }
+            }
+        }
+        if (min != first) {
+            tmp = *min;
+            *min = *first;
+            *first = tmp;
+        }
+    }
+}
+
 /* ---- game .data (target order) ---- */
 
 M781_CAMQUAT lbl_1_data_0 = { { 0.0f, -2616.401123046875f, 673.8489990234375f }, { -0.4568180739879608f, 0.0f, -0.0f, 0.8895602226257324f } };
@@ -2909,3 +3688,45 @@ s16 lbl_1_bss_94;
 M781_CAMQUAT *lbl_1_bss_98;
 M781_CAMQUAT *lbl_1_bss_9C;
 s32 lbl_1_bss_A8;
+float lbl_1_bss_B8;
+u8 lbl_1_bss_BC;
+u32 lbl_1_bss_C0;
+void *lbl_1_bss_C4;
+s32 lbl_1_bss_C8;
+
+/* state tables and vtables */
+M781_PTMF lbl_1_data_B0 = { 0, -1, fn_1_42D0 };
+M781_PTMF lbl_1_data_BC = { 0, -1, fn_1_4244 };
+M781_PTMF lbl_1_data_C8 = { 0, -1, fn_1_4760 };
+M781_PTMF lbl_1_data_D4 = { 0, -1, fn_1_4768 };
+M781_PTMF lbl_1_data_E0 = { 0, -1, fn_1_4764 };
+M781_PTMF lbl_1_data_EC = { 0, -1, fn_1_476C };
+M781_PTMF lbl_1_data_F8 = { 0, -1, fn_1_4838 };
+M781_PTMF lbl_1_data_104 = { 0, -1, fn_1_4770 };
+M781_PTMF lbl_1_data_110 = { 0, -1, fn_1_4B08 };
+M781_PTMF lbl_1_data_11C = { 0, -1, fn_1_4C40 };
+M781_PTMF lbl_1_data_128 = { 0, -1, fn_1_4B48 };
+M781_PTMF lbl_1_data_134 = { 0, -1, fn_1_4EB8 };
+void *lbl_1_data_154[4] = { NULL, NULL, fn_1_5CE4, fn_1_3828 };
+M781_PTMF lbl_1_data_1B8 = { 0, -1, fn_1_876C };
+M781_PTMF lbl_1_data_1C4 = { 0, -1, fn_1_8768 };
+M781_PTMF lbl_1_data_1D0 = { 0, -1, fn_1_8D94 };
+M781_PTMF lbl_1_data_1DC = { 0, -1, fn_1_8D9C };
+M781_PTMF lbl_1_data_1E8 = { 0, -1, fn_1_8D98 };
+M781_PTMF lbl_1_data_1F4 = { 0, -1, fn_1_8FD4 };
+M781_PTMF lbl_1_data_200 = { 0, -1, fn_1_8FDC };
+M781_PTMF lbl_1_data_20C = { 0, -1, fn_1_8FD8 };
+M781_PTMF lbl_1_data_218 = { 0, -1, fn_1_8FE0 };
+M781_PTMF lbl_1_data_224 = { 0, -1, fn_1_9044 };
+M781_PTMF lbl_1_data_230 = { 0, -1, fn_1_8FE4 };
+M781_PTMF lbl_1_data_23C = { 0, -1, fn_1_9498 };
+M781_PTMF lbl_1_data_2A0 = { 0, -1, fn_1_B410 };
+M781_PTMF lbl_1_data_2AC = { 0, -1, fn_1_B3B8 };
+M781_PTMF lbl_1_data_2B8 = { 0, -1, fn_1_B500 };
+M781_PTMF lbl_1_data_2C4 = { 0, -1, fn_1_B554 };
+M781_PTMF lbl_1_data_2D0 = { 0, -1, fn_1_B504 };
+M781_PTMF lbl_1_data_2DC = { 0, -1, fn_1_B788 };
+M781_PTMF lbl_1_data_2E8 = { 0, -1, fn_1_B828 };
+M781_PTMF lbl_1_data_2F4 = { 0, -1, fn_1_B78C };
+M781_PTMF lbl_1_data_300 = { 0, -1, fn_1_B82C };
+void *lbl_1_data_31C[4] = { NULL, NULL, fn_1_AB50, fn_1_B038 };
