@@ -22,6 +22,9 @@ static inline void M777_VecFree(M777_VECTOR *vec)
     fn_1_E7E0(data);
 }
 
+typedef struct M777_BOAT_s M777_BOAT;
+typedef struct M777_SPLASHES_s M777_SPLASHES;
+
 /* An eased value: num frames from from to to. */
 typedef struct M777_EASE_s {
     s32 max; /* 0x00 */
@@ -48,6 +51,63 @@ typedef struct M777_CAMDIR_s {
     M777_EASE ease; /* 0x7C */
     M777_DEBUGCAM dbg; /* 0x90 */
 } M777_CAMDIR;
+
+typedef u8 (*M777_LESSFN)(void *a, void *b);
+
+/* A rowing input source (vtbl: dtor, reset, get). */
+typedef struct M777_INPUT_s {
+    void **vtbl; /* 0x00 */
+    void *player; /* 0x04 */
+    struct M777_BOAT_s *boat; /* 0x08 */
+} M777_INPUT;
+
+/* A human player's stick: two players share one pad, the lower player number on the
+   main stick and the other on the C stick. */
+typedef struct M777_PADINPUT_s {
+    M777_INPUT base; /* 0x00 */
+    u8 mainStick; /* 0x0C */
+    s32 padNo; /* 0x10 */
+} M777_PADINPUT;
+
+/* A computer player's rowing. */
+typedef struct M777_COMINPUT_s {
+    M777_INPUT base; /* 0x00 */
+    s32 level; /* 0x0C: row of lbl_1_rodata_FC */
+    float lastTime; /* 0x10 */
+    s32 strokes; /* 0x14 */
+    s32 wait; /* 0x18 */
+    float startPos; /* 0x1C */
+    s32 frames; /* 0x20 */
+} M777_COMINPUT;
+
+/* Computer rowing per level: rest length range, strokes before a rest, target time. */
+typedef struct M777_COMLEVEL_s {
+    float restMin; /* 0x00 */
+    float restMax; /* 0x04 */
+    s32 strokes; /* 0x08 */
+    s32 sec; /* 0x0C */
+} M777_COMLEVEL;
+
+/* A splash drop: drifts sideways and fades. */
+typedef struct M777_DROP_s {
+    HuVecF pos; /* 0x00 */
+    float vel; /* 0x0C */
+    float life; /* 0x10 */
+    float decay; /* 0x14 */
+} M777_DROP;
+
+/* The splashes (lbl_1_bss_54): a model hook drawing the splash drops. */
+struct M777_SPLASHES_s {
+    M777_LISTENER listener; /* 0x00 */
+    M777_HOOKOBJ hook; /* 0x10 */
+    M777_VECTOR drops; /* 0x18: M777_DROP */
+};
+
+/* PROVISIONAL until the boat class is written. */
+struct M777_BOAT_s {
+    u8 pad0[0x2C];
+    float pos; /* 0x2C: distance along the course */
+};
 
 /* Prototypes of this file's functions. */
 M777_MODEL *fn_1_0(M777_MODEL *model, s32 no);
@@ -86,9 +146,53 @@ void fn_1_10B8(M777_EASE *ease, float to, s32 num);
 void fn_1_10FC(M777_EASE *ease, float from, float to, s32 num);
 double fn_1_1130(double x);
 float fn_1_1144(float sec);
+void fn_1_1168(void **first, void **last, M777_LESSFN comp);
+void fn_1_1548(void **a, void **b, void **c, M777_LESSFN comp);
+void fn_1_1668(void **first, void **last, M777_LESSFN comp);
+void fn_1_1724(void);
+M777_PADINPUT *fn_1_1798(M777_PADINPUT *in, s32 *player, s32 *partner, M777_BOAT *boat);
+M777_PADINPUT *fn_1_183C(M777_PADINPUT *in, s16 del);
+float fn_1_18A8(M777_PADINPUT *in);
+M777_COMINPUT *fn_1_1994(M777_COMINPUT *in, M777_PLAYER *player, M777_PLAYER *partner, M777_BOAT *boat);
+M777_COMINPUT *fn_1_1A5C(M777_COMINPUT *in, s16 del);
+void fn_1_1AC8(M777_COMINPUT *in);
+float fn_1_1B00(M777_COMINPUT *in);
+M777_INPUT *fn_1_1DCC(M777_INPUT *in, s16 del);
+void fn_1_1E24(M777_INPUT *in);
+void fn_1_1E28(void);
+M777_DROP *fn_1_1E98(M777_DROP *drop, HuVecF *pos, float vel);
+BOOL fn_1_1F3C(M777_DROP *drop);
+M777_SPLASHES *fn_1_2038(M777_SPLASHES *sp);
+/* This file's globals. */
+extern const u32 lbl_1_rodata_10[];
+extern s32 lbl_1_bss_0;
+extern s32 lbl_1_bss_4;
+extern float lbl_1_bss_8;
+extern float lbl_1_bss_C;
+extern M777_CAMDIR * lbl_1_bss_20;
+extern float lbl_1_bss_18;
+extern M777_PTMF lbl_1_data_0;
+extern M777_PTMF lbl_1_data_C;
+extern M777_PTMF lbl_1_data_18;
+extern M777_PTMF lbl_1_data_24;
+extern M777_PTMF lbl_1_data_30;
+extern void * lbl_1_data_3C[];
+extern const M777_CAMQUAT lbl_1_rodata_40[];
+extern s32 lbl_1_bss_28;
+extern s8 lbl_1_bss_2C;
+extern s32 lbl_1_bss_10;
+extern s32 lbl_1_bss_14;
+extern float lbl_1_bss_1C;
+extern void * lbl_1_data_60[];
+extern void * lbl_1_data_74[];
+extern void * lbl_1_data_88[];
+extern const M777_COMLEVEL lbl_1_rodata_FC[];
+extern s32 lbl_1_bss_30;
+extern s32 lbl_1_bss_34;
+extern float lbl_1_bss_38;
+extern float lbl_1_bss_3C;
 
 /* Functions used before their definition. */
-void fn_1_1168(void *first, void *last, void *comp);
 #ifdef __MWERKS__
 void fn_1_1158(void);
 void fn_1_1160(void);
@@ -96,6 +200,10 @@ void fn_1_1160(void);
 void fn_1_1158(M777_EVRECV *recv, M777_EVMSG *msg);
 M777_CAMDIR *fn_1_1160(M777_EVRECV *recv, s16 del);
 #endif
+double fn_1_3260(double x);
+extern M777_SPLASHES *lbl_1_bss_54;
+extern void *lbl_1_data_AC[];
+extern void *lbl_1_data_D0[];
 
 /* ==== the stage models and global timings ==== */
 
@@ -373,7 +481,7 @@ void fn_1_A10(M777_CAMDIR *dir, const M777_CAMQUAT *base, M777_CAMQUAT *out, flo
         M777_TAGPT **first = targets.data;
         M777_TAGPT **last = (M777_TAGPT **)targets.data + targets.size;
         float t;
-        fn_1_1168(first, last, fn_1_9F8);
+        fn_1_1168((void **)first, (void **)last, (M777_LESSFN)fn_1_9F8);
         t = ((M777_TAGPT **)targets.data)[0]->v[0] / lbl_1_bss_18;
         view.alignX = t < 0.0f ? 0.0f : (t > 1.0f ? 1.0f : t);
     } else {
@@ -527,4 +635,413 @@ M777_CAMDIR *fn_1_1160(M777_EVRECV *recv, s16 del)
     return fn_1_524((M777_CAMDIR *)((u8 *)recv - 0x10), del);
 }
 #endif
+
+/* std::sort(first, last, comp) on pointers: quicksort with a jittered median of three,
+   short runs by selection sort. */
+s32 lbl_1_bss_28;
+s8 lbl_1_bss_2C;
+
+void fn_1_1168(void **first, void **last, M777_LESSFN comp)
+{
+    s32 num;
+    void **a;
+    void **b;
+    void **c;
+    void **i;
+    void **j;
+    void *tmp;
+
+    for (;;) {
+        num = last - first;
+        if (num <= 1) {
+            return;
+        }
+        if (num <= 20) {
+            fn_1_1668(first, last, comp);
+            return;
+        }
+        if (!lbl_1_bss_2C) {
+            lbl_1_bss_28 = -4;
+            lbl_1_bss_2C = 1;
+        }
+        a = first + (num / 4 + lbl_1_bss_28 % 5);
+        if (++lbl_1_bss_28 >= 5) {
+            lbl_1_bss_28 = -4;
+        }
+        b = first + (num * 3 / 4 + lbl_1_bss_28 % 5);
+        if (++lbl_1_bss_28 >= 5) {
+            lbl_1_bss_28 = -4;
+        }
+        c = last - 1;
+        fn_1_1548(a, b, c, comp);
+        i = first;
+        j = c;
+        while (comp(*i, *c)) {
+            i++;
+        }
+        while (--j != i && !comp(*j, *c)) { }
+        if (i < j) {
+            tmp = *i;
+            *i = *j;
+            *j = tmp;
+            i++;
+            for (;;) {
+                while (comp(*i, *c)) {
+                    i++;
+                }
+                while (!comp(*--j, *c)) { }
+                if (i >= j) {
+                    break;
+                }
+                tmp = *i;
+                *i = *j;
+                *j = tmp;
+                i++;
+            }
+        }
+        if (i == first) {
+            /* Everything was >= the pivot: split off the run equal to it. */
+            tmp = *i;
+            *i = *c;
+            *c = tmp;
+            i++;
+            j = last;
+            if (!comp(*first, *--j)) {
+                while (i != last && !comp(*first, *i)) {
+                    i++;
+                }
+                if (i < j) {
+                    tmp = *i;
+                    *i = *j;
+                    *j = tmp;
+                }
+            }
+            if (i < j) {
+                for (;;) {
+                    while (!comp(*first, *i)) {
+                        i++;
+                    }
+                    while (comp(*first, *--j)) { }
+                    if (i >= j) {
+                        break;
+                    }
+                    tmp = *i;
+                    *i = *j;
+                    *j = tmp;
+                    i++;
+                }
+            }
+            first = i;
+            continue;
+        }
+        if (i - first < last - i) {
+            fn_1_1168(first, i, comp);
+            first = i;
+        } else {
+            fn_1_1168(i, last, comp);
+            last = i;
+        }
+    }
+}
+
+/* Puts the median of *a, *b and *c into *c. */
+void fn_1_1548(void **a, void **b, void **c, M777_LESSFN comp)
+{
+    u8 aLeC = !comp(*c, *a);
+    u8 cLeB = !comp(*b, *c);
+    void *tmp;
+
+    if (aLeC && cLeB) {
+        return;
+    }
+    if (!aLeC && !cLeB) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+        return;
+    }
+    if (comp(*b, *a)) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+    }
+    if (aLeC) {
+        tmp = *b;
+        *b = *c;
+        *c = tmp;
+    } else {
+        tmp = *a;
+        *a = *c;
+        *c = tmp;
+    }
+}
+
+/* Selection sort. */
+void fn_1_1668(void **first, void **last, M777_LESSFN comp)
+{
+    void **end;
+    void **it;
+    void **min;
+    void *tmp;
+
+    if (first == last) {
+        return;
+    }
+    for (end = last - 1; first < end; first++) {
+        min = first;
+        if (min != last) {
+            for (it = min + 1; it != last; it++) {
+                if (comp(*it, *min)) {
+                    min = it;
+                }
+            }
+        }
+        if (min != first) {
+            tmp = *min;
+            *min = *first;
+            *first = tmp;
+        }
+    }
+}
+
+s32 lbl_1_bss_10;
+s32 lbl_1_bss_14;
+float lbl_1_bss_1C;
+
+void fn_1_1724(void)
+{
+    lbl_1_bss_10 = fn_1_354(5);
+    lbl_1_bss_14 = fn_1_380(30);
+    lbl_1_bss_18 = 5700.0f;
+    lbl_1_bss_1C = 0.27240694f;
+}
+
+/* ==== rowing input: the players' sticks and the computer ==== */
+
+void *lbl_1_data_60[5] = { NULL, NULL, fn_1_1A5C, fn_1_1AC8, fn_1_1B00 };
+void *lbl_1_data_74[5] = { NULL, NULL, fn_1_183C, fn_1_1E24, fn_1_18A8 };
+void *lbl_1_data_88[6] = { NULL, NULL, fn_1_1DCC, fn_1_1E24, NULL, NULL };
+
+M777_PADINPUT *fn_1_1798(M777_PADINPUT *in, s32 *player, s32 *partner, M777_BOAT *boat)
+{
+    s32 padPlayer;
+    in->base.vtbl = lbl_1_data_88;
+    in->base.player = player;
+    in->base.boat = boat;
+    in->base.vtbl = lbl_1_data_74;
+    in->mainStick = *player < *partner;
+    if (in->mainStick) {
+        padPlayer = *player;
+    } else {
+        padPlayer = *partner;
+    }
+    in->padNo = GwPlayerConf[padPlayer].padNo;
+    return in;
+}
+
+M777_PADINPUT *fn_1_183C(M777_PADINPUT *in, s16 del)
+{
+    if (in) {
+        in->base.vtbl = lbl_1_data_74;
+        if (in) {
+            in->base.vtbl = lbl_1_data_88;
+        }
+        if (del > 0) {
+            fn_1_E7E0(in);
+        }
+    }
+    return in;
+}
+
+/* -1, 0 or 1 from the stick's x. */
+float fn_1_18A8(M777_PADINPUT *in)
+{
+    float x;
+    float stk;
+    float dir;
+
+    if (in->mainStick) {
+        stk = HuPadStkXf[in->padNo];
+    } else {
+        stk = HuPadSubStkXf[in->padNo];
+    }
+    x = stk;
+    if (0.0f == x) {
+        dir = 0.0f;
+    } else {
+        dir = x < 0.0f ? -1.0f : 1.0f;
+    }
+    return dir;
+}
+
+M777_COMINPUT *fn_1_1994(M777_COMINPUT *in, M777_PLAYER *player, M777_PLAYER *partner, M777_BOAT *boat)
+{
+    s32 ofs;
+    in->base.vtbl = lbl_1_data_88;
+    in->base.player = player;
+    in->base.boat = boat;
+    in->base.vtbl = lbl_1_data_60;
+    if (fn_1_208BC(partner)) {
+        ofs = 0;
+    } else {
+        ofs = 2;
+    }
+    in->level = fn_1_208E8(player) + ofs;
+    in->lastTime = 0.0f;
+    in->wait = 0;
+    in->startPos = boat->pos;
+    in->frames = 0;
+    return in;
+}
+
+M777_COMINPUT *fn_1_1A5C(M777_COMINPUT *in, s16 del)
+{
+    if (in) {
+        in->base.vtbl = lbl_1_data_60;
+        if (in) {
+            in->base.vtbl = lbl_1_data_88;
+        }
+        if (del > 0) {
+            fn_1_E7E0(in);
+        }
+    }
+    return in;
+}
+
+void fn_1_1AC8(M777_COMINPUT *in)
+{
+    in->lastTime = 0.0f;
+    in->wait = 0;
+    in->strokes = 2;
+    in->startPos = in->base.boat->pos;
+    in->frames = 0;
+}
+
+/* Computer rowing per level. */
+const M777_COMLEVEL lbl_1_rodata_FC[6] = {
+    { 1.1f, 1.2f, 1, 35 },
+    { 1.0f, 1.1f, 1, 25 },
+    { 0.8f, 1.0f, 1, 20 },
+    { 0.5f, 0.8f, 3, 16 },
+    { 0.2f, 0.5f, 4, 10 },
+    { 0.0f, 0.2f, 8, 10 },
+};
+
+/* The computer pulls on its oar on the rowing motion's down stroke, keeps to the level's
+   pace for the course and rests between groups of strokes. */
+float fn_1_1B00(M777_COMINPUT *in)
+{
+    const M777_COMLEVEL *lv = &lbl_1_rodata_FC[in->level];
+    M777_PLAYER *player;
+    u8 restEnd;
+    float pace;
+    float speed;
+    float maxTime;
+    float pull;
+    float time;
+    s32 strokes;
+
+    in->frames++;
+    restEnd = FALSE;
+    if (in->wait > 0 && --in->wait == 0) {
+        restEnd = TRUE;
+    }
+    if (in->wait > 0) {
+        return 0.0f;
+    }
+    pace = (lbl_1_bss_38 - in->startPos) / fn_1_380(lv->sec);
+    speed = (in->base.boat->pos - in->startPos) / in->frames;
+    if (speed > pace) {
+        return 0.0f;
+    }
+    player = in->base.player;
+    if (fn_1_1D164(&player->chr.model) & (HU3D_MOTATTR | 1)) {
+        return 1.0f;
+    }
+    maxTime = fn_1_12330(&player->chr);
+    pull = 0.24 * maxTime;
+    time = fn_1_122C4(&player->chr);
+    if (in->lastTime > pull && time <= pull && --in->strokes <= 0) {
+        in->wait = fn_1_1144(fn_1_21D6C(lv->restMin, lv->restMax));
+        strokes = fn_1_21CB0(lv->strokes);
+        in->strokes = strokes < 1 ? 1 : strokes;
+        in->lastTime = pull;
+        return 0.0f;
+    }
+    in->lastTime = time;
+    return time <= maxTime * 0.5f ? 1 : -1;
+}
+
+M777_INPUT *fn_1_1DCC(M777_INPUT *in, s16 del)
+{
+    if (in) {
+        in->vtbl = lbl_1_data_88;
+        if (del > 0) {
+            fn_1_E7E0(in);
+        }
+    }
+    return in;
+}
+
+void fn_1_1E24(M777_INPUT *in) { }
+
+s32 lbl_1_bss_30;
+s32 lbl_1_bss_34;
+float lbl_1_bss_38; /* course length */
+float lbl_1_bss_3C;
+
+void fn_1_1E28(void)
+{
+    lbl_1_bss_30 = fn_1_354(5);
+    lbl_1_bss_34 = 1800;
+    lbl_1_bss_38 = 5700.0f;
+    lbl_1_bss_3C = 0.27240694f;
+}
+
+/* ==== splash drops ==== */
+
+M777_DROP *fn_1_1E98(M777_DROP *drop, HuVecF *pos, float vel)
+{
+    drop->pos = *pos;
+    drop->vel = vel;
+    drop->life = 1.0f;
+    drop->decay = 1.0 / fn_1_1144(fn_1_21D6C(2.0f, 3.0f));
+    return drop;
+}
+
+/* TRUE once the drop has faded. */
+BOOL fn_1_1F3C(M777_DROP *drop)
+{
+    float sign;
+    float s;
+    if (0.0f == drop->vel) {
+        sign = 0.0f;
+    } else {
+        s = drop->vel < 0.0f ? -1.0f : 1.0f;
+        sign = s;
+    }
+    drop->vel += sign * fn_1_3260(2.5);
+    drop->life -= drop->decay;
+    return drop->life <= 0.0f;
+}
+
+/* ==== the splashes (lbl_1_bss_54) ==== */
+
+M777_SPLASHES *fn_1_2038(M777_SPLASHES *sp)
+{
+    M777_SPLASHES *base;
+    lbl_1_bss_54 = sp;
+    base = sp;
+    fn_1_1854C(&base->listener, 6);
+    fn_1_1AAE0(&base->hook);
+    base->listener.vtbl = lbl_1_data_D0;
+    base->hook.vtbl = lbl_1_data_D0 + 4;
+    sp->listener.vtbl = lbl_1_data_AC;
+    sp->hook.vtbl = lbl_1_data_AC + 4;
+    sp->drops.cap = 0;
+    sp->drops.size = 0;
+    sp->drops.data = NULL;
+    fn_1_1D488(&sp->hook.model, 6);
+    return sp;
+}
 
