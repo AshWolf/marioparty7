@@ -1,5 +1,6 @@
 #include "REL/m756DLL.h"
 #include "REL/m756DLL_vec.h"
+#include "game/mg/score.h"
 
 /* m756: the goomba minigame (models kuribo1..kuribo14). This is an engine REL (see lib.c);
  * the game code below is the minigame itself, eight files split at the .ctors static inits
@@ -245,6 +246,64 @@ typedef struct M756_JUMPER_s {
     u32 padFC;
 } M756_JUMPER;
 
+/* One player's score box (0x28). */
+typedef struct M756_SCOREENT_s {
+    HUSPR_GROUPID box; /* 0x00 */
+    u8 pad2[2];
+    MGSCORE *score; /* 0x04 */
+    float unk8; /* 0x08 */
+    s32 charNo; /* 0x0C */
+    s32 value; /* 0x10: distance jumped */
+    float boxX; /* 0x14 */
+    float boxY; /* 0x18 */
+    float numX; /* 0x1C */
+    float numY; /* 0x20 */
+    float width; /* 0x24 */
+} M756_SCOREENT;
+
+/* The four score boxes (0xB4, lbl_1_bss_28). */
+struct M756_SCORE_s {
+    M756_LISTENER listener; /* 0x00 */
+    u8 shown; /* 0x10 */
+    u8 pad11[3];
+    M756_SCOREENT ent[4]; /* 0x14 */
+};
+typedef struct M756_SCORE_s M756_SCORE;
+
+/* The record to beat, shown at the top (0x30, lbl_1_bss_24). */
+typedef struct M756_RECORD_s {
+    M756_LISTENER listener; /* 0x00 */
+    u8 active; /* 0x10 */
+    u8 wide; /* 0x11 */
+    u8 pad12[2];
+    s32 value; /* 0x14 */
+    u8 growing; /* 0x18 */
+    u8 pad19[3];
+    float scale; /* 0x1C */
+    ANIMDATA *frameAnim; /* 0x20 */
+    ANIMDATA *unitAnim; /* 0x24 */
+    HUSPR_GROUPID frameGrp; /* 0x28 */
+    HUSPR_GROUPID unitGrp; /* 0x2A */
+    MGSCORE *score; /* 0x2C */
+} M756_RECORD;
+
+/* The water under the course (0x130, lbl_1_bss_14): the frame drawn so far, bent by two
+   scrolling ripple layers. */
+typedef struct M756_WATER_s {
+    M756_LISTENER listener; /* 0x00 */
+    M756_MODEL model; /* 0x10: drawn by its hook */
+    u8 pad12[2];
+    GXTexObj screenTex; /* 0x14 */
+    GXTexObj rippleTex; /* 0x34 */
+    M756_VECTOR screenBuf; /* 0x54: u8 */
+    void *rippleData; /* 0x60 */
+    ANIMDATA *rippleAnim; /* 0x64 */
+    Mtx mtx[4]; /* 0x68 */
+    float scrollX; /* 0x128 */
+    float scrollY; /* 0x12C */
+} M756_WATER;
+
+
 /* ---- prototypes ---- */
 float fn_1_0(float a, float b);
 float fn_1_B8(float a, float b, float max);
@@ -386,6 +445,7 @@ void *fn_1_7DD8(void *obj, s16 del);
 void fn_1_7E34(M756_LINKNODE *head, void (*func)(void *));
 void fn_1_7E94(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *));
 void fn_1_7EF4(void);
+M756_LINKNODE *fn_1_7F4C(M756_LINKNODE *node, s16 del);
 float fn_1_7FA4(float a, float b);
 float fn_1_805C(float a, float b, float max);
 void fn_1_81C0(HuVecF *out, s32 i);
@@ -429,37 +489,41 @@ float fn_1_BAA8(HuVecF *pos);
 u8 fn_1_BB70(M756_JUMPER *jumper);
 M756_LINKNODE *fn_1_BB78(M756_LINKNODE *node, s16 del);
 void fn_1_BBD0(void);
-void * fn_1_BD14();
-void * fn_1_BD74();
-void * fn_1_BE3C();
-void * fn_1_C3B4();
-void * fn_1_C424();
-void * fn_1_C4D0();
-void * fn_1_C50C();
-void * fn_1_C82C();
-void fn_1_C8D8();
-void * fn_1_C8E8();
-void * fn_1_C9F4();
-void * fn_1_CA1C();
-void * fn_1_CAB8();
-void * fn_1_CB14();
-void * fn_1_CB70();
-void * fn_1_CD80();
-void * fn_1_CE14();
-void * fn_1_CEA0();
-void * fn_1_CFBC();
-void * fn_1_CFD4();
-void * fn_1_D044();
-void * fn_1_D2FC();
-void * fn_1_D334();
-void * fn_1_D44C();
-void * fn_1_D498();
-void * fn_1_D4F8();
-void * fn_1_D548();
-void * fn_1_DB04();
-void * fn_1_DB8C();
-void * fn_1_DC10();
-void * fn_1_DD08();
+M756_LINKNODE *fn_1_BC5C(M756_LINKNODE *node, s16 del);
+void fn_1_BCB4(M756_LINKNODE *head, void (*func)(void *));
+void fn_1_BD14(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *));
+M756_SCORE *fn_1_BD74(M756_SCORE *scores);
+void fn_1_BE3C(M756_SCORE *scores, s32 no, u8 icon, float x, float y, float w, float h);
+void fn_1_C04C(M756_SCORE *scores, s32 no, s32 charNo);
+void fn_1_C390(M756_SCORE *scores, s32 no, float dist);
+void fn_1_C3B4(M756_SCORE *scores, M756_SCOREENT *ent);
+void fn_1_C424(M756_SCORE *scores);
+void fn_1_C4D0(M756_SCORE *scores, s32 ch);
+M756_RECORD *fn_1_C50C(M756_RECORD *rec, s32 value, u8 wide);
+M756_RECORD *fn_1_C82C(M756_RECORD *rec, s16 del);
+void fn_1_C8D8(M756_RECORD *rec, s32 value);
+void fn_1_C8E8(M756_RECORD *rec);
+void fn_1_C9F4(M756_RECORD *rec, s32 ch);
+M756_SCORE *fn_1_CA1C(M756_SCORE *scores, s16 del);
+void *fn_1_CAB8(void *obj, s16 del);
+void *fn_1_CB14(void *obj, s16 del);
+M756_WATER *fn_1_CB70(M756_WATER *water);
+M756_VECTOR *fn_1_CD80(M756_VECTOR *vec, s16 del);
+M756_VECTOR *fn_1_CE14(M756_VECTOR *vec, s16 del);
+M756_WATER *fn_1_CEA0(M756_WATER *water, s16 del);
+void fn_1_CFBC(M756_WATER *water, s32 ch);
+void fn_1_CFD4(HuVecF *pos, float *far);
+void fn_1_D044(M756_WATER *water);
+void fn_1_D2FC(HU3D_MODEL *model, Mtx *mtx);
+void fn_1_D334(M756_WATER *water, s32 texMap, s32 texMtx, Mtx *mtx);
+void fn_1_D44C(M756_WATER *water, s32 texMap, s32 texMtx);
+void fn_1_D498(M756_WATER *water, s32 texMap, s32 texMtx);
+void fn_1_D4F8(M756_WATER *water, s32 stage, s32 texMap, s32 texCoord);
+void fn_1_D548(M756_WATER *water, Mtx *view);
+void fn_1_DB04(M756_WATER *water);
+M756_VECTOR *fn_1_DB8C(M756_VECTOR *vec, s16 del);
+void fn_1_DC10(M756_VECTOR *vec, u32 num, void *value);
+void *fn_1_DD08(void *obj, s16 del);
 
 /* ---- first file (0-90C): angle helpers and the minigame object ---- */
 
@@ -3005,10 +3069,21 @@ void fn_1_7EF4(void)
 
 void *lbl_1_data_2B8[6] = { NULL, NULL, fn_1_7464, fn_1_761C, fn_1_75FC, NULL };
 
+M756_LINKNODE *fn_1_7F4C(M756_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1D554(node, 0);
+        if (del > 0) {
+            fn_1_12308(node);
+        }
+    }
+    return node;
+}
+
 /* ---- eighth file (7F4C-BC5C): the players ---- */
 
-struct M756_SCORE_s;
-struct M756_SCORE_s *lbl_1_bss_28;
+
+M756_SCORE *lbl_1_bss_28;
 s32 lbl_1_bss_350;
 s32 lbl_1_bss_354;
 s32 lbl_1_bss_358;
@@ -4089,3 +4164,765 @@ M756_PTMF lbl_1_data_324 = { 0, -1, fn_1_923C };
 M756_PTMF lbl_1_data_330 = { 0, -1, fn_1_92B0 };
 M756_PTMF lbl_1_data_33C = { 0, -1, fn_1_9880 };
 M756_PTMF lbl_1_data_348 = { 0, -1, fn_1_9880 };
+
+/* ---- part 9: score display, record display, water ---- */
+
+void MgScoreValueNowSet(MGSCORE *score, int value);
+
+M756_RECORD *lbl_1_bss_24;
+M756_WATER *lbl_1_bss_14;
+
+extern void *lbl_1_data_410[5];
+extern void *lbl_1_data_424[5];
+extern void *lbl_1_data_43C[5];
+
+M756_LINKNODE *fn_1_BC5C(M756_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1D554(node, 0);
+        if (del > 0) {
+            fn_1_12308(node);
+        }
+    }
+    return node;
+}
+
+/* Calls func on every node of the list at head. */
+void fn_1_BD14(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *));
+
+void fn_1_BCB4(M756_LINKNODE *head, void (*func)(void *))
+{
+    M756_LINKNODE *end = head;
+    M756_LINKNODE *first = head->prev;
+    M756_LINKNODE *f = first;
+    fn_1_BD14(f, end, func);
+}
+
+void fn_1_BD14(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *))
+{
+    while (it != end) {
+        func(it);
+        {
+            M756_LINKNODE *next = it->prev;
+            it = next;
+        }
+    }
+}
+
+M756_SCORE *fn_1_BD74(M756_SCORE *scores)
+{
+    M756_SCORE *self = scores;
+    u8 *base;
+    s32 i;
+
+    fn_1_1D548(&self->listener.node);
+    self->listener.vtbl = lbl_1_data_50;
+    self->listener.eventId = 0;
+    fn_1_1D60C(&self->listener.node, &lbl_1_bss_3B4);
+    base = (u8 *)&scores->shown;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_28 = (M756_SCORE *)base;
+    scores->listener.vtbl = lbl_1_data_424;
+    scores->shown = 0;
+    for (i = 0; i < 4; i++) {
+        M756_SCOREENT *ent = &scores->ent[i];
+        ent->unk8 = 0.0f;
+    }
+    return scores;
+}
+
+/* Lays out a score box of the given size at (x, y), kept on screen. */
+static inline void M756_ScoreLayout(M756_SCORE *scores, s32 no, u8 icon, float x, float y, float w, float h)
+{
+    M756_SCOREENT *ent = &scores->ent[no];
+    float boxH = h - 6.0f;
+    float iconW = 0.0f;
+    float width;
+    float halfW;
+    float halfH;
+    float numX;
+
+    if (icon) {
+        iconW = 48.0f;
+    }
+    width = ((s32)(iconW + w) + 15) & 0xFFF0;
+    halfW = width * 0.5f;
+    halfH = boxH * 0.5f;
+    if (x + halfW > 562.0f) {
+        x = 562.0f - halfW;
+    }
+    if (x - halfW < 16.0f) {
+        x = 16.0f + halfW;
+    }
+    if (y + halfH > 442.0f) {
+        y = 442.0f - halfH;
+    }
+    if (y - halfH < 39.0f) {
+        y = 39.0f + halfH;
+    }
+    numX = x - halfW;
+    numX += iconW + (width - iconW) * 0.5f - 0.5f * w;
+    ent->width = width;
+    ent->boxX = x;
+    ent->boxY = y;
+    ent->numX = numX;
+    ent->numY = y;
+}
+
+void fn_1_BE3C(M756_SCORE *scores, s32 no, u8 icon, float x, float y, float w, float h)
+{
+    M756_ScoreLayout(scores, no, icon, x, y, w, h);
+}
+
+/* The corner of the screen each player's box sits in. */
+const HuVec2f lbl_1_rodata_568[4] = { { 0.0f, 0.0f }, { 640.0f, 0.0f }, { 0.0f, 480.0f }, { 640.0f, 480.0f } };
+
+void fn_1_C04C(M756_SCORE *scores, s32 no, s32 charNo)
+{
+    float y = lbl_1_rodata_568[no].y;
+    float x = lbl_1_rodata_568[no].x;
+    M756_SCOREENT *ent;
+    MGSCORE *score;
+
+    M756_ScoreLayout(scores, no, 1, x, y, 116.0f, 48.0f);
+    ent = &scores->ent[no];
+    ent->box = MgScoreBoxCreateChar(ent->width, 48, charNo);
+    MgScoreBoxTPLvlSet(ent->box, 0.0f);
+    MgScoreBoxDispSet(ent->box, FALSE);
+    MgScoreBoxCharColorSet(ent->box, no);
+    MgScoreBoxPosSet(ent->box, ent->boxX, ent->boxY);
+    ent->score = score = MgScoreCreate(0xBA0019, 0xBA001E, FALSE);
+    MgScoreDigitNumSet(score, 5);
+    MgScoreSpeedSet(score, 2);
+    MgScoreDispOff(score);
+    MgScorePosSet(score, ent->numX, ent->numY);
+    MgScoreColorSet(score, 255, 216, 21);
+    ent->charNo = charNo;
+    ent->value = 0;
+}
+
+/* Sets a player's distance. */
+void fn_1_C390(M756_SCORE *scores, s32 no, float dist)
+{
+    scores->ent[no].value = dist;
+}
+
+static inline void M756_ScoreShow(M756_SCOREENT *ent)
+{
+    MgScoreBoxDispSet(ent->box, TRUE);
+    MgScoreBoxTPLvlSet(ent->box, 1.0f);
+    MgScoreValueNowSet(ent->score, ent->value);
+    MgScoreDispOn(ent->score);
+    MgScoreTPLvlSet(ent->score, 1.0f);
+}
+
+void fn_1_C3B4(M756_SCORE *scores, M756_SCOREENT *ent)
+{
+    M756_ScoreShow(ent);
+}
+
+void fn_1_C424(M756_SCORE *scores)
+{
+    M756_SCOREENT *ent;
+    s32 i;
+
+    if (scores->shown) {
+        for (i = 0; i < 4; i++) {
+            ent = &scores->ent[i];
+            M756_ScoreShow(ent);
+        }
+    }
+}
+
+void fn_1_C4D0(M756_SCORE *scores, s32 ch)
+{
+    scores->listener.eventId &= ~(1 << ch);
+    switch (ch) {
+        case 0:
+        case 1:
+            break;
+        case 2:
+            scores->shown = 1;
+            break;
+        case 3:
+        case 4:
+            break;
+    }
+}
+
+M756_RECORD *fn_1_C50C(M756_RECORD *rec, s32 value, u8 wide)
+{
+    M756_RECORD *self = rec;
+    u8 *base;
+    float width;
+    HUSPR_GROUPID grp;
+    MGSCORE *score;
+
+    fn_1_1D548(&self->listener.node);
+    self->listener.vtbl = lbl_1_data_50;
+    self->listener.eventId = 0;
+    fn_1_1D60C(&self->listener.node, &lbl_1_bss_3B4);
+    base = (u8 *)&rec->active;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_24 = (M756_RECORD *)base;
+    rec->listener.vtbl = lbl_1_data_410;
+    rec->active = 0;
+    rec->wide = wide;
+    rec->value = 0;
+    rec->growing = 1;
+    rec->scale = 1.0f;
+    if (wide) {
+        width = 116.0f;
+        rec->frameAnim = HuSprAnimRead(HuDataSelHeapReadNum(0x860026, HU_MEMNUM_OVL, HEAP_MODEL));
+    } else {
+        width = 96.0f;
+        rec->frameAnim = HuSprAnimRead(HuDataSelHeapReadNum(0x860025, HU_MEMNUM_OVL, HEAP_MODEL));
+    }
+    HuSprAnimLock(rec->frameAnim);
+    rec->frameGrp = grp = HuSprGrpCreate(1);
+    HuSprGrpMemberSet(grp, 0, HuSprCreate(rec->frameAnim, 100, 0));
+    HuSprGrpPosSet(grp, 288.0f, 55.0f);
+    HuSprPosSet(grp, 0, 0.0f, 0.0f);
+    rec->unitAnim = HuSprAnimRead(HuDataSelHeapReadNum(0xBA0017, HU_MEMNUM_OVL, HEAP_MODEL));
+    HuSprAnimLock(rec->unitAnim);
+    rec->unitGrp = grp = HuSprGrpCreate(1);
+    HuSprGrpMemberSet(grp, 0, HuSprCreate(rec->unitAnim, 0, 0));
+    HuSprPosSet(grp, 0, 4.0f + ((288.0f - width * 0.5f) - 8.0f), 55.0f);
+    rec->score = score = MgScoreCreate(0xBA0019, 0xBA001E, FALSE);
+    MgScoreDigitNumSet(score, 5);
+    MgScoreSpeedSet(score, 2);
+    MgScoreDispOn(score);
+    MgScoreValueNowSet(score, rec->value);
+    MgScorePosSet(score, 8.0f + (8.0f + (288.0f - width * 0.5f)), 55.0f);
+    MgScoreColorSet(score, 0x42, 0xFF, 0x7A);
+    MgScoreDigitScaleSet(rec->score, rec->scale, rec->scale);
+    return rec;
+}
+
+M756_RECORD *fn_1_C82C(M756_RECORD *rec, s16 del)
+{
+    if (rec) {
+        rec->listener.vtbl = lbl_1_data_410;
+        HuSprAnimKill(rec->frameAnim);
+        HuSprAnimKill(rec->unitAnim);
+        if (&rec->active) {
+            lbl_1_bss_24 = NULL;
+        }
+        if (rec) {
+            rec->listener.vtbl = lbl_1_data_50;
+            if (rec) {
+                fn_1_1D554(&rec->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_12308(rec);
+        }
+    }
+    return rec;
+}
+
+/* Shows the record. */
+void fn_1_C8D8(M756_RECORD *rec, s32 value)
+{
+    rec->value = value;
+    rec->active = 1;
+}
+
+/* Pulses the record's number between 1 and 1.2 times its size. */
+void fn_1_C8E8(M756_RECORD *rec)
+{
+    static const float lbl_1_rodata_5B4[3] = { 0.04f, 0.0f, 0.0f };
+
+    if (rec->active) {
+        if (rec->growing) {
+            rec->scale += 0.02f;
+            if (rec->scale >= 1.2f) {
+                rec->scale = 1.2f;
+                rec->growing = 0;
+            }
+        } else {
+            rec->scale -= lbl_1_rodata_5B4[0];
+            if (rec->scale <= 1.0f) {
+                rec->scale = 1.0f;
+                rec->growing = 1;
+            }
+        }
+        MgScoreDigitScaleSet(rec->score, rec->scale, rec->scale);
+        HuSprScaleSet(rec->unitGrp, 0, rec->scale, rec->scale);
+    }
+    MgScoreValueNowSet(rec->score, rec->value);
+    MgScoreDispOn(rec->score);
+}
+
+void fn_1_C9F4(M756_RECORD *rec, s32 ch)
+{
+    rec->listener.eventId &= ~(1 << ch);
+    switch (ch) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            break;
+    }
+}
+
+M756_SCORE *fn_1_CA1C(M756_SCORE *scores, s16 del)
+{
+    if (scores) {
+        scores->listener.vtbl = lbl_1_data_424;
+        if (&scores->shown) {
+            lbl_1_bss_28 = NULL;
+        }
+        if (scores) {
+            scores->listener.vtbl = lbl_1_data_50;
+            if (scores) {
+                fn_1_1D554(&scores->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_12308(scores);
+        }
+    }
+    return scores;
+}
+
+void *fn_1_CAB8(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_28 = NULL;
+        if (del > 0) {
+            fn_1_12308(obj);
+        }
+    }
+    return obj;
+}
+
+void *fn_1_CB14(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_24 = NULL;
+        if (del > 0) {
+            fn_1_12308(obj);
+        }
+    }
+    return obj;
+}
+
+u8 lbl_1_data_438 = 0;
+
+void fn_1_D2FC(HU3D_MODEL *model, Mtx *mtx);
+void fn_1_DC10(M756_VECTOR *vec, u32 num, void *value);
+
+M756_WATER *fn_1_CB70(M756_WATER *water)
+{
+    M756_WATER *self = water;
+    u8 *base;
+    u32 size;
+    M756_VECTOR *vec;
+
+    fn_1_1D548(&self->listener.node);
+    self->listener.vtbl = lbl_1_data_50;
+    self->listener.eventId = 0;
+    fn_1_1D60C(&self->listener.node, &lbl_1_bss_3B4);
+    base = (u8 *)&water->model;
+    if (base) {
+        base -= 0x10;
+    }
+    lbl_1_bss_14 = (M756_WATER *)base;
+    fn_1_1EF78(&water->model, (HU3D_MODEL_HOOK)fn_1_D2FC);
+    water->listener.vtbl = lbl_1_data_43C;
+    size = GXGetTexBufferSize(320, 240, GX_TF_RGB565, GX_FALSE, 0);
+    vec = &water->screenBuf;
+    vec->cap = 0;
+    vec->size = 0;
+    vec->data = NULL;
+    fn_1_DC10(vec, size, &lbl_1_data_438);
+    water->rippleData = HuDataSelHeapReadNum(0x860017, HU_MEMNUM_OVL, HEAP_MODEL);
+    water->rippleAnim = HuSprAnimRead(HuDataSelHeapReadNum(0x860018, HU_MEMNUM_OVL, HEAP_MODEL));
+    water->scrollX = 0.0f;
+    water->scrollY = 0.0f;
+    fn_1_1F880(&water->model, water);
+    fn_1_1F6D4(&water->model, 4);
+    PSMTXIdentity(water->mtx[0]);
+    PSMTXIdentity(water->mtx[1]);
+    PSMTXIdentity(water->mtx[2]);
+    PSMTXIdentity(water->mtx[3]);
+    GXInitTexObj(&water->screenTex, water->screenBuf.data, 320, 240, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObj(&water->rippleTex, water->rippleData, 128, 128, GX_TF_RGBA8, GX_REPEAT, GX_REPEAT, GX_TRUE);
+    GXInitTexObjLOD(&water->rippleTex, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, 7.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    return water;
+}
+
+M756_VECTOR *fn_1_CD80(M756_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && vec->data) {
+            fn_1_12308(vec->data);
+        }
+        if (del > 0) {
+            fn_1_12308(vec);
+        }
+    }
+    return vec;
+}
+
+M756_VECTOR *fn_1_CE14(M756_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec->data) {
+            fn_1_12308(vec->data);
+        }
+        if (del > 0) {
+            fn_1_12308(vec);
+        }
+    }
+    return vec;
+}
+
+M756_WATER *fn_1_CEA0(M756_WATER *water, s16 del)
+{
+    if (water) {
+        water->listener.vtbl = lbl_1_data_43C;
+        if (&water->screenBuf && &water->screenBuf && &water->screenBuf && water->screenBuf.data) {
+            fn_1_12308(water->screenBuf.data);
+        }
+        if (&water->model && &water->model) {
+            fn_1_1F2F8(&water->model, -1);
+        }
+        if (&water->model) {
+            lbl_1_bss_14 = NULL;
+        }
+        if (water) {
+            water->listener.vtbl = lbl_1_data_50;
+            if (water) {
+                fn_1_1D554(&water->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_12308(water);
+        }
+    }
+    return water;
+}
+
+void fn_1_CFBC(M756_WATER *water, s32 ch)
+{
+    water->listener.eventId &= ~(1 << ch);
+}
+
+/* The camera's position and how far the water reaches (1.6 times the far plane). */
+void fn_1_CFD4(HuVecF *pos, float *far)
+{
+    HuVecF tmp;
+    float near;
+
+    Hu3DCameraPosGet(1, pos, &tmp, &tmp);
+    Hu3DCameraPerspectiveGet(1, &near, &near, far);
+    *far *= 1.6;
+}
+
+/* Keeps the water plane under the camera and scrolls the ripple layers. */
+void fn_1_D044(M756_WATER *water)
+{
+    HuVecF pos;
+    HuVecF tmp;
+    float far;
+    float near;
+    float scale;
+
+    Hu3DCameraPosGet(1, &pos, &tmp, &tmp);
+    Hu3DCameraPerspectiveGet(1, &near, &near, &far);
+    far *= 1.8;
+    PSMTXScale(water->mtx[0], far, 1.0f, far);
+    PSMTXTransApply(water->mtx[0], water->mtx[0], pos.x, 0.0f, pos.z);
+    water->scrollX -= 1500.0f / fn_1_920(7);
+    water->scrollY -= 1500.0f / fn_1_920(17);
+    scale = far / 1500.0f;
+    PSMTXScale(water->mtx[1], scale, scale, 1.0f);
+    PSMTXTransApply(water->mtx[1], water->mtx[1], (pos.x - 0.5 * water->scrollX) / 1500.0, (pos.z + 0.8 * water->scrollY) / 1500.0, 0.0f);
+    PSMTXScale(water->mtx[2], scale, scale, 1.0f);
+    PSMTXTransApply(water->mtx[2], water->mtx[2], (pos.x + water->scrollX) / 1500.0f, (pos.z + water->scrollY) / 1500.0f, 0.0f);
+    PSMTXScale(water->mtx[3], scale, scale, 1.0f);
+    PSMTXTransApply(water->mtx[3], water->mtx[3], pos.x / 1500.0f, pos.z / 1500.0f, 0.0f);
+}
+
+void fn_1_D548(M756_WATER *water, Mtx *view);
+
+void fn_1_D2FC(HU3D_MODEL *model, Mtx *mtx)
+{
+    fn_1_D548(model->hookData, mtx);
+}
+
+/* Copies the frame drawn so far into the screen texture and projects it from the camera. */
+void fn_1_D334(M756_WATER *water, s32 texMap, s32 texMtx, Mtx *mtx)
+{
+    float fov;
+    float tmp;
+    Mtx texM;
+
+    GXSetTexCopySrc(0, 0, 640, 480);
+    GXSetTexCopyDst(320, 240, GX_TF_RGB565, GX_TRUE);
+    GXCopyTex(water->screenBuf.data, GX_FALSE);
+    GXPixModeSync();
+    GXLoadTexObj(&water->screenTex, texMap);
+    Hu3DCameraPerspectiveGet(1, &fov, &tmp, &tmp);
+    C_MTXLightPerspective(texM, fov, 1.2f, 0.5f, -0.5f, 0.5f, 0.5f);
+    PSMTXConcat(texM, *mtx, texM);
+    GXLoadTexMtxImm(texM, texMtx, GX_MTX3x4);
+}
+
+void fn_1_D44C(M756_WATER *water, s32 texMap, s32 texMtx)
+{
+    GXLoadTexObj(&water->rippleTex, texMap);
+    GXLoadTexMtxImm(water->mtx[2], texMtx, GX_MTX2x4);
+}
+
+void fn_1_D498(M756_WATER *water, s32 texMap, s32 texMtx)
+{
+    HuSprTexLoad(water->rippleAnim, 0, texMap, GX_REPEAT, GX_REPEAT, GX_LINEAR);
+    GXLoadTexMtxImm(water->mtx[3], texMtx, GX_MTX2x4);
+}
+
+void fn_1_D4F8(M756_WATER *water, s32 stage, s32 texMap, s32 texCoord)
+{
+    GXSetIndTexOrder(stage, texCoord, texMap);
+    GXSetIndTexCoordScale(stage, GX_ITS_1, GX_ITS_1);
+}
+
+static inline void M756_WaterScreenTex(M756_WATER *water, s32 texMap, s32 texMtx, Mtx *mtx)
+{
+    float fov;
+    float tmp;
+    Mtx texM;
+
+    GXSetTexCopySrc(0, 0, 640, 480);
+    GXSetTexCopyDst(320, 240, GX_TF_RGB565, GX_TRUE);
+    GXCopyTex(water->screenBuf.data, GX_FALSE);
+    GXPixModeSync();
+    GXLoadTexObj(&water->screenTex, texMap);
+    Hu3DCameraPerspectiveGet(1, &fov, &tmp, &tmp);
+    C_MTXLightPerspective(texM, fov, 1.2f, 0.5f, -0.5f, 0.5f, 0.5f);
+    PSMTXConcat(texM, *mtx, texM);
+    GXLoadTexMtxImm(texM, texMtx, GX_MTX3x4);
+}
+
+/* Water tint (KColor 0) and table padding. */
+const u8 lbl_1_rodata_5C4[0x24] = {
+    0x10, 0x10, 0x10, 0x16, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x0B, 0x03, 0x61, 0x05, 0x05, 0x05, 0x03,
+};
+
+const float lbl_1_rodata_62C[3][2][3] = {
+    { { 0.01f, 0.0f, 0.0f }, { 0.0f, 0.01f, 0.0f } },
+    { { 0.02f, 0.0f, 0.0f }, { 0.0f, 0.02f, 0.0f } },
+    { { 0.03f, 0.0f, 0.0f }, { 0.0f, 0.03f, 0.0f } },
+};
+
+void fn_1_DB04(M756_WATER *water);
+
+/* Draws the water: the screen copy bent by two scrolling ripple layers. */
+void fn_1_D548(M756_WATER *water, Mtx *view)
+{
+    Mtx mv;
+    GXColor kcolor;
+
+    PSMTXConcat(*view, water->mtx[0], mv);
+    GXLoadPosMtxImm(mv, GX_PNMTX0);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    M756_WaterScreenTex(water, GX_TEXMAP0, GX_TEXMTX0, &mv);
+    GXLoadTexObj(&water->rippleTex, GX_TEXMAP1);
+    GXLoadTexMtxImm(water->mtx[2], GX_TEXMTX1, GX_MTX2x4);
+    HuSprTexLoad(water->rippleAnim, 0, GX_TEXMAP2, GX_REPEAT, GX_REPEAT, GX_LINEAR);
+    GXLoadTexMtxImm(water->mtx[3], GX_TEXMTX2, GX_MTX2x4);
+    GXLoadTexMtxImm(water->mtx[1], GX_TEXMTX3, GX_MTX2x4);
+    GXSetNumTexGens(4);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX3, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD3, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
+    GXSetIndTexMtx(GX_ITM_0, (float (*)[3])lbl_1_rodata_62C[0], 0);
+    GXSetIndTexMtx(GX_ITM_1, (float (*)[3])lbl_1_rodata_62C[1], 0);
+    GXSetIndTexMtx(GX_ITM_2, (float (*)[3])lbl_1_rodata_62C[2], 0);
+    GXSetNumIndStages(2);
+    GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD2, GX_TEXMAP1);
+    GXSetIndTexCoordScale(GX_INDTEXSTAGE0, GX_ITS_1, GX_ITS_1);
+    GXSetIndTexOrder(GX_INDTEXSTAGE1, GX_TEXCOORD3, GX_TEXMAP2);
+    GXSetIndTexCoordScale(GX_INDTEXSTAGE1, GX_ITS_1, GX_ITS_1);
+    kcolor = *(GXColor *)lbl_1_rodata_5C4;
+    GXSetTevKColor(GX_KCOLOR0, kcolor);
+    GXSetNumTevStages(4);
+    GXSetTevIndWarp(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_TRUE, GX_FALSE, GX_ITM_0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevIndWarp(GX_TEVSTAGE1, GX_INDTEXSTAGE1, GX_TRUE, GX_FALSE, GX_ITM_1);
+    GXSetTevKColorSel(GX_TEVSTAGE1, GX_TEV_KCSEL_K0);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_KONST, GX_CC_TEXA, GX_CC_CPREV);
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE2, GX_CC_CPREV, GX_CC_RASC, GX_CC_RASA, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE2, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevIndWarp(GX_TEVSTAGE3, GX_INDTEXSTAGE1, GX_TRUE, GX_FALSE, GX_ITM_2);
+    GXSetTevKColorSel(GX_TEVSTAGE3, GX_TEV_KCSEL_K0_A);
+    GXSetTevOrder(GX_TEVSTAGE3, GX_TEXCOORD2, GX_TEXMAP1, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE3, GX_CC_ZERO, GX_CC_KONST, GX_CC_TEXC, GX_CC_CPREV);
+    GXSetTevColorOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE3, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_KONST);
+    GXSetTevAlphaOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetCullMode(GX_CULL_BACK);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 255, GX_AOP_OR, GX_ALWAYS, 255);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    fn_1_DB04(water);
+    GXSetTevDirect(GX_TEVSTAGE0);
+    GXSetTevDirect(GX_TEVSTAGE1);
+    GXSetTevDirect(GX_TEVSTAGE2);
+    GXSetTevDirect(GX_TEVSTAGE3);
+    GXSetNumIndStages(0);
+}
+
+/* The water mesh: a fan of 31 vertices. */
+const GXVtxDescList lbl_1_rodata_674[] = {
+    { GX_VA_POS, GX_INDEX8 },
+    { GX_VA_CLR0, GX_INDEX8 },
+    { GX_VA_TEX0, GX_INDEX8 },
+    { GX_VA_NULL, GX_NONE },
+};
+
+const GXVtxAttrFmtList lbl_1_rodata_694[5] = {
+    { GX_VA_POS, GX_POS_XYZ, GX_S16, 14 },
+    { GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA4, 0 },
+    { GX_VA_TEX0, GX_TEX_ST, GX_S16, 14 },
+    { GX_VA_NULL },
+};
+
+/* Water mesh colors (RGBA4). */
+const u16 lbl_1_rodata_5C0[2] = { 0x02C2, 0x02C2 };
+
+const s16 lbl_1_rodata_6E0[96] ATTRIBUTE_ALIGN(32) = {
+    0, 0, 0, 0, 0, 8192,
+    -1761, 0, 8000, -3439, 0, 7434,
+    -4957, 0, 6521, -6243, 0, 5303,
+    -7237, 0, 3837, -7893, 0, 2191,
+    -8179, 0, 443, -8084, 0, -1325,
+    -7610, 0, -3032, -6780, 0, -4597,
+    -5633, 0, -5947, -4223, 0, -7019,
+    -2615, 0, -7763, -885, 0, -8143,
+    885, 0, -8143, 2615, 0, -7763,
+    4223, 0, -7019, 5633, 0, -5947,
+    6780, 0, -4597, 7610, 0, -3032,
+    8084, 0, -1325, 8179, 0, 443,
+    7893, 0, 2191, 7237, 0, 3837,
+    6243, 0, 5303, 4957, 0, 6521,
+    3439, 0, 7434, 1761, 0, 8000,
+};
+
+const s16 lbl_1_rodata_7A0[64] ATTRIBUTE_ALIGN(32) = {
+    8192, 8192, 8192, 16384, 6430, 16192, 4752, 15626,
+    3234, 14713, 1948, 13495, 954, 12029, 298, 10383,
+    12, 8635, 107, 6866, 581, 5159, 1411, 3594,
+    2558, 2244, 3968, 1172, 5576, 428, 7306, 48,
+    9077, 48, 10807, 428, 12415, 1172, 13825, 2244,
+    14972, 3594, 15802, 5159, 16276, 6866, 16371, 8635,
+    16085, 10383, 15429, 12029, 14435, 13495, 13149, 14713,
+    11631, 15626, 9953, 16192,
+};
+
+const u8 lbl_1_rodata_820[0x60] ATTRIBUTE_ALIGN(32) = {
+    0xA0, 0x00, 0x1F, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x00, 0x01, 0x02,
+    0x00, 0x02, 0x03, 0x00, 0x03, 0x04, 0x00, 0x04, 0x05, 0x00, 0x05, 0x06,
+    0x00, 0x06, 0x07, 0x00, 0x07, 0x08, 0x00, 0x08, 0x09, 0x00, 0x09, 0x0A,
+    0x00, 0x0A, 0x0B, 0x00, 0x0B, 0x0C, 0x00, 0x0C, 0x0D, 0x00, 0x0D, 0x0E,
+    0x00, 0x0E, 0x0F, 0x00, 0x0F, 0x10, 0x00, 0x10, 0x11, 0x00, 0x11, 0x12,
+    0x00, 0x12, 0x13, 0x00, 0x13, 0x14, 0x00, 0x14, 0x15, 0x00, 0x15, 0x16,
+    0x00, 0x16, 0x17, 0x00, 0x17, 0x18, 0x00, 0x18, 0x19, 0x00, 0x19, 0x1A,
+    0x00, 0x1A, 0x1B, 0x00, 0x1B, 0x1C, 0x00, 0x1C, 0x1D, 0x00, 0x1D, 0x01,
+};
+
+void fn_1_DB04(M756_WATER *water)
+{
+    GXClearVtxDesc();
+    GXSetVtxDescv((GXVtxDescList *)lbl_1_rodata_674);
+    GXSetVtxAttrFmtv(GX_VTXFMT0, (GXVtxAttrFmtList *)lbl_1_rodata_694);
+    GXSetArray(GX_VA_POS, (void *)lbl_1_rodata_6E0, 6);
+    GXSetArray(GX_VA_CLR0, (void *)lbl_1_rodata_5C0, 2);
+    GXSetArray(GX_VA_TEX0, (void *)lbl_1_rodata_7A0, 4);
+    GXCallDisplayList((void *)lbl_1_rodata_820, 0x60);
+}
+
+M756_VECTOR *fn_1_DB8C(M756_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec->data) {
+            fn_1_12308(vec->data);
+        }
+        if (del > 0) {
+            fn_1_12308(vec);
+        }
+    }
+    return vec;
+}
+
+static inline u32 M756_VecMaxU8(M756_VECTOR *vec)
+{
+    return (u32)-1;
+}
+
+/* vector<u8>(num, *value) into an empty vector. */
+void fn_1_DC10(M756_VECTOR *vec, u32 num, void *value)
+{
+    u8 *data;
+    s8 *p;
+    u32 n;
+
+    if (num == 0) {
+        return;
+    }
+    if (num > M756_VecMaxU8(vec)) {
+        fprintf(M756_STDERR, "vector length error\n");
+        fn_800F6464();
+    }
+    data = fn_1_12208(num);
+    if (data == NULL) {
+        fprintf(M756_STDERR, "Memory allocation failure");
+        fn_800F6464();
+    }
+    vec->data = data;
+    vec->size = num;
+    vec->cap = num;
+    for (n = num, p = vec->data; n != 0; n--) {
+        *p++ = *(s8 *)value;
+    }
+}
+
+void *fn_1_DD08(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_14 = NULL;
+        if (del > 0) {
+            fn_1_12308(obj);
+        }
+    }
+    return obj;
+}
+
+void *lbl_1_data_410[5] = { NULL, NULL, fn_1_C82C, fn_1_C9F4, fn_1_C8E8 };
+void *lbl_1_data_424[5] = { NULL, NULL, fn_1_CA1C, fn_1_C4D0, fn_1_C424 };
+void *lbl_1_data_43C[5] = { NULL, NULL, fn_1_CEA0, fn_1_CFBC, fn_1_D044 };
