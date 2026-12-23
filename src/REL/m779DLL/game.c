@@ -2186,3 +2186,316 @@ void fn_1_72BC(void)
         fn_1_1379C(h, (void (*)(void *, s32))fn_1_71A4, &lbl_1_bss_390);
     }
 }
+
+/* ---- the camera (fifth file): the opening camera motion, then a fixed view eased into
+   place, with a shadow scene framing the pool ---- */
+
+void ObjectSetup(void)
+{
+    M779_GAME *game = fn_1_1396C(0x3A0);
+    M779_GAME *made;
+    if (game) {
+        game = fn_1_1D40(game);
+    }
+    made = game;
+    fn_1_1FC3C(&made->core, 1, 0x2000);
+}
+
+s32 lbl_1_bss_3A8;
+s32 lbl_1_bss_3AC;
+s32 lbl_1_bss_3B0;
+
+void fn_1_73A8(void)
+{
+    lbl_1_bss_3A8 = fn_1_22C0(2);
+    lbl_1_bss_3AC = fn_1_11B8(3.5);
+    lbl_1_bss_3B0 = fn_1_11B8(3.5);
+}
+
+M779_FITTARGET lbl_1_bss_3B8[8];
+M779_PTMF lbl_1_data_1C8 = { 0, -1, fn_1_7964 };
+M779_PTMF lbl_1_data_1D4 = { 0, -1, fn_1_7964 };
+M779_PTMF lbl_1_data_1E0 = { 0, -1, fn_1_796C };
+M779_PTMF lbl_1_data_1EC = { 0, -1, fn_1_7628 };
+M779_PTMF lbl_1_data_1F8 = { 0, -1, fn_1_7968 };
+void *lbl_1_data_204[5] = { NULL, NULL, fn_1_755C, fn_1_7AA8, fn_1_7BE0 };
+const M779_CAMQUAT lbl_1_rodata_310 = { { 0.0f, 2998.0291f, 2868.291f }, { -0.4094f, 0.0f, -0.0f, 0.9124f } };
+const HuVecF lbl_1_rodata_32C = { 0.0f, -1.0f, -0.0f };
+
+static inline void M779_ListenerInit4(M779_LISTENER *l)
+{
+    fn_1_1EDB8(&l->node);
+    l->vtbl = lbl_1_data_2C;
+    l->eventId = 0;
+}
+
+M779_CAMOBJ *fn_1_7428(M779_CAMOBJ *cam)
+{
+    M779_LISTENER *base = &cam->listener;
+    M779_CAMERA *p;
+    M779_SHADOW *shadow;
+
+    M779_ListenerInit4(base);
+    fn_1_1EE7C(&base->node, &lbl_1_bss_4DC);
+    p = &cam->cam;
+    if (p) {
+        p = (M779_CAMERA *)((u8 *)p - 0x10);
+    }
+    lbl_1_bss_3C = (M779_CAMOBJ *)p;
+    cam->listener.vtbl = lbl_1_data_204;
+    cam->unk34 = 0;
+    cam->state = lbl_1_data_1C8;
+    cam->unk44 = 0;
+    cam->motion = -1;
+    fn_1_16FDC(&cam->debug);
+    Hu3DCameraCreate(1);
+    Hu3DBGColorSet(0, 0, 0);
+    fn_1_16354(&cam->debug.cam, (M779_CAMQUAT *)&lbl_1_rodata_310);
+    shadow = fn_1_1396C(0x1C4);
+    if (shadow) {
+        shadow = fn_1_24224(shadow, 1, (HuVecF *)&lbl_1_rodata_32C, 5.0f);
+    }
+    cam->shadow = shadow;
+    return cam;
+}
+
+M779_CAMOBJ *fn_1_755C(M779_CAMOBJ *cam, s16 del)
+{
+    if (cam) {
+        cam->listener.vtbl = lbl_1_data_204;
+        if (cam->shadow) {
+            ((M779_SHADOW * (*)(M779_SHADOW *, s16)) cam->shadow->listener.vtbl[2])(cam->shadow, 1);
+        }
+        if (&cam->cam) {
+            lbl_1_bss_3C = NULL;
+        }
+        if (cam) {
+            cam->listener.vtbl = lbl_1_data_2C;
+            if (cam) {
+                fn_1_1EDC4(&cam->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_13A6C(cam);
+        }
+    }
+    return cam;
+}
+
+/* Waits for the opening camera motion to end. */
+void fn_1_7628(M779_CAMOBJ *cam)
+{
+    if (Hu3DMotionEndCheck(cam->motion)) {
+        fn_1_7DCC(cam);
+        fn_1_1460C(&cam->cam, 1);
+        cam->cam.up.x = 0.0f;
+        cam->cam.up.y = 1.0f;
+        cam->cam.up.z = 0.0f;
+        cam->state = lbl_1_data_1D4;
+        cam->listener.eventId &= ~1;
+    }
+}
+
+const HuVecF lbl_1_rodata_344[8] = { { 700.0f, 0.0f, 0.0f }, { -700.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, -700.0f }, { 0.0f, 0.0f, 700.0f },
+    { 700.0f, 2500.0f, 0.0f }, { -700.0f, 2500.0f, 0.0f }, { 0.0f, 2500.0f, -700.0f }, { 0.0f, 2500.0f, 700.0f } };
+
+typedef struct M779_PTS8_s {
+    HuVecF p[8];
+} M779_PTS8;
+
+/* Frames the shadow on the pool and the air above it. */
+void fn_1_76E8(M779_CAMOBJ *cam)
+{
+    M779_VECTOR targets;
+    M779_FITVIEW view;
+    M779_PTS8 pts;
+    s32 i;
+
+    fn_1_155F4(&view);
+    fn_1_15700(&view, 1);
+    targets.cap = 0;
+    targets.size = 0;
+    targets.data = NULL;
+    pts = *(M779_PTS8 *)lbl_1_rodata_344;
+    for (i = 0; i < 8; i++) {
+        M779_FITTARGET *t = &lbl_1_bss_3B8[i];
+        t->pos.x = pts.p[i].x;
+        t->pos.y = pts.p[i].y;
+        t->pos.z = pts.p[i].z;
+        t->radius = 300.0f;
+        fn_1_7EE4(&targets, (u32 *)targets.data + targets.size, 1, (u32 *)&t);
+    }
+    fn_1_246E8(cam->shadow, &targets, 1);
+    if (targets.data) {
+        fn_1_13A6C(targets.data);
+    }
+}
+
+M779_VECTOR *fn_1_7844(M779_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M779_VecData(vec)) {
+            M779_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_13A6C(vec);
+        }
+    }
+    return vec;
+}
+
+M779_VECTOR *fn_1_78D8(M779_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M779_VecData(vec)) {
+            M779_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_13A6C(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_7964(M779_CAMOBJ *cam) { }
+
+void fn_1_7968(M779_CAMOBJ *cam) { }
+
+const HuVecF lbl_1_rodata_3A8 = { 0.0f, 900.0f, 1200.0f };
+const HuVecF lbl_1_rodata_3B4 = { 0.0f, 0.0f, 0.0f };
+
+/* Eases the camera 10% of the way towards the fixed view each frame. */
+void fn_1_796C(M779_CAMOBJ *cam)
+{
+    M779_CAMQUAT to;
+    M779_CAMQUAT from;
+    M779_CAMERA view;
+
+    view.pos = lbl_1_rodata_3A8;
+    view.target = lbl_1_rodata_3B4;
+    view.up.x = 0.0f;
+    view.up.y = 1.0f;
+    view.up.z = 0.0f;
+    fn_1_163F4(&cam->cam, &from);
+    fn_1_163F4(&view, &to);
+    fn_1_16458(&cam->cam, &from, &to, 0.1f);
+    fn_1_145CC(&cam->cam, 1);
+}
+
+void fn_1_7A64(M779_CAMOBJ *cam)
+{
+    M779_SETSTATE(cam, lbl_1_data_1E0);
+}
+
+void fn_1_7AA8(M779_CAMOBJ *cam, s32 ch)
+{
+    switch (ch) {
+        case 0:
+            fn_1_7D58(cam);
+            cam->state = lbl_1_data_1EC;
+            break;
+        case 1:
+            cam->listener.eventId &= ~(u32)(1 << ch);
+            break;
+        case 2:
+            cam->state = lbl_1_data_1F8;
+            cam->listener.eventId &= ~(u32)(1 << ch);
+            break;
+        case 3:
+            cam->listener.eventId &= ~(u32)(1 << ch);
+            break;
+        case 4:
+            cam->listener.eventId &= ~(u32)(1 << ch);
+            break;
+    }
+}
+
+static inline void M779_CamShadowFit(M779_CAMOBJ *cam)
+{
+    M779_VECTOR targets;
+    M779_FITVIEW view;
+    M779_PTS8 pts;
+    s32 i;
+
+    fn_1_155F4(&view);
+    fn_1_15700(&view, 1);
+    targets.cap = 0;
+    targets.size = 0;
+    targets.data = NULL;
+    pts = *(M779_PTS8 *)lbl_1_rodata_344;
+    for (i = 0; i < 8; i++) {
+        M779_FITTARGET *t = &lbl_1_bss_3B8[i];
+        HuVecF *p = &pts.p[i];
+        t->pos.x = p->x;
+        t->pos.y = p->y;
+        t->pos.z = p->z;
+        t->radius = 300.0f;
+        fn_1_7EE4(&targets, (u32 *)targets.data + targets.size, 1, (u32 *)&t);
+    }
+    fn_1_246E8(cam->shadow, &targets, 1);
+    if (targets.data) {
+        fn_1_13A6C(targets.data);
+    }
+}
+
+void fn_1_7BE0(M779_CAMOBJ *cam)
+{
+    M779_CamShadowFit(cam);
+    if (fn_1_13824(&cam->state)) {
+        M779_CALLPTMF1(cam->state, cam);
+    }
+    fn_1_17040(&cam->debug, 0, 1);
+}
+
+void fn_1_7D58(M779_CAMOBJ *cam)
+{
+    s16 mot = Hu3DMotionCreate(HuDataSelHeapReadNum(0x9D0002, HU_MEMNUM_OVL, HEAP_MODEL));
+    cam->motion = Hu3DModelCameraCreate(mot, 1);
+    Hu3DModelLayerSet(cam->motion, 0);
+    Hu3DCameraMotionStart(cam->motion, 1);
+}
+
+void fn_1_7DCC(M779_CAMOBJ *cam)
+{
+    Hu3DModelKill(cam->motion);
+    cam->motion = -1;
+}
+
+M779_CAMOBJ *fn_1_7E04(M779_CAMOBJ *cam, s16 del)
+{
+    if (cam) {
+        lbl_1_bss_3C = NULL;
+        if (del > 0) {
+            fn_1_13A6C(cam);
+        }
+    }
+    return cam;
+}
+
+M779_VECTOR *fn_1_7E60(M779_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (M779_VecData(vec)) {
+            M779_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_13A6C(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_7EE4(M779_VECTOR *vec, u32 *pos, s32 num, u32 *value)
+{
+    M779_VectorInsert(vec, pos, num, value, sizeof(u32), 0x3FFFFFFF);
+}
+
+void fn_1_829C(void)
+{
+    __construct_array(lbl_1_bss_3B8, fn_1_82D8, NULL, sizeof(M779_FITTARGET), 8);
+}
+
+M779_FITTARGET *fn_1_82D8(M779_FITTARGET *t)
+{
+    return t;
+}

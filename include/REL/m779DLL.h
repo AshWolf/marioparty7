@@ -945,6 +945,23 @@ typedef struct M779_HOOK_s {
 
 extern M779_HOOKS *lbl_1_bss_38;
 
+/* The camera (0x78, lbl_1_bss_3C): the opening motion, then a fixed view over the pool,
+ * with a shadow scene and a debug camera. */
+typedef struct M779_CAMOBJ_s {
+    M779_LISTENER listener; /* 0x00 */
+    M779_CAMERA cam; /* 0x10 */
+    s32 unk34; /* 0x34 */
+    M779_PTMF state; /* 0x38 */
+    s32 unk44; /* 0x44 */
+    s16 motion; /* 0x48: the opening camera motion's model, -1 when none */
+    u8 pad4A[2];
+    M779_SHADOW *shadow; /* 0x4C */
+    M779_DEBUGCAM debug; /* 0x50 */
+} M779_CAMOBJ;
+
+extern M779_CAMOBJ *lbl_1_bss_3C;
+void __construct_array(void *block, void *ctor, void *dtor, u32 size, u32 num);
+
 extern M779_SPLASHMAN *lbl_1_bss_18;
 extern M779_DROPPER *lbl_1_bss_20;
 extern M779_LINKNODE lbl_1_bss_4DC; /* lib.c: the listener list */
@@ -960,7 +977,6 @@ typedef struct M779_GAME_s {
 
 /* Game functions used before their definitions are written. */
 void *fn_1_9AD8(void *obj);
-void *fn_1_7428(void *obj);
 void *fn_1_82DC(void *obj);
 void fn_1_E904(s32 *order);
 void *fn_1_AF58(void *obj, s32 player, s32 team, BOOL first);
@@ -980,7 +996,6 @@ void fn_1_9CEC(M779_SPLASHMAN *man);
 void fn_1_B9D8(void);
 
 /* Game and post functions the library calls (m777 names: 2D58, 2CC, 380, 247A0, 24974). */
-void fn_1_7EE4(M779_VECTOR *vec, u32 *pos, s32 num, u32 *value);
 HuVecF *fn_1_23E78(HuVecF *dir, HuVecF *up);
 float fn_1_23F14(HuVecF *eye, HuVecF *dir, HuVecF *target, float half, float ang);
 void fn_1_23FB8(s16 bit, HuVecF *dir, HuVecF *target, float w, float h, float fov);
@@ -1167,4 +1182,24 @@ M779_LINKNODE *fn_1_71A4(M779_LINKNODE *node, s16 del);
 void fn_1_71FC(M779_LINKNODE *head, void (*func)(void *));
 void fn_1_725C(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *));
 void fn_1_72BC(void);
+void fn_1_73A8(void);
+M779_CAMOBJ *fn_1_7428(M779_CAMOBJ *cam);
+M779_CAMOBJ *fn_1_755C(M779_CAMOBJ *cam, s16 del);
+void fn_1_7628(M779_CAMOBJ *cam);
+void fn_1_76E8(M779_CAMOBJ *cam);
+M779_VECTOR *fn_1_7844(M779_VECTOR *vec, s16 del);
+M779_VECTOR *fn_1_78D8(M779_VECTOR *vec, s16 del);
+void fn_1_7964(M779_CAMOBJ *cam);
+void fn_1_7968(M779_CAMOBJ *cam);
+void fn_1_796C(M779_CAMOBJ *cam);
+void fn_1_7A64(M779_CAMOBJ *cam);
+void fn_1_7AA8(M779_CAMOBJ *cam, s32 ch);
+void fn_1_7BE0(M779_CAMOBJ *cam);
+void fn_1_7D58(M779_CAMOBJ *cam);
+void fn_1_7DCC(M779_CAMOBJ *cam);
+M779_CAMOBJ *fn_1_7E04(M779_CAMOBJ *cam, s16 del);
+M779_VECTOR *fn_1_7E60(M779_VECTOR *vec, s16 del);
+void fn_1_7EE4(M779_VECTOR *vec, u32 *pos, s32 num, u32 *value);
+void fn_1_829C(void);
+M779_FITTARGET *fn_1_82D8(M779_FITTARGET *t);
 #endif
