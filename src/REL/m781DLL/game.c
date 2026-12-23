@@ -226,7 +226,7 @@ extern M781_PTMF lbl_1_data_B0, lbl_1_data_BC, lbl_1_data_C8, lbl_1_data_D4, lbl
 extern M781_PTMF lbl_1_data_F8, lbl_1_data_104, lbl_1_data_110, lbl_1_data_11C, lbl_1_data_128, lbl_1_data_134;
 extern void *lbl_1_data_154[];
 extern float lbl_1_bss_B8;
-extern u8 lbl_1_bss_BC;
+extern s8 lbl_1_bss_BC;
 extern u32 lbl_1_bss_C0;
 extern void *lbl_1_bss_C4;
 extern s32 lbl_1_bss_C8;
@@ -314,7 +314,7 @@ M781_TREENODE *fn_1_A1F4(M781_TREE *tree, M781_TREENODE *parent, u8 left, u8 lef
 void fn_1_A3A4(void *alloc, void *p);
 void fn_1_A3A8(void *p);
 void fn_1_A3AC(void *alloc, void *p, s32 num);
-void fn_1_A3D4(void *p);
+void fn_1_A3D4(void *alloc, void *p);
 
 extern M781_PTMF lbl_1_data_2A0, lbl_1_data_2AC, lbl_1_data_2B8, lbl_1_data_2C4, lbl_1_data_2D0, lbl_1_data_2DC;
 extern M781_PTMF lbl_1_data_2E8, lbl_1_data_2F4, lbl_1_data_300;
@@ -345,7 +345,7 @@ float fn_1_C17C(float sec);
 void fn_1_C190(void *alloc, void *p);
 void fn_1_C194(void *p);
 void fn_1_C198(void *alloc, void *p, s32 num);
-void fn_1_C1C0(void *p);
+void fn_1_C1C0(void *alloc, void *p);
 void fn_1_C1C4(s32 *order, s32 num);
 
 /* from m777DLL/game:ObjectSetup */
@@ -776,7 +776,7 @@ void fn_1_1338(M781_GAME *game)
 }
 
 s32 lbl_1_bss_A0;
-u8 lbl_1_bss_A4;
+s8 lbl_1_bss_A4;
 
 /* Per-frame update: wakes the thread, runs the objects, moves the camera, counts the time. */
 void fn_1_15BC(M781_GAME *game)
@@ -990,7 +990,13 @@ void fn_1_1CD0(M781_GAME *game)
     fn_1_26560(&game->timer, 1);
     fn_1_ACDC(lbl_1_bss_88);
     lbl_1_bss_44 = 1;
-    while (!fn_1_266AC(&game->timer) && !M781_RoundOver()) {
+    for (;;) {
+        if (fn_1_266AC(&game->timer)) {
+            break;
+        }
+        if (M781_RoundOver()) {
+            break;
+        }
         fn_1_25DD0(&game->thread, 0);
     }
     lbl_1_bss_45 = 1;
@@ -1383,6 +1389,29 @@ M781_PLOBJ *fn_1_2C94(M781_PLOBJ *pl, M781_PLAYER *player, s32 no)
     return pl;
 }
 
+static inline float M781_AngDiff(float a, float b)
+{
+    s32 angA = M781_RadToAng(a);
+    s32 angB = M781_RadToAng(b);
+    s32 diff = M781_AngWrap(angA - angB);
+    return M781_AngToRad(diff);
+}
+
+static inline float M781_ClampF(float x, float lo, float hi)
+{
+    float out;
+    if (x < lo) {
+        out = lo;
+    }
+    else if (x > hi) {
+        out = hi;
+    }
+    else {
+        out = x;
+    }
+    return out;
+}
+
 /* Signed difference a - b of two angles in radians, wrapped to -pi..pi. */
 float fn_1_360C(float a, float b)
 {
@@ -1488,7 +1517,7 @@ void fn_1_3C60(M781_PLOBJ *pl)
     fn_1_1F3DC(&pl->player->chr.model, &pl->pos);
     fn_1_1F3DC(&pl->model, &pl->pos);
     fn_1_1F3DC(&pl->model2, &pl->pos);
-    step = fn_1_36C4(pl->targetYaw, pl->yaw, 0.20943952f);
+    step = M781_ClampF(M781_AngDiff(pl->targetYaw, pl->yaw), -0.20943952f, 0.20943952f);
     pl->yaw += step;
     C_QUATRotAxisRad(&turn, (Vec *)&lbl_1_rodata_C0, pl->yaw);
     PSQUATMultiply(&pl->rot, &turn, &q);
@@ -1641,7 +1670,6 @@ void fn_1_4770(M781_PLOBJ *pl)
 /* die: update. Tumble, and stop at the edge of the pit. */
 void fn_1_4838(M781_PLOBJ *pl)
 {
-    static float maxR = 1192.365f;
     HuVecF in;
     HuVecF push;
     float x;
@@ -1650,11 +1678,15 @@ void fn_1_4838(M781_PLOBJ *pl)
 
     PSQUATMultiply(&pl->spin, &pl->rot, &pl->rot);
     fn_800A7FB0(&pl->rot, &pl->rot);
+    if (!lbl_1_bss_BC) {
+        lbl_1_bss_B8 = 1192.365f; /* static float maxR */
+        lbl_1_bss_BC = 1;
+    }
     x = pl->pos.x;
     z = pl->pos.z;
     r = sqrtf(x * x + z * z);
     r += 180.0;
-    if (r > maxR) {
+    if (r > lbl_1_bss_B8) {
         in.x = -pl->pos.x;
         in.y = 0.0f;
         in.z = -pl->pos.z;
@@ -2028,7 +2060,7 @@ M781_PLOBJ *fn_1_5CE4(M781_PLOBJ *pl, s16 del)
 M781_TIMER *fn_1_5E10(M781_TIMER *timer, s16 del)
 {
     if (timer) {
-        MgTimerKill(timer->timer);
+        fn_1_110A4((void *)timer->timer);
         if (del > 0) {
             fn_1_110A4(timer);
         }
@@ -2036,11 +2068,11 @@ M781_TIMER *fn_1_5E10(M781_TIMER *timer, s16 del)
     return timer;
 }
 
-static inline M781_TREENODE *M781_TreeRoot(M781_TREE *tree)
+static inline M781_TREENODE **M781_TreeRootRef(M781_TREENODE **p)
 {
-    M781_TREENODE **p = &tree->root;
-    return *p;
+    return p;
 }
+#define M781_TreeRoot(tree) (*M781_TreeRootRef(&(tree)->root))
 
 /* M781_SM destructor. */
 M781_SM *fn_1_5E64(M781_SM *sm, s16 del)
@@ -2853,7 +2885,7 @@ void fn_1_9D48(M781_TREE *tree, M781_TREENODE *node)
     if (node->right) {
         fn_1_9D48(tree, node->right);
     }
-    fn_1_A3A4(fn_1_A1B0(tree), &node->key);
+    fn_1_A3D4(fn_1_A1B0(tree), &node->key);
     fn_1_A3AC(fn_1_A1A8(tree), node, 1);
 }
 
@@ -2920,7 +2952,7 @@ void fn_1_A3AC(void *alloc, void *p, s32 num)
     fn_1_110A4(p);
 }
 
-void fn_1_A3D4(void *p) { }
+void fn_1_A3D4(void *alloc, void *p) { }
 
 /* ---- the field (A3D8-C1C4) ---- */
 
@@ -3150,7 +3182,8 @@ void fn_1_B3B8(M781_FIELD *field)
 /* demo: update. */
 void fn_1_B410(M781_FIELD *field)
 {
-    float t = fn_1_B360(fn_1_2B58(&field->rise));
+    float t = fn_1_2B58(&field->rise);
+    t = M781_Smooth(t);
     field->pos.y = t * -200.0f + (1.0f - t) * -4000.0f;
 }
 
@@ -3271,7 +3304,7 @@ void fn_1_BB20(M781_TREE *tree, M781_TREENODE *node)
     if (node->right) {
         fn_1_BB20(tree, node->right);
     }
-    fn_1_C190(fn_1_BF88(tree), &node->key);
+    fn_1_C1C0(fn_1_BF88(tree), &node->key);
     fn_1_C198(fn_1_BF80(tree), node, 1);
 }
 
@@ -3344,7 +3377,7 @@ void fn_1_C198(void *alloc, void *p, s32 num)
     fn_1_110A4(p);
 }
 
-void fn_1_C1C0(void *p) { }
+void fn_1_C1C0(void *alloc, void *p) { }
 
 /* ---- the player order by group (C1C4-D0D0, as in m777) ---- */
 
@@ -3360,8 +3393,11 @@ s32 *fn_1_C91C(s32 *first, s32 *last, M781_PIVOT *pred);
 s32 *fn_1_CC48(s32 *first, s32 *last, M781_PIVOT *pred);
 void fn_1_D030(s32 *first, s32 *last);
 
+#define M781_LESS(x, pred) ((x) < *(pred)->pivot)
+#define M781_NOTGREATER(x, pred) (!(*(pred)->pivot < (x)))
+
 s32 lbl_1_bss_E8;
-u8 lbl_1_bss_EC;
+s8 lbl_1_bss_EC;
 
 static inline void M781_GroupOrder(s32 *order, s32 num)
 {
@@ -3404,7 +3440,7 @@ void fn_1_C354(s32 *out)
     s32 i;
 
     M781_GroupOrder(order, 4);
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 4; i++) {
         out[i] = order[i];
     }
 }
@@ -3416,7 +3452,7 @@ void fn_1_C430(s32 *out)
     s32 i;
 
     M781_GroupOrder(order, 4);
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 4; i++) {
         out[i] = order[i];
     }
 }
@@ -3689,7 +3725,7 @@ M781_CAMQUAT *lbl_1_bss_98;
 M781_CAMQUAT *lbl_1_bss_9C;
 s32 lbl_1_bss_A8;
 float lbl_1_bss_B8;
-u8 lbl_1_bss_BC;
+s8 lbl_1_bss_BC;
 u32 lbl_1_bss_C0;
 void *lbl_1_bss_C4;
 s32 lbl_1_bss_C8;
