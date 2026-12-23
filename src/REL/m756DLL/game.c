@@ -115,6 +115,32 @@ typedef struct M756_GOOMBA_s {
     s32 timer; /* 0x30 */
 } M756_GOOMBA;
 
+/* The camera (0xB8, lbl_1_bss_20): follows the players along the course, with a shadow
+ * scene that frames them and a debug camera. */
+typedef struct M756_CAMOBJ_s {
+    M756_LISTENER listener; /* 0x00 */
+    M756_CAMERA cam; /* 0x10 */
+    s32 unk34; /* 0x34 */
+    M756_PTMF state; /* 0x38 */
+    M756_GOOMBA *focusObj; /* 0x44 */
+    s16 motion; /* 0x48: the opening camera motion's model, -1 when none */
+    u8 pad4A[2];
+    M756_SHADOW *shadow; /* 0x4C */
+    s32 focusIdx; /* 0x50: the player the camera follows */
+    s32 focusTimer; /* 0x54 */
+    HuVecF focusFrom; /* 0x58 */
+    HuVecF focus; /* 0x64 */
+    float xHi; /* 0x70 */
+    float xLo; /* 0x74 */
+    float xHiTarget; /* 0x78 */
+    float xLoTarget; /* 0x7C */
+    float yHi; /* 0x80 */
+    float yLo; /* 0x84 */
+    float yHiTarget; /* 0x88 */
+    float yLoTarget; /* 0x8C */
+    M756_DEBUGCAM debug; /* 0x90 */
+} M756_CAMOBJ;
+
 /* ---- prototypes ---- */
 float fn_1_0(float a, float b);
 float fn_1_B8(float a, float b, float max);
@@ -186,31 +212,31 @@ void *fn_1_3E28(void *obj, s16 del);
 void fn_1_3E84(M756_LINKNODE *head, void (*func)(void *));
 void fn_1_3EE4(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *));
 void fn_1_3F44(void);
-void * ObjectSetup();
-void * fn_1_4054();
-void * fn_1_40D4();
-void * fn_1_4298();
-void * fn_1_4364();
-void * fn_1_4430();
-void * fn_1_45F4();
-void * fn_1_4834();
-void * fn_1_4A20();
-void * fn_1_4AB4();
-void * fn_1_4B40();
-void * fn_1_50A0();
-void * fn_1_51DC();
-void * fn_1_524C();
-void * fn_1_5288();
-void * fn_1_5358();
-void * fn_1_5438();
-void * fn_1_543C();
-void * fn_1_5574();
-void * fn_1_56CC();
-void * fn_1_5740();
-void * fn_1_5778();
-void * fn_1_57D4();
-void * fn_1_5C10();
-void * fn_1_5C6C();
+M756_LINKNODE *fn_1_3F9C(M756_LINKNODE *node, s16 del);
+void ObjectSetup(void);
+void fn_1_4054(void);
+M756_CAMOBJ *fn_1_40D4(M756_CAMOBJ *cam);
+M756_CAMOBJ *fn_1_4298(M756_CAMOBJ *cam, s16 del);
+void fn_1_4364(M756_CAMOBJ *cam);
+void fn_1_4430(M756_CAMOBJ *cam, HuVecF *pos, u8 *done);
+void fn_1_45F4(M756_CAMOBJ *cam, HuVecF *pos, u8 *done);
+void fn_1_4834(M756_CAMOBJ *cam, float zFar, float zNear);
+M756_VECTOR *fn_1_4A20(M756_VECTOR *vec, s16 del);
+M756_VECTOR *fn_1_4AB4(M756_VECTOR *vec, s16 del);
+void fn_1_4B40(M756_CAMOBJ *cam);
+void fn_1_50A0(M756_CAMOBJ *cam);
+void fn_1_51DC(M756_CAMOBJ *cam);
+void fn_1_524C(M756_CAMOBJ *cam);
+void fn_1_5288(M756_CAMOBJ *cam);
+void fn_1_5358(M756_CAMOBJ *cam, s32 arg);
+void fn_1_5438(M756_CAMOBJ *cam);
+void fn_1_543C(M756_CAMOBJ *cam, s32 ch);
+void fn_1_5574(M756_CAMOBJ *cam);
+void fn_1_56CC(M756_CAMOBJ *cam);
+void fn_1_5740(M756_CAMOBJ *cam);
+void *fn_1_5778(void *obj, s16 del);
+M756_VECTOR *fn_1_57D4(M756_VECTOR *vec, s16 del);
+void fn_1_5C10(void);
 void * fn_1_5C70();
 void * fn_1_5D54();
 void * fn_1_5E24();
@@ -267,7 +293,6 @@ void fn_1_89C8();
 float fn_1_8DE4();
 void fn_1_8E70();
 void * fn_1_8EF8();
-void * fn_1_900C();
 void * fn_1_90A4();
 void * fn_1_90D4();
 u8 fn_1_9150();
@@ -1484,3 +1509,601 @@ M756_PTMF lbl_1_data_168 = { 0, -1, fn_1_2CD0 };
 M756_PTMF lbl_1_data_174 = { 0, -1, fn_1_30C0 };
 M756_PTMF lbl_1_data_180 = { 0, -1, fn_1_28FC };
 void *lbl_1_data_18C[5] = { NULL, NULL, fn_1_1D78, fn_1_1F3C, fn_1_1EBC };
+
+/* ---- fourth file (3F9C-40D4): ObjectSetup ---- */
+
+s32 lbl_1_bss_200;
+s32 lbl_1_bss_204;
+s32 lbl_1_bss_208;
+
+M756_LINKNODE *fn_1_3F9C(M756_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1D554(node, 0);
+        if (del > 0) {
+            fn_1_12308(node);
+        }
+    }
+    return node;
+}
+
+void ObjectSetup(void)
+{
+    M756_GAME *game = fn_1_12208(0x3A0);
+    M756_GAME *made;
+    if (game) {
+        game = fn_1_21C(game);
+    }
+    made = game;
+    fn_1_1E3CC(&made->core, 1, 0x2000);
+}
+
+void fn_1_4054(void)
+{
+    lbl_1_bss_200 = fn_1_920(2);
+    lbl_1_bss_204 = fn_1_90C(3.5);
+    lbl_1_bss_208 = fn_1_90C(3.5);
+}
+
+/* ---- fifth file (40D4-5C6C): the camera ---- */
+
+M756_CAMOBJ *lbl_1_bss_20;
+float lbl_1_bss_2A8;
+s8 lbl_1_bss_2AC;
+float lbl_1_bss_2B0;
+s8 lbl_1_bss_2B4;
+s8 lbl_1_bss_2B5;
+s8 lbl_1_bss_2B6;
+s32 lbl_1_bss_2B8;
+s8 lbl_1_bss_2BC;
+M756_FITTARGET lbl_1_bss_2C0[4];
+
+M756_PTMF lbl_1_data_218;
+M756_PTMF lbl_1_data_224;
+M756_PTMF lbl_1_data_230;
+M756_PTMF lbl_1_data_23C;
+M756_PTMF lbl_1_data_248;
+void *lbl_1_data_254[5];
+
+/* The camera at the start: position and orientation. */
+const M756_CAMQUAT lbl_1_rodata_F8 = { { 0.0f, 2998.0291f, 2868.291f }, { -0.4094f, 0.0f, -0.0f, 0.9124f } };
+/* The light direction of the shadow scene. */
+const HuVecF lbl_1_rodata_114 = { 0.0f, -1.0f, 0.01f };
+
+void fn_1_5858(M756_VECTOR *vec, u32 *pos, s32 num, u32 *value);
+void fn_1_4B40(M756_CAMOBJ *cam);
+
+M756_CAMOBJ *fn_1_40D4(M756_CAMOBJ *cam)
+{
+    M756_CAMOBJ *self = cam;
+    void *obj;
+
+    fn_1_1D548(&self->listener.node);
+    self->listener.vtbl = lbl_1_data_50;
+    self->listener.eventId = 0;
+    fn_1_1D60C(&self->listener.node, &lbl_1_bss_3B4);
+    lbl_1_bss_20 = cam;
+    cam->listener.vtbl = lbl_1_data_254;
+    cam->unk34 = 0;
+    cam->state = lbl_1_data_218;
+    cam->focusObj = NULL;
+    cam->motion = -1;
+    cam->xHi = 1200.0f;
+    cam->xLo = -1200.0f;
+    cam->xHiTarget = 1200.0f;
+    cam->xLoTarget = -1200.0f;
+    cam->yHi = 700.0f;
+    cam->yLo = 700.0f;
+    cam->yHiTarget = 700.0f;
+    cam->yLoTarget = 700.0f;
+    fn_1_15878(&cam->debug);
+    Hu3DCameraCreate(1);
+    Hu3DBGColorSet(0, 0, 0);
+    fn_1_14BF0(&cam->debug.cam, (M756_CAMQUAT *)&lbl_1_rodata_F8);
+    obj = fn_1_12208(0x1C4);
+    if (obj) {
+        obj = fn_1_229B4(obj, 1, (HuVecF *)&lbl_1_rodata_114, 5.0f);
+    }
+    cam->shadow = obj;
+    Hu3DShadowTPLvlSet(0.2f);
+    return cam;
+}
+
+M756_CAMOBJ *fn_1_4298(M756_CAMOBJ *cam, s16 del)
+{
+    if (cam) {
+        cam->listener.vtbl = lbl_1_data_254;
+        if (cam->shadow) {
+            ((M756_SHADOW * (*)(M756_SHADOW *, s16)) cam->shadow->listener.vtbl[2])(cam->shadow, 1);
+        }
+        if (&cam->cam) {
+            lbl_1_bss_20 = NULL;
+        }
+        if (cam) {
+            cam->listener.vtbl = lbl_1_data_50;
+            if (cam) {
+                fn_1_1D554(&cam->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_12308(cam);
+        }
+    }
+    return cam;
+}
+
+void fn_1_5740(M756_CAMOBJ *cam);
+
+/* Waits for the opening camera motion to end, then follows the players. */
+void fn_1_4364(M756_CAMOBJ *cam)
+{
+    if (cam->motion != -1 && Hu3DMotionEndCheck(cam->motion)) {
+        fn_1_5740(cam);
+        fn_1_12EA8(&cam->cam, 1);
+        cam->cam.up.x = 0.0f;
+        cam->cam.up.y = 1.0f;
+        cam->cam.up.z = 0.0f;
+        cam->state = lbl_1_data_224;
+        cam->listener.eventId &= ~1;
+    }
+}
+
+/* Narrows the x range to the players still running and moves it there at 800 per second. */
+static inline void M756_CamRangeX(M756_CAMOBJ *cam, HuVecF *pos, u8 *done)
+{
+    float hi = -1200.0f;
+    float lo = 1200.0f;
+    u8 any = 0;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (!done[i]) {
+            float x = pos[i].x;
+            if (x > hi) {
+                hi = x;
+            }
+            if (x < lo) {
+                lo = x;
+            }
+            any = 1;
+        }
+    }
+    if (any) {
+        if (hi < cam->xHiTarget) {
+            cam->xHiTarget = hi;
+        }
+        if (lo > cam->xLoTarget) {
+            cam->xLoTarget = lo;
+        }
+    }
+    if (!lbl_1_bss_2AC) {
+        lbl_1_bss_2A8 = 800.0 / fn_1_1748(1.0f);
+        lbl_1_bss_2AC = 1;
+    }
+    if (cam->xHi > cam->xHiTarget) {
+        cam->xHi -= lbl_1_bss_2A8;
+        if (cam->xHi < cam->xHiTarget) {
+            cam->xHi = cam->xHiTarget;
+        }
+    }
+    if (cam->xLo < cam->xLoTarget) {
+        cam->xLo += lbl_1_bss_2A8;
+        if (cam->xLo > cam->xLoTarget) {
+            cam->xLo = cam->xLoTarget;
+        }
+    }
+}
+
+void fn_1_4430(M756_CAMOBJ *cam, HuVecF *pos, u8 *done)
+{
+    M756_CamRangeX(cam, pos, done);
+}
+
+/* The same for the height, at 100 per second, both ways. */
+void fn_1_45F4(M756_CAMOBJ *cam, HuVecF *pos, u8 *done)
+{
+    float hi = -700.0f;
+    float lo = 700.0f;
+    u8 any = 0;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        if (!done[i]) {
+            float y = pos[i].y;
+            if (y > hi) {
+                hi = y;
+            }
+            if (y < lo) {
+                lo = y;
+            }
+            any = 1;
+        }
+    }
+    if (any) {
+        if (hi != cam->yHiTarget) {
+            cam->yHiTarget = hi;
+        }
+        if (lo != cam->yLoTarget) {
+            cam->yLoTarget = lo;
+        }
+    }
+    if (!lbl_1_bss_2B4) {
+        lbl_1_bss_2B0 = 100.0 / fn_1_1748(1.0f);
+        lbl_1_bss_2B4 = 1;
+    }
+    if (cam->yHi > cam->yHiTarget) {
+        cam->yHi -= lbl_1_bss_2B0;
+        if (cam->yHi < cam->yHiTarget) {
+            cam->yHi = cam->yHiTarget;
+        }
+    }
+    if (cam->yHi < cam->yHiTarget) {
+        cam->yHi += lbl_1_bss_2B0;
+        if (cam->yHi > cam->yHiTarget) {
+            cam->yHi = cam->yHiTarget;
+        }
+    }
+    if (cam->yLo > cam->yLoTarget) {
+        cam->yLo -= lbl_1_bss_2B0;
+        if (cam->yLo < cam->yLoTarget) {
+            cam->yLo = cam->yLoTarget;
+        }
+    }
+    if (cam->yLo < cam->yLoTarget) {
+        cam->yLo += lbl_1_bss_2B0;
+        if (cam->yLo > cam->yLoTarget) {
+            cam->yLo = cam->yLoTarget;
+        }
+    }
+}
+
+/* Frames the box between the x and height ranges and the depths zFar..zNear. */
+void fn_1_4834(M756_CAMOBJ *cam, float zFar, float zNear)
+{
+    M756_FITVIEW view;
+    M756_VECTOR targets;
+    M756_FITTARGET box[8];
+    float depth;
+    s32 i;
+
+    fn_1_13E90(&view);
+    fn_1_13F9C(&view, 1);
+    targets.cap = 0;
+    targets.size = 0;
+    targets.data = NULL;
+    box[0].pos.z = box[1].pos.z = box[2].pos.z = box[3].pos.z = zFar;
+    box[4].pos.z = box[5].pos.z = box[6].pos.z = box[7].pos.z = zNear;
+    box[0].pos.x = box[1].pos.x = box[4].pos.x = box[5].pos.x = cam->xHi;
+    box[2].pos.x = box[3].pos.x = box[6].pos.x = box[7].pos.x = cam->xLo;
+    box[0].pos.y = box[2].pos.y = box[4].pos.y = box[6].pos.y = cam->yHi;
+    box[1].pos.y = box[3].pos.y = box[5].pos.y = box[7].pos.y = cam->yLo;
+    for (i = 0; i < 8; i++) {
+        M756_FITTARGET *t = &box[i];
+        t->radius = 500.0f;
+        fn_1_5858(&targets, (u32 *)targets.data + targets.size, 1, (u32 *)&t);
+    }
+    depth = (zFar - zNear) / 10.0;
+    if (depth > 100.0) {
+        depth = 100.0f;
+    }
+    view.top = 40.0f + (50.0f + depth);
+    fn_1_12F20(&cam->cam, &view, &targets);
+    if (&targets && M756_VecData(&targets)) {
+        M756_VecFree(&targets);
+    }
+}
+
+M756_VECTOR *fn_1_4A20(M756_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M756_VecData(vec)) {
+            M756_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_12308(vec);
+        }
+    }
+    return vec;
+}
+
+M756_VECTOR *fn_1_4AB4(M756_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M756_VecData(vec)) {
+            M756_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_12308(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_900C(HuVecF *pos, u8 *done);
+
+/* Follows the players: the far end of the box is the player furthest ahead, the near end
+ * eases over one second to the hindmost player still running. */
+void fn_1_4B40(M756_CAMOBJ *cam)
+{
+    HuVecF pos[4];
+    u8 done[4];
+    float zFar;
+    float zNear;
+    s32 farIdx;
+    s32 nearIdx;
+    s32 running;
+    s32 i;
+
+    if (!lbl_1_bss_2B6) {
+        lbl_1_bss_2B5 = 0;
+        lbl_1_bss_2B6 = 1;
+    }
+    fn_1_900C(pos, done);
+    zFar = -10000.0f;
+    farIdx = 0;
+    for (i = 0; i < 4; i++) {
+        if (pos[i].z > zFar) {
+            zFar = pos[i].z;
+            farIdx = i;
+        }
+    }
+    zNear = zFar;
+    nearIdx = farIdx;
+    running = 0;
+    for (i = 0; i < 4; i++) {
+        if (!done[i]) {
+            if (pos[i].z < zNear) {
+                zNear = pos[i].z;
+                nearIdx = i;
+            }
+            running++;
+        }
+    }
+    M756_CamRangeX(cam, pos, done);
+    fn_1_45F4(cam, pos, done);
+    if (!lbl_1_bss_2BC) {
+        lbl_1_bss_2B8 = fn_1_1748(1.0f);
+        lbl_1_bss_2BC = 1;
+    }
+    if (running == 4) {
+        cam->focusFrom.x = pos[nearIdx].x;
+        cam->focusFrom.y = pos[nearIdx].y;
+        cam->focusFrom.z = pos[nearIdx].z;
+        cam->focus = cam->focusFrom;
+        cam->focusTimer = lbl_1_bss_2B8;
+        cam->focusIdx = nearIdx;
+    }
+    else {
+        double t;
+        double s;
+        double n;
+        if (nearIdx != cam->focusIdx) {
+            cam->focusFrom.x = cam->focus.x;
+            cam->focusFrom.y = cam->focus.y;
+            cam->focusFrom.z = cam->focus.z;
+            cam->focusIdx = nearIdx;
+            cam->focusTimer = lbl_1_bss_2B8;
+        }
+        if (--cam->focusTimer < 0) {
+            cam->focusTimer = 0;
+        }
+        t = cam->focusTimer;
+        s = lbl_1_bss_2B8 - cam->focusTimer;
+        n = lbl_1_bss_2B8;
+        cam->focus.x = (s * pos[nearIdx].x + cam->focusFrom.x * t) / n;
+        cam->focus.y = (s * pos[nearIdx].y + cam->focusFrom.y * t) / n;
+        cam->focus.z = (s * pos[nearIdx].z + cam->focusFrom.z * t) / n;
+    }
+    fn_1_4834(cam, zFar, cam->focus.z);
+}
+
+/* Gives the shadow scene the four players to frame. */
+void fn_1_50A0(M756_CAMOBJ *cam)
+{
+    M756_FITVIEW view;
+    M756_VECTOR targets;
+    HuVecF pos[4];
+    u8 done[4];
+    s32 i;
+
+    fn_1_13E90(&view);
+    fn_1_13F9C(&view, 1);
+    targets.cap = 0;
+    targets.size = 0;
+    targets.data = NULL;
+    fn_1_900C(pos, done);
+    for (i = 0; i < 4; i++) {
+        M756_FITTARGET *t = &lbl_1_bss_2C0[i];
+        t->pos.x = pos[i].x;
+        t->pos.y = pos[i].y;
+        t->pos.z = pos[i].z;
+        t->radius = 500.0f;
+        fn_1_5858(&targets, (u32 *)targets.data + targets.size, 1, (u32 *)&t);
+    }
+    fn_1_22E78(cam->shadow, &targets, 1);
+    if (&targets && M756_VecData(&targets)) {
+        M756_VecFree(&targets);
+    }
+}
+
+/* Following, eased: 5% of the way to the framed position each frame. */
+void fn_1_51DC(M756_CAMOBJ *cam)
+{
+    M756_CAMQUAT from;
+    M756_CAMQUAT to;
+    fn_1_14C90(&cam->cam, &from);
+    fn_1_4B40(cam);
+    fn_1_14C90(&cam->cam, &to);
+    fn_1_14CF4(&cam->cam, &from, &to, 0.05f);
+    fn_1_12E68(&cam->cam, 1);
+}
+
+/* Following, directly. */
+void fn_1_524C(M756_CAMOBJ *cam)
+{
+    fn_1_4B40(cam);
+    fn_1_12E68(&cam->cam, 1);
+}
+
+const HuVecF lbl_1_rodata_184 = { 0.0f, 700.0f, 3000.0f };
+const HuVecF lbl_1_rodata_190 = { 0.0f, 200.0f, 0.0f };
+const HuVecF lbl_1_rodata_19C = { 0.0f, 770.0f, 3300.0f };
+const HuVecF lbl_1_rodata_1A8 = { 0.0f, 200.0f, 0.0f };
+const HuVecF lbl_1_rodata_1B4 = { 0.0f, 700.0f, -1000.0f };
+
+/* Looks at the goomba in focusObj from behind and above, eased. */
+void fn_1_5288(M756_CAMOBJ *cam)
+{
+    HuVecF *at = &cam->focusObj->pos;
+    M756_CAMERA look;
+    M756_CAMQUAT from;
+    M756_CAMQUAT to;
+
+    PSVECAdd(at, &lbl_1_rodata_184, &look.pos);
+    PSVECAdd(at, &lbl_1_rodata_190, &look.target);
+    look.up.x = 0.0f;
+    look.up.y = 1.0f;
+    look.up.z = 0.0f;
+    fn_1_14C90(&cam->cam, &from);
+    fn_1_14C90(&look, &to);
+    fn_1_14CF4(&cam->cam, &from, &to, 0.05f);
+    fn_1_12E68(&cam->cam, 1);
+}
+
+/* Puts the camera behind the stage looking at it, and holds it there. */
+void fn_1_5358(M756_CAMOBJ *cam, s32 arg)
+{
+    PSVECAdd(&lbl_1_rodata_1B4, &lbl_1_rodata_19C, &cam->cam.pos);
+    PSVECAdd(&lbl_1_rodata_1B4, &lbl_1_rodata_1A8, &cam->cam.target);
+    cam->cam.up.x = 0.0f;
+    cam->cam.up.y = 1.0f;
+    cam->cam.up.z = 0.0f;
+    fn_1_12E68(&cam->cam, 1);
+    cam->unk34 = 0;
+    cam->focusObj = NULL;
+    cam->state = lbl_1_data_230;
+}
+
+void fn_1_5438(M756_CAMOBJ *cam) { }
+
+void fn_1_56CC(M756_CAMOBJ *cam);
+
+/* Channel 0 starts the opening camera motion, 2 switches to direct following. */
+void fn_1_543C(M756_CAMOBJ *cam, s32 ch)
+{
+    switch (ch) {
+        case 0:
+            fn_1_56CC(cam);
+            cam->state = lbl_1_data_23C;
+            break;
+        case 1:
+            cam->listener.eventId &= ~(1 << ch);
+            break;
+        case 2:
+            cam->state = lbl_1_data_248;
+            cam->listener.eventId &= ~(1 << ch);
+            break;
+        case 3:
+            cam->listener.eventId &= ~(1 << ch);
+            break;
+        case 4:
+            cam->listener.eventId &= ~(1 << ch);
+            break;
+    }
+}
+
+/* Each frame: the shadow scene frames the players, then the state runs. */
+void fn_1_5574(M756_CAMOBJ *cam)
+{
+    M756_FITVIEW view;
+    M756_VECTOR targets;
+    HuVecF pos[4];
+    u8 done[4];
+    s32 i;
+
+    fn_1_13E90(&view);
+    fn_1_13F9C(&view, 1);
+    targets.cap = 0;
+    targets.size = 0;
+    targets.data = NULL;
+    fn_1_900C(pos, done);
+    for (i = 0; i < 4; i++) {
+        M756_FITTARGET *t = &lbl_1_bss_2C0[i];
+        HuVecF *p = &pos[i];
+        t->pos.x = p->x;
+        t->pos.y = p->y;
+        t->pos.z = p->z;
+        t->radius = 500.0f;
+        fn_1_5858(&targets, (u32 *)targets.data + targets.size, 1, (u32 *)&t);
+    }
+    fn_1_22E78(cam->shadow, &targets, 1);
+    if (&targets && M756_VecData(&targets)) {
+        M756_VecFree(&targets);
+    }
+    if (fn_1_120C0(&cam->state)) {
+        M756_CALLPTMF(cam->state, cam);
+    }
+    fn_1_158DC(&cam->debug, 0, 1);
+}
+
+/* The opening: a camera motion played on camera 1. */
+void fn_1_56CC(M756_CAMOBJ *cam)
+{
+    s16 mot = Hu3DMotionCreate(HuDataSelHeapReadNum(0x860006, HU_MEMNUM_OVL, HEAP_MODEL));
+    cam->motion = Hu3DModelCameraCreate(mot, 1);
+    Hu3DModelLayerSet(cam->motion, 0);
+    Hu3DCameraMotionStart(cam->motion, 1);
+}
+
+void fn_1_5740(M756_CAMOBJ *cam)
+{
+    Hu3DModelKill(cam->motion);
+    cam->motion = -1;
+}
+
+void *fn_1_5778(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_20 = NULL;
+        if (del > 0) {
+            fn_1_12308(obj);
+        }
+    }
+    return obj;
+}
+
+M756_VECTOR *fn_1_57D4(M756_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (M756_VecData(vec)) {
+            M756_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_12308(vec);
+        }
+    }
+    return vec;
+}
+
+/* vector<u32>::insert(pos, num, value) */
+void fn_1_5858(M756_VECTOR *vec, u32 *pos, s32 num, u32 *value)
+{
+    M756_VectorInsert(vec, pos, num, value, sizeof(u32), 0x3FFFFFFF);
+}
+
+M756_FITTARGET lbl_1_bss_228[8];
+void __construct_array(void *block, void *ctor, void *dtor, u32 size, u32 num);
+M756_FITTARGET *fn_1_5C6C(M756_FITTARGET *t);
+
+void fn_1_5C10(void)
+{
+    __construct_array(lbl_1_bss_228, fn_1_5C6C, NULL, sizeof(M756_FITTARGET), 4);
+    __construct_array(lbl_1_bss_2C0, fn_1_5C6C, NULL, sizeof(M756_FITTARGET), 4);
+}
+
+M756_PTMF lbl_1_data_218 = { 0, -1, fn_1_51DC };
+M756_PTMF lbl_1_data_224 = { 0, -1, fn_1_51DC };
+M756_PTMF lbl_1_data_230 = { 0, -1, fn_1_5438 };
+M756_PTMF lbl_1_data_23C = { 0, -1, fn_1_4364 };
+M756_PTMF lbl_1_data_248 = { 0, -1, fn_1_524C };
+void *lbl_1_data_254[5] = { NULL, NULL, fn_1_4298, fn_1_543C, fn_1_5574 };
