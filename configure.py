@@ -1496,8 +1496,12 @@ config.libs = [
                 source="Runtime.PPCEABI.H/runtime.c",
                 mw_version=config.linker_version,
             ),
+            Object(NonMatching, "REL/m779DLL/shadow.c"),
             Object(NonMatching, "REL/m779DLL/scorebox.c"),
+            Object(NonMatching, "REL/m779DLL/sub1.c"),
             Object(NonMatching, "REL/m779DLL/post.c"),
+            Object(NonMatching, "REL/m779DLL/sub2.c"),
+            Object(NonMatching, "REL/m779DLL/thread.c"),
         ],
     ),
     Rel(

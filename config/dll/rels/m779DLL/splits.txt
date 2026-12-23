@@ -25,18 +25,38 @@ REL/m779DLL/runtime.c:
 	.text       start:0x00023434 end:0x00023E78
 	.rodata     start:0x00000B28 end:0x00000B40
 
-REL/m779DLL/scorebox.c:
-	.text       start:0x00023E78 end:0x00028078
-	.rodata     start:0x00000B40 end:0x00000C90
-	.data       start:0x000008A0 end:0x00000990
+REL/m779DLL/shadow.c:
+	.text       start:0x00023E78 end:0x00025E68
+	.rodata     start:0x00000B40 end:0x00000BC0
+	.data       start:0x000008A0 end:0x00000908
 	.bss        start:0x00000EC8 end:0x00000ED8
+
+REL/m779DLL/scorebox.c:
+	.text       start:0x00025E68 end:0x000267C0
+	.rodata     start:0x00000BC0 end:0x00000BD8
+	.data       start:0x00000908 end:0x00000918
+
+REL/m779DLL/sub1.c:
+	.text       start:0x000267C0 end:0x00028078
+	.rodata     start:0x00000BD8 end:0x00000C90
+	.data       start:0x00000918 end:0x00000990
 
 REL/executor_c.c:
 	.text       start:0x00028078 end:0x000280CC
 
 REL/m779DLL/post.c:
-	.text       start:0x000280CC end:0x0002AB0C
+	.text       start:0x000280CC end:0x000283AC
+	.data       start:0x00000990 end:0x000009A0
+
+REL/m779DLL/sub2.c:
+	.text       start:0x000283AC end:0x0002A218
 	.ctors      start:0x0000002C end:0x00000030
-	.rodata     start:0x00000C90 end:0x00000DDC
-	.data       start:0x00000990 end:0x00000A71
-	.bss        start:0x00000ED8 end:0x00000F11
+	.rodata     start:0x00000C90 end:0x00000D20
+	.data       start:0x000009A0 end:0x00000A00
+	.bss        start:0x00000ED8 end:0x00000F10
+
+REL/m779DLL/thread.c:
+	.text       start:0x0002A218 end:0x0002AB0C
+	.rodata     start:0x00000D20 end:0x00000DDC
+	.data       start:0x00000A00 end:0x00000A71
+	.bss        start:0x00000F10 end:0x00000F11
