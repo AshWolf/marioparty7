@@ -4553,7 +4553,7 @@ M756_WATER *fn_1_CB70(M756_WATER *water)
     PSMTXIdentity(water->mtx[2]);
     PSMTXIdentity(water->mtx[3]);
     GXInitTexObj(&water->screenTex, water->screenBuf.data, 320, 240, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
-    GXInitTexObj(&water->rippleTex, water->rippleData, 128, 128, GX_TF_RGBA8, GX_REPEAT, GX_REPEAT, GX_TRUE);
+    GXInitTexObj(&water->rippleTex, water->rippleData, 128, 128, GX_TF_IA8, GX_REPEAT, GX_REPEAT, GX_TRUE);
     GXInitTexObjLOD(&water->rippleTex, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, 7.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
     return water;
 }
@@ -4787,7 +4787,7 @@ void fn_1_D548(M756_WATER *water, Mtx *view)
     GXSetColorUpdate(GX_TRUE);
     GXSetAlphaUpdate(GX_FALSE);
     GXSetZCompLoc(GX_TRUE);
-    GXSetZMode(GX_TRUE, GX_LEQUAL, GX_TRUE);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
     GXSetAlphaCompare(GX_ALWAYS, 255, GX_AOP_OR, GX_ALWAYS, 255);
     GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
     fn_1_DB04(water);
