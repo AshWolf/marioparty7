@@ -1189,6 +1189,9 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   engine lib: m777 441 of 746 functions have a twin (best m784/m702, 435), m779 398 of 808
   (best m748, 390), m781 433 of 702 (best m784/m702, 430), m783 462 of 753 (best m784, 453).
   So port the lib from m784 for m777, m781 and m783, and from m748 for m779.
+  `tools/portlib.sh <NewRel> [RefRel]` (Dec 23) runs libplan, libmatch and libport in one
+  step and writes src/REL/<NewRel>/lib.c.port next to (never over) lib.c, listing the
+  reference functions with no twin to drop or graft.
 
 - Engine REL lessons from m748 (Dec 20):
   - m748 (four players on rides on a round field catch floating items for points while
@@ -1435,7 +1438,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   scripted Kuri sequence). Not a one-session job; needs a generator approach if ever tried.
   m776's "Data in C: no" is its three 0x2D0-byte rodata tables kept as extern const by rule.
   m712dll, m754dll, m733dll, m747dll, m750dll, m713dll, m724dll, m717dll, m723dll, m704dll, m702DLL, m782DLL, m701DLL, m784DLL and m748DLL are all-C; leftovers in nonmatching_functions.md.
-  Next: m775dll (67 functions), then the engine RELs by size (m756, m716, m777, m727, m711, m731)... Then byte-matching leftovers; m771 f F030 (99.39%) is a
+  Next: the four eight-player engine RELs left (m777, m781, m783 from m784's lib; m779 from m748's), via `tools/portlib.sh <Rel>` then callcheck. m775dll is 180 KB of code like m759; skip... Then byte-matching leftovers; m771 f F030 (99.39%) is a
   register colouring swap that local declaration order does not move (81 orders tried).
 
 - m776dll: all-C (all 62 functions in C, main NonMatching). ObjectSetup 99.98% stack slots only;
