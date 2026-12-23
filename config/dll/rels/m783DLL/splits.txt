@@ -5,3 +5,35 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m783DLL/game.c:
+	.text       start:0x00000000 end:0x0000F3B8
+	.ctors      start:0x00000000 end:0x00000024
+	.rodata     start:0x00000000 end:0x00000648
+	.data       start:0x00000000 end:0x000005C0
+	.bss        start:0x00000000 end:0x00000158
+
+REL/m783DLL/lib.c:
+	.text       start:0x0000F3B8 end:0x0002591C
+	.ctors      start:0x00000024 end:0x0000002C
+	.dtors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000648 end:0x00000B80
+	.data       start:0x000005C0 end:0x000015F0
+	.bss        start:0x00000158 end:0x00000B68
+
+REL/m783DLL/runtime.c:
+	.text       start:0x0002591C end:0x00026360
+	.rodata     start:0x00000B80 end:0x00000B98
+
+REL/m783DLL/math.c:
+	.text       start:0x00026360 end:0x00026888
+	.rodata     start:0x00000B98 end:0x00000CA8
+
+REL/executor_c.c:
+	.text       start:0x00026888 end:0x000268DC
+
+REL/m783DLL/post.c:
+	.text       start:0x000268DC end:0x000274B0
+	.rodata     start:0x00000CA8 end:0x00000D2C
+	.data       start:0x000015F0 end:0x00001671
+	.bss        start:0x00000B68 end:0x00000B69
