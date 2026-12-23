@@ -1,87 +1,6 @@
 #include "REL/m777DLL.h"
 #include "REL/m777DLL_vec.h"
 
-extern float OLD_lbl_1_data_728;
-extern float OLD_lbl_1_data_72C[16];
-
-static inline void M777_CameraFovSave(u16 mask)
-{
-    float fov;
-    float near;
-    float far;
-    u16 bit = 1;
-    s32 i;
-
-    for (i = 0; i < 16; i++) {
-        if (mask & bit) {
-            Hu3DCameraPerspectiveGet(bit, &fov, &near, &far);
-            if (fov > 0.0f) {
-                OLD_lbl_1_data_72C[i] = fov;
-            }
-        }
-        bit <<= 1;
-    }
-}
-
-static inline void M777_CameraAspectSet(u16 mask, float aspect)
-{
-    float fov;
-    float near;
-    float far;
-    u16 bit = 1;
-    s32 i;
-
-    for (i = 0; i < 16; i++) {
-        if (mask & bit) {
-            Hu3DCameraPerspectiveGet(bit, &fov, &near, &far);
-            if (fov <= 0.0f) {
-                fov = OLD_lbl_1_data_72C[i];
-            }
-            Hu3DCameraPerspectiveSet(bit, fov, near, far, aspect);
-        }
-        bit <<= 1;
-    }
-}
-
-static inline void M777_CameraOff(u16 mask)
-{
-    M777_CameraFovSave(mask);
-    Hu3DCameraViewportSet(mask, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-    Hu3DCameraScissorSet(mask, 0, 0, 0, 0);
-    Hu3DCameraKill(mask);
-}
-
-static inline float M777_FitAspect(float *x0, float *x1, float y0, float y1)
-{
-    float h = y1 - y0;
-    float w = *x1 - *x0;
-
-    if (480.0f * h > 640.0f * w) {
-        w = 480.0f * h / 640.0f - w;
-        *x0 -= w * 0.5f;
-        *x1 += w * 0.5f;
-        return OLD_lbl_1_data_728;
-    }
-    return OLD_fn_1_F610(h, w);
-}
-
-static inline void M777_Clamp(float *a, float *b, float max, float min)
-{
-    float lo = *a;
-    float hi = *b;
-    float minv = min;
-    float maxv = max - min;
-    float under = lo < minv ? minv - lo : 0.0f;
-    float over = hi > maxv ? hi - maxv : 0.0f;
-    float shift = under > over ? under : over;
-    float c;
-
-    lo = (lo < minv ? minv : (lo > maxv ? maxv : lo)) - shift;
-    c = hi < minv ? minv : (hi > maxv ? maxv : hi);
-    hi = shift + c;
-    *a = lo;
-    *b = hi;
-}
 
 static inline s16 M777_CharMotAdd(M777_CHARMODEL *chr, u32 dataNum)
 {
@@ -416,14 +335,6 @@ static const s32 lbl_1_rodata_384 = 0;
 
 static const s32 lbl_1_rodata_380 = 0;
 
-u16 OLD_lbl_1_bss_D0; /* cameras whose viewport keeps the screen shape */
-u16 OLD_lbl_1_data_720 = 0xFFFF; /* cameras kept inside the safe area */
-s32 OLD_lbl_1_data_724 = 2; /* overlap between viewports in pixels */
-float OLD_lbl_1_data_728 = 1.2f; /* aspect ratio */
-float OLD_lbl_1_data_72C[16] = {
-    45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f,
-    45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f, 45.0f,
-}; /* each camera's last field of view */
 
 
 
@@ -806,8 +717,25 @@ void fn_1_E444(void)
 }
 
 /* __register_global_object */
+M777_DTORLINK *lbl_1_bss_170;
+
+void fn_1_E510(void *obj, void (*dtor)(void *, s32), M777_DTORLINK *link)
+{
+    link->next = lbl_1_bss_170;
+    link->dtor = dtor;
+    link->obj = obj;
+    lbl_1_bss_170 = link;
+}
 
 /* __destroy_global_chain */
+void fn_1_E538(void)
+{
+    M777_DTORLINK *link;
+    while ((link = lbl_1_bss_170) != NULL) {
+        lbl_1_bss_170 = link->next;
+        link->dtor(link->obj, -1);
+    }
+}
 
 /* ---- MSL pointer-to-member runtime (ptmf), as in m717 sub6 ---- */
 #ifdef __MWERKS__
@@ -1094,37 +1022,7 @@ M777_MEMBLOCK *fn_1_EB94(M777_MEMMAN *man, u32 size)
 
 const HuVecF lbl_1_rodata_984 = { 0.0f, 0.0f, 0.0f };
 
-static inline float M777_AngleWrap(M777_WRAPANGLE *a, float x)
-{
-    if (x < a->min) {
-        return a->max - fmod(a->min - x, a->range);
-    }
-    else if (x >= a->max) {
-        return a->min + fmod(x - a->max, a->range);
-    }
-    return x;
-}
-
-
-
-
-
-
-
-
-
 /* Turns the stick toward dir (seen from the pad's camera) at the given rate (0.1 to 1). */
-
-static inline float M777_Clamp1(float x)
-{
-    if (x < -1.0f) {
-        return -1.0f;
-    }
-    if (x > 1.0f) {
-        return 1.0f;
-    }
-    return x;
-}
 
 /* Hands the stick and buttons to the minigame player, then lets the stick settle. */
 
@@ -1380,7 +1278,7 @@ float fn_1_F6B0(M777_CAMERA *cam, M777_FITVIEW *view, M777_FITTARGET *target)
     targets.cap = 0;
     targets.size = 0;
     targets.data = NULL;
-    OLD_fn_1_13260(&targets, 1, &target);
+    fn_1_709C(&targets, 1, &target);
     M777_CamFitInit(&fit);
     fn_1_F7EC(&fit, cam, view, &targets);
     dist = fit.dist;
@@ -1423,7 +1321,7 @@ s32 fn_1_F87C(M777_CAMFIT *fit, M777_CAMERA *cam, M777_VECTOR *targets)
         float radius = target->radius;
         if (!(radius <= 0.0f)) {
             fn_1_106B8(&fit->pts, (HuVecF *)fit->pts.data + fit->pts.size, 1, &target->pos);
-            OLD_fn_1_4B94(&fit->rad, (u32 *)fit->rad.data + fit->rad.size, 1, (u32 *)&radius);
+            fn_1_2D58(&fit->rad, (u32 *)fit->rad.data + fit->rad.size, 1, (u32 *)&radius);
         }
     }
     num = fit->pts.size;
@@ -1711,6 +1609,151 @@ void fn_1_111E4(M777_CAMERA *cam, M777_CAMERA *a, M777_CAMERA *b, float t)
 
 /* ---- chara_motion.cpp ---- */
 
+
+/* ---- tagged points (M777_TAGPT) ---- */
+M777_TAGPT *lbl_1_bss_178;
+
+M777_TAGPT *fn_1_11354(M777_TAGPT *pt, s32 id)
+{
+    pt->id = id;
+    pt->flagA = 1;
+    pt->flagB = 1;
+    fn_1_117BC(pt);
+    pt->v[3] = 1.0f;
+    return pt;
+}
+
+M777_TAGPT *fn_1_113CC(M777_TAGPT *pt, M777_TAGPT *src)
+{
+    fn_1_11540(pt, src);
+    fn_1_117BC(pt);
+    return pt;
+}
+
+M777_TAGPT *fn_1_11410(M777_TAGPT *pt, float *v, s32 id)
+{
+    pt->id = id;
+    pt->flagA = 1;
+    pt->flagB = 1;
+    pt->v[0] = v[0];
+    pt->v[1] = v[1];
+    pt->v[2] = v[2];
+    pt->v[3] = v[3];
+    fn_1_117BC(pt);
+    return pt;
+}
+
+M777_TAGPT *fn_1_114A4(M777_TAGPT *pt, HuVecF *v, s32 id)
+{
+    pt->id = id;
+    pt->flagA = 1;
+    pt->flagB = 1;
+    pt->v[0] = v->x;
+    pt->v[1] = v->y;
+    pt->v[2] = v->z;
+    fn_1_117BC(pt);
+    pt->v[3] = 1.0f;
+    return pt;
+}
+
+void fn_1_11540(M777_TAGPT *pt, M777_TAGPT *src)
+{
+    pt->v[0] = src->v[0];
+    pt->v[1] = src->v[1];
+    pt->v[2] = src->v[2];
+    pt->v[3] = src->v[3];
+    pt->id = src->id;
+    pt->flagA = src->flagA;
+    pt->flagB = src->flagB;
+}
+
+void fn_1_115A8(M777_TAGPT *pt, float *v)
+{
+    pt->v[0] = v[0];
+    pt->v[1] = v[1];
+    pt->v[2] = v[2];
+    pt->v[3] = v[3];
+}
+
+void fn_1_115CC(M777_TAGPT *pt, HuVecF *v)
+{
+    pt->v[0] = v->x;
+    pt->v[1] = v->y;
+    pt->v[2] = v->z;
+}
+
+M777_TAGPT *fn_1_115E8(M777_TAGPT *pt, s16 del)
+{
+    if (pt != NULL) {
+        fn_1_117DC(pt);
+        if (del > 0) {
+            fn_1_E7E0(pt);
+        }
+    }
+    return pt;
+}
+
+/* Every point with flag A and this id, appended to out. */
+void fn_1_1163C(M777_VECTOR *out, s32 id)
+{
+    M777_TAGPT *pt;
+    for (pt = lbl_1_bss_178; pt != NULL; pt = pt->next) {
+        if (pt->flagA && pt->id == id) {
+            fn_1_2D58(out, (u32 *)out->data + out->size, 1, (u32 *)&pt);
+        }
+    }
+}
+
+/* Every point with flag B and this id, appended to out. */
+void fn_1_116FC(M777_VECTOR *out, s32 id)
+{
+    M777_TAGPT *pt;
+    for (pt = lbl_1_bss_178; pt != NULL; pt = pt->next) {
+        if (pt->flagB && pt->id == id) {
+            fn_1_2D58(out, (u32 *)out->data + out->size, 1, (u32 *)&pt);
+        }
+    }
+}
+
+void fn_1_117BC(M777_TAGPT *pt)
+{
+    pt->next = lbl_1_bss_178;
+    lbl_1_bss_178 = pt;
+}
+
+void fn_1_117DC(M777_TAGPT *pt)
+{
+    M777_TAGPT **link = &lbl_1_bss_178;
+    while (*link != pt) {
+        link = &(*link)->next;
+    }
+    *link = pt->next;
+}
+
+void fn_1_11818(M777_TAGPT *pt, s32 id)
+{
+    pt->id = id;
+}
+
+void fn_1_11828(M777_TAGPT *pt)
+{
+    pt->flagA = 0;
+}
+
+void fn_1_1183C(M777_TAGPT *pt)
+{
+    pt->flagA = 1;
+}
+
+void fn_1_11850(M777_TAGPT *pt)
+{
+    pt->flagB = 0;
+}
+
+void fn_1_11864(M777_TAGPT *pt)
+{
+    pt->flagB = 1;
+}
 
 void *lbl_1_data_500[8] = { NULL, NULL, NULL, NULL, fn_1_11BF0, fn_1_11BE8, fn_1_11910, fn_1_11B88 };
 
@@ -3498,7 +3541,7 @@ void fn_1_19198(s32 id, M777_VECTOR *out)
     head = M777_ListGet(id);
     if (head) {
         for (node = head->next; node != head; node = node->next) {
-            OLD_fn_1_4B94(out, (u32 *)out->data + out->size, 1, (u32 *)&node);
+            fn_1_2D58(out, (u32 *)out->data + out->size, 1, (u32 *)&node);
         }
     }
 }
@@ -3853,6 +3896,33 @@ void fn_1_1ABA8(HU3D_MODEL *model, Mtx *mtx)
     ((void (*)(M777_HOOKOBJ *, Mtx *))obj->vtbl[3])(obj, mtx);
 }
 
+/* ---- texture helpers ---- */
+void fn_1_1ABEC(GXTexObj *obj, void *image, u16 w, u16 h, GXTexFmt fmt, GXTexWrapMode wrapS, GXTexWrapMode wrapT, s32 mips, s32 aniso)
+{
+    GXBool mipmap = mips > 1;
+    float maxLod;
+
+    GXInitTexObj(obj, image, w, h, fmt, wrapS, wrapT, mipmap);
+    if (mipmap) {
+        maxLod = mips - 1;
+        GXInitTexObjLOD(obj, GX_LIN_MIP_LIN, GX_LINEAR, 0.0f, maxLod, 0.0f, GX_FALSE, aniso != 0 ? GX_TRUE : GX_FALSE, aniso);
+    } else {
+        GXInitTexObjLOD(obj, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    }
+}
+
+void fn_1_1AD4C(GXTexObj *obj, GXTexMapID map)
+{
+    GXLoadTexObj(obj, map);
+}
+
+GXTexFmt fn_1_1AD7C(GXTexObj *obj)
+{
+    return GXGetTexObjFmt(obj);
+}
+
+void fn_1_1ADA4(void) { }
+
 void fn_1_1ADA8(M777_LINKNODE *node)
 {
     node->next = node;
@@ -4015,7 +4085,7 @@ M777_MGCORE *fn_1_1B784(M777_MGCORE *core)
     core->vtbl = lbl_1_data_1250;
     core->timer = 0;
     core->retVal = 1;
-    OLD_fn_1_23848();
+    fn_1_247A0();
     for (i = 0; i < 8; i++) {
         core->players[i] = -1;
     }
@@ -4243,7 +4313,7 @@ void fn_1_1C120(M777_THREAD *thread)
     WipeColorSet(0, 0, 0);
     WipeCreate(2, 0, 60);
     while (WipeCheckEnd()) {
-        OLD_fn_1_23A1C(thread, 0);
+        fn_1_24974(thread, 0);
     }
 }
 
@@ -4252,7 +4322,7 @@ void fn_1_1C180(M777_THREAD *thread)
     WipeColorSet(0, 0, 0);
     WipeCreate(1, 5, 60);
     while (WipeCheckEnd()) {
-        OLD_fn_1_23A1C(thread, 0);
+        fn_1_24974(thread, 0);
     }
 }
 
@@ -4273,12 +4343,152 @@ s32 lbl_1_bss_190;
 
 void fn_1_1C23C(void)
 {
-    lbl_1_bss_188 = OLD_fn_1_6008(2);
-    lbl_1_bss_18C = OLD_fn_1_5FF4(3.5);
-    lbl_1_bss_190 = OLD_fn_1_5FF4(3.5);
+    lbl_1_bss_188 = fn_1_380(2);
+    lbl_1_bss_18C = fn_1_2CC(3.5);
+    lbl_1_bss_190 = fn_1_2CC(3.5);
 }
 
 void fn_1_1C2BC(M777_MGCORE *core) { }
+
+/* ---- textures built from an ANIMDATA's bitmaps (one bitmap per mip level) ---- */
+/* Empty iterator-tag objects of the byte vector's range insert. */
+u8 lbl_1_bss_198;
+u8 lbl_1_bss_199;
+u8 lbl_1_bss_19A;
+u8 lbl_1_bss_19B;
+
+/* ANIM_BMP_* format to GXTexFmt, -1 for the palette formats. */
+s32 fn_1_1C2C0(u8 dataFmt)
+{
+    switch (dataFmt & ANIM_BMP_FMTMASK) {
+        case ANIM_BMP_RGBA8:
+            return GX_TF_RGBA8;
+        case ANIM_BMP_RGB565:
+        case ANIM_BMP_RGB5A3:
+            return GX_TF_RGB5A3;
+        case ANIM_BMP_IA8:
+            return GX_TF_IA8;
+        case ANIM_BMP_IA4:
+            return GX_TF_IA4;
+        case ANIM_BMP_I8:
+            return GX_TF_I8;
+        case ANIM_BMP_I4:
+            return GX_TF_I4;
+        case ANIM_BMP_A8:
+            return GX_CTF_A8;
+        case ANIM_BMP_CMPR:
+            return GX_TF_CMPR;
+        default:
+            return -1;
+    }
+}
+
+/* Copies every bitmap of anim into buf as the levels of one mipmapped texture. */
+void fn_1_1C330(GXTexObj *obj, ANIMDATA *anim, M777_VECTOR *buf, s32 aniso)
+{
+    ANIMBMP *bmp = anim->bmp;
+    s32 fmt = fn_1_1C2C0(bmp->dataFmt);
+    u16 w = bmp->sizeX;
+    u16 h = bmp->sizeY;
+    s16 levels = anim->bmpNum;
+    s32 i;
+
+    fn_1_1CA1C(buf, GXGetTexBufferSize(w, h, fmt, GX_TRUE, levels));
+    buf->size = 0;
+    for (i = 0; i < levels; i++, bmp++) {
+        u8 *first = bmp->data;
+        u8 *last = (u8 *)bmp->data + bmp->dataSize;
+        u8 tag = lbl_1_bss_198;
+        fn_1_1C5AC(buf, (u8 *)buf->data + buf->size, &first, &last, &tag);
+    }
+    DCFlushRangeNoSync(buf->data, buf->size);
+    fn_1_1ABEC(obj, buf->data, w, h, fmt, GX_REPEAT, GX_REPEAT, levels, aniso);
+}
+
+/* vector<u8>::insert(pos, first, last) */
+void fn_1_1C5AC(M777_VECTOR *vec, u8 *pos, u8 **first, u8 **last, u8 *tag)
+{
+    u32 num = *last - *first;
+    u32 max;
+    u8 *src;
+    u8 *dst;
+
+    if (num == 0) {
+        return;
+    }
+    max = (u32)-1;
+    if (num > max || vec->size > max - num) {
+        fprintf(M777_STDERR, "vector::insert length error\n");
+        fn_800F6464();
+    }
+    if (vec->size + num <= vec->cap) {
+        u8 *end = (u8 *)vec->data + vec->size;
+        if (end - pos) {
+            memmove(end + num - (end - pos), pos, end - pos);
+        }
+        for (dst = pos, src = *first; src != *last; src++, dst++) {
+            *dst = *src;
+        }
+        vec->size += num;
+    } else {
+        u32 off = pos - (u8 *)vec->data;
+        u8 *old = vec->data;
+        u32 size = vec->size + num;
+        u32 cap = vec->cap ? vec->cap : 1;
+        u8 *data;
+
+        while (size > cap) {
+            if (cap < max / 2) {
+                cap *= 2;
+            } else {
+                cap = max;
+            }
+        }
+        data = fn_1_E6E0(cap);
+        if (data == NULL) {
+            fprintf(M777_STDERR, "Memory allocation failure");
+            fn_800F6464();
+        }
+        vec->data = data;
+        if (old) {
+            memcpy(vec->data, old, off);
+            memcpy((u8 *)vec->data + off + num, old + off, vec->size - off);
+            fn_1_E7E0(old);
+        }
+        for (dst = (u8 *)vec->data + off, src = *first; src != *last; src++, dst++) {
+            *dst = *src;
+        }
+        vec->size = size;
+        vec->cap = cap;
+    }
+}
+
+/* vector<u8>::reserve(num) */
+void fn_1_1CA1C(M777_VECTOR *vec, u32 num)
+{
+    u8 *old;
+    u8 *data;
+
+    if (num <= vec->cap) {
+        return;
+    }
+    if (num > (u32)-1) {
+        fprintf(M777_STDERR, "vector::reserve length error\n");
+        fn_800F6464();
+    }
+    old = vec->data;
+    data = fn_1_E6E0(num);
+    if (data == NULL) {
+        fprintf(M777_STDERR, "Memory allocation failure");
+        fn_800F6464();
+    }
+    vec->data = data;
+    if (old) {
+        memcpy(vec->data, old, vec->size);
+        fn_1_E7E0(old);
+    }
+    vec->cap = num;
+}
 
 u8 lbl_1_bss_1A0;
 u8 lbl_1_bss_1A1;
@@ -4537,7 +4747,7 @@ static inline void M777_ModelObjNames(M777_MODEL *model, M777_VECTOR *out)
         HSF_OBJECT *obj = hsf->object;
         s32 i;
         for (i = 0; i < hsf->objectNum; i++, obj++) {
-            OLD_fn_1_4B94(out, (u32 *)out->data + out->size, 1, (u32 *)obj);
+            fn_1_2D58(out, (u32 *)out->data + out->size, 1, (u32 *)obj);
         }
     }
 }
@@ -4556,7 +4766,7 @@ void fn_1_1D818(M777_MODEL *model, M777_VECTOR *out, char *exclude)
     names.cap = 0;
     names.size = 0;
     names.data = NULL;
-    OLD_fn_1_13260(&names, 1, &exclude);
+    fn_1_709C(&names, 1, &exclude);
     fn_1_1D9D0(model, out, &names);
     if (names.data) {
         fn_1_E7E0(names.data);
@@ -4600,7 +4810,7 @@ void fn_1_1D9D0(M777_MODEL *model, M777_VECTOR *out, M777_VECTOR *exclude)
             char **it;
             for (it = out->data; it != (char **)out->data + out->size; it++) {
                 if (strcmp(((char **)exclude->data)[i], *it) == 0) {
-                    it = OLD_fn_1_2063C(out, it) - 1;
+                    it = fn_1_2CC8(out, it) - 1;
                 }
             }
         }
