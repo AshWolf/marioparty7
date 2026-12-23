@@ -271,6 +271,23 @@ float fn_1_47E4(M777_ROWER *rower, float in);
 void fn_1_4F3C(M777_ROWER *rower);
 void fn_1_507C(void);
 M777_BOAT *fn_1_5340(M777_BOAT *boat, s32 no, s32 *players, HuVecF *pos);
+M777_BOAT *fn_1_575C(M777_BOAT *boat, s16 del);
+void fn_1_5820(M777_BOAT *boat);
+void fn_1_586C(M777_PTMF *ptmf);
+void fn_1_597C(M777_BOAT *boat);
+void fn_1_59E4(M777_BOAT *boat);
+void fn_1_5A84(M777_BOAT *boat);
+void fn_1_5BD8(M777_BOAT *boat);
+void fn_1_6194(void);
+BOOL fn_1_61B8(M777_BOAT *a, M777_BOAT *b);
+void fn_1_61D0(void);
+void fn_1_6314(void);
+M777_VECTOR *fn_1_6544(M777_VECTOR *vec, s16 del);
+M777_VECTOR *fn_1_65D8(M777_VECTOR *vec, s16 del);
+void fn_1_6664(M777_BOAT *boat);
+void fn_1_6720(M777_BOAT *boat);
+void fn_1_6890(M777_BOAT *boat);
+void fn_1_696C(M777_BOAT *boat);
 /* This file's globals. */
 extern const u32 lbl_1_rodata_10[];
 extern s32 lbl_1_bss_0;
@@ -338,6 +355,18 @@ extern char lbl_1_data_1FE[];
 extern const M777_NAMES2 lbl_1_rodata_390;
 extern const HuVecF lbl_1_rodata_398[];
 extern HuVecF lbl_1_data_198[];
+extern HuVecF lbl_1_data_21C[];
+extern u32 lbl_1_data_234;
+extern s8 lbl_1_bss_130;
+extern M777_PTMF lbl_1_data_1C8;
+extern M777_PTMF lbl_1_data_1D4;
+extern M777_PTMF lbl_1_data_1E0;
+extern M777_PTMF lbl_1_data_1EC;
+extern M777_PTMF lbl_1_data_204;
+extern M777_PTMF lbl_1_data_210;
+extern M777_PTMF lbl_1_data_238;
+extern M777_PTMF lbl_1_data_244;
+extern void * lbl_1_data_250[];
 
 /* Functions used before their definition. */
 #ifdef __MWERKS__
@@ -390,10 +419,7 @@ void fn_1_9678(s32 (*teams)[2]);
 extern M777_VECTOR lbl_1_bss_D0;
 extern M777_TAGPT lbl_1_bss_EC[2];
 extern s32 lbl_1_bss_DC;
-void fn_1_6194(void);
 extern void *lbl_1_data_260[];
-extern void *lbl_1_data_250[];
-extern M777_PTMF lbl_1_data_204;
 void *fn_1_7060(void *p);
 void *fn_1_6FE0(void *p, s16 del);
 M777_TAGPT *fn_1_6F5C(M777_TAGPT *pt);
@@ -401,6 +427,12 @@ void *fn_1_6F30(void *p);
 void *fn_1_6EB4(void *p, s16 del);
 void fn_1_7194(void *obj, float a, float b, float c);
 void __construct_array(void *block, void *ctor, void *dtor, u32 size, u32 num);
+void __destroy_arr(void *block, void *dtor, u32 size, u32 num);
+extern float lbl_1_bss_124;
+extern float lbl_1_bss_128;
+extern float lbl_1_bss_12C;
+extern float lbl_1_bss_B0;
+void fn_1_78BC(void **first, void **last, M777_LESSFN comp);
 
 /* ==== the stage models and global timings ==== */
 
@@ -2482,4 +2514,298 @@ M777_BOAT *fn_1_5340(M777_BOAT *boat, s32 no, s32 *players, HuVecF *pos)
     }
     return boat;
 }
+
+M777_BOAT *fn_1_575C(M777_BOAT *boat, s16 del)
+{
+    if (boat) {
+        boat->listener.vtbl = lbl_1_data_250;
+        __destroy_arr(boat->inputs, (void *)fn_1_6EB4, sizeof(M777_INPUT *), 2);
+        __destroy_arr(boat->tags, (void *)fn_1_115E8, sizeof(M777_TAGPT), 2);
+        if (&boat->model) {
+            fn_1_C4(boat->model, 1);
+        }
+        __destroy_arr(boat->rowers, (void *)fn_1_6FE0, sizeof(M777_ROWER *), 2);
+        fn_1_18628(&boat->listener, 0);
+        if (del > 0) {
+            fn_1_E7E0(boat);
+        }
+    }
+    return boat;
+}
+
+void fn_1_5820(M777_BOAT *boat)
+{
+    M777_CALLPTMF1(boat->state, boat);
+    fn_1_5BD8(boat);
+    boat->unk78++;
+}
+
+/* Sends every boat to the state in *ptmf. */
+void fn_1_586C(M777_PTMF *ptmf)
+{
+    M777_PTMF func = *ptmf;
+    M777_BOAT **it;
+    M777_BOAT **end = (M777_BOAT **)lbl_1_bss_D0.data + lbl_1_bss_D0.size;
+    for (it = lbl_1_bss_D0.data; it != end; it++) {
+        M777_CALLPTMF1(func, *it);
+    }
+}
+
+/* Waiting: the rowers settle with no input. */
+void fn_1_597C(M777_BOAT *boat)
+{
+    fn_1_47E4(boat->rowers[0], 0.0f);
+    fn_1_47E4(boat->rowers[1], 0.0f);
+}
+
+/* Start: reset both inputs and race. */
+void fn_1_59E4(M777_BOAT *boat)
+{
+    ((void (*)(M777_INPUT *))boat->inputs[0]->vtbl[3])(boat->inputs[0]);
+    ((void (*)(M777_INPUT *))boat->inputs[1]->vtbl[3])(boat->inputs[1]);
+    M777_SETSTATE(boat, lbl_1_data_210);
+}
+
+/* Racing: each rower pulls from their input; the boat gains half the sum. */
+void fn_1_5A84(M777_BOAT *boat)
+{
+    M777_INPUT *in;
+    M777_ROWER *rower;
+    float pull0;
+    float pull1;
+    float pull;
+    float speed;
+    float s;
+
+    in = boat->inputs[0];
+    rower = boat->rowers[0];
+    pull0 = fn_1_47E4(rower, ((float (*)(M777_INPUT *))in->vtbl[4])(in));
+    in = boat->inputs[1];
+    rower = boat->rowers[1];
+    pull1 = fn_1_47E4(rower, ((float (*)(M777_INPUT *))in->vtbl[4])(in));
+    pull = (pull0 + pull1) * 0.5;
+    speed = boat->speed + pull * lbl_1_bss_124;
+    s = speed < lbl_1_bss_128 ? speed : lbl_1_bss_128;
+    boat->speed = s;
+}
+
+/* Where the two rowers sit in the boat. */
+HuVecF lbl_1_data_21C[2] = { { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 0.0f } };
+u32 lbl_1_data_234 = 0;
+s8 lbl_1_bss_130;
+
+/* Moves the boat, drops splashes behind it, rocks it and places the rowers and the
+   camera's look-at points. */
+void fn_1_5BD8(M777_BOAT *boat)
+{
+    float oldX;
+    float step;
+    float slow;
+    float wake;
+    float roll;
+    float pitch;
+    float r0;
+    float r1;
+    Mtx mtx;
+    Mtx tmp;
+    HuVecF pos;
+    M777_ROWER *rower;
+    HuVecF *ofs;
+    s32 i;
+
+    oldX = boat->pos.x;
+    step = boat->speed < lbl_1_bss_128 ? boat->speed : lbl_1_bss_128;
+    boat->pos.x += step;
+    slow = boat->speed - lbl_1_bss_12C;
+    boat->speed = slow > 0.0f ? slow : 0.0f;
+    wake = 180.0f;
+    boat->unk74 += (boat->pos.x - oldX) + wake / fn_1_1144(fn_1_21D6C(1.8f, 3.0f));
+    if (boat->unk74 > wake) {
+        boat->unk74 -= wake;
+        fn_1_2254(&boat->pos, 100.0 * (-2.5 - fn_1_21D34(0.5f)));
+    }
+    roll = 5.0 * cos(boat->unk78 / fn_1_2CC(4.0) * fn_1_1130(1.0));
+    pitch = 2.0 * sin(boat->unk78 / fn_1_2CC(6.0) * fn_1_1130(1.0));
+    PSMTXRotRad(mtx, 'y', -1.5707964f);
+    PSMTXRotRad(tmp, 'x', 0.017453292f * roll);
+    PSMTXConcat(mtx, tmp, mtx);
+    PSMTXRotRad(tmp, 'z', 0.017453292f * pitch);
+    PSMTXConcat(mtx, tmp, mtx);
+    PSMTXTransApply(mtx, mtx, boat->pos.x, boat->pos.y, boat->pos.z);
+    fn_1_1D674(boat->model, mtx);
+    if (!lbl_1_bss_130) {
+        lbl_1_data_21C[0].z = 60.0f;
+        lbl_1_data_21C[1].z = -75.0f;
+        lbl_1_bss_130 = 1;
+    }
+    for (i = 0; i < 2; i++) {
+        ofs = &lbl_1_data_21C[i];
+        PSMTXTrans(tmp, ofs->x, ofs->y, ofs->z);
+        PSMTXConcat(mtx, tmp, tmp);
+        rower = boat->rowers[i];
+        fn_1_1D674(&rower->player.chr.model, tmp);
+        fn_1_1D674(&rower->flag.mm.model, tmp);
+        pos = lbl_1_rodata_318;
+        pos.y = 50.0f;
+        PSMTXMultVec(tmp, &pos, &pos);
+        fn_1_C988(1, fn_1_20884(&rower->player), &pos);
+    }
+    r0 = boat->tags[0].v[3];
+    r1 = boat->tags[1].v[3];
+    boat->tags[0].v[0] = boat->pos.x - (300.0 - r0);
+    boat->tags[0].v[1] = boat->pos.y + 0.75 * r0;
+    boat->tags[0].v[2] = boat->pos.z;
+    boat->tags[1].v[0] = boat->pos.x + (300.0 - r1);
+    boat->tags[1].v[1] = boat->pos.y + 0.75 * r1;
+    boat->tags[1].v[2] = boat->pos.z;
+}
+
+/* Runs before the objects each frame. */
+void fn_1_6194(void)
+{
+    fn_1_61D0();
+    fn_1_6314();
+}
+
+/* Sort order: the boat further along first. */
+BOOL fn_1_61B8(M777_BOAT *a, M777_BOAT *b)
+{
+    return a->pos.x > b->pos.x;
+}
+
+/* Keeps the camera's points at the lead boat and halfway to the last. */
+void fn_1_61D0(void)
+{
+    u32 num;
+    float last;
+    float first;
+
+    if (lbl_1_bss_DC < 0 && lbl_1_bss_D0.size) {
+        num = lbl_1_bss_D0.size;
+        fn_1_78BC((void **)lbl_1_bss_D0.data, (void **)lbl_1_bss_D0.data + lbl_1_bss_D0.size, (M777_LESSFN)fn_1_61B8);
+        last = ((M777_BOAT **)lbl_1_bss_D0.data)[lbl_1_bss_D0.size - 1]->pos.x;
+        first = ((M777_BOAT **)lbl_1_bss_D0.data)[0]->pos.x;
+        lbl_1_bss_EC[0].v[0] = first;
+        lbl_1_bss_EC[1].v[0] = (last + first) * 0.5;
+    }
+}
+
+/* Once a boat crosses the line, picks the winner among those over it. */
+void fn_1_6314(void)
+{
+    M777_VECTOR over;
+    u32 num;
+    s32 i;
+    s32 winner;
+
+    if (lbl_1_bss_DC >= 0 || lbl_1_bss_D0.size == 0) {
+        return;
+    }
+    num = lbl_1_bss_D0.size;
+    over.cap = 0;
+    over.size = 0;
+    over.data = NULL;
+    fn_1_709C(&over, num, &lbl_1_data_234);
+    over.size = 0;
+    for (i = 0; i < (s32)num; i++) {
+        if (((M777_BOAT **)lbl_1_bss_D0.data)[i]->pos.x >= lbl_1_bss_B0) {
+            fn_1_2D58(&over, (u32 *)over.data + over.size, 1, (u32 *)&i);
+        }
+    }
+    if (over.size == 0) {
+        if (over.data) {
+            fn_1_E7E0(over.data);
+        }
+        return;
+    }
+    winner = ((s32 *)over.data)[fn_1_21CB0(over.size)];
+    lbl_1_bss_DC = winner;
+    ((M777_BOAT **)lbl_1_bss_D0.data)[lbl_1_bss_DC]->finished = 1;
+    for (i = 0; i < 2; i++) {
+        fn_1_11828(&lbl_1_bss_EC[i]);
+    }
+    fn_1_140B0(0, 2, 0.0f);
+    if (over.data) {
+        fn_1_E7E0(over.data);
+    }
+}
+
+M777_VECTOR *fn_1_6544(M777_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M777_VecData(vec)) {
+            M777_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+M777_VECTOR *fn_1_65D8(M777_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M777_VecData(vec)) {
+            M777_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+M777_PTMF lbl_1_data_1C8 = { 0, -1, fn_1_59E4 };
+M777_PTMF lbl_1_data_1D4 = { 0, -1, fn_1_6664 };
+M777_PTMF lbl_1_data_1E0 = { 0, -1, fn_1_6720 };
+M777_PTMF lbl_1_data_1EC = { 0, -1, fn_1_6890 };
+M777_PTMF lbl_1_data_204 = { 0, -1, fn_1_597C };
+M777_PTMF lbl_1_data_210 = { 0, -1, fn_1_5A84 };
+M777_PTMF lbl_1_data_238 = { 0, -1, fn_1_597C };
+M777_PTMF lbl_1_data_244 = { 0, -1, fn_1_696C };
+void *lbl_1_data_250[4] = { NULL, NULL, fn_1_575C, fn_1_5820 };
+
+/* Time up: stop rowing. */
+void fn_1_6664(M777_BOAT *boat)
+{
+    float s = boat->speed < lbl_1_bss_128 ? boat->speed : lbl_1_bss_128;
+    boat->speed = s;
+    M777_SETSTATE(boat, lbl_1_data_238);
+}
+
+/* Someone finished: the winners cheer and the camera stops following the others. */
+void fn_1_6720(M777_BOAT *boat)
+{
+    s32 i;
+    float s;
+
+    if (boat->finished) {
+        boat->tags[1].v[3] = 400.0f;
+        for (i = 0; i < 2; i++) {
+            fn_1_1BC1C(boat->rowers[i]->player.playerNo);
+        }
+    } else {
+        for (i = 0; i < 2; i++) {
+            fn_1_11828(&boat->tags[i]);
+        }
+    }
+    s = boat->speed < lbl_1_bss_128 ? boat->speed : lbl_1_bss_128;
+    boat->speed = s;
+    M777_SETSTATE(boat, lbl_1_data_238);
+}
+
+/* The winners' victory motion. */
+void fn_1_6890(M777_BOAT *boat)
+{
+    s32 i;
+    if (boat->finished) {
+        for (i = 0; i < 2; i++) {
+            fn_1_1215C(&boat->rowers[i]->player.chr, 0xAA0098, fn_1_2CC(0.1), 0.0f, HU3D_MOTATTR | 1);
+        }
+        M777_SETSTATE(boat, lbl_1_data_244);
+    }
+}
+
+void fn_1_696C(M777_BOAT *boat) { }
 
