@@ -169,6 +169,24 @@ typedef struct M756_RIPPLE_s {
     s32 alpha; /* 0x24 */
 } M756_RIPPLE;
 
+/* The stage (0x20, lbl_1_bss_18): seven models. */
+typedef struct M756_STAGE_s {
+    M756_LISTENER listener; /* 0x00 */
+    M756_MODEL models[7]; /* 0x10 */
+} M756_STAGE;
+
+/* Something floating at the sides of the course, wobbling (0x34, in the list at
+ * lbl_1_bss_344). */
+typedef struct M756_FLOATER_s {
+    M756_LINKNODE node; /* 0x00 */
+    HuVecF pos; /* 0x08 */
+    HuVecF phase; /* 0x14: x and z phases in degrees */
+    HuVecF speed; /* 0x20: degrees per frame */
+    M756_MODEL model; /* 0x2C */
+    u8 pad2E[2];
+    s32 unk30; /* 0x30 */
+} M756_FLOATER;
+
 /* ---- prototypes ---- */
 float fn_1_0(float a, float b);
 float fn_1_B8(float a, float b, float max);
@@ -293,22 +311,22 @@ void fn_1_6E80(M756_LINKNODE *list, void (*func)(M756_LINKNODE *));
 M756_LINKNODE *fn_1_6F70(M756_LINKNODE *node, s16 del);
 void fn_1_6FC8(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *));
 void fn_1_7028(void);
-void * fn_1_7114();
-void * fn_1_7464();
-void * fn_1_75FC();
-void * fn_1_761C();
-void * fn_1_76B8();
-void * fn_1_7A78();
-void * fn_1_7AD0();
-void * fn_1_7BBC();
-void * fn_1_7BEC();
-void * fn_1_7C24();
-void * fn_1_7D08();
-void * fn_1_7DD8();
-void * fn_1_7E34();
-void * fn_1_7E94();
-void * fn_1_7EF4();
-void * fn_1_7F4C();
+M756_LINKNODE *fn_1_70BC(M756_LINKNODE *node, s16 del);
+M756_STAGE *fn_1_7114(M756_STAGE *stage);
+M756_STAGE *fn_1_7464(M756_STAGE *stage, s16 del);
+void fn_1_75FC(M756_STAGE *stage);
+void fn_1_761C(M756_STAGE *stage, s32 ch);
+M756_FLOATER *fn_1_76B8(M756_FLOATER *floater, M756_MODEL *src, HuVecF *pos);
+M756_LINKNODE *fn_1_7A78(M756_LINKNODE *node, s16 del);
+void fn_1_7AD0(void);
+void fn_1_7BBC(void);
+void fn_1_7BEC(M756_FLOATER *floater);
+void fn_1_7C24(M756_FLOATER *floater);
+void fn_1_7D08(M756_FLOATER *floater);
+void *fn_1_7DD8(void *obj, s16 del);
+void fn_1_7E34(M756_LINKNODE *head, void (*func)(void *));
+void fn_1_7E94(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *));
+void fn_1_7EF4(void);
 void * fn_1_7FA4();
 void * fn_1_805C();
 void * fn_1_81C0();
@@ -2597,3 +2615,327 @@ void fn_1_7028(void)
 }
 
 void *lbl_1_data_2A0[6] = { NULL, NULL, fn_1_5D54, fn_1_5E5C, fn_1_5E74, NULL };
+
+/* ---- seventh file (70BC-7F4C): the stage and the things floating beside the course ---- */
+
+M756_STAGE *lbl_1_bss_18;
+M756_DTORLINK lbl_1_bss_338;
+M756_LINKNODE lbl_1_bss_344;
+
+void *lbl_1_data_2B8[6];
+
+M756_LINKNODE *fn_1_70BC(M756_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1D554(node, 0);
+        if (del > 0) {
+            fn_1_12308(node);
+        }
+    }
+    return node;
+}
+
+M756_FLOATER *fn_1_76B8(M756_FLOATER *floater, M756_MODEL *src, HuVecF *pos);
+
+M756_STAGE *fn_1_7114(M756_STAGE *stage)
+{
+    M756_STAGE *self = stage;
+    HuVecF pos;
+    s32 i;
+    void *obj;
+
+    fn_1_1D548(&self->listener.node);
+    self->listener.vtbl = lbl_1_data_50;
+    self->listener.eventId = 0;
+    fn_1_1D60C(&self->listener.node, &lbl_1_bss_3B4);
+    lbl_1_bss_18 = stage;
+    stage->listener.vtbl = lbl_1_data_2B8;
+    fn_1_1EE94(&stage->models[0], 0x860000);
+    fn_1_1EE94(&stage->models[1], 0x860001);
+    fn_1_1EE94(&stage->models[2], 0x860002);
+    fn_1_1EE94(&stage->models[3], 0x860013);
+    fn_1_1EE94(&stage->models[4], 0x860003);
+    fn_1_1EE94(&stage->models[5], 0x860004);
+    fn_1_1EE94(&stage->models[6], 0x860005);
+    Hu3DModelLightInfoSet(stage->models[0].id, 1);
+    fn_1_1F6D4(&stage->models[0], 5);
+    fn_1_1F340(&stage->models[0], HU3D_MOTATTR_LOOP);
+    fn_1_1F340(&stage->models[0], HU3D_MOTATTR_SHAPE_LOOP);
+    fn_1_1FEC0(&stage->models[0]);
+    fn_1_1F340(&stage->models[0], HU3D_ATTR_NOCULL);
+    fn_1_1F6D4(&stage->models[1], 0);
+    fn_1_1F340(&stage->models[1], HU3D_MOTATTR_LOOP);
+    fn_1_1F340(&stage->models[1], HU3D_MOTATTR_SHAPE_LOOP);
+    fn_1_1F340(&stage->models[1], HU3D_ATTR_NOCULL);
+    fn_1_1F6D4(&stage->models[2], 1);
+    fn_1_1F340(&stage->models[2], HU3D_MOTATTR_LOOP);
+    fn_1_1F340(&stage->models[2], HU3D_MOTATTR_SHAPE_LOOP);
+    fn_1_1F340(&stage->models[2], HU3D_ATTR_NOCULL);
+    fn_1_1F340(&stage->models[3], HU3D_MOTATTR_SHAPE_LOOP);
+    fn_1_1F340(&stage->models[3], HU3D_ATTR_DISPOFF);
+    fn_1_1F6D4(&stage->models[4], 0);
+    fn_1_1F340(&stage->models[4], HU3D_MOTATTR_LOOP);
+    fn_1_1F340(&stage->models[4], HU3D_MOTATTR_SHAPE_LOOP);
+    fn_1_1F340(&stage->models[4], HU3D_ATTR_NOCULL);
+    fn_1_1F6D4(&stage->models[5], 0);
+    fn_1_1F340(&stage->models[5], HU3D_MOTATTR_LOOP);
+    fn_1_1F340(&stage->models[5], HU3D_MOTATTR_SHAPE_LOOP);
+    fn_1_1F340(&stage->models[5], HU3D_ATTR_NOCULL);
+    fn_1_1F6D4(&stage->models[6], 0);
+    fn_1_1F340(&stage->models[6], HU3D_MOTATTR_LOOP);
+    fn_1_1F340(&stage->models[6], HU3D_MOTATTR_SHAPE_LOOP);
+    fn_1_1F340(&stage->models[6], HU3D_ATTR_NOCULL);
+    /* Fifteen pairs of floaters, one on each side every 1000 units. */
+    for (i = 0; i < 15; i++) {
+        pos.y = 0.0f;
+        pos.z = (i + 1) * 10 * 100;
+        pos.x = 2000.0f;
+        obj = fn_1_12208(0x34);
+        if (obj) {
+            obj = fn_1_76B8(obj, &stage->models[3], &pos);
+        }
+        pos.x = -2000.0f;
+        obj = fn_1_12208(0x34);
+        if (obj) {
+            obj = fn_1_76B8(obj, &stage->models[3], &pos);
+        }
+    }
+    return stage;
+}
+
+void fn_1_7AD0(void);
+
+M756_STAGE *fn_1_7464(M756_STAGE *stage, s16 del)
+{
+    s32 i;
+
+    if (stage) {
+        stage->listener.vtbl = lbl_1_data_2B8;
+        for (i = 6; i >= 0; i--) {
+            if (&stage->models[i]) {
+                if (&stage->models[i]) {
+                    fn_1_1F2F8(&stage->models[i], -1);
+                }
+            }
+        }
+        if (stage->models) {
+            lbl_1_bss_18 = NULL;
+        }
+        if (stage) {
+            stage->listener.vtbl = lbl_1_data_50;
+            if (stage) {
+                fn_1_1D554(&stage->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_12308(stage);
+        }
+    }
+    return stage;
+}
+
+void fn_1_7BBC(void);
+
+void fn_1_75FC(M756_STAGE *stage)
+{
+    fn_1_7BBC();
+}
+
+/* Channel 4 (the results) deletes the floaters and hides the course models. */
+void fn_1_761C(M756_STAGE *stage, s32 ch)
+{
+    stage->listener.eventId &= ~(1 << ch);
+    switch (ch) {
+        case 0:
+            break;
+        case 4:
+            fn_1_7AD0();
+            fn_1_1F340(&stage->models[1], HU3D_ATTR_DISPOFF);
+            fn_1_1F340(&stage->models[2], HU3D_ATTR_DISPOFF);
+            fn_1_1F340(&stage->models[6], HU3D_ATTR_DISPOFF);
+            fn_1_1F340(&stage->models[5], HU3D_ATTR_DISPOFF);
+            fn_1_1F340(&stage->models[4], HU3D_ATTR_DISPOFF);
+            break;
+    }
+}
+
+/* A random turn speed of -150..150 degrees per second, at least 50 per second either way. */
+static inline float M756_FloaterSpeed(void)
+{
+    float frames = fn_1_920(1);
+    return (fn_1_21B10(300.0f) - 150.0f) / frames;
+}
+
+M756_FLOATER *fn_1_76B8(M756_FLOATER *floater, M756_MODEL *src, HuVecF *pos)
+{
+    s16 id;
+    float speedX;
+    float speedZ;
+    float phaseX;
+    float phaseZ;
+
+    fn_1_1D548(&floater->node);
+    floater->pos = *pos;
+    fn_1_1F194(&floater->model, src);
+    fn_1_1D60C(&floater->node, &lbl_1_bss_344);
+    id = floater->model.id;
+    Hu3DModelScaleSet(id, 1.0f, 1.0f, 1.0f);
+    Hu3DModelAttrReset(id, HU3D_ATTR_DISPOFF);
+    Hu3DModelLayerSet(id, 2);
+    Hu3DModelAttrSet(id, HU3D_ATTR_NOCULL);
+    speedX = M756_FloaterSpeed();
+    speedZ = M756_FloaterSpeed();
+    if (speedX < 0.0f) {
+        speedX -= 50.0 / fn_1_920(1);
+    }
+    if (speedX > 0.0f) {
+        speedX += 50.0 / fn_1_920(1);
+    }
+    if (speedZ < 0.0f) {
+        speedZ -= 50.0 / fn_1_920(1);
+    }
+    if (speedZ > 0.0f) {
+        speedZ += 50.0 / fn_1_920(1);
+    }
+    floater->speed.x = speedX;
+    floater->speed.y = 0.0f;
+    floater->speed.z = speedZ;
+    phaseZ = fn_1_21B10(360.0f) - 180.0f;
+    phaseX = fn_1_21B10(360.0f) - 180.0f;
+    floater->phase.x = phaseX;
+    floater->phase.y = 0.0f;
+    floater->phase.z = phaseZ;
+    fn_1_1F460(&floater->model, &floater->pos);
+    fn_1_1F460(&floater->model, &floater->phase);
+    return floater;
+}
+
+M756_LINKNODE *fn_1_7A78(M756_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1D554(node, 0);
+        if (del > 0) {
+            fn_1_12308(node);
+        }
+    }
+    return node;
+}
+
+static inline void M756_FloaterDelete(M756_FLOATER *floater)
+{
+    if (&floater->model && &floater->model) {
+        fn_1_1F2F8(&floater->model, -1);
+    }
+    if (floater) {
+        fn_1_1D554(&floater->node, 0);
+    }
+}
+
+/* Deletes every floater. */
+void fn_1_7AD0(void)
+{
+    u8 empty;
+
+    do {
+        M756_LINKNODE *node = lbl_1_bss_344.next;
+        M756_FLOATER *floater = (M756_FLOATER *)node;
+        if (floater) {
+            M756_FloaterDelete(floater);
+            fn_1_12308(floater);
+        }
+        empty = 0;
+        if (lbl_1_bss_344.prev == &lbl_1_bss_344 && lbl_1_bss_344.prev == lbl_1_bss_344.next) {
+            empty = 1;
+        }
+    } while (!empty);
+}
+
+void fn_1_7E34(M756_LINKNODE *head, void (*func)(void *));
+void fn_1_7BEC(M756_FLOATER *floater);
+
+void fn_1_7BBC(void)
+{
+    fn_1_7E34(&lbl_1_bss_344, (void (*)(void *))fn_1_7BEC);
+}
+
+void fn_1_7C24(M756_FLOATER *floater);
+void fn_1_7D08(M756_FLOATER *floater);
+
+void fn_1_7BEC(M756_FLOATER *floater)
+{
+    fn_1_7C24(floater);
+    fn_1_7D08(floater);
+}
+
+/* Advances the two phases, wrapped to -180..180. */
+void fn_1_7C24(M756_FLOATER *floater)
+{
+    floater->phase.x += floater->speed.x;
+    floater->phase.z += floater->speed.z;
+    if (floater->phase.x < -180.0f) {
+        floater->phase.x += 360.0f;
+    }
+    if (floater->phase.x > 180.0f) {
+        floater->phase.x -= 360.0f;
+    }
+    if (floater->phase.z < -180.0f) {
+        floater->phase.z += 360.0f;
+    }
+    if (floater->phase.z > 180.0f) {
+        floater->phase.z -= 360.0f;
+    }
+}
+
+/* Tilts the model up to 10 degrees about x and z with the phases. */
+void fn_1_7D08(M756_FLOATER *floater)
+{
+    HuVecF rot;
+    rot.x = 10.0 * sin((M_PI * floater->phase.x) / 180.0);
+    rot.y = 0.0f;
+    rot.z = 10.0 * sin((M_PI * floater->phase.z) / 180.0);
+    fn_1_1F4F0(&floater->model, &rot);
+    fn_1_1F460(&floater->model, &floater->pos);
+}
+
+void *fn_1_7DD8(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_18 = NULL;
+        if (del > 0) {
+            fn_1_12308(obj);
+        }
+    }
+    return obj;
+}
+
+void fn_1_7E94(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *));
+
+void fn_1_7E34(M756_LINKNODE *head, void (*func)(void *))
+{
+    M756_LINKNODE *end = head;
+    M756_LINKNODE *first = head->prev;
+    M756_LINKNODE *f = first;
+    fn_1_7E94(f, end, func);
+}
+
+void fn_1_7E94(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *))
+{
+    while (it != end) {
+        func(it);
+        {
+            M756_LINKNODE *next = it->prev;
+            it = next;
+        }
+    }
+}
+
+M756_LINKNODE *fn_1_7F4C(M756_LINKNODE *node, s16 del);
+
+void fn_1_7EF4(void)
+{
+    M756_LINKNODE *head = &lbl_1_bss_344;
+    fn_1_1D548(head);
+    fn_1_12038(head, (void (*)(void *, s32))fn_1_7F4C, &lbl_1_bss_338);
+}
+
+void *lbl_1_data_2B8[6] = { NULL, NULL, fn_1_7464, fn_1_761C, fn_1_75FC, NULL };
