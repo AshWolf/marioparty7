@@ -866,6 +866,36 @@ typedef struct M779_CATCHFX_s {
 
 typedef struct M779_SPLASHMAN_s M779_SPLASHMAN;
 
+/* A water jet (0x50, in the list at lbl_1_bss_1E8). */
+typedef struct M779_JET_s {
+    M779_LINKNODE node; /* 0x00 */
+    M779_PTMF state; /* 0x08 */
+    u8 alive; /* 0x14 */
+    u8 dead; /* 0x15 */
+    u8 pad16[2];
+    HuVecF pos; /* 0x18 */
+    HuVecF vel; /* 0x24 */
+    HuVecF rot; /* 0x30 */
+    u8 pad3C[8];
+    float tpLvl; /* 0x44 */
+    float scale; /* 0x48 */
+    M779_MODEL model; /* 0x4C */
+    s16 hookMdl; /* 0x4E: draws the ring on the water */
+} M779_JET;
+
+/* The jet launcher (0x14, lbl_1_bss_34). */
+typedef struct M779_JETS_s {
+    M779_LISTENER listener; /* 0x00 */
+    M779_MODEL model; /* 0x10 */
+    u8 pad12[2];
+} M779_JETS;
+
+typedef struct M779_SPLASH2_s {
+    u8 data[0x10];
+} M779_SPLASH2;
+
+extern M779_JETS *lbl_1_bss_34;
+
 extern M779_SPLASHMAN *lbl_1_bss_18;
 extern M779_DROPPER *lbl_1_bss_20;
 extern M779_LINKNODE lbl_1_bss_4DC; /* lib.c: the listener list */
@@ -883,7 +913,6 @@ typedef struct M779_GAME_s {
 void *fn_1_9AD8(void *obj);
 void *fn_1_7428(void *obj);
 void *fn_1_3988(void *obj);
-void *fn_1_2354(void *obj);
 void *fn_1_82DC(void *obj);
 void fn_1_E904(s32 *order);
 void *fn_1_AF58(void *obj, s32 player, s32 team, BOOL first);
@@ -894,6 +923,7 @@ u8 fn_1_BEC0(void);
 u8 fn_1_B594(u8 noResult);
 void fn_1_27244(void);
 void fn_1_AEB4(void);
+M779_SPLASH2 *fn_1_850C(M779_SPLASH2 *fx, HuVecF *pos);
 M779_SPLASH *fn_1_8A9C(M779_SPLASH *splash, HuVecF *pos);
 M779_CATCHFX *fn_1_9074(M779_CATCHFX *fx, HuVecF *pos);
 void fn_1_9CEC(M779_SPLASHMAN *man);
@@ -1022,4 +1052,32 @@ s32 fn_1_22C0(s32 sec);
 void fn_1_22C8(void);
 void fn_1_2344(void);
 void fn_1_234C(void);
+M779_JETS *fn_1_2354(M779_JETS *jets);
+M779_JETS *fn_1_2564(M779_JETS *jets, s16 del);
+void fn_1_2628(M779_JETS *jets);
+void fn_1_2658(M779_JETS *jets, HuVecF *pos, float ang);
+void fn_1_26B8(M779_LISTENER *obj, s32 ch);
+M779_JET *fn_1_2720(M779_JET *jet, M779_MODEL *src, HuVecF *pos, float ang);
+M779_LINKNODE *fn_1_29AC(M779_LINKNODE *node, s16 del);
+M779_JET *fn_1_2A04(M779_JET *jet, s16 del);
+void fn_1_2A90(void);
+void fn_1_2B84(void);
+void fn_1_2BB4(M779_JET *jet);
+void fn_1_2C54(M779_JET *jet);
+void fn_1_2D14(M779_JET *jet);
+void fn_1_2F1C(M779_JET *jet);
+void fn_1_2FBC(M779_JET *jet);
+void fn_1_3008(M779_JET *jet);
+void fn_1_30CC(void);
+BOOL fn_1_30D0(HuVecF *pos, HuVecF *out);
+BOOL fn_1_32E4(HuVecF *pos, HuVecF *out);
+void fn_1_3400(void);
+void fn_1_34A8(HU3D_MODEL *model, Mtx *mtx);
+void fn_1_34F0(M779_JET *jet, Mtx *mtx);
+void fn_1_3520(M779_JET *jet, Mtx *mtx);
+M779_JETS *fn_1_37BC(M779_JETS *jets, s16 del);
+void fn_1_3818(M779_LINKNODE *head, void (*func)(void *));
+void fn_1_3878(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *));
+void fn_1_38D8(void);
+M779_LINKNODE *fn_1_3930(M779_LINKNODE *node, s16 del);
 #endif

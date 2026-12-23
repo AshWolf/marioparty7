@@ -136,7 +136,7 @@ void fn_1_2D0(M779_DROPPER *drop, HuVecF *pos, u8 side)
 
 void fn_1_378(M779_LISTENER *obj, s32 ch)
 {
-    obj->eventId &= ~(1 << ch);
+    obj->eventId &= ~(u32)(1 << ch);
     switch (ch) {
         case 0:
         case 1:
@@ -829,3 +829,519 @@ asm void fn_1_234C(void)
 void fn_1_2344(void) { }
 void fn_1_234C(void) { }
 #endif
+
+/* ---- water jets (third file): shot up from the pool's edge, caught like items, each with a
+   ring drawn on the water below it ---- */
+
+s16 lbl_1_bss_48;
+HuVecF lbl_1_bss_4C[33];
+s32 lbl_1_bss_1D8;
+M779_DTORLINK lbl_1_bss_1DC;
+M779_LINKNODE lbl_1_bss_1E8;
+M779_PTMF lbl_1_data_78 = { 0, -1, fn_1_2D14 };
+M779_PTMF lbl_1_data_84 = { 0, -1, fn_1_3008 };
+M779_PTMF lbl_1_data_90 = { 0, -1, fn_1_3008 };
+void *lbl_1_data_9C[5] = { NULL, NULL, fn_1_2564, fn_1_26B8, fn_1_2628 };
+
+static inline void M779_ListenerInit2(M779_LISTENER *l)
+{
+    fn_1_1EDB8(&l->node);
+    l->vtbl = lbl_1_data_2C;
+    l->eventId = 0;
+}
+
+M779_JETS *fn_1_2354(M779_JETS *jets)
+{
+    M779_LISTENER *base = &jets->listener;
+    M779_MODEL *p;
+    s32 i;
+
+    M779_ListenerInit2(base);
+    fn_1_1EE7C(&base->node, &lbl_1_bss_4DC);
+    p = &jets->model;
+    if (p) {
+        p = (M779_MODEL *)((u8 *)p - 0x10);
+    }
+    lbl_1_bss_34 = (M779_JETS *)p;
+    jets->listener.vtbl = lbl_1_data_9C;
+    fn_1_20704(&jets->model, 0x9D0004);
+    fn_1_20BB0(&jets->model, 1);
+    for (i = 0; i < 33; i++) {
+        float ang = 360.0f * ((i & 31) * 0.03125f) - 180.0f;
+        float rad;
+        ang += 90.0f;
+        if (ang > 180.0f) {
+            ang -= 360.0f;
+        }
+        rad = 3.141592653589793 * ang / 180.0;
+        lbl_1_bss_4C[i].x = 40.0 * cos(rad);
+        lbl_1_bss_4C[i].y = 0.0f;
+        lbl_1_bss_4C[i].z = 40.0 * sin(rad);
+    }
+    return jets;
+}
+
+M779_JETS *fn_1_2564(M779_JETS *jets, s16 del)
+{
+    if (jets) {
+        jets->listener.vtbl = lbl_1_data_9C;
+        fn_1_2A90();
+        if (&jets->model && &jets->model) {
+            fn_1_20B68(&jets->model, -1);
+        }
+        if (&jets->model) {
+            lbl_1_bss_34 = NULL;
+        }
+        if (jets) {
+            jets->listener.vtbl = lbl_1_data_2C;
+            if (jets) {
+                fn_1_1EDC4(&jets->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_13A6C(jets);
+        }
+    }
+    return jets;
+}
+
+void fn_1_2628(M779_JETS *jets)
+{
+    lbl_1_bss_1D8 = fn_1_1F9F0();
+    fn_1_2B84();
+}
+
+/* Shoots a jet from pos in direction ang (degrees about y). */
+void fn_1_2658(M779_JETS *jets, HuVecF *pos, float ang)
+{
+    M779_JET *jet = fn_1_1396C(sizeof(M779_JET));
+    if (jet) {
+        jet = fn_1_2720(jet, &jets->model, pos, ang);
+    }
+}
+
+void fn_1_26B8(M779_LISTENER *obj, s32 ch)
+{
+    obj->eventId &= ~(u32)(1 << ch);
+    switch (ch) {
+        case 0:
+        case 1:
+        case 2:
+            break;
+        case 3:
+            fn_1_3400();
+            break;
+        case 4:
+            break;
+    }
+}
+
+M779_JET *fn_1_2720(M779_JET *jet, M779_MODEL *src, HuVecF *pos, float ang)
+{
+    M779_LINKNODE *node = &jet->node;
+    s32 mdlId;
+    HuVecF vel;
+    float frames;
+    Mtx rotY;
+    Mtx m;
+
+    fn_1_1EDB8(node);
+    jet->alive = 1;
+    jet->dead = 0;
+    jet->pos = *pos;
+    jet->tpLvl = 1.0f;
+    jet->scale = 1.0f;
+    fn_1_20A04(&jet->model, src);
+    fn_1_1EE7C(&jet->node, &lbl_1_bss_1E8);
+    mdlId = jet->model.id;
+    Hu3DMotionSet(mdlId, lbl_1_bss_48);
+    fn_1_20F44(&jet->model, 5);
+    fn_1_20BB0(&jet->model, 0x4000);
+    fn_1_20BE8(&jet->model, 1);
+    fn_1_20BE8(&jet->model, 0x40000);
+    fn_1_20BE8(&jet->model, 0x40000002);
+    fn_1_20BE8(&jet->model, 0x40000080);
+    fn_1_20F0C(&jet->model, jet->tpLvl);
+    fn_1_20EC4(&jet->model, jet->scale);
+    vel.y = vel.x = 0.0f;
+    frames = fn_1_11CC(1.0f);
+    vel.z = (400.0f + 600.0f * fn_1_23358()) / frames;
+    PSMTXRotRad(m, 'X', -1.0471976f);
+    PSMTXRotRad(rotY, 'Y', 0.017453292f * ang);
+    PSMTXConcat(rotY, m, m);
+    PSMTXMultVec(m, &vel, &jet->vel);
+    jet->hookMdl = Hu3DHookFuncCreate(fn_1_34A8);
+    Hu3DModelLayerSet(jet->hookMdl, 2);
+    Hu3DData[jet->hookMdl].hookData = jet;
+    jet->rot.z = jet->rot.x = 0.0f;
+    jet->rot.y = ang;
+    fn_1_2C54(jet);
+    M779_SETSTATE(jet, lbl_1_data_78);
+    return jet;
+}
+
+M779_LINKNODE *fn_1_29AC(M779_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1EDC4(node, 0);
+        if (del > 0) {
+            fn_1_13A6C(node);
+        }
+    }
+    return node;
+}
+
+static inline void M779_JetFree(M779_JET *jet)
+{
+    Hu3DModelKill(jet->hookMdl);
+    if (&jet->model && &jet->model) {
+        fn_1_20B68(&jet->model, -1);
+    }
+    if (jet) {
+        fn_1_1EDC4(&jet->node, 0);
+    }
+}
+
+M779_JET *fn_1_2A04(M779_JET *jet, s16 del)
+{
+    if (jet) {
+        M779_JetFree(jet);
+        if (del > 0) {
+            fn_1_13A6C(jet);
+        }
+    }
+    return jet;
+}
+
+static inline void M779_JetDelete(M779_JET *jet)
+{
+    M779_JetFree(jet);
+    fn_1_13A6C(jet);
+}
+
+static inline u8 M779_JetsEmpty(void)
+{
+    u8 empty = 0;
+    if (lbl_1_bss_1E8.prev == &lbl_1_bss_1E8 && lbl_1_bss_1E8.prev == lbl_1_bss_1E8.next) {
+        empty = 1;
+    }
+    return empty;
+}
+
+/* Deletes every jet. */
+void fn_1_2A90(void)
+{
+    while (!M779_JetsEmpty()) {
+        M779_LINKNODE *node = lbl_1_bss_1E8.next;
+        M779_LINKNODE *n = node;
+        M779_JET *jet = (M779_JET *)n;
+        if (jet) {
+            M779_JetDelete(jet);
+        }
+    }
+}
+
+void fn_1_2B84(void)
+{
+    fn_1_3818(&lbl_1_bss_1E8, (void (*)(void *))fn_1_2BB4);
+}
+
+void fn_1_2BB4(M779_JET *jet)
+{
+    M779_CALLPTMF1(jet->state, jet);
+    if (!jet->dead) {
+        fn_1_2C54(jet);
+    } else if (jet) {
+        M779_JetDelete(jet);
+    }
+}
+
+/* Spins the jet's model and puts it in place. */
+void fn_1_2C54(M779_JET *jet)
+{
+    if (jet->tpLvl > 0.0f) {
+        jet->rot.x += 1000.0f / fn_1_11CC(1.0f);
+        if (jet->rot.x > 180.0f) {
+            jet->rot.x -= 360.0f;
+        }
+        fn_1_20F0C(&jet->model, jet->tpLvl);
+        fn_1_20D60(&jet->model, &jet->rot);
+        fn_1_20CD0(&jet->model, &jet->pos);
+    }
+}
+
+/* Flying: grows to double size; inside the pool (radius 600) it splashes down at the water,
+   outside it falls away. */
+void fn_1_2D14(M779_JET *jet)
+{
+    jet->scale += 1.0f / fn_1_11CC(0.5f);
+    if (jet->scale > 2.0f) {
+        jet->scale = 2.0f;
+    }
+    fn_1_20EC4(&jet->model, jet->scale);
+    jet->vel.y -= M779_GRAVITY;
+    jet->pos.x += jet->vel.x;
+    jet->pos.y += jet->vel.y;
+    jet->pos.z += jet->vel.z;
+    if (lbl_1_bss_1D8 != 2) {
+        jet->alive = 0;
+        jet->tpLvl -= 1.0 / fn_1_11B8(0.5);
+    }
+    {
+        float x = jet->pos.x;
+        float z = jet->pos.z;
+        if ((double)x * x + (double)z * z < 360000.0) {
+            if (jet->pos.y < 0.0f) {
+                fn_1_2F1C(jet);
+                if (jet->tpLvl > 0.0f) {
+                    M779_SPLASH2 *fx;
+                    jet->tpLvl = 0.0f;
+                    fx = fn_1_1396C(sizeof(M779_SPLASH2));
+                    if (fx) {
+                        fx = fn_1_850C(fx, &jet->pos);
+                    }
+                }
+                jet->dead = 1;
+            }
+        } else if (jet->pos.y < -2000.0f) {
+            fn_1_2FBC(jet);
+        }
+    }
+}
+
+/* Bounces off: half speed, upwards, then fades. */
+void fn_1_2F1C(M779_JET *jet)
+{
+    jet->alive = 0;
+    jet->vel.x *= 0.5;
+    jet->vel.y *= -0.5;
+    jet->vel.z *= 0.5;
+    M779_SETSTATE(jet, lbl_1_data_84);
+}
+
+void fn_1_2FBC(M779_JET *jet)
+{
+    jet->alive = 0;
+    M779_SETSTATE(jet, lbl_1_data_90);
+}
+
+/* Fading out while falling. */
+void fn_1_3008(M779_JET *jet)
+{
+    jet->vel.y -= M779_GRAVITY;
+    jet->pos.x += jet->vel.x;
+    jet->pos.y += jet->vel.y;
+    jet->pos.z += jet->vel.z;
+    jet->tpLvl -= 1.0 / fn_1_11B8(0.5);
+    if (jet->tpLvl < 0.0f) {
+        jet->dead = 1;
+    }
+}
+
+void fn_1_30CC(void) { }
+
+/* Catch test for jets: within 75 sideways and less than 120 above pos; the jet bounces off
+   and out gets its new velocity. */
+BOOL fn_1_30D0(HuVecF *pos, HuVecF *out)
+{
+    M779_LINKNODE *first = lbl_1_bss_1E8.prev;
+    M779_LINKNODE *f = first;
+    M779_JET *jet = (M779_JET *)f;
+    M779_LINKNODE *end = &lbl_1_bss_1E8;
+    BOOL hit = FALSE;
+
+    while ((M779_LINKNODE *)jet != end) {
+        if (jet->alive) {
+            float dy = jet->pos.y - pos->y;
+            if (dy < 120.0f && dy > 0.0f) {
+                HuVecF d;
+                float dist;
+                d.x = pos->x - jet->pos.x;
+                d.y = 0.0f;
+                d.z = pos->z - jet->pos.z;
+                dist = M779_VecMag(&d);
+                if (dist < 75.0f) {
+                    M779_CATCHFX *fx = fn_1_1396C(sizeof(M779_CATCHFX));
+                    if (fx) {
+                        fx = fn_1_9074(fx, &jet->pos);
+                    }
+                    fn_1_10B54(1, 0x789, &jet->pos);
+                    jet->alive = 0;
+                    jet->vel.x *= 0.5;
+                    jet->vel.y *= -0.5;
+                    jet->vel.z *= 0.5;
+                    M779_SETSTATE(jet, lbl_1_data_84);
+                    out->x = jet->vel.x;
+                    out->y = jet->vel.y;
+                    out->z = jet->vel.z;
+                    hit = TRUE;
+                }
+            }
+        }
+        {
+            M779_LINKNODE *next = jet->node.prev;
+            jet = (M779_JET *)next;
+        }
+    }
+    return hit;
+}
+
+/* Nearest live jet within 150 sideways of pos. */
+BOOL fn_1_32E4(HuVecF *pos, HuVecF *out)
+{
+    M779_LINKNODE *first = lbl_1_bss_1E8.prev;
+    M779_LINKNODE *f = first;
+    M779_JET *jet = (M779_JET *)f;
+    M779_LINKNODE *end = &lbl_1_bss_1E8;
+    BOOL found = FALSE;
+    float best = 150.0f;
+
+    while ((M779_LINKNODE *)jet != end) {
+        if (jet->alive) {
+            HuVecF d;
+            float dist;
+            d.x = pos->x - jet->pos.x;
+            d.y = 0.0f;
+            d.z = pos->z - jet->pos.z;
+            dist = M779_VecMag(&d);
+            if (best > dist) {
+                best = dist;
+                found = TRUE;
+                out->x = jet->pos.x;
+                out->y = jet->pos.y;
+                out->z = jet->pos.z;
+            }
+        }
+        {
+            M779_LINKNODE *next = jet->node.prev;
+            jet = (M779_JET *)next;
+        }
+    }
+    return found;
+}
+
+/* Time up: every jet still flying falls away. */
+void fn_1_3400(void)
+{
+    M779_LINKNODE *first = lbl_1_bss_1E8.prev;
+    M779_LINKNODE *f = first;
+    M779_JET *jet = (M779_JET *)f;
+    M779_LINKNODE *end = &lbl_1_bss_1E8;
+
+    while ((M779_LINKNODE *)jet != end) {
+        if (jet->alive) {
+            jet->alive = 0;
+            M779_SETSTATE(jet, lbl_1_data_90);
+        }
+        {
+            M779_LINKNODE *next = jet->node.prev;
+            jet = (M779_JET *)next;
+        }
+    }
+}
+
+void fn_1_34A8(HU3D_MODEL *model, Mtx *mtx)
+{
+    M779_JET *jet;
+    Hu3DModelObjDrawInit();
+    jet = model->hookData;
+    fn_1_34F0(jet, mtx);
+}
+
+void fn_1_34F0(M779_JET *jet, Mtx *mtx)
+{
+    fn_1_3520(jet, mtx);
+}
+
+/* Draws the ring on the water under the jet, as a fan around its centre. */
+void fn_1_3520(M779_JET *jet, Mtx *mtx)
+{
+    if (!(jet->tpLvl < 0.0f)) {
+        s32 alpha;
+        s32 i;
+        GXLoadPosMtxImm(*mtx, GX_PNMTX0);
+        GXSetNumTevStages(1);
+        GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+        GXSetNumChans(1);
+        GXSetNumTexGens(0);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+        GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+        GXSetCullMode(GX_CULL_NONE);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+        GXSetZMode(GX_TRUE, GX_GEQUAL, GX_FALSE);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+        GXClearVtxDesc();
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+        GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+        alpha = 128.0f * jet->tpLvl;
+        GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, 34);
+        {
+            float x;
+            float z;
+            z = jet->pos.z;
+            x = jet->pos.x;
+            GXPosition3f32(x, -2.0f, z);
+            GXColor4u8(0, 0, 0, alpha);
+        }
+        for (i = 0; i < 33; i++) {
+            float x;
+            float z;
+            z = jet->pos.z + lbl_1_bss_4C[i].z;
+            x = jet->pos.x + lbl_1_bss_4C[i].x;
+            GXPosition3f32(x, -2.0f, z);
+            GXColor4u8(0, 0, 0, 0);
+        }
+    }
+}
+
+M779_JETS *fn_1_37BC(M779_JETS *jets, s16 del)
+{
+    if (jets) {
+        lbl_1_bss_34 = NULL;
+        if (del > 0) {
+            fn_1_13A6C(jets);
+        }
+    }
+    return jets;
+}
+
+void fn_1_3818(M779_LINKNODE *head, void (*func)(void *))
+{
+    M779_LINKNODE *end = head;
+    M779_LINKNODE *first = head->prev;
+    M779_LINKNODE *f = first;
+    fn_1_3878(f, end, func);
+}
+
+void fn_1_3878(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *))
+{
+    while (it != end) {
+        func(it);
+        {
+            M779_LINKNODE *next = it->prev;
+            it = next;
+        }
+    }
+}
+
+void fn_1_38D8(void)
+{
+    M779_LINKNODE *head = &lbl_1_bss_1E8;
+    fn_1_1EDB8(head);
+    {
+        M779_LINKNODE *h = head;
+        fn_1_1379C(h, (void (*)(void *, s32))fn_1_3930, &lbl_1_bss_1DC);
+    }
+}
+
+M779_LINKNODE *fn_1_3930(M779_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1EDC4(node, 0);
+        if (del > 0) {
+            fn_1_13A6C(node);
+        }
+    }
+    return node;
+}
