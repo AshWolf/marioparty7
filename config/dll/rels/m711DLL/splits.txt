@@ -5,3 +5,37 @@ Sections:
 	.rodata     type:rodata align:8
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m711DLL/game.c:
+	.text       start:0x00000000 end:0x0000E750
+	.ctors      start:0x00000000 end:0x0000001C
+	.rodata     start:0x00000000 end:0x00000840
+	.data       start:0x00000000 end:0x00000578
+	.bss        start:0x00000000 end:0x00000380
+
+REL/m711DLL/lib.c:
+	.text       start:0x0000E750 end:0x000225B0
+	.ctors      start:0x0000001C end:0x00000028
+	.dtors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000840 end:0x00000C88
+	.data       start:0x00000578 end:0x00000918
+	.bss        start:0x00000380 end:0x00000DA0
+
+REL/m711DLL/runtime.c:
+	.text       start:0x000225B0 end:0x00022FF4
+	.rodata     start:0x00000C88 end:0x00000CA0
+
+REL/m711DLL/scorebox.c:
+	.text       start:0x00022FF4 end:0x00024FE4
+	.rodata     start:0x00000CA0 end:0x00000DD0
+	.data       start:0x00000918 end:0x00000980
+	.bss        start:0x00000DA0 end:0x00000DB0
+
+REL/executor_c.c:
+	.text       start:0x00024FE4 end:0x00025038
+
+REL/m711DLL/post.c:
+	.text       start:0x00025038 end:0x00025758
+	.rodata     start:0x00000DD0 end:0x00000DE0
+	.data       start:0x00000980 end:0x00000A01
+	.bss        start:0x00000DB0 end:0x00000DB1
