@@ -1328,7 +1328,7 @@ s16 fn_1_B41C(M779_SWIMMER *sw, u32 dataNum);
 void fn_1_B498(void);
 void fn_1_B544(M779_SWIMMER *sw);
 void fn_1_B56C(M779_SWIMMER *sw);
-u8 fn_1_B594(u8 noResult);
+BOOL fn_1_B594(u8 noResult);
 void fn_1_B6E0(u8 noResult);
 void fn_1_B930(void);
 void fn_1_B9D8(void);

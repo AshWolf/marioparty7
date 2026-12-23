@@ -3159,6 +3159,13 @@ const u32 lbl_1_rodata_480[12] = { 0x9D0013, 0x9D0014, 0x9D0015, 0x9D0016, 0x9D0
     0x9D0019, 0x9D001A, 0x9D001B, 0x9D001C, 0x9D001D, 0x9D001E };
 const GXColor lbl_1_rodata_4F8 = { 0xFF, 0xFF, 0xFF, 0x80 };
 
+static inline void M779_VecSet(HuVecF *v, double x, double y, double z)
+{
+    v->x = x;
+    v->y = y;
+    v->z = z;
+}
+
 static inline float M779_FAbs(float x)
 {
     float a;
@@ -3408,11 +3415,10 @@ void fn_1_A598(M779_FLAG *flag)
     s32 j;
 
     for (i = 0; i < 18; i++) {
-        for (j = 0; j < 18; j++) {
+        for (j = 0; j < 18; j++, v++) {
             v->x = flag->w * (209.99998f * (0.0625f * j - 0.5f));
             v->y = 1.0f;
             v->z = flag->h * (209.99998f * (0.0625f * i - 0.5f));
-            v++;
         }
     }
 }
@@ -3426,9 +3432,8 @@ void fn_1_A6BC(M779_FLAG *flag)
         s32 j;
         for (i = 0; i < 18; i++) {
             float y = flag->waveAmp * sin(3.141592653589793 * (flag->wavePhase + 1440.0f * i / 18.0f) / 180.0);
-            for (j = 0; j < 18; j++) {
+            for (j = 0; j < 18; j++, v++) {
                 v->y = y;
-                v++;
             }
         }
         if (flag->waveAmp < 4.0f) {
@@ -3677,7 +3682,9 @@ M779_SWIMMER *fn_1_B318(M779_SWIMMER *sw, s16 del)
 s16 fn_1_B41C(M779_SWIMMER *sw, u32 dataNum)
 {
     s16 motId = CharMotionCreate(sw->charNo, dataNum);
-    fn_1_6CCC(&sw->mots, (s16 *)sw->mots.data + sw->mots.size, 1, &motId);
+    void **data = &sw->mots.data;
+    s16 *end = (s16 *)*data + sw->mots.size;
+    fn_1_6CCC(&sw->mots, end, 1, &motId);
     return motId;
 }
 
@@ -3712,28 +3719,43 @@ void fn_1_B56C(M779_SWIMMER *sw)
 
 static inline M779_SWIMMER *M779_FirstSwimmer(void)
 {
-    M779_LINKNODE *a = lbl_1_bss_498.prev;
-    M779_LINKNODE *b = a;
-    return (M779_SWIMMER *)b;
+    return (M779_SWIMMER *)lbl_1_bss_498.prev;
+}
+
+static inline M779_SWIMMER *M779_NextSwimmer(M779_SWIMMER *it)
+{
+    M779_LINKNODE *nx = it->node.prev;
+    return (M779_SWIMMER *)nx;
 }
 
 /* Is the round over: one team left in the pool (or, with no result, seven out)? */
-u8 fn_1_B594(u8 noResult)
+BOOL fn_1_B594(u8 noResult)
 {
-    M779_SWIMMER *it = M779_FirstSwimmer();
-    M779_LINKNODE *head = &lbl_1_bss_498;
-    s32 out = 0;
+    M779_SWIMMER *it;
+    M779_LINKNODE *head;
+    s32 out;
+    {
+        M779_LINKNODE *f0 = lbl_1_bss_498.prev;
+        M779_LINKNODE *f1 = f0;
+        it = (M779_SWIMMER *)f1;
+    }
+    head = &lbl_1_bss_498;
+    out = 0;
 
     if (!noResult) {
         s32 counts[4] = { 0, 0, 0, 0 };
         s32 teams;
         s32 i;
-        for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+        while ((M779_LINKNODE *)it != head) {
             if (!it->done) {
                 counts[it->team]++;
             }
             else {
                 out++;
+            }
+            {
+                M779_LINKNODE *nx = it->node.prev;
+                it = (M779_SWIMMER *)nx;
             }
         }
         if (out == 8) {
@@ -3747,9 +3769,13 @@ u8 fn_1_B594(u8 noResult)
         }
         return teams <= 1;
     }
-    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+    while ((M779_LINKNODE *)it != head) {
         if (it->done == 1) {
             out++;
+        }
+        {
+            M779_LINKNODE *nx = it->node.prev;
+            it = (M779_SWIMMER *)nx;
         }
     }
     return out >= 7;
@@ -3758,20 +3784,30 @@ u8 fn_1_B594(u8 noResult)
 /* Marks the winners: the teams with someone still in the pool. */
 void fn_1_B6E0(u8 noResult)
 {
-    M779_SWIMMER *it = M779_FirstSwimmer();
-    M779_LINKNODE *head = &lbl_1_bss_498;
+    M779_SWIMMER *it;
+    M779_LINKNODE *head;
     M779_SWIMMER *list[8];
+    {
+        M779_LINKNODE *f0 = lbl_1_bss_498.prev;
+        M779_LINKNODE *f1 = f0;
+        it = (M779_SWIMMER *)f1;
+    }
+    head = &lbl_1_bss_498;
 
     if (!noResult) {
         s32 counts[4] = { 0, 0, 0, 0 };
         s32 n = 0;
         s32 i;
-        for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+        while ((M779_LINKNODE *)it != head) {
             list[n] = it;
             if (!it->out) {
                 counts[it->team]++;
             }
             n++;
+            {
+                M779_LINKNODE *nx = it->node.prev;
+                it = (M779_SWIMMER *)nx;
+            }
         }
         if ((counts[0] == 0 && counts[1] == 0 && counts[2] == 0 && counts[3] == 0)
             || (counts[0] != 0 && counts[1] != 0 && counts[2] != 0 && counts[3] != 0)) {
@@ -3788,12 +3824,16 @@ void fn_1_B6E0(u8 noResult)
         s32 n = 0;
         s32 left = 0;
         s32 i;
-        for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+        while ((M779_LINKNODE *)it != head) {
             list[n] = it;
             if (it->out) {
                 left++;
             }
             n++;
+            {
+                M779_LINKNODE *nx = it->node.prev;
+                it = (M779_SWIMMER *)nx;
+            }
         }
         if (left == 8 || left == 0) {
             return;
@@ -3815,13 +3855,23 @@ void fn_1_B6E0(u8 noResult)
 /* Stops everyone still in the pool. */
 void fn_1_B930(void)
 {
-    M779_SWIMMER *it = M779_FirstSwimmer();
-    M779_LINKNODE *head = &lbl_1_bss_498;
+    M779_SWIMMER *it;
+    M779_LINKNODE *head;
+    {
+        M779_LINKNODE *f0 = lbl_1_bss_498.prev;
+        M779_LINKNODE *f1 = f0;
+        it = (M779_SWIMMER *)f1;
+    }
+    head = &lbl_1_bss_498;
 
-    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+    while ((M779_LINKNODE *)it != head) {
         if (!it->out) {
             M779_SETSTATE(it, lbl_1_data_2F4);
             it->timer = 1;
+        }
+        {
+            M779_LINKNODE *nx = it->node.prev;
+            it = (M779_SWIMMER *)nx;
         }
     }
 }
@@ -3829,12 +3879,22 @@ void fn_1_B930(void)
 /* Makes everyone still in the pool wait a second (after an item lands). */
 void fn_1_B9D8(void)
 {
-    M779_SWIMMER *it = M779_FirstSwimmer();
-    M779_LINKNODE *head = &lbl_1_bss_498;
+    M779_SWIMMER *it;
+    M779_LINKNODE *head;
+    {
+        M779_LINKNODE *f0 = lbl_1_bss_498.prev;
+        M779_LINKNODE *f1 = f0;
+        it = (M779_SWIMMER *)f1;
+    }
+    head = &lbl_1_bss_498;
 
-    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+    while ((M779_LINKNODE *)it != head) {
         if (!it->out) {
             it->delay = fn_1_11CC(1.0f);
+        }
+        {
+            M779_LINKNODE *nx = it->node.prev;
+            it = (M779_SWIMMER *)nx;
         }
     }
 }
@@ -3842,15 +3902,25 @@ void fn_1_B9D8(void)
 /* The first swimmer still in the pool. */
 void fn_1_BA60(HuVecF *out)
 {
-    M779_SWIMMER *it = M779_FirstSwimmer();
-    M779_LINKNODE *head = &lbl_1_bss_498;
+    M779_SWIMMER *it;
+    M779_LINKNODE *head;
+    {
+        M779_LINKNODE *f0 = lbl_1_bss_498.prev;
+        M779_LINKNODE *f1 = f0;
+        it = (M779_SWIMMER *)f1;
+    }
+    head = &lbl_1_bss_498;
 
-    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+    while ((M779_LINKNODE *)it != head) {
         if (!it->out) {
             out->x = it->pos.x;
             out->y = it->pos.y;
             out->z = it->pos.z;
             return;
+        }
+        {
+            M779_LINKNODE *nx = it->node.prev;
+            it = (M779_SWIMMER *)nx;
         }
     }
     out->x = 0.0f;
@@ -3861,10 +3931,16 @@ void fn_1_BA60(HuVecF *out)
 /* A swimmer near pos that has stayed still for 2.5 seconds (a target for a hook), else the first in the pool. */
 u8 fn_1_BB14(HuVecF *out, HuVecF *pos)
 {
-    M779_SWIMMER *it = M779_FirstSwimmer();
-    M779_LINKNODE *head = &lbl_1_bss_498;
+    M779_SWIMMER *it;
+    M779_LINKNODE *head;
+    {
+        M779_LINKNODE *f0 = lbl_1_bss_498.prev;
+        M779_LINKNODE *f1 = f0;
+        it = (M779_SWIMMER *)f1;
+    }
+    head = &lbl_1_bss_498;
 
-    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+    while ((M779_LINKNODE *)it != head) {
         if (it->idleTime > fn_1_11CC(2.5f) && !it->out) {
             if (M779_FAbs(it->pos.x - pos->x) < 490.0f && M779_FAbs(it->pos.z - pos->z) < 630.0f) {
                 out->x = it->pos.x;
@@ -3872,6 +3948,10 @@ u8 fn_1_BB14(HuVecF *out, HuVecF *pos)
                 out->z = it->pos.z;
                 return 1;
             }
+        }
+        {
+            M779_LINKNODE *nx = it->node.prev;
+            it = (M779_SWIMMER *)nx;
         }
     }
     {
@@ -3928,11 +4008,18 @@ void fn_1_BE44(M779_SWIMMER *sw)
 /* Starts the winners' and losers' poses; returns whether nobody won. */
 u8 fn_1_BEC0(void)
 {
-    M779_SWIMMER *it = M779_FirstSwimmer();
-    M779_LINKNODE *head = &lbl_1_bss_498;
-    u8 none = 1;
+    M779_SWIMMER *it;
+    M779_LINKNODE *head;
+    u8 none;
+    {
+        M779_LINKNODE *f0 = lbl_1_bss_498.prev;
+        M779_LINKNODE *f1 = f0;
+        it = (M779_SWIMMER *)f1;
+    }
+    head = &lbl_1_bss_498;
+    none = 1;
 
-    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+    while ((M779_LINKNODE *)it != head) {
         if (!it->out) {
             if (it->win) {
                 fn_1_BF98(it);
@@ -3941,6 +4028,10 @@ u8 fn_1_BEC0(void)
             else {
                 fn_1_BF54(it);
             }
+        }
+        {
+            M779_LINKNODE *nx = it->node.prev;
+            it = (M779_SWIMMER *)nx;
         }
     }
     return none;
@@ -3958,12 +4049,12 @@ void fn_1_BF98(M779_SWIMMER *sw)
 
 void fn_1_BFDC(M779_SWIMMER *sw)
 {
-    fn_1_C4CC(sw, 3, 1);
+    fn_1_C4CC(sw, 4, 1);
 }
 
 void fn_1_C00C(M779_SWIMMER *sw)
 {
-    fn_1_C4CC(sw, 4, 1);
+    fn_1_C4CC(sw, 5, 1);
 }
 
 void fn_1_C03C(M779_SWIMMER *sw)
@@ -3977,9 +4068,7 @@ void fn_1_C03C(M779_SWIMMER *sw)
 void fn_1_C094(M779_SWIMMER *sw)
 {
     HuVecF rot;
-    rot.x = 0.0f;
-    rot.y = sw->rotY;
-    rot.z = 0.0f;
+    M779_VecSet(&rot, 0.0f, sw->rotY, 0.0f);
     fn_1_20D60(&sw->model, &rot);
     fn_1_20CD0(&sw->model, &sw->pos);
     fn_1_20E7C(&sw->model, &sw->scale);
@@ -3991,9 +4080,11 @@ void fn_1_C094(M779_SWIMMER *sw)
 void fn_1_C13C(M779_SWIMMER *sw)
 {
     if (!sw->out) {
-        M779_SWIMMER *it = M779_FirstSwimmer();
+        M779_LINKNODE *f0 = lbl_1_bss_498.prev;
+    M779_LINKNODE *f1 = f0;
+    M779_SWIMMER *it = (M779_SWIMMER *)f1;
         M779_LINKNODE *head = &lbl_1_bss_498;
-        for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+        while ((M779_LINKNODE *)it != head) {
             if (sw != it && !it->out) {
                 float dx = it->pos.x - sw->pos.x;
                 float dz = it->pos.z - sw->pos.z;
@@ -4010,6 +4101,10 @@ void fn_1_C13C(M779_SWIMMER *sw)
                     it->pos.x = mx + px;
                     it->pos.z = mz + pz;
                 }
+            }
+            {
+                M779_LINKNODE *nx = it->node.prev;
+                it = (M779_SWIMMER *)nx;
             }
         }
     }
@@ -4221,8 +4316,8 @@ void fn_1_D71C(M779_SWIMMER *sw, HuVecF *out)
             sw->delay--;
         }
         else {
-            double x = 0.0f;
-            double y = 0.0f;
+            float x = 0.0f;
+            float y = 0.0f;
             if (sw->padNo < 0) {
                 fn_1_E078(sw, out);
             }
@@ -4235,9 +4330,7 @@ void fn_1_D71C(M779_SWIMMER *sw, HuVecF *out)
                     x = HuPadSubStkXf[sw->padNo];
                     y = HuPadSubStkYf[sw->padNo];
                 }
-                out->x = x;
-                out->y = 0.0f;
-                out->z = -y;
+                M779_VecSet(out, x, 0.0f, -y);
             }
         }
     }
