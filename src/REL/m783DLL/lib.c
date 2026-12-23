@@ -5054,9 +5054,10 @@ void fn_1_22F64(M783_MODEL *model, char *objName)
     scale->z = 1.0f;
 }
 
-void fn_1_22FF8(M783_MODEL *model, char *objName, HuVecF *pos)
+HuVecF *fn_1_22FF8(M783_MODEL *model, char *objName, HuVecF *pos)
 {
     Hu3DModelObjPosGet(model->id, objName, pos);
+    return pos;
 }
 
 void fn_1_23048(M783_MODEL *model, float time)

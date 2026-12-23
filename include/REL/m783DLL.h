@@ -10,6 +10,14 @@
  */
 
 #include "REL/nomath.h"
+/* nomath.h leaves these out: without a prototype MWCC takes them as returning int. */
+double tan(double x);
+double atan(double x);
+double asin(double x);
+double sqrt(double x);
+double floor(double x);
+double ceil(double x);
+double pow(double x, double y);
 #include "string.h"
 #include "math.h"
 #include "dolphin.h"
@@ -426,6 +434,51 @@ struct M783_TIMEROBJ_s {
 };
 
 
+void fn_1_2692C(void);
+s32 fn_1_26930(void);
+M783_THREAD *fn_1_26954(M783_THREAD *th, u32 stackSize);
+M783_THREAD *fn_1_269D0(M783_THREAD *th, s16 del);
+u8 fn_1_26A34(M783_THREAD *th);
+s32 fn_1_26A7C(M783_THREAD *th, s32 value);
+s32 fn_1_26B00(M783_THREAD *th, s32 value);
+void *fn_1_26B60(void *arg);
+M783_OSTHREAD *fn_1_26BBC(M783_OSTHREAD *th, void *(*func)(void *), void *arg, u32 stackSize, s32 prio, u16 attr);
+M783_OSTHREAD *fn_1_26C44(M783_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 stackSize, s32 prio, u16 attr);
+void fn_1_26CC0(M783_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 words, s32 prio, u16 attr);
+M783_OSTHREAD *fn_1_26D84(M783_OSTHREAD *th, s16 del);
+u32 fn_1_26E9C(M783_OSTHREAD *th);
+BOOL fn_1_26F3C(u32 *stack, s32 mode);
+void fn_1_26FB0(u32 *stack, u32 words);
+M783_TIMER *fn_1_26FFC(M783_TIMER *timer, s32 type);
+M783_TIMER *fn_1_27094(M783_TIMER *timer, s16 del);
+void fn_1_270E8(M783_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
+s32 fn_1_27130(M783_TIMER *timer);
+void fn_1_27160(M783_TIMER *timer, float x, float y);
+void fn_1_271A0(M783_TIMER *timer, s32 x, s32 y);
+void fn_1_27250(M783_TIMER *timer, float *x, float *y);
+void fn_1_27290(M783_TIMER *timer, s32 offType);
+void fn_1_27314(M783_TIMER *timer);
+void fn_1_27344(M783_TIMER *timer);
+void fn_1_27370(M783_TIMER *timer);
+void fn_1_273A0(M783_TIMER *timer);
+u8 fn_1_273DC(M783_TIMER *timer);
+void fn_1_2741C(M783_TIMER *timer, s32 recordTime);
+void fn_1_27468(M783_TIMER *timer, u8 r, u8 g, u8 b);
+BOOL fn_1_26360(M783_SPHERE *a, M783_SPHERE *b);
+BOOL fn_1_26408(M783_SPHERE *a, M783_SPHERE *b, float ratio, float push);
+BOOL fn_1_265D8(float *t, HuVecF *a0, M783_SPHERE *a1, HuVecF *b0, M783_SPHERE *b1);
+/* game.c functions the library calls */
+void fn_1_9370(M783_VECTOR *vec, s32 num, void *value);
+char **fn_1_CD14(M783_VECTOR *vec, char **pos);
+void fn_1_3E90(M783_VECTOR *vec, u32 num);
+void fn_1_4470(M783_VECTOR *vec, HuVecF *pos, s32 num, HuVecF *value);
+void fn_1_4AAC(M783_VECTOR *vec);
+void *fn_1_4A20(M783_VECTOR *vec, s16 del);
+void fn_1_3FC4(M783_VECTOR *vec, u32 num, u16 *value);
+void fn_1_40C0(M783_VECTOR *vec, s16 *pos, s32 num, s16 *value);
+void fn_1_1538(M783_VECTOR *vec, u32 *pos, s32 num, u32 *value);
+double fn_1_2F70(double sec);
+s32 fn_1_1B44(s32 sec);
 HU3D_CAMERA *fn_1_F3B8(u16 mask);
 M783_PANINFO *fn_1_F41C(u16 mask);
 float fn_1_F480(HuVecF *pos, HuVecF *out, HU3D_CAMERA *cam, M783_PANINFO *info);
@@ -823,7 +876,7 @@ void fn_1_22E10(M783_MODEL *model, char *objName);
 void fn_1_22E70(M783_MODEL *model, char *objName);
 void fn_1_22ED0(M783_MODEL *model, char *objName);
 void fn_1_22F64(M783_MODEL *model, char *objName);
-void fn_1_22FF8(M783_MODEL *model, char *objName, HuVecF *pos);
+HuVecF *fn_1_22FF8(M783_MODEL *model, char *objName, HuVecF *pos);
 void fn_1_23048(M783_MODEL *model, float time);
 void fn_1_23080(M783_MODEL *model, float time);
 void fn_1_230B8(M783_MODEL *model, float time);
@@ -891,49 +944,4 @@ float fn_1_25840(void);
 float fn_1_25868(float max);
 float fn_1_258A0(float min, float max);
 void fn_1_258F0(void);
-void fn_1_2692C(void);
-s32 fn_1_26930(void);
-M783_THREAD *fn_1_26954(M783_THREAD *th, u32 stackSize);
-M783_THREAD *fn_1_269D0(M783_THREAD *th, s16 del);
-u8 fn_1_26A34(M783_THREAD *th);
-s32 fn_1_26A7C(M783_THREAD *th, s32 value);
-s32 fn_1_26B00(M783_THREAD *th, s32 value);
-void *fn_1_26B60(void *arg);
-M783_OSTHREAD *fn_1_26BBC(M783_OSTHREAD *th, void *(*func)(void *), void *arg, u32 stackSize, s32 prio, u16 attr);
-M783_OSTHREAD *fn_1_26C44(M783_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 stackSize, s32 prio, u16 attr);
-void fn_1_26CC0(M783_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 words, s32 prio, u16 attr);
-M783_OSTHREAD *fn_1_26D84(M783_OSTHREAD *th, s16 del);
-u32 fn_1_26E9C(M783_OSTHREAD *th);
-BOOL fn_1_26F3C(u32 *stack, s32 mode);
-void fn_1_26FB0(u32 *stack, u32 words);
-M783_TIMER *fn_1_26FFC(M783_TIMER *timer, s32 type);
-M783_TIMER *fn_1_27094(M783_TIMER *timer, s16 del);
-void fn_1_270E8(M783_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
-s32 fn_1_27130(M783_TIMER *timer);
-void fn_1_27160(M783_TIMER *timer, float x, float y);
-void fn_1_271A0(M783_TIMER *timer, s32 x, s32 y);
-void fn_1_27250(M783_TIMER *timer, float *x, float *y);
-void fn_1_27290(M783_TIMER *timer, s32 offType);
-void fn_1_27314(M783_TIMER *timer);
-void fn_1_27344(M783_TIMER *timer);
-void fn_1_27370(M783_TIMER *timer);
-void fn_1_273A0(M783_TIMER *timer);
-u8 fn_1_273DC(M783_TIMER *timer);
-void fn_1_2741C(M783_TIMER *timer, s32 recordTime);
-void fn_1_27468(M783_TIMER *timer, u8 r, u8 g, u8 b);
-BOOL fn_1_26360(M783_SPHERE *a, M783_SPHERE *b);
-BOOL fn_1_26408(M783_SPHERE *a, M783_SPHERE *b, float ratio, float push);
-BOOL fn_1_265D8(float *t, HuVecF *a0, M783_SPHERE *a1, HuVecF *b0, M783_SPHERE *b1);
-/* game.c functions the library calls */
-void fn_1_9370(M783_VECTOR *vec, s32 num, void *value);
-char **fn_1_CD14(M783_VECTOR *vec, char **pos);
-void fn_1_3E90(M783_VECTOR *vec, u32 num);
-void fn_1_4470(M783_VECTOR *vec, HuVecF *pos, s32 num, HuVecF *value);
-void fn_1_4AAC(M783_VECTOR *vec);
-void *fn_1_4A20(M783_VECTOR *vec, s16 del);
-void fn_1_3FC4(M783_VECTOR *vec, u32 num, u16 *value);
-void fn_1_40C0(M783_VECTOR *vec, s16 *pos, s32 num, s16 *value);
-void fn_1_1538(M783_VECTOR *vec, u32 *pos, s32 num, u32 *value);
-double fn_1_2F70(double sec);
-s32 fn_1_1B44(s32 sec);
 #endif
