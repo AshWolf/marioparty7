@@ -708,7 +708,7 @@ M779_LINKNODE *fn_1_1EFEC(u8 (*comp)(M779_LINKNODE *, M779_LINKNODE *), M779_LIN
 M779_LINKNODE *fn_1_1F694(M779_LINKNODE **list);
 M779_LINKNODE *fn_1_1F6E8(u8 (*comp)(M779_LINKNODE *, M779_LINKNODE *), M779_LINKNODE *a, M779_LINKNODE *b);
 void fn_1_1F794(s32 ch);
-BOOL fn_1_1F82C(void);
+u8 fn_1_1F82C(void);
 void fn_1_1F8B8(void);
 void fn_1_1F928(void);
 s32 fn_1_1F9F0(void);
@@ -726,7 +726,7 @@ void fn_1_1FF48(s32 player);
 BOOL fn_1_1FFBC(s32 player);
 void fn_1_20030(void);
 void fn_1_20090(void);
-BOOL fn_1_200F0(void);
+u8 fn_1_200F0(void);
 void fn_1_2016C(void);
 void fn_1_2034C(s32 mes);
 void fn_1_203CC(void);
@@ -830,10 +830,77 @@ float fn_1_23358(void);
 float fn_1_23380(float max);
 float fn_1_233B8(float min, float max);
 void fn_1_23408(void);
+/* ---- game.c types ---- */
+
+/* A falling item (0x50, in the list at lbl_1_bss_10). */
+typedef struct M779_ITEM_s {
+    M779_LINKNODE node; /* 0x00 */
+    M779_PTMF state; /* 0x08 */
+    u8 alive; /* 0x14: can still be caught */
+    u8 dead; /* 0x15 */
+    u8 side; /* 0x16: 0 right hook, 1 left hook */
+    u8 pad17;
+    HuVecF pos; /* 0x18 */
+    HuVecF vel; /* 0x24 */
+    HuVecF rot; /* 0x30 */
+    u8 pad3C[8];
+    float tpLvl; /* 0x44 */
+    u8 pad48[4];
+    M779_MODEL model; /* 0x4C */
+    u8 pad4E[2];
+} M779_ITEM;
+
+/* The item dropper (0x18, lbl_1_bss_20 points at it): a listener with the four item models. */
+typedef struct M779_DROPPER_s {
+    M779_LISTENER listener; /* 0x00 */
+    M779_MODEL models[4]; /* 0x10: left, right items and their shadows (?) */
+} M779_DROPPER;
+
+typedef struct M779_SPLASH_s {
+    u8 data[0x10];
+} M779_SPLASH;
+
+typedef struct M779_CATCHFX_s {
+    u8 data[0x10];
+} M779_CATCHFX;
+
+typedef struct M779_SPLASHMAN_s M779_SPLASHMAN;
+
+extern M779_SPLASHMAN *lbl_1_bss_18;
+extern M779_DROPPER *lbl_1_bss_20;
+extern M779_LINKNODE lbl_1_bss_4DC; /* lib.c: the listener list */
+
+/* The minigame object (0x3A0): core, script thread, object manager and the timer. */
+typedef struct M779_GAME_s {
+    M779_MGCORE core; /* 0x000 */
+    M779_THREAD thread; /* 0x030 */
+    M779_GOBJMAN man; /* 0x368 */
+    M779_TIMER timer; /* 0x398 */
+    u8 noResult; /* 0x39C: flag 0x30005 */
+} M779_GAME;
+
+/* Game functions used before their definitions are written. */
+void *fn_1_9AD8(void *obj);
+void *fn_1_7428(void *obj);
+void *fn_1_3988(void *obj);
+void *fn_1_2354(void *obj);
+void *fn_1_82DC(void *obj);
+void fn_1_E904(s32 *order);
+void *fn_1_AF58(void *obj, s32 player, s32 team, BOOL first);
+void fn_1_B498(void);
+void fn_1_B930(void);
+void fn_1_B6E0(u8 noResult);
+u8 fn_1_BEC0(void);
+u8 fn_1_B594(u8 noResult);
+void fn_1_27244(void);
+void fn_1_AEB4(void);
+M779_SPLASH *fn_1_8A9C(M779_SPLASH *splash, HuVecF *pos);
+M779_CATCHFX *fn_1_9074(M779_CATCHFX *fx, HuVecF *pos);
+void fn_1_9CEC(M779_SPLASHMAN *man);
+void fn_1_B9D8(void);
+
 /* Game and post functions the library calls (m777 names: 2D58, 2CC, 380, 247A0, 24974). */
 void fn_1_7EE4(M779_VECTOR *vec, u32 *pos, s32 num, u32 *value);
-double fn_1_11B8(double sec);
-s32 fn_1_22C0(s32 sec);
 HuVecF *fn_1_23E78(HuVecF *dir, HuVecF *up);
 float fn_1_23F14(HuVecF *eye, HuVecF *dir, HuVecF *target, float half, float ang);
 void fn_1_23FB8(s16 bit, HuVecF *dir, HuVecF *target, float w, float h, float fov);
@@ -909,4 +976,50 @@ void fn_1_2A9FC(M779_TIMER *timer);
 u8 fn_1_2AA38(M779_TIMER *timer);
 void fn_1_2AA78(M779_TIMER *timer, s32 recordTime);
 void fn_1_2AAC4(M779_TIMER *timer, u8 r, u8 g, u8 b);
+M779_DROPPER *fn_1_0(M779_DROPPER *drop);
+M779_MODEL *fn_1_110(M779_MODEL *model, s16 del);
+M779_DROPPER *fn_1_170(M779_DROPPER *drop, s16 del);
+void fn_1_2A0(M779_DROPPER *drop);
+void fn_1_2D0(M779_DROPPER *drop, HuVecF *pos, u8 side);
+void fn_1_378(M779_LISTENER *obj, s32 ch);
+M779_ITEM *fn_1_3A0(M779_ITEM *item, M779_MODEL *src, M779_MODEL *unused, HuVecF *pos, u8 side);
+M779_LINKNODE *fn_1_564(M779_LINKNODE *node, s16 del);
+M779_ITEM *fn_1_5BC(M779_ITEM *item, s16 del);
+void fn_1_640(void);
+void fn_1_72C(void);
+void fn_1_75C(M779_ITEM *item);
+void fn_1_7F4(M779_ITEM *item);
+void fn_1_91C(M779_ITEM *item);
+void fn_1_AE0(M779_ITEM *item);
+void fn_1_B74(M779_ITEM *item);
+BOOL fn_1_CB0(HuVecF *pos, HuVecF *out);
+BOOL fn_1_F78(HuVecF *pos, HuVecF *out);
+M779_DROPPER *fn_1_1094(M779_DROPPER *drop, s16 del);
+M779_LISTENER *fn_1_10F0(M779_LISTENER *obj, s16 del);
+M779_LINKNODE *fn_1_115C(M779_LINKNODE *node, s16 del);
+void fn_1_11B4(void);
+double fn_1_11B8(double sec);
+float fn_1_11CC(float sec);
+void fn_1_11E0(M779_LINKNODE *head, void (*func)(void *));
+void fn_1_1240(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *));
+void fn_1_12A0(void);
+M779_LINKNODE *fn_1_12F8(M779_LINKNODE *node, s16 del);
+float fn_1_1350(float a, float b);
+float fn_1_1408(float a, float b, float max);
+double fn_1_156C(HuVecF *a, HuVecF *b);
+double fn_1_159C(HuVecF *a, HuVecF *b, HuVecF *pt, HuVecF *out);
+u8 fn_1_16EC(HuVecF *a, HuVecF *b, HuVecF *pt, HuVecF *out);
+double fn_1_18DC(HuVecF *a, HuVecF *b, HuVecF *pt, HuVecF *out);
+M779_GAME *fn_1_1D40(M779_GAME *game);
+M779_GAME *fn_1_1DB4(M779_GAME *game, s16 del);
+void fn_1_1E4C(M779_GAME *game);
+void fn_1_1FD8(M779_GAME *game);
+void fn_1_2014(M779_GAME *game);
+void fn_1_2174(M779_GAME *game);
+u8 fn_1_2238(M779_GAME *game);
+void fn_1_229C(void);
+s32 fn_1_22C0(s32 sec);
+void fn_1_22C8(void);
+void fn_1_2344(void);
+void fn_1_234C(void);
 #endif

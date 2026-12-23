@@ -3814,7 +3814,7 @@ void fn_1_1F794(s32 ch)
     }
 }
 
-BOOL fn_1_1F82C(void)
+u8 fn_1_1F82C(void)
 {
     M779_LISTENER *it = M779_ListFirst();
     M779_LINKNODE *end = &lbl_1_bss_4DC;
@@ -4048,7 +4048,7 @@ void fn_1_20090(void)
     core->gmesId = GMesCreate(2, 1);
 }
 
-BOOL fn_1_200F0(void)
+u8 fn_1_200F0(void)
 {
     M779_MGCORE *core = lbl_1_bss_44;
     BOOL done = FALSE;
