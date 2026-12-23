@@ -187,6 +187,64 @@ typedef struct M756_FLOATER_s {
     s32 unk30; /* 0x30 */
 } M756_FLOATER;
 
+/* A player (0x100, in the list at lbl_1_bss_36C): rides down the ramp on a board, leaves
+ * it at the lip and glides as far as possible before dropping into the water. */
+typedef struct M756_JUMPER_s {
+    M756_LINKNODE node; /* 0x00 */
+    float score; /* 0x08: the distance */
+    u8 done; /* 0x0C: in the water */
+    u8 winner; /* 0x0D */
+    u8 padE[2];
+    s32 padNo; /* 0x10: -1 for a computer player */
+    HuVecF pos; /* 0x14 */
+    HuVecF fallPos; /* 0x20: where the board fell */
+    HuVecF dispPos; /* 0x2C */
+    HuVecF prevPos; /* 0x38 */
+    M756_PTMF state; /* 0x44 */
+    s32 playerNo; /* 0x50: unused */
+    s32 no; /* 0x54 */
+    s32 charNo; /* 0x58 */
+    s32 motion; /* 0x5C */
+    s32 comDif; /* 0x60 */
+    M756_MODEL chr; /* 0x64 */
+    M756_MODEL board; /* 0x66 */
+    M756_MODEL shadow; /* 0x68 */
+    M756_MODEL splash; /* 0x6A */
+    u8 onBoard; /* 0x6C */
+    u8 pad6D[3];
+    float motTime; /* 0x70 */
+    s32 unk74; /* 0x74 */
+    s32 frame; /* 0x78 */
+    s32 vibTimer; /* 0x7C */
+    u8 splashed; /* 0x80 */
+    u8 pad81[3];
+    float yaw; /* 0x84 */
+    float fallYaw; /* 0x88 */
+    float pitch; /* 0x8C */
+    float fallPitch; /* 0x90 */
+    u32 pad94;
+    float maxZ; /* 0x98 */
+    u32 pad9C;
+    double speed; /* 0xA0: forward, per frame */
+    double rise; /* 0xA8: upward, per frame */
+    double speedSec; /* 0xB0 */
+    double riseSec; /* 0xB8 */
+    HuVecF vel; /* 0xC0 */
+    u8 unkCC; /* 0xCC */
+    u8 comJumped; /* 0xCD */
+    u8 padCE[2];
+    float comStartZ; /* 0xD0 */
+    float comPitch; /* 0xD4 */
+    float comJumpY; /* 0xD8 */
+    float comDecay; /* 0xDC */
+    float comOfs; /* 0xE0 */
+    float comGain; /* 0xE4 */
+    float comStick; /* 0xE8 */
+    float attack; /* 0xEC: angle between the pitch and the flight path */
+    M756_VECTOR motions; /* 0xF0: s16 */
+    u32 padFC;
+} M756_JUMPER;
+
 /* ---- prototypes ---- */
 float fn_1_0(float a, float b);
 float fn_1_B8(float a, float b, float max);
@@ -226,6 +284,7 @@ float fn_1_1748(float sec);
 void fn_1_175C(M756_LINKNODE *head, void (*func)(void *));
 void fn_1_17BC(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *));
 void fn_1_181C(void);
+M756_LINKNODE *fn_1_1874(M756_LINKNODE *node, s16 del);
 M756_RING *fn_1_18CC(M756_RING *ring);
 M756_VECTOR *fn_1_1BC0(M756_VECTOR *vec, s16 del);
 M756_VECTOR *fn_1_1C54(M756_VECTOR *vec, s16 del);
@@ -327,55 +386,52 @@ void *fn_1_7DD8(void *obj, s16 del);
 void fn_1_7E34(M756_LINKNODE *head, void (*func)(void *));
 void fn_1_7E94(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *));
 void fn_1_7EF4(void);
-void * fn_1_7FA4();
-void * fn_1_805C();
-void * fn_1_81C0();
-void fn_1_8220();
-void * fn_1_82C4();
-void * fn_1_87D0();
-void * fn_1_891C();
-void fn_1_8998();
-void fn_1_89C8();
-float fn_1_8DE4();
-void fn_1_8E70();
-void * fn_1_8EF8();
-void * fn_1_90A4();
-void * fn_1_90D4();
-u8 fn_1_9150();
-void * fn_1_91F8();
-void * fn_1_923C();
-void * fn_1_926C();
-void * fn_1_92B0();
-void * fn_1_92E0();
-void * fn_1_9334();
-void * fn_1_95D0();
-void * fn_1_9660();
-void * fn_1_9714();
-void * fn_1_979C();
-void * fn_1_9880();
-u8 fn_1_9BE8();
-void * fn_1_9C6C();
-void * fn_1_9CB0();
-void * fn_1_9F50();
-void * fn_1_A118();
-void * fn_1_A228();
-void * fn_1_A3E8();
-void * fn_1_AACC();
-void * fn_1_B288();
-void * fn_1_B434();
-void * fn_1_B4F8();
-void * fn_1_B72C();
-void * fn_1_BAA8();
-void * fn_1_BB70();
-void * fn_1_BB78();
-void * fn_1_BBD0();
-void * fn_1_BC5C();
-void * fn_1_BCB4();
+float fn_1_7FA4(float a, float b);
+float fn_1_805C(float a, float b, float max);
+void fn_1_81C0(HuVecF *out, s32 i);
+void fn_1_8220(void);
+M756_JUMPER *fn_1_82C4(M756_JUMPER *jumper, s32 no);
+M756_JUMPER *fn_1_87D0(M756_JUMPER *jumper, s16 del);
+s16 fn_1_891C(M756_JUMPER *jumper, u32 dataNum);
+void fn_1_8998(void);
+void fn_1_89C8(void);
+s32 fn_1_8DE4(void);
+void fn_1_8E70(void);
+void fn_1_8EF8(M756_JUMPER *jumper);
+void fn_1_900C(HuVecF *pos, u8 *done);
+void fn_1_90A4(M756_JUMPER *jumper);
+void fn_1_90D4(M756_JUMPER *jumper);
+u8 fn_1_9150(void);
+void fn_1_91F8(M756_JUMPER *jumper);
+void fn_1_923C(M756_JUMPER *jumper);
+void fn_1_926C(M756_JUMPER *jumper);
+void fn_1_92B0(M756_JUMPER *jumper);
+void fn_1_92E0(M756_JUMPER *jumper);
+void fn_1_9334(M756_JUMPER *jumper);
+void fn_1_95D0(M756_JUMPER *jumper);
+void fn_1_9660(M756_JUMPER *jumper, s32 motion, u8 once);
+void fn_1_9714(M756_JUMPER *jumper, s32 motion, s32 unused);
+void fn_1_979C(M756_JUMPER *jumper);
+void fn_1_9880(M756_JUMPER *jumper);
+u8 fn_1_9BE8(void);
+void fn_1_9C6C(M756_JUMPER *jumper);
+void fn_1_9CB0(M756_JUMPER *jumper, float x);
+void fn_1_9F50(M756_JUMPER *jumper);
+void fn_1_A118(M756_JUMPER *jumper);
+void fn_1_A228(M756_JUMPER *jumper);
+void fn_1_A3E8(M756_JUMPER *jumper);
+u8 fn_1_AACC(M756_JUMPER *jumper, HuVecF *stick);
+void fn_1_B288(M756_JUMPER *jumper);
+float fn_1_B434(M756_JUMPER *jumper);
+void fn_1_B4F8(M756_JUMPER *jumper, float *x);
+void fn_1_B72C(M756_JUMPER *jumper, HuVecF *stick);
+float fn_1_BAA8(HuVecF *pos);
+u8 fn_1_BB70(M756_JUMPER *jumper);
+M756_LINKNODE *fn_1_BB78(M756_LINKNODE *node, s16 del);
+void fn_1_BBD0(void);
 void * fn_1_BD14();
 void * fn_1_BD74();
 void * fn_1_BE3C();
-void * fn_1_C04C();
-void * fn_1_C390();
 void * fn_1_C3B4();
 void * fn_1_C424();
 void * fn_1_C4D0();
@@ -1007,7 +1063,16 @@ void fn_1_17BC(M756_LINKNODE *it, M756_LINKNODE *end, void (*func)(void *))
     }
 }
 
-M756_LINKNODE *fn_1_1874(M756_LINKNODE *node, s16 del);
+M756_LINKNODE *fn_1_1874(M756_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1D554(node, 0);
+        if (del > 0) {
+            fn_1_12308(node);
+        }
+    }
+    return node;
+}
 
 void fn_1_181C(void)
 {
@@ -2939,3 +3004,1088 @@ void fn_1_7EF4(void)
 }
 
 void *lbl_1_data_2B8[6] = { NULL, NULL, fn_1_7464, fn_1_761C, fn_1_75FC, NULL };
+
+/* ---- eighth file (7F4C-BC5C): the players ---- */
+
+struct M756_SCORE_s;
+struct M756_SCORE_s *lbl_1_bss_28;
+s32 lbl_1_bss_350;
+s32 lbl_1_bss_354;
+s32 lbl_1_bss_358;
+M756_JUMPER *lbl_1_bss_35C;
+M756_DTORLINK lbl_1_bss_360;
+M756_LINKNODE lbl_1_bss_36C;
+float lbl_1_bss_374;
+s8 lbl_1_bss_378;
+
+M756_PTMF lbl_1_data_2D0;
+M756_PTMF lbl_1_data_30C;
+M756_PTMF lbl_1_data_318;
+M756_PTMF lbl_1_data_324;
+M756_PTMF lbl_1_data_330;
+M756_PTMF lbl_1_data_33C;
+M756_PTMF lbl_1_data_348;
+HuVecF lbl_1_data_354 = { 1.0f, 0.0f, 0.0f };
+/* Where the five splash sprays start, from the landing point. */
+HuVecF lbl_1_data_360[5] = { { -318.0f, 0.0f, -60.0f }, { -65.0f, 0.0f, -50.0f }, { 0.0f, 0.0f, 156.0f },
+    { -65.0f, 0.0f, -50.0f }, { -318.0f, 0.0f, -60.0f } };
+
+/* The board model of each player and the character face texture of each character. */
+const u32 lbl_1_rodata_2F8[4] = { 0x860007, 0x860008, 0x860009, 0x86000A };
+const u32 lbl_1_rodata_308[14] = { 0x860019, 0x86001A, 0x86001B, 0x86001C, 0x86001D, 0x86001E, 0x86001F, 0x860020,
+    0x860021, 0x860022, 0x860023, 0x860024, 0x860025, 0x860026 };
+const s32 lbl_1_rodata_350[4] = { 0, 1, 2, 3 };
+/* Computer players by difficulty: jump height (times 100, plus 3.5), pitch to hold, start distance. */
+const float lbl_1_rodata_4A0[4] = { 1.5f, 1.5f, 1.2f, 1.0f };
+const float lbl_1_rodata_4B0[4] = { 0.5f, 0.5f, 0.3f, 0.5f };
+const float lbl_1_rodata_4C0[4] = { 20.0f, 20.0f, 15.0f, 10.0f };
+const float lbl_1_rodata_4D0[4] = { 10.0f, 50.0f, 40.0f, 35.0f };
+const float lbl_1_rodata_4E0[4] = { 9.0f, 7.0f, 5.0f, 3.0f };
+
+/* The same angle helpers as fn_1_0 and fn_1_B8. */
+float fn_1_7FA4(float a, float b)
+{
+    s32 angA = M756_DegToAng(a);
+    s32 angB = M756_DegToAng(b);
+    s32 diff = M756_AngWrap(angA - angB);
+    return M756_AngToDeg(diff);
+}
+
+float fn_1_805C(float a, float b, float max)
+{
+    s32 angA = M756_DegToAng(a);
+    s32 angB = M756_DegToAng(b);
+    float diff = M756_AngToDeg(M756_AngWrap(angA - angB));
+    float out;
+    if (diff < -max) {
+        out = -max;
+    }
+    else if (diff > max) {
+        out = max;
+    }
+    else {
+        out = diff;
+    }
+    return out;
+}
+
+/* The start position of player i: x = 800 * i - 1200 at the top of the ramp. */
+void fn_1_81C0(HuVecF *out, s32 i)
+{
+    out->x = i * 800 - 1200;
+    out->y = 700.0f;
+    out->z = -1000.0f;
+}
+
+M756_JUMPER *fn_1_87D0(M756_JUMPER *jumper, s16 del);
+
+/* Deletes every player. */
+void fn_1_8220(void)
+{
+    u8 empty;
+
+    do {
+        M756_LINKNODE *node = lbl_1_bss_36C.next;
+        fn_1_87D0((M756_JUMPER *)node, 1);
+        empty = 0;
+        if (lbl_1_bss_36C.prev == &lbl_1_bss_36C && lbl_1_bss_36C.prev == lbl_1_bss_36C.next) {
+            empty = 1;
+        }
+    } while (!empty);
+}
+
+s16 fn_1_891C(M756_JUMPER *jumper, u32 dataNum);
+void fn_1_C04C(struct M756_SCORE_s *score, s32 player, s32 charNo);
+void fn_1_C390(struct M756_SCORE_s *score, s32 player, float dist);
+void fn_1_B288(M756_JUMPER *jumper);
+void fn_1_9714(M756_JUMPER *jumper, s32 motion, s32 unused);
+
+M756_JUMPER *fn_1_82C4(M756_JUMPER *jumper, s32 no)
+{
+    s16 anim;
+    void *data;
+    s32 pad;
+
+    fn_1_1D548(&jumper->node);
+    jumper->done = 0;
+    jumper->winner = 0;
+    fn_1_1F080(&jumper->chr, GwPlayerConf[no].charNo, 2);
+    fn_1_1EE94(&jumper->board, lbl_1_rodata_2F8[no]);
+    fn_1_1EE94(&jumper->shadow, 0x86000B);
+    fn_1_1EE94(&jumper->splash, 0x860012);
+    jumper->unk74 = 0;
+    jumper->frame = 0;
+    jumper->vibTimer = 0;
+    jumper->splashed = 0;
+    jumper->maxZ = 0.0f;
+    jumper->comJumped = 0;
+    jumper->attack = 0.0f;
+    jumper->motions.cap = 0;
+    jumper->motions.size = 0;
+    jumper->motions.data = NULL;
+    fn_1_1D60C(&jumper->node, &lbl_1_bss_36C);
+    jumper->no = no;
+    jumper->charNo = GwPlayerConf[no].charNo;
+    jumper->comDif = GwPlayerConf[no].comDif;
+    if (GwPlayerConf[no].type) {
+        pad = -1;
+    }
+    else {
+        pad = GwPlayerConf[no].padNo;
+    }
+    jumper->padNo = pad;
+    jumper->motion = -1;
+    jumper->motions.size = 0;
+    fn_1_3D00(&jumper->motions, 7);
+    fn_1_891C(jumper, 0xAA0074);
+    fn_1_891C(jumper, 0xAA0075);
+    fn_1_891C(jumper, 0xAA0076);
+    fn_1_891C(jumper, 0xAA0020);
+    fn_1_891C(jumper, 0xB00000);
+    fn_1_891C(jumper, 0xB00006);
+    fn_1_891C(jumper, 0xAA0031);
+    CharMotionDataClose(jumper->charNo);
+    jumper->pos.x = no * 800 - 1200;
+    jumper->pos.y = 700.0f;
+    jumper->pos.z = -1000.0f;
+    fn_1_1F6D4(&jumper->chr, 6);
+    fn_1_1F70C(&jumper->chr, 1);
+    fn_1_1F460(&jumper->chr, &jumper->pos);
+    fn_1_1FD98(&jumper->chr);
+    fn_1_1F6D4(&jumper->board, 6);
+    fn_1_1F70C(&jumper->board, 1);
+    fn_1_1F340(&jumper->board, HU3D_MOTATTR_PAUSE);
+    fn_1_1FD98(&jumper->board);
+    data = HuDataSelHeapReadNum(lbl_1_rodata_308[jumper->charNo], HU_MEMNUM_OVL, HEAP_MODEL);
+    anim = Hu3DAnimCreate(data, jumper->board.id, "kao");
+    Hu3DAnimAttrSet(anim, HU3D_ANIM_ATTR_LOOP);
+    fn_1_1F6D4(&jumper->shadow, 3);
+    fn_1_1F70C(&jumper->shadow, 1);
+    fn_1_1F340(&jumper->shadow, HU3D_MOTATTR_PAUSE);
+    fn_1_1F6D4(&jumper->splash, 7);
+    fn_1_1F70C(&jumper->splash, 1);
+    fn_1_1F340(&jumper->splash, HU3D_MOTATTR_PAUSE);
+    fn_1_1F340(&jumper->splash, HU3D_ATTR_DISPOFF);
+    jumper->yaw = 0.0f;
+    jumper->pitch = 0.0f;
+    jumper->score = 0.0f;
+    jumper->state = lbl_1_data_2D0;
+    jumper->speed = jumper->rise = 0.0;
+    jumper->vel.x = jumper->vel.y = jumper->vel.z = 0.0f;
+    jumper->dispPos = jumper->pos;
+    jumper->prevPos = jumper->dispPos;
+    Hu3DModelHookSet(jumper->chr.id, CharModelItemHookGet(jumper->charNo, 4, 4), jumper->board.id);
+    jumper->onBoard = 1;
+    fn_1_C04C(lbl_1_bss_28, jumper->no, jumper->charNo);
+    fn_1_C390(lbl_1_bss_28, jumper->no, 0.0f);
+    fn_1_B288(jumper);
+    fn_1_9714(jumper, 0, 0);
+    return jumper;
+}
+
+M756_JUMPER *fn_1_87D0(M756_JUMPER *jumper, s16 del)
+{
+    if (jumper) {
+        if (&jumper->motions) {
+            if (&jumper->motions && &jumper->motions && M756_VecData(&jumper->motions)) {
+                M756_VecFree(&jumper->motions);
+            }
+        }
+        if (&jumper->splash && &jumper->splash) {
+            fn_1_1F2F8(&jumper->splash, -1);
+        }
+        if (&jumper->shadow && &jumper->shadow) {
+            fn_1_1F2F8(&jumper->shadow, -1);
+        }
+        if (&jumper->board && &jumper->board) {
+            fn_1_1F2F8(&jumper->board, -1);
+        }
+        if (&jumper->chr && &jumper->chr) {
+            fn_1_1F2F8(&jumper->chr, -1);
+        }
+        if (jumper) {
+            fn_1_1D554(&jumper->node, 0);
+        }
+        if (del > 0) {
+            fn_1_12308(jumper);
+        }
+    }
+    return jumper;
+}
+
+/* Loads a character motion and keeps its id. */
+s16 fn_1_891C(M756_JUMPER *jumper, u32 dataNum)
+{
+    s16 mot = CharMotionCreate(jumper->charNo, dataNum);
+    s16 *end = (s16 *)jumper->motions.data + jumper->motions.size;
+    fn_1_3950(&jumper->motions, end, 1, &mot);
+    return mot;
+}
+
+void fn_1_BCB4(M756_LINKNODE *head, void (*func)(void *));
+void fn_1_92E0(M756_JUMPER *jumper);
+
+void fn_1_8998(void)
+{
+    fn_1_BCB4(&lbl_1_bss_36C, (void (*)(void *))fn_1_92E0);
+}
+
+/* Ranks the players by distance and records the result for the board. */
+void fn_1_89C8(void)
+{
+    M756_JUMPER *jumpers[4];
+    s32 scores[4];
+    s32 order[4];
+    M756_LINKNODE *head = &lbl_1_bss_36C;
+    M756_JUMPER *jumper = (M756_JUMPER *)lbl_1_bss_36C.prev;
+    s32 tmp;
+    s32 no;
+    s32 rank;
+    s32 ties;
+    s32 i;
+    s32 j;
+    s32 k;
+
+    lbl_1_bss_35C = NULL;
+    order[0] = lbl_1_rodata_350[0];
+    order[1] = lbl_1_rodata_350[1];
+    order[2] = lbl_1_rodata_350[2];
+    order[3] = lbl_1_rodata_350[3];
+    for (i = 0; (M756_LINKNODE *)jumper != head; i++) {
+        jumpers[i] = jumper;
+        scores[i] = jumper->score;
+        jumper = (M756_JUMPER *)jumper->node.prev;
+    }
+    for (j = 0; j < 3; j++) {
+        for (k = 0; k < 3; k++) {
+            if (scores[k] < scores[k + 1]) {
+                tmp = scores[k];
+                scores[k] = scores[k + 1];
+                scores[k + 1] = tmp;
+                tmp = order[k];
+                order[k] = order[k + 1];
+                order[k + 1] = tmp;
+            }
+        }
+    }
+    if (!_CheckFlag(0x30002)) {
+        ties = 1;
+        for (i = 1; i < 4; i++) {
+            if (scores[0] == scores[i]) {
+                ties++;
+            }
+        }
+        if (ties == 4) {
+            for (i = 0; i < 4; i++) {
+                no = jumpers[order[i]]->no;
+                if (!_CheckFlag(0x10010)) {
+                    GwPlayer[no].unk32 = 3;
+                }
+            }
+            return;
+        }
+        if (ties == 1) {
+            lbl_1_bss_35C = jumpers[order[0]];
+        }
+        for (i = 0; i < ties; i++) {
+            jumpers[order[i]]->winner = 1;
+            fn_1_1E6D8(jumpers[order[i]]->no);
+        }
+    }
+    else {
+        for (i = 0; i < 4; i++) {
+            /* Mario Party 7 keeps a 32-bit score at 0x34 of the player record. */
+            *(s32 *)&GwPlayer[jumpers[order[i]]->no].capsuleUseNum = scores[i];
+            printf("player %d=%d\n", jumpers[order[i]]->no, scores[i]);
+        }
+    }
+    rank = 0;
+    for (i = 0; i < 4; i++) {
+        no = jumpers[order[i]]->no;
+        if (!_CheckFlag(0x10010)) {
+            GwPlayer[no].unk32 = rank;
+        }
+        printf("player %d rank %d test %d\n", jumpers[order[i]]->no, rank, scores[i]);
+        if (i < 3 && scores[i] != scores[i + 1]) {
+            rank++;
+        }
+    }
+}
+
+/* The furthest distance of a human player who has finished, 0 if none. */
+s32 fn_1_8DE4(void)
+{
+    M756_JUMPER *jumper = (M756_JUMPER *)lbl_1_bss_36C.prev;
+    M756_LINKNODE *head = &lbl_1_bss_36C;
+
+    while ((M756_LINKNODE *)jumper != head) {
+        if (jumper->winner && jumper->padNo >= 0) {
+            return jumper->score;
+        }
+        jumper = (M756_JUMPER *)jumper->node.prev;
+    }
+    return 0;
+}
+
+void fn_1_8EF8(M756_JUMPER *jumper);
+
+/* The results: every player back on the stage, the camera on the winner. */
+void fn_1_8E70(void)
+{
+    M756_JUMPER *jumper = (M756_JUMPER *)lbl_1_bss_36C.prev;
+    M756_LINKNODE *head = &lbl_1_bss_36C;
+
+    while ((M756_LINKNODE *)jumper != head) {
+        fn_1_8EF8(jumper);
+        jumper = (M756_JUMPER *)jumper->node.prev;
+    }
+    fn_1_5358(lbl_1_bss_20, (s32)lbl_1_bss_35C);
+}
+
+/* Puts the player in a row on the stage for the results. */
+void fn_1_8EF8(M756_JUMPER *jumper)
+{
+    fn_1_1FE90(&jumper->board);
+    fn_1_1F340(&jumper->board, HU3D_ATTR_DISPOFF);
+    fn_1_1FD98(&jumper->chr);
+    jumper->fallPos.x = -300.0 + jumper->no * 200;
+    jumper->fallPos.y = 700.0f;
+    jumper->fallPos.z = -1000.0f;
+    jumper->fallPitch = jumper->fallYaw = 0.0f;
+    fn_1_9714(jumper, 4, 0);
+    jumper->state = lbl_1_data_30C;
+}
+
+/* Every player's position and whether it has finished. */
+void fn_1_900C(HuVecF *pos, u8 *done)
+{
+    M756_JUMPER *jumper = (M756_JUMPER *)lbl_1_bss_36C.prev;
+    M756_LINKNODE *head = &lbl_1_bss_36C;
+    s32 i;
+
+    for (i = 0; (M756_LINKNODE *)jumper != head; i++) {
+        pos[i].x = jumper->dispPos.x;
+        pos[i].y = jumper->dispPos.y;
+        pos[i].z = jumper->dispPos.z;
+        done[i] = jumper->done;
+        jumper = (M756_JUMPER *)jumper->node.prev;
+    }
+}
+
+void fn_1_9660(M756_JUMPER *jumper, s32 motion, u8 once);
+
+void fn_1_90A4(M756_JUMPER *jumper)
+{
+    fn_1_9660(jumper, 4, 0);
+}
+
+/* Waiting at the top: ready, and away on channel 2. */
+void fn_1_90D4(M756_JUMPER *jumper)
+{
+    fn_1_9660(jumper, 0, 0);
+    if (fn_1_1E180() == 2) {
+        jumper->state = lbl_1_data_318;
+    }
+}
+
+void fn_1_91F8(M756_JUMPER *jumper);
+void fn_1_926C(M756_JUMPER *jumper);
+
+/* The end: winners cheer, the others are sad. TRUE when nobody won. */
+u8 fn_1_9150(void)
+{
+    M756_JUMPER *jumper = (M756_JUMPER *)lbl_1_bss_36C.prev;
+    M756_LINKNODE *head = &lbl_1_bss_36C;
+    u8 none = 1;
+    s16 chars[4];
+    s32 n = 0;
+
+    while ((M756_LINKNODE *)jumper != head) {
+        chars[n++] = jumper->charNo;
+        if (jumper->winner) {
+            fn_1_91F8(jumper);
+            none = 0;
+        }
+        else {
+            fn_1_926C(jumper);
+        }
+        jumper = (M756_JUMPER *)jumper->node.prev;
+    }
+    return none;
+}
+
+void fn_1_91F8(M756_JUMPER *jumper)
+{
+    jumper->state = lbl_1_data_324;
+}
+
+void fn_1_923C(M756_JUMPER *jumper)
+{
+    fn_1_9660(jumper, 5, 1);
+}
+
+void fn_1_926C(M756_JUMPER *jumper)
+{
+    jumper->state = lbl_1_data_330;
+}
+
+void fn_1_92B0(M756_JUMPER *jumper)
+{
+    fn_1_9660(jumper, 6, 1);
+}
+
+void fn_1_9334(M756_JUMPER *jumper);
+void fn_1_95D0(M756_JUMPER *jumper);
+
+void fn_1_92E0(M756_JUMPER *jumper)
+{
+    M756_CALLPTMF(jumper->state, jumper);
+    jumper->frame++;
+    fn_1_9334(jumper);
+    fn_1_95D0(jumper);
+}
+
+const HuVecF lbl_1_rodata_368 = { 0.0f, 0.0f, 0.0f };
+const HuVecF lbl_1_rodata_374 = { 0.0f, 0.0f, 0.0f };
+const HuVecF lbl_1_rodata_380 = { 1.0f, 1.0f, 0.0f };
+
+/* Places the models: on the board the character rides it; once off, the board floats
+ * where it fell. The shadow fades out with height. */
+void fn_1_9334(M756_JUMPER *jumper)
+{
+    HuVecF rot = lbl_1_rodata_368;
+    float h;
+    float scale;
+
+    rot.x = jumper->pitch;
+    rot.y = jumper->yaw;
+    if (jumper->onBoard) {
+        jumper->dispPos.x = jumper->pos.x;
+        jumper->dispPos.y = jumper->pos.y;
+        jumper->dispPos.z = jumper->pos.z;
+        fn_1_1F4F0(&jumper->chr, &rot);
+        fn_1_1F460(&jumper->chr, &jumper->pos);
+        if (jumper->pos.y > 0.0f) {
+            fn_1_1F6D4(&jumper->chr, 6);
+            fn_1_1F6D4(&jumper->board, 6);
+        }
+        else {
+            fn_1_1F6D4(&jumper->chr, 2);
+            fn_1_1F6D4(&jumper->board, 2);
+        }
+    }
+    else {
+        HuVecF fallRot;
+        fn_1_1F4F0(&jumper->board, &rot);
+        fn_1_1F460(&jumper->board, &jumper->pos);
+        jumper->dispPos.x = jumper->fallPos.x;
+        jumper->dispPos.y = jumper->fallPos.y;
+        jumper->dispPos.z = jumper->fallPos.z;
+        fallRot = lbl_1_rodata_374;
+        fallRot.x = jumper->fallPitch;
+        fallRot.y = jumper->fallYaw;
+        fn_1_1F4F0(&jumper->chr, &fallRot);
+        fn_1_1F460(&jumper->chr, &jumper->fallPos);
+        fn_1_1F6D4(&jumper->chr, 2);
+        fn_1_1F6D4(&jumper->board, 2);
+    }
+    h = 100.0f + jumper->pos.y;
+    if (h > 0.0f) {
+        scale = 1.0f;
+    }
+    else {
+        scale = (75.0f + h) / 75.0f;
+        if (scale < 0.0f) {
+            fn_1_1F340(&jumper->shadow, HU3D_ATTR_DISPOFF);
+            return;
+        }
+    }
+    {
+        HuVecF pos;
+        HuVecF size;
+        fn_1_1F69C(&jumper->shadow, scale);
+        pos = jumper->pos;
+        pos.y = -5.0f;
+        fn_1_1F460(&jumper->shadow, &pos);
+        size = lbl_1_rodata_380;
+        size.z = cos((M_PI * jumper->pitch) / 180.0);
+        fn_1_1F60C(&jumper->shadow, &size);
+    }
+}
+
+u8 fn_1_BB70(M756_JUMPER *jumper);
+
+/* Rumbles the pad for a while after the splash. */
+void fn_1_95D0(M756_JUMPER *jumper)
+{
+    u8 ok = fn_1_BB70(jumper);
+    if (!ok || !jumper->vibTimer) {
+        return;
+    }
+    if (jumper->padNo >= 0) {
+        jumper->vibTimer--;
+        omVibrate(jumper->no, 20, 7, 3);
+    }
+}
+
+/* Plays motion i (once, or looped), shifting over 8 frames, unless it plays. */
+void fn_1_9660(M756_JUMPER *jumper, s32 motion, u8 once)
+{
+    s16 *mot = fn_1_38D8(&jumper->motions, motion);
+    s16 motId = *mot;
+    if (jumper->motion != motion) {
+        u32 attr;
+        fn_1_1F378(&jumper->chr, HU3D_MOTATTR_PAUSE);
+        if (!once) {
+            attr = HU3D_MOTATTR_LOOP;
+        }
+        else {
+            attr = HU3D_MOTATTR_NONE;
+        }
+        CharMotionShiftSet(jumper->charNo, motId, 0.0f, 8.0f, attr);
+        jumper->motion = motion;
+    }
+}
+
+/* Sets motion i at once. */
+void fn_1_9714(M756_JUMPER *jumper, s32 motion, s32 unused)
+{
+    s16 *mot = fn_1_38D8(&jumper->motions, motion);
+    s16 motId = *mot;
+    if (jumper->motion != motion) {
+        fn_1_1F378(&jumper->chr, HU3D_MOTATTR_PAUSE);
+        CharMotionSet(jumper->charNo, motId);
+        jumper->motion = motion;
+    }
+}
+
+static inline void M756_JumperLoop(M756_JUMPER *jumper, s32 motion)
+{
+    s16 *mot = fn_1_38D8(&jumper->motions, motion);
+    s16 motId = *mot;
+    if (jumper->motion != motion) {
+        fn_1_1F378(&jumper->chr, HU3D_MOTATTR_PAUSE);
+        CharMotionShiftSet(jumper->charNo, motId, 0.0f, 8.0f, HU3D_MOTATTR_LOOP);
+        jumper->motion = motion;
+    }
+}
+
+/* Waiting (unused): motion 0 looped, and the play state on channel 2. */
+void fn_1_979C(M756_JUMPER *jumper)
+{
+    M756_JumperLoop(jumper, 0);
+    if (fn_1_1E180() == 2) {
+        jumper->state = lbl_1_data_33C;
+    }
+}
+
+void fn_1_B72C(M756_JUMPER *jumper, HuVecF *stick);
+u8 fn_1_AACC(M756_JUMPER *jumper, HuVecF *stick);
+
+/* Playing: read the stick, fly, and pick the motion: falling once off the board, riding on
+ * the ramp, gliding (its frame follows the pitch) in the air. */
+void fn_1_9880(M756_JUMPER *jumper)
+{
+    u8 unused = 0;
+    HuVecF stick;
+    float target;
+
+    fn_1_B72C(jumper, &stick);
+    fn_1_AACC(jumper, &stick);
+    jumper->prevPos.x = jumper->pos.x;
+    jumper->prevPos.y = jumper->pos.y;
+    jumper->prevPos.z = jumper->pos.z;
+    if (!jumper->onBoard) {
+        M756_JumperLoop(jumper, 3);
+        return;
+    }
+    if (jumper->pos.z < 0.0f) {
+        M756_JumperLoop(jumper, 1);
+        jumper->unkCC = 0;
+        jumper->motTime = 10.0f;
+        return;
+    }
+    target = 10.0f;
+    M756_JumperLoop(jumper, 2);
+    {
+        float x = stick.x;
+        float ax = x < 0.0f ? -x : x;
+        if (ax > 0.1) {
+            if (stick.x > 0.0f) {
+                target = 1.0f;
+            }
+            else {
+                target = 20.0f;
+            }
+        }
+    }
+    if (!lbl_1_bss_378) {
+        lbl_1_bss_374 = 60.0 / fn_1_90C(1.0);
+        lbl_1_bss_378 = 1;
+    }
+    if (jumper->motTime > target) {
+        jumper->motTime -= lbl_1_bss_374;
+        if (jumper->motTime < target) {
+            jumper->motTime = target;
+        }
+    }
+    else {
+        jumper->motTime += lbl_1_bss_374;
+        if (jumper->motTime > target) {
+            jumper->motTime = target;
+        }
+    }
+    CharMotionStartEndSet(jumper->charNo, jumper->motTime, jumper->motTime);
+    CharMotionTimeSet(jumper->charNo, jumper->motTime);
+}
+
+/* TRUE when all four players are in the water. */
+u8 fn_1_9BE8(void)
+{
+    M756_JUMPER *jumper = (M756_JUMPER *)lbl_1_bss_36C.prev;
+    M756_LINKNODE *head = &lbl_1_bss_36C;
+    s32 n = 0;
+
+    while ((M756_LINKNODE *)jumper != head) {
+        if (jumper->done) {
+            n++;
+        }
+        jumper = (M756_JUMPER *)jumper->node.prev;
+    }
+    if (n == 4) {
+        return 1;
+    }
+    return 0;
+}
+
+void fn_1_9C6C(M756_JUMPER *jumper)
+{
+    jumper->state = lbl_1_data_348;
+}
+
+/* The stick turns the pitch (50 degrees per second, slowing near its limits of -10 and
+ * 75); on the ramp the speed only grows. Gravity follows the pitch. */
+static inline void M756_JumperPitch(M756_JUMPER *jumper, float x)
+{
+    double s;
+
+    if (jumper->pos.z < 0.0f) {
+        jumper->speed += 0.0011111111111111111;
+        jumper->pitch = 0.0f;
+    }
+    else {
+        if (x < 0.0f && jumper->pitch < 0.0f) {
+            x *= (10.0f + jumper->pitch) / 10.0f;
+        }
+        if (x > 0.0f && jumper->pitch > 0.0f) {
+            x *= (75.0f + -jumper->pitch) / 75.0f;
+        }
+        jumper->pitch = jumper->pitch + 0.016666666666666666 * (50.0f * x);
+    }
+    if (jumper->pitch > 75.0f) {
+        jumper->pitch = 75.0f;
+    }
+    if (jumper->pitch < -10.0f) {
+        jumper->pitch = -10.0f;
+    }
+    s = sin((M_PI * jumper->pitch) / 180.0);
+    jumper->speed = jumper->speed + 0.0027240694444444443 * s;
+    jumper->rise = jumper->rise - 0.0027240694444444443 * (1.0 - s);
+    if (jumper->pos.z < 0.0f && jumper->rise < 0.0) {
+        jumper->rise = 0.0;
+    }
+    jumper->speedSec = 60.0 * jumper->speed;
+    jumper->riseSec = 60.0 * jumper->rise;
+}
+
+void fn_1_9CB0(M756_JUMPER *jumper, float x)
+{
+    M756_JumperPitch(jumper, x);
+}
+
+/* Drag, growing with the angle of attack, slower in the water. */
+static inline void M756_JumperDrag(M756_JUMPER *jumper)
+{
+    double speed = jumper->speedSec;
+    double speed2 = speed * speed;
+    double rise = jumper->riseSec;
+    double rise2 = rise * rise;
+    double attack = jumper->attack < 0.0f ? -jumper->attack : jumper->attack;
+    double drag = 0.002 * attack;
+    double water = 1.0;
+    double k;
+
+    if (jumper->pos.y < 0.0f) {
+        water = 1.0 + -jumper->pos.y;
+    }
+    if (jumper->speed > 0.0) {
+        k = -0.01 - drag;
+    }
+    else {
+        k = 0.02;
+    }
+    jumper->speed = jumper->speed + 0.0002777777777777778 * (speed2 * (k * water));
+    if (jumper->rise > 0.0) {
+        k = -0.02;
+    }
+    else {
+        k = 0.02;
+    }
+    jumper->rise = jumper->rise + 0.0002777777777777778 * (rise2 * (k * water));
+}
+
+void fn_1_9F50(M756_JUMPER *jumper)
+{
+    M756_JumperDrag(jumper);
+}
+
+/* Lift: more with a smaller angle of attack, and near the water (ground effect). */
+static inline void M756_JumperLift(M756_JUMPER *jumper)
+{
+    double ground = 1.0;
+    double speed;
+    double lift;
+
+    if (jumper->pos.y < 250.0 && jumper->pos.y > 0.0f) {
+        ground = 1.0 + (0.5 * (250.0 - jumper->pos.y)) / 250.0;
+    }
+    speed = jumper->speedSec;
+    lift = 0.01 * -jumper->attack + 0.11 * ground;
+    jumper->rise = jumper->rise + 0.0002777777777777778 * (lift * (speed * speed));
+}
+
+void fn_1_A118(M756_JUMPER *jumper)
+{
+    M756_JumperLift(jumper);
+}
+
+/* The angle of attack: the pitch against the direction of flight. */
+static inline void M756_JumperAttack(M756_JUMPER *jumper)
+{
+    float path = 0.0f;
+    float d2 = jumper->vel.y * jumper->vel.y + jumper->vel.z * jumper->vel.z;
+    if (d2 > 1.0) {
+        path = 180.0 * (atan2(-jumper->vel.y, jumper->vel.z) / M_PI);
+    }
+    jumper->attack = M756_AngToDeg(M756_AngWrap(M756_DegToAng(jumper->pitch) - M756_DegToAng(path)));
+}
+
+void fn_1_A228(M756_JUMPER *jumper)
+{
+    M756_JumperAttack(jumper);
+}
+
+
+/* Moves the player and handles the water: the board drops away when the player goes under
+ * -200 (the distance is scored then), and the splash comes when it first goes under 0. */
+void fn_1_A3E8(M756_JUMPER *jumper)
+{
+    HuVecF move;
+    HuVecF vel;
+    Mtx rot;
+
+    move.x = 0.0f;
+    move.z = 100.0 * jumper->speed;
+    move.y = 100.0 * jumper->rise;
+    PSMTXRotAxisRad(rot, &lbl_1_data_354, 0.017453292f * jumper->pitch);
+    PSMTXMultVecSR(rot, &move, &vel);
+    jumper->vel.y = 0.5 * (jumper->vel.y + vel.y);
+    jumper->vel.z = 0.5 * (jumper->vel.z + vel.z);
+    if (jumper->pos.z > 0.0f) {
+        jumper->pos.y += jumper->vel.y;
+    }
+    else if (jumper->vel.y < 0.0f) {
+        jumper->vel.y = 0.0f;
+    }
+    if (jumper->pos.y < -200.0f) {
+        if (!jumper->done) {
+            float dist;
+            jumper->done = 1;
+            if (jumper->pos.z > jumper->maxZ) {
+                jumper->maxZ = jumper->pos.z;
+            }
+            jumper->score = jumper->maxZ;
+            dist = jumper->maxZ;
+            if (dist < 0.0f) {
+                dist = 0.0f;
+            }
+            fn_1_C390(lbl_1_bss_28, jumper->no, dist);
+        }
+        jumper->pos.y = -200.0f;
+        jumper->vel.y = 0.0f;
+        jumper->vel.z = 0.0f;
+        if (jumper->onBoard) {
+            jumper->onBoard = 0;
+            jumper->fallPos.x = jumper->pos.x;
+            jumper->fallPos.y = jumper->pos.y;
+            jumper->fallPos.z = jumper->pos.z;
+            jumper->fallYaw = jumper->yaw;
+            jumper->fallPitch = jumper->pitch;
+            Hu3DModelHookReset(jumper->chr.id);
+        }
+        else {
+            jumper->fallYaw -= 180.0f / fn_1_1748(1.0f);
+            if (jumper->fallYaw < -90.0f) {
+                jumper->fallYaw = -90.0f;
+            }
+            jumper->fallPitch = jumper->fallPitch * 0.9;
+            jumper->fallPos.y += 3.0f;
+            if (jumper->fallPos.y < 0.0f) {
+                jumper->fallPos.z += 2.0f;
+                jumper->fallPos.x -= 4.0f;
+            }
+            else {
+                jumper->fallPos.y = 0.0f;
+            }
+            if (jumper->fallPos.y > -30.0f && (jumper->frame & 0x1F) == 0) {
+                void *obj = fn_1_12208(0x28);
+                if (obj) {
+                    obj = fn_1_655C(obj, &jumper->fallPos);
+                }
+            }
+        }
+    }
+    else if (!jumper->done) {
+        float dist;
+        jumper->pos.z += jumper->vel.z;
+        if (jumper->pos.z > jumper->maxZ) {
+            jumper->maxZ = jumper->pos.z;
+        }
+        dist = jumper->maxZ;
+        if (dist < 0.0f) {
+            dist = 0.0f;
+        }
+        fn_1_C390(lbl_1_bss_28, jumper->no, dist);
+    }
+    if (jumper->pos.y > 0.0f) {
+        jumper->splashed = 0;
+    }
+    else if (!jumper->splashed) {
+        HuVecF scale;
+        HuVecF sprayVel;
+        float pitch;
+        s32 i;
+
+        fn_1_EE68(1, 0x6A3, &jumper->pos);
+        fn_1_1F378(&jumper->splash, HU3D_ATTR_DISPOFF);
+        fn_1_1F378(&jumper->splash, HU3D_MOTATTR_PAUSE);
+        scale.x = 1.0f;
+        pitch = jumper->pitch;
+        if (pitch < 0.0f) {
+            pitch = -pitch;
+        }
+        scale.y = 0.5f + pitch / 30.0f;
+        scale.z = cos((M_PI * jumper->pitch) / 180.0);
+        fn_1_1F60C(&jumper->splash, &scale);
+        jumper->splashed = 1;
+        jumper->vibTimer = fn_1_90C(0.5);
+        sprayVel = jumper->vel;
+        sprayVel.z *= 0.5f;
+        sprayVel.y *= -1.0f;
+        sprayVel.y += 100.0f / fn_1_1748(1.0f);
+        for (i = 0; i < 5; i++) {
+            void *obj;
+            HuVecF pos = jumper->pos;
+            pos.x += lbl_1_data_360[i].x;
+            pos.y = 0.0f;
+            pos.z = pos.z + lbl_1_data_360[i].z * cos((M_PI * jumper->pitch) / 180.0);
+            obj = fn_1_12208(0x28);
+            if (obj) {
+                obj = fn_1_5E98(obj, &pos, &sprayVel);
+            }
+        }
+    }
+    {
+        HuVecF pos = jumper->pos;
+        pos.y = 0.0f;
+        fn_1_1F460(&jumper->splash, &pos);
+    }
+}
+
+/* One frame of flight: the board comes off once far down the course, then pitch, angle of
+ * attack, lift and drag; in the water the pitch levels out, and going backwards it noses up. */
+u8 fn_1_AACC(M756_JUMPER *jumper, HuVecF *stick)
+{
+    if (jumper->pos.z > 500.0f) {
+        fn_1_1FE90(&jumper->chr);
+    }
+    if (jumper->pos.y < -100.0f) {
+        stick->x = 0.0f;
+    }
+    M756_JumperPitch(jumper, stick->x);
+    M756_JumperAttack(jumper);
+    M756_JumperLift(jumper);
+    M756_JumperDrag(jumper);
+    if (jumper->pos.y < -100.0f) {
+        jumper->pitch = jumper->pitch - 0.016666666666666666 * jumper->pitch;
+    }
+    else if (jumper->speed < 0.0) {
+        jumper->pitch = jumper->pitch - 0.016666666666666666 * (3000.0 * jumper->speed);
+        if (jumper->pitch > 75.0f) {
+            jumper->pitch = 75.0f;
+        }
+    }
+    fn_1_A3E8(jumper);
+    return 1;
+}
+
+/* The computer player's flight plan for its difficulty. */
+void fn_1_B288(M756_JUMPER *jumper)
+{
+    float h;
+    jumper->comStick = 0.0f;
+    jumper->comJumpY = 100.0 * (lbl_1_rodata_4B0[jumper->comDif] + (3.5 + fn_1_21B10(lbl_1_rodata_4A0[jumper->comDif])));
+    jumper->comPitch = lbl_1_rodata_4D0[jumper->comDif] + fn_1_21B10(lbl_1_rodata_4C0[jumper->comDif]);
+    jumper->comDecay = 0.15 + fn_1_21B10(0.1f);
+    jumper->comOfs = 4.0 + fn_1_21B10(4.0f);
+    jumper->comGain = 0.05 + fn_1_21B10(0.15f);
+    h = 100.0f * lbl_1_rodata_4E0[jumper->comDif];
+    jumper->comStartZ = 8.0f + h * fn_1_21B10(2.0f);
+}
+
+/* Before its jump: pull up toward the planned pitch, easing off once there. */
+static inline float M756_ComClimb(M756_JUMPER *jumper)
+{
+    float unused = 0.0f;
+    if (jumper->pos.y < jumper->comJumpY) {
+        jumper->comJumped = 1;
+    }
+    if (jumper->pitch < jumper->comPitch) {
+        jumper->comStick = 0.016666666666666666 * (40.0f * (jumper->comPitch - jumper->pitch));
+    }
+    else {
+        jumper->comStick = jumper->comStick - jumper->comStick * jumper->comDecay;
+    }
+    if (jumper->comStick > 1.0f) {
+        jumper->comStick = 1.0f;
+    }
+    return jumper->comStick;
+}
+
+float fn_1_B434(M756_JUMPER *jumper)
+{
+    return M756_ComClimb(jumper);
+}
+
+/* After the jump, each difficulty steers the pitch its own way. */
+static inline float M756_ComGlide(M756_JUMPER *jumper)
+{
+    float limit;
+    switch (jumper->comDif) {
+        case 0:
+            jumper->comStick = jumper->comGain * -(jumper->pitch + jumper->comOfs);
+            break;
+        case 1:
+            jumper->comStick = -jumper->pitch * jumper->comGain;
+            break;
+        case 2:
+        case 3:
+            limit = 5.5f;
+            if (jumper->comDif == 2) {
+                limit = 6.5f;
+            }
+            if (jumper->pitch > limit) {
+                jumper->comStick = -0.1 * jumper->pitch;
+            }
+            else {
+                jumper->comStick = 0.0f;
+            }
+            break;
+    }
+    if (jumper->comStick > 1.0f) {
+        jumper->comStick = 1.0f;
+    }
+    if (jumper->comStick < -1.0f) {
+        jumper->comStick = -1.0f;
+    }
+    return jumper->comStick;
+}
+
+/* The computer player's stick: nothing until it reaches its start distance. */
+void fn_1_B4F8(M756_JUMPER *jumper, float *x)
+{
+    if (jumper->comStartZ > jumper->pos.z) {
+        *x = 0.0f;
+    }
+    else if (!jumper->comJumped) {
+        *x = M756_ComClimb(jumper);
+    }
+    else {
+        *x = M756_ComGlide(jumper);
+    }
+}
+
+/* The stick on channel 2: the computer's plan, or the pad's x (or -y when y is the larger). */
+void fn_1_B72C(M756_JUMPER *jumper, HuVecF *stick)
+{
+    stick->x = 0.0f;
+    stick->y = 0.0f;
+    stick->z = 0.0f;
+    if (fn_1_1E180() == 2) {
+        float x = 0.0f;
+        float y = 0.0f;
+        if (jumper->padNo < 0) {
+            fn_1_B4F8(jumper, &stick->x);
+        }
+        else {
+            float ax;
+            float ay;
+            x = HuPadStkXf[jumper->padNo];
+            y = HuPadStkYf[jumper->padNo];
+            ax = fabs(x);
+            ay = fabs(y);
+            if (ay > ax) {
+                x = -y;
+            }
+            stick->x = x;
+            stick->y = 0.0f;
+            stick->z = 0.0f;
+        }
+    }
+}
+
+/* The direction of a point seen from the middle, in degrees. */
+float fn_1_BAA8(HuVecF *pos)
+{
+    float angle = 90.0 + 180.0 * (atan2(pos->x, pos->z) / M_PI);
+    if (angle > 180.0f) {
+        angle -= 360.0f;
+    }
+    return angle;
+}
+
+u8 fn_1_BB70(M756_JUMPER *jumper)
+{
+    return 1;
+}
+
+M756_LINKNODE *fn_1_BB78(M756_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1D554(node, 0);
+        if (del > 0) {
+            fn_1_12308(node);
+        }
+    }
+    return node;
+}
+
+M756_LINKNODE *fn_1_BC5C(M756_LINKNODE *node, s16 del);
+
+void fn_1_BBD0(void)
+{
+    M756_LINKNODE *head = &lbl_1_bss_36C;
+    lbl_1_bss_350 = fn_1_920(2);
+    lbl_1_bss_354 = 210;
+    lbl_1_bss_358 = 210;
+    fn_1_1D548(head);
+    fn_1_12038(head, (void (*)(void *, s32))fn_1_BC5C, &lbl_1_bss_360);
+}
+
+M756_PTMF lbl_1_data_2D0 = { 0, -1, fn_1_90D4 };
+M756_PTMF lbl_1_data_30C = { 0, -1, fn_1_90A4 };
+M756_PTMF lbl_1_data_318 = { 0, -1, fn_1_9880 };
+M756_PTMF lbl_1_data_324 = { 0, -1, fn_1_923C };
+M756_PTMF lbl_1_data_330 = { 0, -1, fn_1_92B0 };
+M756_PTMF lbl_1_data_33C = { 0, -1, fn_1_9880 };
+M756_PTMF lbl_1_data_348 = { 0, -1, fn_1_9880 };
