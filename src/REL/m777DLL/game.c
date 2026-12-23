@@ -179,6 +179,12 @@ typedef struct M777_RACE_s {
     M777_LISTENER listener; /* 0x04 */
 } M777_RACE;
 
+/* bind2nd(less<s32>(), *pivot) and its negation for the partitions. */
+typedef struct M777_PIVOT_s {
+    u8 op;
+    s32 *pivot;
+} M777_PIVOT;
+
 
 /* The water surface (lbl_1_bss_50): a copy of the screen and a ripple texture. */
 struct M777_WATER_s {
@@ -356,6 +362,16 @@ M777_VECTOR *fn_1_90A8(M777_VECTOR *vec, s16 del);
 void fn_1_912C(M777_VECTOR *vec, u32 num, void *value);
 void fn_1_9224(void);
 void *fn_1_92C4(void *obj, s16 del);
+void fn_1_9330(s32 *order, s32 num);
+void fn_1_93E4(s32 *out);
+void fn_1_94C0(s32 *out);
+void fn_1_959C(s32 *out);
+void fn_1_9678(s32 *order);
+void fn_1_9734(s32 *first, s32 *last);
+void fn_1_9998(s32 *a, s32 *b, s32 *c);
+s32 *fn_1_9A88(s32 *first, s32 *last, M777_PIVOT *pred);
+s32 *fn_1_9DB4(s32 *first, s32 *last, M777_PIVOT *pred);
+void fn_1_A19C(s32 *first, s32 *last);
 /* This file's globals. */
 extern const u32 lbl_1_rodata_10[];
 extern s32 lbl_1_bss_0;
@@ -461,6 +477,8 @@ extern float lbl_1_bss_14C;
 extern float lbl_1_bss_150;
 extern float lbl_1_bss_154;
 extern void * lbl_1_data_2D4[];
+extern s32 lbl_1_bss_158;
+extern s8 lbl_1_bss_15C;
 
 /* Functions used before their definition. */
 #ifdef __MWERKS__
@@ -500,7 +518,6 @@ M777_STAGE *fn_1_45EC(M777_EVRECV *recv, s16 del);
 void *fn_1_22BD8(void *shadow, s32 a, HuVecF *dir, float dist);
 void fn_1_22EAC(void *shadow, s32 a);
 void fn_1_23A90(s32 a);
-void fn_1_9678(s32 (*teams)[2]);
 void __construct_array(void *block, void *ctor, void *dtor, u32 size, u32 num);
 void __destroy_arr(void *block, void *dtor, u32 size, u32 num);
 #ifdef __MWERKS__
@@ -2470,7 +2487,7 @@ void fn_1_507C(void)
     M777_RACE *p;
     s32 i;
 
-    fn_1_9678(teams);
+    fn_1_9678(teams[0]);
     lbl_1_bss_D0.size = 0;
     for (i = 0; i < 4; i++) {
         boat = fn_1_E6E0(sizeof(M777_BOAT));
@@ -3872,4 +3889,305 @@ M777_WATER *fn_1_9328(M777_HOOKOBJ *hook, s16 del)
 #endif
 
 void *lbl_1_data_2D4[9] = { NULL, NULL, fn_1_83B8, fn_1_8578, NULL, NULL, fn_1_9328, fn_1_9320, fn_1_8A64 };
+
+/* Player order by group (ported from m782, same code): pairs the rowers into boats. */
+
+s32 lbl_1_bss_158;
+s8 lbl_1_bss_15C;
+
+
+static inline void M777_GroupOrder(s32 *order, s32 num)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+
+    for (i = 0; i < num; i++) {
+        order[i] = i | (GwPlayerConf[i].grpNo << 16);
+    }
+    fn_1_9734(order, order + num);
+    for (j = 0; j < num; j++) {
+        order[j] &= 7;
+    }
+    for (k = 0; k < num; k++) { }
+}
+
+/* The first num player slots, ordered by their group. */
+void fn_1_9330(s32 *order, s32 num)
+{
+    M777_GroupOrder(order, num);
+}
+
+void fn_1_93E4(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M777_GroupOrder(order, 4);
+    for (i = 0; i < 2; i++) {
+        out[i] = order[i];
+    }
+}
+
+void fn_1_94C0(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M777_GroupOrder(order, 4);
+    for (i = 0; i < 4; i++) {
+        out[i] = order[i];
+    }
+}
+
+void fn_1_959C(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M777_GroupOrder(order, 4);
+    for (i = 0; i < 4; i++) {
+        out[i] = order[i];
+    }
+}
+
+/* All eight player slots ordered by their group: which two rowers share each boat. */
+void fn_1_9678(s32 *order)
+{
+    M777_GroupOrder(order, 8);
+}
+
+/* Quicksort with a jittered median of three; short runs go to a selection sort. */
+void fn_1_9734(s32 *first, s32 *last)
+{
+    s32 num;
+    s32 *a;
+    s32 *b;
+    s32 *c;
+    s32 *mid;
+    s32 tmp;
+    M777_PIVOT pred;
+
+    for (;;) {
+        num = last - first;
+        if (num <= 1) {
+            return;
+        }
+        if (num <= 20) {
+            fn_1_A19C(first, last);
+            return;
+        }
+        if (!lbl_1_bss_15C) {
+            lbl_1_bss_158 = -4;
+            lbl_1_bss_15C = 1;
+        }
+        a = first + (num / 4 + lbl_1_bss_158 % 5);
+        if (++lbl_1_bss_158 >= 5) {
+            lbl_1_bss_158 = -4;
+        }
+        b = first + (num * 3 / 4 + lbl_1_bss_158 % 5);
+        if (++lbl_1_bss_158 >= 5) {
+            lbl_1_bss_158 = -4;
+        }
+        c = last - 1;
+        fn_1_9998(a, b, c);
+        pred.pivot = c;
+        mid = fn_1_9A88(first, c, &pred);
+        if (mid == first) {
+            tmp = *mid;
+            *mid = *c;
+            *c = tmp;
+            mid++;
+            pred.pivot = first;
+            first = fn_1_9DB4(mid, last, &pred);
+            continue;
+        }
+        if (mid - first < last - mid) {
+            fn_1_9734(first, mid);
+            first = mid;
+        }
+        else {
+            fn_1_9734(mid, last);
+            last = mid;
+        }
+    }
+}
+
+/* Puts the median of *a, *b and *c into *c. */
+void fn_1_9998(s32 *a, s32 *b, s32 *c)
+{
+    u8 aLeC = *a <= *c;
+    u8 cLeB = *c <= *b;
+    s32 tmp;
+
+    if (aLeC && cLeB) {
+        return;
+    }
+    if (!aLeC && !cLeB) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+        return;
+    }
+    if (*b < *a) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+    }
+    if (aLeC) {
+        tmp = *b;
+        *b = *c;
+        *c = tmp;
+    }
+    else {
+        tmp = *a;
+        *a = *c;
+        *c = tmp;
+    }
+}
+
+#define M777_LESS(x, pred) ((x) < *(pred)->pivot)
+#define M777_NOTGREATER(x, pred) (!(*(pred)->pivot < (x)))
+
+/* partition(first, last, x < pivot) */
+s32 *fn_1_9A88(s32 *first, s32 *last, M777_PIVOT *pred)
+{
+    u8 inFirst;
+    u8 outLast;
+    s32 *i;
+    s32 *j;
+    s32 tmp;
+
+    if (first == last) {
+        return first;
+    }
+    inFirst = M777_LESS(*first, pred);
+    last--;
+    outLast = !M777_LESS(*last, pred);
+    if (!(inFirst && outLast)) {
+        if (outLast) {
+            if (first == last) {
+                return first;
+            }
+            while (--last != first && !M777_LESS(*last, pred)) { }
+            if (first == last) {
+                return first;
+            }
+        }
+        else if (inFirst) {
+            last++;
+            first++;
+            while (first != last && M777_LESS(*first, pred)) {
+                first++;
+            }
+            if (first == last) {
+                return first;
+            }
+            last--;
+        }
+        tmp = *first;
+        *first = *last;
+        *last = tmp;
+    }
+    j = last;
+    i = first + 1;
+    for (;;) {
+        while (M777_LESS(*i, pred)) {
+            i++;
+        }
+        while (!M777_LESS(*--j, pred)) { }
+        if (i >= j) {
+            return i;
+        }
+        tmp = *i;
+        *i = *j;
+        *j = tmp;
+        i++;
+    }
+}
+
+/* partition(first, last, !(pivot < x)) */
+s32 *fn_1_9DB4(s32 *first, s32 *last, M777_PIVOT *pred)
+{
+    u8 inFirst;
+    u8 outLast;
+    s32 *i;
+    s32 *j;
+    s32 tmp;
+
+    if (first == last) {
+        return first;
+    }
+    inFirst = M777_NOTGREATER(*first, pred);
+    last--;
+    outLast = !M777_NOTGREATER(*last, pred);
+    if (!(inFirst && outLast)) {
+        if (outLast) {
+            if (first == last) {
+                return first;
+            }
+            while (--last != first && !M777_NOTGREATER(*last, pred)) { }
+            if (first == last) {
+                return first;
+            }
+        }
+        else if (inFirst) {
+            last++;
+            first++;
+            while (first != last && M777_NOTGREATER(*first, pred)) {
+                first++;
+            }
+            if (first == last) {
+                return first;
+            }
+            last--;
+        }
+        tmp = *first;
+        *first = *last;
+        *last = tmp;
+    }
+    j = last;
+    i = first + 1;
+    for (;;) {
+        while (M777_NOTGREATER(*i, pred)) {
+            i++;
+        }
+        while (!M777_NOTGREATER(*--j, pred)) { }
+        if (i >= j) {
+            return i;
+        }
+        tmp = *i;
+        *i = *j;
+        *j = tmp;
+        i++;
+    }
+}
+
+/* Selection sort. */
+void fn_1_A19C(s32 *first, s32 *last)
+{
+    s32 *end;
+    s32 *it;
+    s32 *min;
+    s32 tmp;
+
+    if (first == last) {
+        return;
+    }
+    for (end = last - 1; first < end; first++) {
+        min = first;
+        if (first != last) {
+            for (it = first + 1; it != last; it++) {
+                if (*it < *min) {
+                    min = it;
+                }
+            }
+        }
+        if (min != first) {
+            tmp = *min;
+            *min = *first;
+            *first = tmp;
+        }
+    }
+}
 
