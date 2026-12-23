@@ -82,7 +82,7 @@ Players is 8 for the eight-player minigames (MgDataTbl type 8).
 | m774Dll | C |  | 238/238 | yes | yes | no |
 | m775dll | C++ |  | 0/67 | no | no | no |
 | m776Dll | C |  | 81/81 | no | no | no |
-| m777DLL | C++ | 8 | 0/746 | no | no | no |
+| m777DLL | C++ | 8 | 746/746 | yes | yes | no |
 | m778Dll | C | 8 | 51/51 | yes | yes | yes |
 | m779DLL | C++ | 8 | 0/808 | no | no | no |
 | m780Dll | C | 8 | 72/72 | yes | yes | no |
@@ -98,4 +98,4 @@ Players is 8 for the eight-player minigames (MgDataTbl type 8).
 | m790dll | C | 8 | 105/105 | yes | yes | no |
 | m791dll | C | 8 | 99/99 | yes | yes | yes |
 
-All-C: 60 of 90. Fully matched: 16.
+All-C: 61 of 90. Fully matched: 16.

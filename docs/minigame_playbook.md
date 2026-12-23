@@ -1165,10 +1165,29 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
-- m777 (Dec 22, started on Andrew's Windows PC): splits.txt, symbols and the configure.py entry
-  are in and the REL builds byte-identical. lib.c is ported from m784 and compiles (434 of 479
-  library functions mapped). Left: the other 45 library functions and the calls now named
-  `OLD_*`, then game.c (0-0xA23C), scorebox.c and post.c. Do not redo the setup.
+- m777 is all-C (Dec 23): 746 of 746 functions in C, data in C, 247 match. Next: m781 or
+  m783 (port the lib from m784 with `tools/portlib.sh`), or m779 (lib from m748). See the
+  m777 lessons below.
+
+- Engine REL lessons from m777 (Dec 23):
+  - m777 (four boats race, two rowers per boat sharing one pad: the lower player number on
+    the main stick, the other on the C stick) is the sixth engine REL and the first with eight
+    players. scorebox.c is really scene_shadow.cpp (its $Id is at the top of its rodata);
+    the three engine $Id strings (startup, subthread, thread) sit at the end of that unit's
+    rodata here, not in post.c.
+  - The game's thread object is 8 bytes bigger than m784's (OSThread is followed by two
+    words before the stack pointer); with m784's layout every game field after the thread was
+    off by 8 and post.c lost two matches.
+  - A function whose body also shows up expanded inside a caller: MWCC in C never emits a
+    plain `inline` function out of line, so write the out-of-line function and a
+    `static inline` copy for the caller (fn_1_8A64 uses copies of fn_1_8838, 88B8, 8970, 89BC).
+  - callcheck does not cover library calls: scorebox called `tan` with no math.h, MWCC took it
+    as returning int and the C built and ran the wrong maths. Include "math.h" in any file
+    that calls tan/sin/cos/atan2/sqrt.
+  - The group-order helpers (m782 fn_1_8BB8 to 8F00, m777 fn_1_9330 to 9678) match once the
+    three loops use three counters (i, j, k); m782 still has the one-counter version.
+  - Two-player boats come from fn_1_9678 (GwPlayerConf grpNo sort), so a boat's pair is
+    order[2b] and order[2b+1].
 
 - Repair found Dec 20 (after m782): the old prototype clean-up script had also emptied about 20
   m702 library functions written later in the same session (model wrappers and their
@@ -1189,7 +1208,7 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 - Eight-player minigames (MgDataTbl type 8; REL names from include/ovl_table.h, which is
   inferred but fits m784 being two players per board): m707, m777, m778, m779, m780, m781,
-  m782, m783, m784, m789, m790, m791. Not yet in C: m777, m779, m781, m783 (all C++ engine
+  m782, m783, m784, m789, m790, m791. Not yet in C: m779, m781, m783 (all C++ engine
   RELs). `tools/libplan.py <Rel>` (Dec 22) counts identical-mnemonic twins in each finished
   engine lib: m777 441 of 746 functions have a twin (best m784/m702, 435), m779 398 of 808
   (best m748, 390), m781 433 of 702 (best m784/m702, 430), m783 462 of 753 (best m784, 453).
