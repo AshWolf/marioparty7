@@ -882,7 +882,72 @@ typedef struct M779_PIVOT_s {
     s32 *pivot;
 } M779_PIVOT;
 
-typedef struct M779_SPLASHMAN_s M779_SPLASHMAN;
+/* The pool stage (0x18, lbl_1_bss_18): two models that shake when an item lands. */
+typedef struct M779_SPLASHMAN_s {
+    M779_LISTENER listener; /* 0x00 */
+    M779_MODEL model; /* 0x10 */
+    M779_MODEL model2; /* 0x12 */
+    s32 shake; /* 0x14: frames left */
+} M779_SPLASHMAN;
+
+/* A waving flag with a swimmer's character on it (0xF9C): an 18 by 18 mesh drawn in a model hook. */
+typedef struct M779_FLAG_s {
+    M779_LISTENER listener; /* 0x00 */
+    M779_HOOKOBJ hook; /* 0x10 */
+    ANIMDATA *anim; /* 0x18 */
+    HuVecF pos; /* 0x1C */
+    HuVecF rot; /* 0x28 */
+    HuVecF vel; /* 0x34 */
+    HuVecF verts[18][18]; /* 0x40 */
+    float w; /* 0xF70 */
+    float unkF74; /* 0xF74 */
+    float h; /* 0xF78 */
+    u8 active; /* 0xF7C */
+    u8 padF7D[3];
+    s32 delay; /* 0xF80 */
+    float speed; /* 0xF84 */
+    float bob; /* 0xF88 */
+    float bobAng; /* 0xF8C */
+    s32 waveDelay; /* 0xF90 */
+    float waveAmp; /* 0xF94 */
+    float wavePhase; /* 0xF98 */
+} M779_FLAG;
+
+/* A swimmer (0xA4, in the list at lbl_1_bss_498). */
+typedef struct M779_SWIMMER_s {
+    M779_LINKNODE node; /* 0x00 */
+    HuVecF pos; /* 0x08 */
+    M779_PTMF state; /* 0x14 */
+    s32 playerNo; /* 0x20 */
+    s32 charNo; /* 0x24 */
+    s32 team; /* 0x28 */
+    u8 first; /* 0x2C: uses the main stick */
+    u8 pad2D[3];
+    s32 padNo; /* 0x30: -1 for the computer */
+    s32 motNo; /* 0x34 */
+    s32 comDif; /* 0x38 */
+    HuVecF vel; /* 0x3C */
+    HuVecF scale; /* 0x48 */
+    float rotY; /* 0x54 */
+    float rotTarget; /* 0x58 */
+    u8 pad5C[4];
+    float speed; /* 0x60 */
+    s32 timer; /* 0x64 */
+    M779_MODEL model; /* 0x68 */
+    u8 out; /* 0x6A */
+    u8 done; /* 0x6B */
+    u8 win; /* 0x6C */
+    u8 pad6D[3];
+    s32 aiMode; /* 0x70 */
+    s32 aiTimer; /* 0x74 */
+    s32 idleTime; /* 0x78 */
+    s32 delay; /* 0x7C */
+    s32 diveTimer; /* 0x80 */
+    HuVecF target; /* 0x84 */
+    s32 frame; /* 0x90 */
+    M779_VECTOR mots; /* 0x94: vector<s16> */
+    M779_FLAG *flag; /* 0xA0 */
+} M779_SWIMMER;
 
 /* A water jet (0x50, in the list at lbl_1_bss_1E8). */
 typedef struct M779_JET_s {
@@ -991,19 +1056,7 @@ typedef struct M779_GAME_s {
 } M779_GAME;
 
 /* Game functions used before their definitions are written. */
-void *fn_1_9AD8(void *obj);
-void *fn_1_AF58(void *obj, s32 player, s32 team, BOOL first);
-void fn_1_B498(void);
-void fn_1_B930(void);
-void fn_1_B6E0(u8 noResult);
-u8 fn_1_BEC0(void);
-u8 fn_1_B594(u8 noResult);
 void fn_1_27244(void);
-void fn_1_AEB4(void);
-u8 fn_1_BB14(HuVecF *out, HuVecF *pos);
-void fn_1_BA60(HuVecF *out);
-void fn_1_9CEC(M779_SPLASHMAN *man);
-void fn_1_B9D8(void);
 
 /* Game and post functions the library calls (m777 names: 2D58, 2CC, 380, 247A0, 24974). */
 HuVecF *fn_1_23E78(HuVecF *dir, HuVecF *up);
@@ -1249,6 +1302,63 @@ void fn_1_9920(void);
 M779_LINKNODE *fn_1_99D0(M779_LINKNODE *head, s16 del);
 M779_LINKNODE *fn_1_9A28(M779_LINKNODE *head, s16 del);
 M779_LINKNODE *fn_1_9A80(M779_LINKNODE *head, s16 del);
+M779_SPLASHMAN *fn_1_9AD8(M779_SPLASHMAN *man);
+M779_SPLASHMAN *fn_1_9C08(M779_SPLASHMAN *man, s16 del);
+void fn_1_9CEC(M779_SPLASHMAN *man);
+void fn_1_9D34(M779_SPLASHMAN *man);
+void fn_1_9E20(M779_SPLASHMAN *man, s32 ch);
+void *fn_1_9E48(void *obj, s16 del);
+M779_FLAG *fn_1_9EA4(M779_FLAG *flag, s32 charNo);
+M779_FLAG *fn_1_A0F4(M779_FLAG *flag, s16 del);
+void fn_1_A1AC(M779_FLAG *flag);
+void fn_1_A304(M779_FLAG *flag, Mtx *view);
+void fn_1_A598(M779_FLAG *flag);
+void fn_1_A6BC(M779_FLAG *flag);
+void fn_1_A854(M779_FLAG *flag);
+void fn_1_AC4C(M779_FLAG *flag, HuVecF *pos, HuVecF *rot);
+asm void fn_1_AD68(void);
+asm void fn_1_AD70(void);
+asm void fn_1_AD78(void);
+M779_FLAG *fn_1_AD80(M779_FLAG *flag, s16 del);
+void fn_1_AE00(HuVecF *out, s32 no);
+void fn_1_AEB4(void);
+M779_SWIMMER *fn_1_AF58(M779_SWIMMER *sw, s32 playerNo, s32 team, u8 first);
+M779_SWIMMER *fn_1_B318(M779_SWIMMER *sw, s16 del);
+s16 fn_1_B41C(M779_SWIMMER *sw, u32 dataNum);
+void fn_1_B498(void);
+void fn_1_B544(M779_SWIMMER *sw);
+void fn_1_B56C(M779_SWIMMER *sw);
+u8 fn_1_B594(u8 noResult);
+void fn_1_B6E0(u8 noResult);
+void fn_1_B930(void);
+void fn_1_B9D8(void);
+void fn_1_BA60(HuVecF *out);
+u8 fn_1_BB14(HuVecF *out, HuVecF *pos);
+void fn_1_BD3C(M779_SWIMMER *sw);
+void fn_1_BE44(M779_SWIMMER *sw);
+u8 fn_1_BEC0(void);
+void fn_1_BF54(M779_SWIMMER *sw);
+void fn_1_BF98(M779_SWIMMER *sw);
+void fn_1_BFDC(M779_SWIMMER *sw);
+void fn_1_C00C(M779_SWIMMER *sw);
+void fn_1_C03C(M779_SWIMMER *sw);
+void fn_1_C094(M779_SWIMMER *sw);
+void fn_1_C13C(M779_SWIMMER *sw);
+void fn_1_C4CC(M779_SWIMMER *sw, s32 no, u8 once);
+void fn_1_C580(M779_SWIMMER *sw);
+void fn_1_C658(M779_SWIMMER *sw);
+void fn_1_CE50(M779_SWIMMER *sw);
+void fn_1_D1F8(M779_SWIMMER *sw);
+void fn_1_D36C(M779_SWIMMER *sw);
+void fn_1_D4A8(M779_SWIMMER *sw);
+u8 fn_1_D4D8(M779_SWIMMER *sw, HuVecF *stick);
+void fn_1_D71C(M779_SWIMMER *sw, HuVecF *out);
+void fn_1_D890(M779_SWIMMER *sw);
+u8 fn_1_D9CC(M779_SWIMMER *sw, HuVecF *out);
+void fn_1_E078(M779_SWIMMER *sw, HuVecF *out);
+void **fn_1_E344(void **ptr, s16 del);
+M779_LINKNODE *fn_1_E3C0(M779_LINKNODE *head, s16 del);
+void fn_1_E418(void);
 M779_LINKNODE *fn_1_E4A4(M779_LINKNODE *head, s16 del);
 void fn_1_E4FC(M779_LINKNODE *head, void (*func)(void *));
 void fn_1_E55C(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *));

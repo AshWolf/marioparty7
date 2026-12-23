@@ -3122,6 +3122,1284 @@ M779_LINKNODE *fn_1_9A80(M779_LINKNODE *head, s16 del)
     }
     return head;
 }
+/* ---- seventh file: the pool stage, the waving flags and the swimmers ---- */
+
+M779_SPLASHMAN *lbl_1_bss_18;
+s32 lbl_1_bss_480;
+s32 lbl_1_bss_484;
+s32 lbl_1_bss_488;
+M779_DTORLINK lbl_1_bss_48C;
+M779_LINKNODE lbl_1_bss_498;
+
+void *lbl_1_data_288[6] = { NULL, NULL, fn_1_9C08, fn_1_9E20, fn_1_9D34, NULL };
+void *lbl_1_data_2A0[9] = { NULL, NULL, fn_1_A0F4, fn_1_A1AC, NULL, NULL, fn_1_AD78, fn_1_AD70, fn_1_A304 };
+void *lbl_1_data_2C4[9] = { NULL, NULL, fn_1_AD80, NULL, NULL, NULL, fn_1_AD68, NULL, NULL };
+M779_PTMF lbl_1_data_2E8 = { 0, -1, fn_1_BE44 };
+M779_PTMF lbl_1_data_2F4 = { 0, -1, fn_1_BD3C };
+M779_PTMF lbl_1_data_300 = { 0, -1, fn_1_C658 };
+M779_PTMF lbl_1_data_30C = { 0, -1, fn_1_C00C };
+M779_PTMF lbl_1_data_318 = { 0, -1, fn_1_BFDC };
+M779_PTMF lbl_1_data_324 = { 0, -1, fn_1_C658 };
+M779_PTMF lbl_1_data_330 = { 0, -1, fn_1_CE50 };
+M779_PTMF lbl_1_data_33C = { 0, -1, fn_1_D1F8 };
+M779_PTMF lbl_1_data_348 = { 0, -1, fn_1_D36C };
+M779_PTMF lbl_1_data_354 = { 0, -1, fn_1_D4A8 };
+M779_PTMF lbl_1_data_360 = { 0, -1, fn_1_D4A8 };
+M779_PTMF lbl_1_data_36C = { 0, -1, fn_1_D4A8 };
+
+/* How the computer swims, by difficulty: 0 and 1 wander, 2 and 3 also dodge jets and items. */
+s32 lbl_1_data_378[4][16] = {
+    { 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 },
+    { 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 3 },
+    { 0, 0, 0, 1, 1, 1, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3 },
+    { 0, 1, 2, 2, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 3 },
+};
+
+const u32 lbl_1_rodata_480[12] = { 0x9D0013, 0x9D0014, 0x9D0015, 0x9D0016, 0x9D0017, 0x9D0018,
+    0x9D0019, 0x9D001A, 0x9D001B, 0x9D001C, 0x9D001D, 0x9D001E };
+const GXColor lbl_1_rodata_4F8 = { 0xFF, 0xFF, 0xFF, 0x80 };
+
+static inline float M779_FAbs(float x)
+{
+    float a;
+    if (x < 0.0f) {
+        a = -x;
+    }
+    else {
+        a = x;
+    }
+    return a;
+}
+
+/* ---- the stage ---- */
+
+static inline void M779_ListenerInit5(M779_LISTENER *l)
+{
+    fn_1_1EDB8(&l->node);
+    l->vtbl = lbl_1_data_2C;
+    l->eventId = 0;
+}
+
+M779_SPLASHMAN *fn_1_9AD8(M779_SPLASHMAN *man)
+{
+    M779_SPLASHMAN *self = man;
+    M779_LISTENER *base = &self->listener;
+    M779_MODEL *p;
+
+    M779_ListenerInit5(base);
+    fn_1_1EE7C(&base->node, &lbl_1_bss_4DC);
+    p = &man->model;
+    if (p) {
+        p = (M779_MODEL *)((u8 *)p - 0x10);
+    }
+    lbl_1_bss_18 = (M779_SPLASHMAN *)p;
+    man->listener.vtbl = lbl_1_data_288;
+    fn_1_20704(&man->model, 0x9D0000);
+    fn_1_20704(&man->model2, 0x9D0001);
+    man->shake = 0;
+    fn_1_20F44(&man->model, 3);
+    fn_1_20BB0(&man->model, 0x40000001);
+    fn_1_20BB0(&man->model, 0x40000040);
+    fn_1_21068(&man->model, 0);
+    fn_1_20F44(&man->model2, 1);
+    fn_1_20BB0(&man->model2, 0x40000001);
+    fn_1_20BB0(&man->model2, 0x40000040);
+    fn_1_21730(&man->model2);
+    return man;
+}
+
+M779_SPLASHMAN *fn_1_9C08(M779_SPLASHMAN *man, s16 del)
+{
+    if (man) {
+        man->listener.vtbl = lbl_1_data_288;
+        if (&man->model2 && &man->model2) {
+            fn_1_20B68(&man->model2, -1);
+        }
+        if (&man->model && &man->model) {
+            fn_1_20B68(&man->model, -1);
+        }
+        if (&man->model) {
+            lbl_1_bss_18 = NULL;
+        }
+        if (man) {
+            man->listener.vtbl = lbl_1_data_2C;
+            if (man) {
+                fn_1_1EDC4(&man->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_13A6C(man);
+        }
+    }
+    return man;
+}
+
+/* Shakes the stage for a second. */
+void fn_1_9CEC(M779_SPLASHMAN *man)
+{
+    man->shake = fn_1_11CC(1.0f);
+}
+
+void fn_1_9D34(M779_SPLASHMAN *man)
+{
+    if (man->shake > 0) {
+        HuVecF ofs;
+        man->shake--;
+        ofs.x = 0.0f;
+        ofs.y = 0.0f;
+        ofs.z = 0.0f;
+        if (man->shake & 1) {
+            ofs.y = -25.0 * ((float)man->shake / fn_1_11CC(1.0f));
+        }
+        fn_1_20CD0(&man->model, &ofs);
+        fn_1_20CD0(&man->model2, &ofs);
+    }
+}
+
+void fn_1_9E20(M779_SPLASHMAN *man, s32 ch)
+{
+    man->listener.eventId &= ~(u32)(1 << ch);
+    switch (ch) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            break;
+    }
+}
+
+void *fn_1_9E48(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_18 = NULL;
+        if (del > 0) {
+            fn_1_13A6C(obj);
+        }
+    }
+    return obj;
+}
+
+/* ---- the waving flags ---- */
+
+M779_FLAG *fn_1_9EA4(M779_FLAG *flag, s32 charNo)
+{
+    M779_FLAG *base = flag;
+
+    fn_1_1C718(&base->listener, 1);
+    fn_1_1ECAC(&base->hook);
+    base->listener.vtbl = lbl_1_data_2C4;
+    base->hook.vtbl = lbl_1_data_2C4 + 4;
+    flag->listener.vtbl = lbl_1_data_2A0;
+    flag->hook.vtbl = lbl_1_data_2A0 + 4;
+    flag->active = 0;
+    flag->delay = 120;
+    flag->speed = 8.333333f;
+    flag->bob = 0.0f;
+    flag->bobAng = 0.0f;
+    flag->waveDelay = 9;
+    flag->waveAmp = 0.0f;
+    flag->wavePhase = 0.0f;
+    flag->anim = HuSprAnimRead(HuDataSelHeapReadNum(lbl_1_rodata_480[charNo], HU_MEMNUM_OVL, HEAP_MODEL));
+    HuSprAnimLock(flag->anim);
+    flag->pos.x = 0.0f;
+    flag->pos.y = 0.0f;
+    flag->pos.z = 0.0f;
+    flag->rot.x = 0.0f;
+    flag->rot.y = 0.0f;
+    flag->rot.z = 0.0f;
+    flag->w = 2.0f * (flag->anim->bmp->sizeX * 0.00390625f);
+    flag->unkF74 = 0.0f;
+    flag->h = 2.0f * (flag->anim->bmp->sizeY * 0.00390625f);
+    fn_1_20F44(&flag->hook.model, 4);
+    fn_1_A598(flag);
+    return flag;
+}
+
+M779_FLAG *fn_1_A0F4(M779_FLAG *flag, s16 del)
+{
+    if (flag) {
+        flag->listener.vtbl = lbl_1_data_2A0;
+        flag->hook.vtbl = lbl_1_data_2A0 + 4;
+        if (flag->anim) {
+            HuSprAnimKill(flag->anim);
+        }
+        if (flag) {
+            flag->listener.vtbl = lbl_1_data_2C4;
+            flag->hook.vtbl = lbl_1_data_2C4 + 4;
+            fn_1_1ED00(&flag->hook, 0);
+            fn_1_1C7F4(&flag->listener, 0);
+        }
+        if (del > 0) {
+            fn_1_13A6C(flag);
+        }
+    }
+    return flag;
+}
+
+void fn_1_A1AC(M779_FLAG *flag)
+{
+    if (flag->active) {
+        if (--flag->delay <= 0) {
+            HuVecF step;
+            u8 start = flag->delay == 0;
+            float speed = flag->speed;
+            PSVECScale(&flag->vel, &step, speed);
+            PSVECAdd(&flag->pos, &step, &flag->pos);
+            flag->bobAng += 4.5;
+            flag->bob = 100.0 * (2.0 * sin(3.141592653589793 * flag->bobAng / 180.0));
+            fn_1_A6BC(flag);
+            {
+                float x = flag->pos.x;
+                float ax = fabs(x);
+                float a = ax;
+                if (a >= 2000.0) {
+                    flag->active = 0;
+                }
+            }
+        }
+    }
+}
+
+void fn_1_A304(M779_FLAG *flag, Mtx *view)
+{
+    if (flag->active) {
+        Mtx rot;
+        Mtx m;
+        GXColor color;
+        PSMTXRotRad(rot, 'y', 0.017453292f * flag->rot.y);
+        PSMTXTrans(m, flag->pos.x, flag->pos.y, flag->pos.z + flag->bob);
+        PSMTXConcat(m, rot, m);
+        PSMTXConcat(*view, m, m);
+        GXLoadPosMtxImm(m, GX_PNMTX0);
+        HuSprTexLoad(flag->anim, 0, 0, 0, 0, 1);
+        GXSetZMode(GX_TRUE, GX_LEQUAL, GX_FALSE);
+        GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_NOOP);
+        GXSetZCompLoc(GX_TRUE);
+        GXSetAlphaUpdate(GX_TRUE);
+        GXSetAlphaCompare(GX_ALWAYS, 0, GX_AOP_OR, GX_ALWAYS, 0);
+        color = lbl_1_rodata_4F8;
+        GXSetTevColor(GX_TEVREG0, color);
+        GXSetNumChans(0);
+        GXSetChanCtrl(GX_COLOR0A0, GX_TRUE, GX_SRC_REG, GX_SRC_VTX, GX_LIGHT0, GX_DF_CLAMP, GX_AF_SPOT);
+        GXSetNumTexGens(1);
+        GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX2x4, GX_TG_TEX0, GX_IDENTITY, GX_FALSE, GX_PTIDENTITY);
+        GXSetNumTevStages(1);
+        GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR0A0);
+        GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+        GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+        GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_TEXA, GX_CA_A0, GX_CA_ZERO);
+        GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_FALSE, GX_TEVPREV);
+        GXClearVtxDesc();
+        GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+        GXSetVtxDesc(GX_VA_TEX0, GX_DIRECT);
+        GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_TEX0, GX_TEX_ST, GX_F32, 0);
+        GXSetCullMode(GX_CULL_NONE);
+        fn_1_A854(flag);
+    }
+}
+
+/* Lays the mesh out flat, w by h. */
+void fn_1_A598(M779_FLAG *flag)
+{
+    HuVecF *v = &flag->verts[0][0];
+    s32 i;
+    s32 j;
+
+    for (i = 0; i < 18; i++) {
+        for (j = 0; j < 18; j++) {
+            v->x = flag->w * (209.99998f * (0.0625f * j - 0.5f));
+            v->y = 1.0f;
+            v->z = flag->h * (209.99998f * (0.0625f * i - 0.5f));
+            v++;
+        }
+    }
+}
+
+/* Waves the rows up and down. */
+void fn_1_A6BC(M779_FLAG *flag)
+{
+    if (flag->waveDelay-- <= 0) {
+        HuVecF *v = &flag->verts[0][0];
+        s32 i;
+        s32 j;
+        for (i = 0; i < 18; i++) {
+            float y = flag->waveAmp * sin(3.141592653589793 * (flag->wavePhase + 1440.0f * i / 18.0f) / 180.0);
+            for (j = 0; j < 18; j++) {
+                v->y = y;
+                v++;
+            }
+        }
+        if (flag->waveAmp < 4.0f) {
+            flag->waveAmp += 0.06666666666666667;
+        }
+        flag->wavePhase += 6.0;
+        if (flag->wavePhase >= 360.0f) {
+            flag->wavePhase -= 360.0f;
+        }
+    }
+}
+
+void fn_1_A854(M779_FLAG *flag)
+{
+    s32 i;
+    s32 j;
+
+    GXBegin(GX_QUADS, GX_VTXFMT0, 17 * 17 * 4);
+    for (i = 0; i < 17; i++) {
+        float v0 = 0.05882353f * i;
+        float v1 = 0.05882353f * (i + 1);
+        for (j = 0; j < 17; j++) {
+            float u0 = 0.05882353f * j;
+            float u1 = 0.05882353f * (j + 1);
+            GXPosition3f32(flag->verts[i][j].x, flag->verts[i][j].y, flag->verts[i][j].z);
+            GXTexCoord2f32(u0, v0);
+            GXPosition3f32(flag->verts[i][j + 1].x, flag->verts[i][j + 1].y, flag->verts[i][j + 1].z);
+            GXTexCoord2f32(u1, v0);
+            GXPosition3f32(flag->verts[i + 1][j + 1].x, flag->verts[i + 1][j + 1].y, flag->verts[i + 1][j + 1].z);
+            GXTexCoord2f32(u1, v1);
+            GXPosition3f32(flag->verts[i + 1][j].x, flag->verts[i + 1][j].y, flag->verts[i + 1][j].z);
+            GXTexCoord2f32(u0, v1);
+        }
+    }
+}
+
+/* Launches the flag from pos, flying out to the side it is on. */
+void fn_1_AC4C(M779_FLAG *flag, HuVecF *pos, HuVecF *rot)
+{
+    if (flag->active != 1) {
+        flag->pos.x = pos->x;
+        flag->pos.y = pos->y;
+        flag->pos.z = pos->z;
+        flag->rot.x = rot->x;
+        flag->rot.y = rot->y;
+        flag->rot.z = rot->z;
+        flag->active = 1;
+        flag->pos.y = 0.0f;
+        if (flag->pos.x > 0.0) {
+            flag->vel.x = 0.7f;
+            flag->vel.y = 0.3f;
+            flag->vel.z = 0.0f;
+        }
+        else {
+            flag->vel.x = -0.7f;
+            flag->vel.y = 0.3f;
+            flag->vel.z = 0.0f;
+        }
+        PSVECNormalize(&flag->vel, &flag->vel);
+    }
+}
+
+#ifdef __MWERKS__
+asm void fn_1_AD68(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_AD80
+}
+
+asm void fn_1_AD70(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_A304
+}
+
+asm void fn_1_AD78(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_A0F4
+}
+#endif
+
+M779_FLAG *fn_1_AD80(M779_FLAG *flag, s16 del)
+{
+    if (flag) {
+        flag->listener.vtbl = lbl_1_data_2C4;
+        flag->hook.vtbl = lbl_1_data_2C4 + 4;
+        fn_1_1ED00(&flag->hook, 0);
+        fn_1_1C7F4(&flag->listener, 0);
+        if (del > 0) {
+            fn_1_13A6C(flag);
+        }
+    }
+    return flag;
+}
+
+/* ---- the swimmers ---- */
+
+/* The start spots around the pool, two per team. */
+static inline void M779_StartPos(HuVecF *out, s32 no)
+{
+    HuVecF tbl[8] = {
+        { -400.0f, 0.0f, -250.0f },
+        { -250.0f, 0.0f, -400.0f },
+        { 250.0f, 0.0f, -400.0f },
+        { 400.0f, 0.0f, -250.0f },
+        { -400.0f, 0.0f, 250.0f },
+        { -250.0f, 0.0f, 400.0f },
+        { 250.0f, 0.0f, 400.0f },
+        { 400.0f, 0.0f, 250.0f },
+    };
+    double z = 0.8 * tbl[no].z;
+    double x = 0.8 * tbl[no].x;
+    out->x = x;
+    out->y = 0.0f;
+    out->z = z;
+}
+
+void fn_1_AE00(HuVecF *out, s32 no)
+{
+    M779_StartPos(out, no);
+}
+
+static inline u8 M779_SwimmersEmpty(void)
+{
+    u8 empty = 0;
+    if (lbl_1_bss_498.prev == &lbl_1_bss_498 && lbl_1_bss_498.prev == lbl_1_bss_498.next) {
+        empty = 1;
+    }
+    return empty;
+}
+
+/* Deletes every swimmer. */
+void fn_1_AEB4(void)
+{
+    while (!M779_SwimmersEmpty()) {
+        M779_LINKNODE *node = lbl_1_bss_498.next;
+        M779_LINKNODE *n = node;
+        fn_1_B318((M779_SWIMMER *)n, 1);
+    }
+}
+
+static inline void M779_SetFlag(M779_SWIMMER *sw, M779_FLAG *flag)
+{
+    if (sw->flag != flag) {
+        M779_FLAG *old = sw->flag;
+        if (old) {
+            old = ((M779_FLAG * (*)(M779_FLAG *, s16)) old->listener.vtbl[2])(old, 1);
+        }
+        sw->flag = flag;
+    }
+}
+
+M779_SWIMMER *fn_1_AF58(M779_SWIMMER *sw, s32 playerNo, s32 team, u8 first)
+{
+    M779_LINKNODE *node = &sw->node;
+    M779_VECTOR *vec;
+    s32 padNo;
+    M779_FLAG *flag;
+
+    fn_1_1EDB8(node);
+    sw->playerNo = playerNo;
+    sw->team = team;
+    sw->first = first;
+    sw->speed = 0.0f;
+    sw->timer = 0;
+    fn_1_208F0(&sw->model, GwPlayerConf[playerNo].charNo, 4);
+    sw->out = 0;
+    sw->done = 0;
+    sw->win = 0;
+    sw->aiTimer = 0;
+    sw->idleTime = 0;
+    sw->delay = 0;
+    sw->frame = 0;
+    vec = &sw->mots;
+    vec->cap = 0;
+    vec->size = 0;
+    vec->data = NULL;
+    sw->flag = NULL;
+    fn_1_1EE7C(&sw->node, &lbl_1_bss_498);
+    sw->charNo = GwPlayerConf[sw->playerNo].charNo;
+    sw->comDif = GwPlayerConf[sw->playerNo].comDif;
+    if (GwPlayerConf[sw->playerNo].type) {
+        padNo = -1;
+    }
+    else {
+        padNo = GwPlayerConf[sw->team].padNo;
+    }
+    sw->padNo = padNo;
+    sw->motNo = -1;
+    sw->mots.size = 0;
+    fn_1_707C(&sw->mots, 6);
+    fn_1_B41C(sw, 0xB00000);
+    fn_1_B41C(sw, 0xB00001);
+    fn_1_B41C(sw, 0xB00002);
+    fn_1_B41C(sw, 0xB0001B);
+    fn_1_B41C(sw, 0xB00006);
+    fn_1_B41C(sw, 0xAA0031);
+    CharMotionDataClose(sw->charNo);
+    M779_StartPos(&sw->pos, sw->team * 2 + (u8)(first == 0));
+    fn_1_20F44(&sw->model, 4);
+    fn_1_20F7C(&sw->model, 1);
+    fn_1_20CD0(&sw->model, &sw->pos);
+    fn_1_21608(&sw->model);
+    sw->rotY = 0.0f;
+    sw->rotTarget = 0.0f;
+    fn_1_D890(sw);
+    flag = fn_1_1396C(sizeof(M779_FLAG) + 4);
+    if (flag) {
+        flag = fn_1_9EA4(flag, sw->charNo);
+    }
+    M779_SetFlag(sw, flag);
+    sw->scale.x = sw->scale.y = sw->scale.z = 1.0f;
+    M779_SETSTATE(sw, lbl_1_data_2E8);
+    return sw;
+}
+
+M779_SWIMMER *fn_1_B318(M779_SWIMMER *sw, s16 del)
+{
+    if (sw) {
+        if (&sw->flag) {
+            M779_FLAG *flag = sw->flag;
+            if (flag) {
+                flag = ((M779_FLAG * (*)(M779_FLAG *, s16)) flag->listener.vtbl[2])(flag, 1);
+            }
+        }
+        if (&sw->mots && &sw->mots && &sw->mots && M779_VecData(&sw->mots)) {
+            M779_VecFree(&sw->mots);
+        }
+        if (&sw->model && &sw->model) {
+            fn_1_20B68(&sw->model, -1);
+        }
+        if (sw) {
+            fn_1_1EDC4(&sw->node, 0);
+        }
+        if (del > 0) {
+            fn_1_13A6C(sw);
+        }
+    }
+    return sw;
+}
+
+s16 fn_1_B41C(M779_SWIMMER *sw, u32 dataNum)
+{
+    s16 motId = CharMotionCreate(sw->charNo, dataNum);
+    fn_1_6CCC(&sw->mots, (s16 *)sw->mots.data + sw->mots.size, 1, &motId);
+    return motId;
+}
+
+/* Runs every swimmer's state, keeps them apart and updates their models. */
+void fn_1_B498(void)
+{
+    M779_LINKNODE *first;
+
+    fn_1_E4FC(&lbl_1_bss_498, (void (*)(void *))fn_1_C03C);
+    fn_1_E4FC(&lbl_1_bss_498, (void (*)(void *))fn_1_B544);
+    fn_1_E4FC(&lbl_1_bss_498, (void (*)(void *))fn_1_B56C);
+    {
+        M779_LINKNODE *a = lbl_1_bss_498.prev;
+        M779_LINKNODE *b = a;
+        first = b;
+    }
+    if (first != &lbl_1_bss_498) {
+        fn_1_1EE28(first);
+        fn_1_1EE7C(first, &lbl_1_bss_498);
+    }
+}
+
+void fn_1_B544(M779_SWIMMER *sw)
+{
+    fn_1_C13C(sw);
+}
+
+void fn_1_B56C(M779_SWIMMER *sw)
+{
+    fn_1_C094(sw);
+}
+
+static inline M779_SWIMMER *M779_FirstSwimmer(void)
+{
+    M779_LINKNODE *a = lbl_1_bss_498.prev;
+    M779_LINKNODE *b = a;
+    return (M779_SWIMMER *)b;
+}
+
+/* Is the round over: one team left in the pool (or, with no result, seven out)? */
+u8 fn_1_B594(u8 noResult)
+{
+    M779_SWIMMER *it = M779_FirstSwimmer();
+    M779_LINKNODE *head = &lbl_1_bss_498;
+    s32 out = 0;
+
+    if (!noResult) {
+        s32 counts[4] = { 0, 0, 0, 0 };
+        s32 teams;
+        s32 i;
+        for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+            if (!it->done) {
+                counts[it->team]++;
+            }
+            else {
+                out++;
+            }
+        }
+        if (out == 8) {
+            return 1;
+        }
+        teams = 0;
+        for (i = 0; i < 4; i++) {
+            if (counts[i]) {
+                teams++;
+            }
+        }
+        return teams <= 1;
+    }
+    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+        if (it->done == 1) {
+            out++;
+        }
+    }
+    return out >= 7;
+}
+
+/* Marks the winners: the teams with someone still in the pool. */
+void fn_1_B6E0(u8 noResult)
+{
+    M779_SWIMMER *it = M779_FirstSwimmer();
+    M779_LINKNODE *head = &lbl_1_bss_498;
+    M779_SWIMMER *list[8];
+
+    if (!noResult) {
+        s32 counts[4] = { 0, 0, 0, 0 };
+        s32 n = 0;
+        s32 i;
+        for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+            list[n] = it;
+            if (!it->out) {
+                counts[it->team]++;
+            }
+            n++;
+        }
+        if ((counts[0] == 0 && counts[1] == 0 && counts[2] == 0 && counts[3] == 0)
+            || (counts[0] != 0 && counts[1] != 0 && counts[2] != 0 && counts[3] != 0)) {
+            return;
+        }
+        for (i = 0; i < 8; i++) {
+            if (counts[list[i]->team]) {
+                list[i]->win = 1;
+                fn_1_1FF48(list[i]->playerNo);
+            }
+        }
+    }
+    else {
+        s32 n = 0;
+        s32 left = 0;
+        s32 i;
+        for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+            list[n] = it;
+            if (it->out) {
+                left++;
+            }
+            n++;
+        }
+        if (left == 8 || left == 0) {
+            return;
+        }
+        for (i = 0; i < 8; i++) {
+            if (!list[i]->out) {
+                list[i]->win = 1;
+                fn_1_1FF48(list[i]->playerNo);
+            }
+        }
+    }
+    {
+        M779_CAMOBJ *a = lbl_1_bss_3C;
+        M779_CAMOBJ *b = a;
+        fn_1_7A64(b);
+    }
+}
+
+/* Stops everyone still in the pool. */
+void fn_1_B930(void)
+{
+    M779_SWIMMER *it = M779_FirstSwimmer();
+    M779_LINKNODE *head = &lbl_1_bss_498;
+
+    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+        if (!it->out) {
+            M779_SETSTATE(it, lbl_1_data_2F4);
+            it->timer = 1;
+        }
+    }
+}
+
+/* Makes everyone still in the pool wait a second (after an item lands). */
+void fn_1_B9D8(void)
+{
+    M779_SWIMMER *it = M779_FirstSwimmer();
+    M779_LINKNODE *head = &lbl_1_bss_498;
+
+    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+        if (!it->out) {
+            it->delay = fn_1_11CC(1.0f);
+        }
+    }
+}
+
+/* The first swimmer still in the pool. */
+void fn_1_BA60(HuVecF *out)
+{
+    M779_SWIMMER *it = M779_FirstSwimmer();
+    M779_LINKNODE *head = &lbl_1_bss_498;
+
+    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+        if (!it->out) {
+            out->x = it->pos.x;
+            out->y = it->pos.y;
+            out->z = it->pos.z;
+            return;
+        }
+    }
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+}
+
+/* A swimmer near pos that has stayed still for 2.5 seconds (a target for a hook), else the first in the pool. */
+u8 fn_1_BB14(HuVecF *out, HuVecF *pos)
+{
+    M779_SWIMMER *it = M779_FirstSwimmer();
+    M779_LINKNODE *head = &lbl_1_bss_498;
+
+    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+        if (it->idleTime > fn_1_11CC(2.5f) && !it->out) {
+            if (M779_FAbs(it->pos.x - pos->x) < 490.0f && M779_FAbs(it->pos.z - pos->z) < 630.0f) {
+                out->x = it->pos.x;
+                out->y = it->pos.y;
+                out->z = it->pos.z;
+                return 1;
+            }
+        }
+    }
+    {
+        M779_SWIMMER *s = M779_FirstSwimmer();
+        M779_LINKNODE *h = &lbl_1_bss_498;
+        for (; (M779_LINKNODE *)s != h;) {
+            if (!s->out) {
+                HuVecF *p = &s->pos;
+                out->x = p->x;
+                out->y = p->y;
+                out->z = p->z;
+                goto done;
+            }
+            {
+                M779_SWIMMER *c = s;
+                M779_LINKNODE *a = c->node.prev;
+                M779_LINKNODE *b = a;
+                s = (M779_SWIMMER *)b;
+            }
+        }
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
+    }
+done:
+    return 0;
+}
+
+/* End of the round: turn to face the camera. */
+void fn_1_BD3C(M779_SWIMMER *sw)
+{
+    float step = fn_1_1408(0.0f, sw->rotY, 13.666667f);
+    sw->rotY += step;
+    if (M779_FAbs(step) < 0.01f) {
+        fn_1_C4CC(sw, 0, 0);
+    }
+    else {
+        s32 t = fn_1_11CC(0.3f);
+        sw->timer = t;
+        fn_1_C4CC(sw, 1, 0);
+    }
+    sw->speed = 0.0f;
+}
+
+/* Waiting for the start. */
+void fn_1_BE44(M779_SWIMMER *sw)
+{
+    if (fn_1_1F9F0() == 2) {
+        M779_SETSTATE(sw, lbl_1_data_300);
+    }
+    fn_1_C4CC(sw, 0, 0);
+}
+
+/* Starts the winners' and losers' poses; returns whether nobody won. */
+u8 fn_1_BEC0(void)
+{
+    M779_SWIMMER *it = M779_FirstSwimmer();
+    M779_LINKNODE *head = &lbl_1_bss_498;
+    u8 none = 1;
+
+    for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+        if (!it->out) {
+            if (it->win) {
+                fn_1_BF98(it);
+                none = 0;
+            }
+            else {
+                fn_1_BF54(it);
+            }
+        }
+    }
+    return none;
+}
+
+void fn_1_BF54(M779_SWIMMER *sw)
+{
+    M779_SETSTATE(sw, lbl_1_data_30C);
+}
+
+void fn_1_BF98(M779_SWIMMER *sw)
+{
+    M779_SETSTATE(sw, lbl_1_data_318);
+}
+
+void fn_1_BFDC(M779_SWIMMER *sw)
+{
+    fn_1_C4CC(sw, 3, 1);
+}
+
+void fn_1_C00C(M779_SWIMMER *sw)
+{
+    fn_1_C4CC(sw, 4, 1);
+}
+
+void fn_1_C03C(M779_SWIMMER *sw)
+{
+    u8 started;
+    M779_CALLPTMF1(sw->state, sw);
+    started = fn_1_1F9F0() == 2;
+    sw->frame++;
+}
+
+void fn_1_C094(M779_SWIMMER *sw)
+{
+    HuVecF rot;
+    rot.x = 0.0f;
+    rot.y = sw->rotY;
+    rot.z = 0.0f;
+    fn_1_20D60(&sw->model, &rot);
+    fn_1_20CD0(&sw->model, &sw->pos);
+    fn_1_20E7C(&sw->model, &sw->scale);
+    fn_1_1161C(1, sw->charNo, &sw->pos);
+    fn_1_11A7C(1, sw->charNo, &sw->pos);
+}
+
+/* Pushes swimmers that are closer than 130 apart away from each other. */
+void fn_1_C13C(M779_SWIMMER *sw)
+{
+    if (!sw->out) {
+        M779_SWIMMER *it = M779_FirstSwimmer();
+        M779_LINKNODE *head = &lbl_1_bss_498;
+        for (; (M779_LINKNODE *)it != head; it = (M779_SWIMMER *)it->node.prev) {
+            if (sw != it && !it->out) {
+                float dx = it->pos.x - sw->pos.x;
+                float dz = it->pos.z - sw->pos.z;
+                double dist = sqrt((double)dx * dx + (double)dz * dz);
+                if (!(dist > 130.0) && dist != 0.0) {
+                    double px = 130.0 * dx / dist;
+                    double pz = 130.0 * dz / dist;
+                    double mx = 0.5 * (it->pos.x + sw->pos.x);
+                    double mz = 0.5 * (it->pos.z + sw->pos.z);
+                    px *= 0.5;
+                    pz *= 0.5;
+                    sw->pos.x = mx - px;
+                    sw->pos.z = mz - pz;
+                    it->pos.x = mx + px;
+                    it->pos.z = mz + pz;
+                }
+            }
+        }
+    }
+}
+
+void fn_1_C4CC(M779_SWIMMER *sw, s32 no, u8 once)
+{
+    s16 *mot = fn_1_6C54(&sw->mots, no);
+    s16 motId = *mot;
+    if (sw->motNo != no) {
+        u32 attr;
+        fn_1_20BE8(&sw->model, 0x40000002);
+        if (!once) {
+            attr = 0x40000001;
+        }
+        else {
+            attr = 0;
+        }
+        CharMotionShiftSet(sw->charNo, motId, 0.0f, 8.0f, attr);
+        sw->motNo = no;
+    }
+}
+
+static inline void M779_SwimMot(M779_SWIMMER *sw, s32 no)
+{
+    s16 *mot = fn_1_6C54(&sw->mots, no);
+    s16 motId = *mot;
+    if (sw->motNo != no) {
+        fn_1_20BE8(&sw->model, 0x40000002);
+        CharMotionShiftSet(sw->charNo, motId, 0.0f, 8.0f, 0x40000001);
+        sw->motNo = no;
+    }
+}
+
+void fn_1_C580(M779_SWIMMER *sw)
+{
+    M779_SwimMot(sw, 0);
+    M779_SETSTATE(sw, lbl_1_data_324);
+}
+
+/* Swimming: steer, and check for the pool's edge, a jet or an item. */
+void fn_1_C658(M779_SWIMMER *sw)
+{
+    u8 unused = 0;
+    HuVecF stick;
+    double dist;
+
+    fn_1_D71C(sw, &stick);
+    if (fn_1_D4D8(sw, &stick)) {
+        if (CharMotionShiftIDGet(sw->charNo) < 0) {
+            M779_SwimMot(sw, sw->speed > 0.5f ? 2 : 1);
+        }
+        sw->idleTime = 0;
+    }
+    else {
+        if (CharMotionShiftIDGet(sw->charNo) < 0) {
+            M779_SwimMot(sw, 0);
+        }
+        sw->idleTime++;
+    }
+    {
+        float x = sw->pos.x;
+        float z = sw->pos.z;
+        dist = sqrt((double)x * x + (double)z * z);
+    }
+    if (dist > 600.0) {
+        sw->out = 1;
+        sw->done = 1;
+        sw->vel.y = 0.0f;
+        M779_SETSTATE(sw, lbl_1_data_330);
+    }
+    {
+        HuVecF p = sw->pos;
+        if (fn_1_30D0(&p, &sw->vel)) {
+            float m;
+            double len;
+            sw->out = 1;
+            sw->done = 1;
+            m = sw->vel.x * sw->vel.x + sw->vel.z * sw->vel.z;
+            len = sqrt(m);
+            sw->vel.x = 1000.0 * (sw->vel.x / len) / fn_1_11CC(2.0f);
+            sw->vel.z = 1000.0 * (sw->vel.z / len) / fn_1_11CC(2.0f);
+            sw->vel.y = 1000.0f / fn_1_11CC(1.0f);
+            M779_SETSTATE(sw, lbl_1_data_33C);
+        }
+        else if (fn_1_CB0(&p, &sw->vel)) {
+            sw->out = 1;
+            sw->vel.x *= 1000.0f / fn_1_11CC(2.0f);
+            sw->vel.z *= 1000.0f / fn_1_11CC(2.0f);
+            sw->vel.y = 1000.0f / fn_1_11CC(1.0f);
+            sw->diveTimer = fn_1_11CC(2.0f);
+            {
+                HuVecF rot;
+                HuVecF pos;
+                rot.x = 0.0f;
+                rot.y = sw->rotY;
+                rot.z = 0.0f;
+                pos = sw->pos;
+                fn_1_AC4C(sw->flag, &pos, &rot);
+            }
+            M779_SETSTATE(sw, lbl_1_data_348);
+        }
+    }
+}
+
+/* Swept over the edge: slide outwards and fall. */
+void fn_1_CE50(M779_SWIMMER *sw)
+{
+    float x = sw->pos.x;
+    float z = sw->pos.z;
+    double dist = sqrt((double)x * x + (double)z * z);
+    double sx = 700.0 / dist;
+    double sz = 700.0 / dist;
+
+    sw->pos.x += sw->pos.x / fn_1_11B8(0.1);
+    sw->pos.z += sw->pos.z / fn_1_11B8(0.1);
+    sw->vel.y -= M779_GRAVITY;
+    sw->pos.y += sw->vel.y;
+    if (sw->pos.y < -2000.0f) {
+        M779_SETSTATE(sw, lbl_1_data_354);
+    }
+    M779_SwimMot(sw, 3);
+}
+
+/* Thrown up by a jet. */
+void fn_1_D1F8(M779_SWIMMER *sw)
+{
+    sw->scale.y += 1.0f / fn_1_11CC(0.5f);
+    if (sw->scale.y > 1.0f) {
+        sw->scale.y = 1.0f;
+    }
+    sw->pos.x += sw->vel.x;
+    sw->pos.y += sw->vel.y;
+    sw->pos.z += sw->vel.z;
+    if (sw->pos.y > 3000.0f) {
+        M779_SETSTATE(sw, lbl_1_data_360);
+    }
+    M779_SwimMot(sw, 3);
+}
+
+/* Hit by an item: wait, then done. */
+void fn_1_D36C(M779_SWIMMER *sw)
+{
+    fn_1_20BB0(&sw->model, 1);
+    if (--sw->diveTimer < 0) {
+        HuVecF rot;
+        sw->done = 1;
+        rot.x = 0.0f;
+        rot.y = sw->rotY;
+        rot.z = 0.0f;
+        M779_SETSTATE(sw, lbl_1_data_36C);
+    }
+    M779_SwimMot(sw, 0);
+}
+
+void fn_1_D4A8(M779_SWIMMER *sw)
+{
+    fn_1_20BB0(&sw->model, 1);
+}
+
+/* Moves by the stick; returns whether it moved. */
+u8 fn_1_D4D8(M779_SWIMMER *sw, HuVecF *stick)
+{
+    sw->speed = PSVECMag(stick);
+    if (sw->speed < 0.01f) {
+        s32 mdl = sw->model.id;
+        Hu3DMotionSpeedSet(mdl, 1.0f);
+        return 0;
+    }
+    {
+        float mspd = sw->speed;
+        s32 mdl;
+        float rad;
+        double c;
+        double s;
+        HuVecF dir;
+        HuVecF mv;
+        double dot;
+        float spd;
+        if (sw->speed < 0.5) {
+            mspd = 2.0f * sw->speed;
+        }
+        mdl = sw->model.id;
+        Hu3DMotionSpeedSet(mdl, mspd);
+        sw->rotTarget = 180.0 * (atan2(stick->x, stick->z) / 3.141592653589793);
+        sw->rotY += fn_1_1408(sw->rotTarget, sw->rotY, 13.666667f);
+        rad = 3.141592653589793 * sw->rotY / 180.0;
+        c = cos(rad);
+        s = sin(rad);
+        dir.x = s;
+        dir.y = 0.0f;
+        dir.z = c;
+        dot = PSVECDotProduct(&dir, stick);
+        spd = 7.0f * (1.6666666666666667 * dot);
+        PSVECScale(&dir, &mv, spd * sw->speed);
+        PSVECAdd(&mv, &sw->pos, &sw->pos);
+    }
+    return 1;
+}
+
+/* The stick direction: the pad's, or the computer's. */
+void fn_1_D71C(M779_SWIMMER *sw, HuVecF *out)
+{
+    out->x = 0.0f;
+    out->y = 0.0f;
+    out->z = 0.0f;
+    if (fn_1_1F9F0() == 2) {
+        if (sw->delay > 0) {
+            sw->delay--;
+        }
+        else {
+            double x = 0.0f;
+            double y = 0.0f;
+            if (sw->padNo < 0) {
+                fn_1_E078(sw, out);
+            }
+            else {
+                if (sw->first) {
+                    x = HuPadStkXf[sw->padNo];
+                    y = HuPadStkYf[sw->padNo];
+                }
+                else {
+                    x = HuPadSubStkXf[sw->padNo];
+                    y = HuPadSubStkYf[sw->padNo];
+                }
+                out->x = x;
+                out->y = 0.0f;
+                out->z = -y;
+            }
+        }
+    }
+}
+
+static inline void M779_AiPick(M779_SWIMMER *sw)
+{
+    sw->aiMode = lbl_1_data_378[sw->comDif][fn_1_232D4() & 15];
+    if (sw->aiMode & 1) {
+        HuVecF v;
+        Mtx m;
+        v.x = 0.0f;
+        v.y = 0.0f;
+        v.z = 550.0f * fn_1_23358();
+        PSMTXRotRad(m, 'y', 0.017453292f * (360.0f * fn_1_23358() - 180.0f));
+        PSMTXMultVec(m, &v, &sw->target);
+    }
+    {
+        float r = fn_1_23358();
+        r = fn_1_11CC(2.0f) * r;
+        sw->aiTimer = fn_1_11CC(0.5f) + r;
+    }
+}
+
+void fn_1_D890(M779_SWIMMER *sw)
+{
+    M779_AiPick(sw);
+}
+
+/* The computer's steering toward its target, away from jets and items; returns whether it stopped. */
+u8 fn_1_D9CC(M779_SWIMMER *sw, HuVecF *out)
+{
+    if (sw->aiMode >= 2) {
+        HuVecF jet;
+        if (fn_1_32E4(&sw->pos, &jet)) {
+            out->x = sw->pos.x - jet.x;
+            out->z = sw->pos.z - jet.z;
+            if (fabs(out->x) < 0.1 && fabs(out->z) < 0.1) {
+                HuVecF fwd;
+                Mtx m;
+                fwd.x = 0.0f;
+                fwd.y = 0.0f;
+                fwd.z = 1.0f;
+                PSMTXRotRad(m, 'y', 0.017453292f * (360.0f * fn_1_23358() - 180.0f));
+                PSMTXMultVec(m, &fwd, out);
+            }
+            else {
+                PSVECNormalize(out, out);
+            }
+            sw->target.x = sw->pos.x + 100.0f * out->x;
+            sw->target.z = sw->pos.z + 100.0f * out->z;
+            sw->aiMode = 3;
+        }
+    }
+    if (sw->aiMode >= 2) {
+        HuVecF item;
+        if (fn_1_F78(&sw->pos, &item)) {
+            out->x = sw->pos.x - item.x;
+            out->z = sw->pos.z - item.z;
+            if (fabs(out->x) < 0.1 && fabs(out->z) < 0.1) {
+                HuVecF fwd;
+                Mtx m;
+                fwd.x = 0.0f;
+                fwd.y = 0.0f;
+                fwd.z = 1.0f;
+                PSMTXRotRad(m, 'y', 0.017453292f * (360.0f * fn_1_23358() - 180.0f));
+                PSMTXMultVec(m, &fwd, out);
+            }
+            else {
+                PSVECNormalize(out, out);
+            }
+            sw->target.x = sw->pos.x + 100.0f * out->x;
+            sw->target.z = sw->pos.z + 100.0f * out->z;
+            sw->aiMode = 3;
+        }
+    }
+    {
+        float m = sw->target.x * sw->target.x + sw->target.z * sw->target.z;
+        double len = sqrt(m);
+        if (len > 550.0) {
+            sw->target.x = 550.0 * (sw->target.x / len);
+            sw->target.z = 550.0 * (sw->target.z / len);
+        }
+    }
+    out->x = sw->target.x - sw->pos.x;
+    out->z = sw->target.z - sw->pos.z;
+    out->y = 0.0f;
+    if (sw->comDif >= 2 && sw->pos.x * sw->pos.x + sw->pos.z * sw->pos.z > 302500.0) {
+        out->x -= sw->pos.x;
+        out->z -= sw->pos.z;
+    }
+    if (fabs(out->x) < 25.0 && fabs(out->z) < 25.0) {
+        out->x = 0.0f;
+        out->y = 0.0f;
+        out->z = 0.0f;
+        return 1;
+    }
+    PSVECNormalize(out, out);
+    return 0;
+}
+
+void fn_1_E078(M779_SWIMMER *sw, HuVecF *out)
+{
+    if (--sw->aiTimer < 0) {
+        M779_AiPick(sw);
+    }
+    switch (sw->aiMode) {
+        case 0:
+        case 2:
+            sw->target.x = sw->pos.x;
+            sw->target.y = sw->pos.y;
+            sw->target.z = sw->pos.z;
+            fn_1_D9CC(sw, out);
+            break;
+        case 1:
+        case 3:
+            if (fn_1_D9CC(sw, out)) {
+                M779_AiPick(sw);
+            }
+            break;
+    }
+}
+
+void **fn_1_E344(void **ptr, s16 del)
+{
+    if (ptr) {
+        M779_LISTENER *obj = *ptr;
+        if (obj) {
+            obj = ((M779_LISTENER * (*)(M779_LISTENER *, s16)) obj->vtbl[2])(obj, 1);
+        }
+        if (del > 0) {
+            fn_1_13A6C(ptr);
+        }
+    }
+    return ptr;
+}
+
+M779_LINKNODE *fn_1_E3C0(M779_LINKNODE *head, s16 del)
+{
+    if (head) {
+        fn_1_1EDC4(head, 0);
+        if (del > 0) {
+            fn_1_13A6C(head);
+        }
+    }
+    return head;
+}
+
+void fn_1_E418(void)
+{
+    lbl_1_bss_480 = fn_1_22C0(2);
+    lbl_1_bss_484 = 210;
+    lbl_1_bss_488 = 210;
+    {
+        M779_LINKNODE *head = &lbl_1_bss_498;
+        fn_1_1EDB8(head);
+        {
+            M779_LINKNODE *h = head;
+            fn_1_1379C(h, (void (*)(void *, s32))fn_1_E4A4, &lbl_1_bss_48C);
+        }
+    }
+}
 M779_LINKNODE *fn_1_E4A4(M779_LINKNODE *head, s16 del)
 {
     if (head) {
