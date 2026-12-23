@@ -25,6 +25,25 @@ static inline void M779_VecFree(M779_VECTOR *vec)
 /* The gravity step per frame (9.80665 m/s^2 at 60 fps, in units of 1/36). */
 #define M779_GRAVITY 0.27240694444444447
 
+static inline M779_DROPPER *M779_Dropper(void)
+{
+    M779_DROPPER *a = lbl_1_bss_20;
+    M779_DROPPER *b = a;
+    return b;
+}
+
+static inline M779_JETS *M779_Jets(void)
+{
+    M779_JETS *a = lbl_1_bss_34;
+    M779_JETS *b = a;
+    return b;
+}
+
+static inline float M779_VecMag(HuVecF *v)
+{
+    return PSVECMag(v);
+}
+
 /* ---- falling items (first file): the item dropper hangs two item models, left and right ---- */
 
 s32 lbl_1_bss_0;
@@ -340,11 +359,6 @@ void fn_1_B74(M779_ITEM *item)
     if (item->tpLvl < 0.0f) {
         item->dead = 1;
     }
-}
-
-static inline float M779_VecMag(HuVecF *v)
-{
-    return PSVECMag(v);
 }
 
 /* Catch test: a live item less than 120 above pos and within 180 of it sideways is caught;
@@ -1344,4 +1358,831 @@ M779_LINKNODE *fn_1_3930(M779_LINKNODE *node, s16 del)
         }
     }
     return node;
+}
+
+/* ---- the four hooks (fourth file): cranes at the pool's corners that swing out over the
+   water and drop an item pair from their left and right hooks, with a ring on the water ---- */
+
+HuVecF lbl_1_bss_1FC[33];
+u8 lbl_1_bss_388[4]; /* per hook: told to drop a pair */
+u8 lbl_1_bss_38C[4]; /* per hook: back in place */
+M779_DTORLINK lbl_1_bss_390;
+M779_LINKNODE lbl_1_bss_39C;
+M779_PTMF lbl_1_data_B0 = { 0, -1, fn_1_5674 };
+char lbl_1_data_BC[] = "itemhook_L";
+char lbl_1_data_C7[] = "itemhook_R";
+M779_PTMF lbl_1_data_D4 = { 0, -1, fn_1_5C58 };
+M779_PTMF lbl_1_data_E0 = { 0, -1, fn_1_65F8 };
+M779_PTMF lbl_1_data_EC = { 0, -1, fn_1_5E48 };
+M779_PTMF lbl_1_data_F8 = { 0, -1, fn_1_6308 };
+M779_PTMF lbl_1_data_104 = { 0, -1, fn_1_5C58 };
+M779_PTMF lbl_1_data_110 = { 0, -1, fn_1_5D14 };
+M779_PTMF lbl_1_data_11C = { 0, -1, fn_1_65F8 };
+M779_PTMF lbl_1_data_128 = { 0, -1, fn_1_60C4 };
+M779_PTMF lbl_1_data_134 = { 0, -1, fn_1_65F8 };
+void *lbl_1_data_140[5] = { NULL, NULL, fn_1_3CA8, fn_1_4B24, fn_1_43B4 };
+const HuVecF lbl_1_rodata_198[4] = { { -490.0f, 1085.0f, 630.0f }, { 490.0f, 1085.0f, 630.0f }, { -490.0f, 1085.0f, -630.0f },
+    { 490.0f, 1085.0f, -630.0f } };
+
+static inline void M779_ListenerInit3(M779_LISTENER *l)
+{
+    fn_1_1EDB8(&l->node);
+    l->vtbl = lbl_1_data_2C;
+    l->eventId = 0;
+}
+
+M779_HOOKS *fn_1_3988(M779_HOOKS *hooks)
+{
+    M779_LISTENER *base = &hooks->listener;
+    M779_MODEL *p;
+    s32 i;
+    s32 j;
+
+    M779_ListenerInit3(base);
+    fn_1_1EE7C(&base->node, &lbl_1_bss_4DC);
+    p = &hooks->model;
+    if (p) {
+        p = (M779_MODEL *)((u8 *)p - 0x10);
+    }
+    lbl_1_bss_38 = (M779_HOOKS *)p;
+    hooks->listener.vtbl = lbl_1_data_140;
+    fn_1_20704(&hooks->model, 0x9D0003);
+    fn_1_20BB0(&hooks->model, 1);
+    for (i = 0; i < 33; i++) {
+        float ang = 360.0f * ((i & 31) * 0.03125f) - 180.0f;
+        float rad;
+        ang += 90.0f;
+        if (ang > 180.0f) {
+            ang -= 360.0f;
+        }
+        rad = 3.141592653589793 * ang / 180.0;
+        lbl_1_bss_1FC[i].x = 50.0 * cos(rad);
+        lbl_1_bss_1FC[i].y = 0.0f;
+        lbl_1_bss_1FC[i].z = 50.0 * sin(rad);
+    }
+    for (j = 0; j < 4; j++) {
+        M779_HOOK *hook = fn_1_1396C(sizeof(M779_HOOK));
+        if (hook) {
+            hook = fn_1_4B4C(hook, &hooks->model, &lbl_1_rodata_198[j], j);
+        }
+    }
+    hooks->state = 0;
+    hooks->timer = 0;
+    hooks->wait = fn_1_11CC(2.0f) + fn_1_23358() * fn_1_11CC(5.0f);
+    lbl_1_bss_38C[3] = lbl_1_bss_38C[2] = lbl_1_bss_38C[1] = lbl_1_bss_38C[0] = lbl_1_bss_388[3] = lbl_1_bss_388[2] = lbl_1_bss_388[1]
+        = lbl_1_bss_388[0] = 0;
+    return hooks;
+}
+
+M779_HOOKS *fn_1_3CA8(M779_HOOKS *hooks, s16 del)
+{
+    if (hooks) {
+        hooks->listener.vtbl = lbl_1_data_140;
+        fn_1_51BC();
+        if (&hooks->model && &hooks->model) {
+            fn_1_20B68(&hooks->model, -1);
+        }
+        if (&hooks->model) {
+            lbl_1_bss_38 = NULL;
+        }
+        if (hooks) {
+            hooks->listener.vtbl = lbl_1_data_2C;
+            if (hooks) {
+                fn_1_1EDC4(&hooks->listener.node, 0);
+            }
+        }
+        if (del > 0) {
+            fn_1_13A6C(hooks);
+        }
+    }
+    return hooks;
+}
+
+/* A random point in the pool: up to 440 from the centre. */
+void fn_1_3D6C(HuVecF *out)
+{
+    HuVecF v;
+    Mtx m;
+
+    v.y = v.x = 0.0f;
+    v.z = 440.0 * fn_1_23358();
+    PSMTXRotRad(m, 'Y', 0.017453292f * ((float)(fn_1_232D4() * 360) - 180.0f));
+    PSMTXMultVec(m, &v, out);
+}
+
+static inline void M779_RandomPoint(HuVecF *out)
+{
+    HuVecF v;
+    Mtx m;
+
+    v.y = v.x = 0.0f;
+    v.z = 440.0 * fn_1_23358();
+    PSMTXRotRad(m, 'Y', 0.017453292f * ((float)(fn_1_232D4() * 360) - 180.0f));
+    PSMTXMultVec(m, &v, out);
+}
+
+/* Moves a and b apart to at least 400 (in x and z) about their midpoint. */
+static inline void M779_SpreadPair(HuVecF *a, HuVecF *b)
+{
+    float dx = a->x - b->x;
+    float dz = a->z - b->z;
+    double dist = sqrt((double)dx * dx + (double)dz * dz);
+    if (dist < 400.0) {
+        double nx = 400.0 * dx / dist;
+        double nz = 400.0 * dz / dist;
+        double mx = 0.5 * (a->x + b->x);
+        double mz = 0.5 * (a->z + b->z);
+        nx *= 0.5;
+        nz *= 0.5;
+        b->x = mx - nx;
+        b->z = mz - nz;
+        a->x = mx + nx;
+        a->z = mz + nz;
+    }
+}
+
+/* Drops a pair of items: a on the left half (x < 0) from the right hook, b on the right. */
+void fn_1_3E24(void)
+{
+    HuVecF b;
+    HuVecF a;
+
+    M779_RandomPoint(&a);
+    M779_RandomPoint(&b);
+    a.x = -fabs(a.x);
+    b.x = fabs(b.x);
+    if (a.x > -1.0f) {
+        a.x = -1.0f;
+    }
+    if (b.x < 1.0f) {
+        b.x = 1.0f;
+    }
+    M779_SpreadPair(&a, &b);
+    fn_1_2D0(M779_Dropper(), &a, 0);
+    fn_1_2D0(M779_Dropper(), &b, 1);
+}
+
+/* The hook cycle while the game runs: wait, tell every hook to drop, wait for all to finish,
+   wait for all to return, drop a pair from the sky, then rest two seconds. */
+void fn_1_43B4(M779_HOOKS *hooks)
+{
+    s32 ch = fn_1_1F9F0();
+    if (ch == 2) {
+        switch (hooks->state) {
+            case 0:
+                hooks->timer++;
+                if (hooks->timer > hooks->wait) {
+                    lbl_1_bss_388[3] = lbl_1_bss_388[2] = lbl_1_bss_388[1] = lbl_1_bss_388[0] = 1;
+                    hooks->state = 1;
+                }
+                break;
+            case 1:
+                if (!lbl_1_bss_388[0] && !lbl_1_bss_388[1] && !lbl_1_bss_388[2] && !lbl_1_bss_388[3]) {
+                    hooks->state = 2;
+                }
+                break;
+            case 2:
+                if (lbl_1_bss_38C[0] && lbl_1_bss_38C[1] && lbl_1_bss_38C[2] && lbl_1_bss_38C[3]) {
+                    HuVecF b;
+                    HuVecF a;
+                    hooks->timer = 0;
+                    hooks->state = 3;
+                    M779_RandomPoint(&a);
+                    M779_RandomPoint(&b);
+                    a.x = -fabs(a.x);
+                    b.x = fabs(b.x);
+                    if (a.x > -1.0f) {
+                        a.x = -1.0f;
+                    }
+                    if (b.x < 1.0f) {
+                        b.x = 1.0f;
+                    }
+                    M779_SpreadPair(&a, &b);
+                    fn_1_2D0(M779_Dropper(), &a, 0);
+                    fn_1_2D0(M779_Dropper(), &b, 1);
+                }
+                break;
+            case 3:
+                hooks->timer++;
+                if (hooks->timer > fn_1_11CC(2.0f)) {
+                    hooks->state = 0;
+                    hooks->timer = 0;
+                    hooks->wait = fn_1_11CC(5.0f) + fn_1_23358() * fn_1_11CC(5.0f);
+                    lbl_1_bss_38C[3] = lbl_1_bss_38C[2] = lbl_1_bss_38C[1] = lbl_1_bss_38C[0] = 0;
+                }
+                break;
+        }
+    }
+    fn_1_5350();
+}
+
+void fn_1_4B24(M779_LISTENER *obj, s32 ch)
+{
+    obj->eventId &= ~(u32)(1 << ch);
+    switch (ch) {
+        case 0:
+        case 1:
+        case 2:
+        case 3:
+        case 4:
+            break;
+    }
+}
+
+const u32 lbl_1_rodata_240[4] = { 0x9D000B, 0x9D000C, 0x9D0009, 0x9D000A };
+
+static inline void M779_HookMotSet(M779_HOOK *hook, s32 no, u8 once)
+{
+    if (hook->motNo != no) {
+        s32 mdlId = hook->base.id;
+        s32 m = mdlId;
+        s16 *mot = fn_1_6C54(&hook->mots, no);
+        s16 motId = *mot;
+        u32 attr;
+        Hu3DModelAttrReset(m, HU3D_MOTATTR_PAUSE);
+        if (!once) {
+            attr = HU3D_MOTATTR_LOOP;
+        } else {
+            attr = 0;
+        }
+        Hu3DMotionShiftSet(m, motId, 0.0f, 8.0f, attr);
+        hook->motNo = no;
+    }
+}
+
+M779_HOOK *fn_1_4B4C(M779_HOOK *hook, M779_MODEL *item, const HuVecF *pos, s32 index)
+{
+    M779_LINKNODE *node = &hook->node;
+    M779_VECTOR *vec;
+    float ang;
+
+    fn_1_1EDB8(node);
+    vec = &hook->mots;
+    vec->cap = 0;
+    vec->size = 0;
+    vec->data = NULL;
+    fn_1_20704(&hook->base, 0x9D000D);
+    fn_1_20A04(&hook->itemL, item);
+    fn_1_20A04(&hook->itemR, item);
+    fn_1_20704(&hook->arm, lbl_1_rodata_240[index]);
+    hook->index = index;
+    hook->pos = *pos;
+    hook->bob = index * 90;
+    hook->frame = 0;
+    hook->showItems = 1;
+    hook->itemTp = 1.0f;
+    fn_1_1EE7C(&hook->node, &lbl_1_bss_39C);
+    hook->motNo = -1;
+    fn_1_20F44(&hook->base, 4);
+    fn_1_20BE8(&hook->base, 1);
+    fn_1_20BE8(&hook->base, 0x40000);
+    fn_1_20F44(&hook->itemL, 4);
+    fn_1_20BE8(&hook->itemL, 1);
+    fn_1_20F44(&hook->itemR, 4);
+    fn_1_20BE8(&hook->itemR, 1);
+    fn_1_20F44(&hook->arm, 1);
+    fn_1_20BB0(&hook->arm, 0x40000001);
+    fn_1_20BB0(&hook->arm, 0x40000040);
+    {
+        s32 l = hook->itemL.id;
+        s32 b = hook->base.id;
+        Hu3DModelHookSet(b, (char *)lbl_1_data_BC, l);
+    }
+    {
+        s32 r = hook->itemR.id;
+        s32 b = hook->base.id;
+        Hu3DModelHookSet(b, (char *)lbl_1_data_C7, r);
+    }
+    hook->mots.size = 0;
+    fn_1_707C(&hook->mots, 3);
+    fn_1_5124(hook, 0x9D000E);
+    fn_1_5124(hook, 0x9D000F);
+    fn_1_5124(hook, 0x9D0010);
+    hook->ringMdl = Hu3DHookFuncCreate(fn_1_6818);
+    Hu3DModelLayerSet(hook->ringMdl, 2);
+    Hu3DData[hook->ringMdl].hookData = hook;
+    ang = 180.0 * (atan2(hook->pos.x, -hook->pos.z) / 3.141592653589793);
+    hook->rot.x = 0.0f;
+    hook->rot.y = -ang;
+    hook->rot.z = 0.0f;
+    hook->baseAng = -ang;
+    hook->ofs.x = 0.0f;
+    hook->ofs.y = 0.0f;
+    hook->ofs.z = 0.0f;
+    fn_1_55B8(hook, 0, 0);
+    M779_SETSTATE(hook, lbl_1_data_B0);
+    return hook;
+}
+
+M779_VECTOR *fn_1_4EB0(M779_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && vec && M779_VecData(vec)) {
+            M779_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_13A6C(vec);
+        }
+    }
+    return vec;
+}
+
+M779_VECTOR *fn_1_4F44(M779_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (vec && M779_VecData(vec)) {
+            M779_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_13A6C(vec);
+        }
+    }
+    return vec;
+}
+
+static inline void M779_HookFree(M779_HOOK *hook)
+{
+    Hu3DModelKill(hook->ringMdl);
+    if (&hook->arm && &hook->arm) {
+        fn_1_20B68(&hook->arm, -1);
+    }
+    if (&hook->itemR && &hook->itemR) {
+        fn_1_20B68(&hook->itemR, -1);
+    }
+    if (&hook->itemL && &hook->itemL) {
+        fn_1_20B68(&hook->itemL, -1);
+    }
+    if (&hook->base && &hook->base) {
+        fn_1_20B68(&hook->base, -1);
+    }
+    if (&hook->mots && &hook->mots && &hook->mots && M779_VecData(&hook->mots)) {
+        M779_VecFree(&hook->mots);
+    }
+    if (hook) {
+        fn_1_1EDC4(&hook->node, 0);
+    }
+}
+
+M779_HOOK *fn_1_4FD0(M779_HOOK *hook, s16 del)
+{
+    if (hook) {
+        M779_HookFree(hook);
+        if (del > 0) {
+            fn_1_13A6C(hook);
+        }
+    }
+    return hook;
+}
+
+/* Loads a joint motion for the hook's base model and keeps its id. */
+s16 fn_1_5124(M779_HOOK *hook, u32 dataNum)
+{
+    s32 mdlId = hook->base.id;
+    s16 motId = Hu3DJointMotion(mdlId, HuDataSelHeapReadNum(dataNum, HU_MEMNUM_OVL, HEAP_MODEL));
+    fn_1_6CCC(&hook->mots, (s16 *)hook->mots.data + hook->mots.size, 1, &motId);
+    return motId;
+}
+
+static inline u8 M779_HooksEmpty(void)
+{
+    u8 empty = 0;
+    if (lbl_1_bss_39C.prev == &lbl_1_bss_39C && lbl_1_bss_39C.prev == lbl_1_bss_39C.next) {
+        empty = 1;
+    }
+    return empty;
+}
+
+/* Deletes every hook. */
+void fn_1_51BC(void)
+{
+    while (!M779_HooksEmpty()) {
+        M779_LINKNODE *node = lbl_1_bss_39C.next;
+        M779_LINKNODE *n = node;
+        M779_HOOK *hook = (M779_HOOK *)n;
+        if (hook) {
+            M779_HookFree(hook);
+            fn_1_13A6C(hook);
+        }
+    }
+}
+
+void fn_1_5350(void)
+{
+    fn_1_71FC(&lbl_1_bss_39C, (void (*)(void *))fn_1_5380);
+}
+
+void fn_1_5380(M779_HOOK *hook)
+{
+    M779_CALLPTMF1(hook->state, hook);
+    fn_1_53CC(hook);
+    hook->frame++;
+}
+
+/* Bobs the base, places the models and fades the items back in. */
+void fn_1_53CC(M779_HOOK *hook)
+{
+    HuVecF armPos;
+    float rad;
+
+    hook->drawPos.x = hook->pos.x;
+    hook->drawPos.y = hook->pos.y;
+    hook->drawPos.z = hook->pos.z;
+    hook->bob += 90.0f / fn_1_11CC(1.0f);
+    if (hook->bob > 180.0f) {
+        hook->bob -= 360.0f;
+    }
+    rad = 3.141592653589793 * hook->bob / 180.0;
+    hook->drawPos.y += 50.0 * sin(rad);
+    hook->drawPos.x += hook->ofs.x;
+    hook->drawPos.z += hook->ofs.z;
+    fn_1_20D60(&hook->base, &hook->rot);
+    fn_1_20CD0(&hook->base, &hook->drawPos);
+    armPos = hook->ofs;
+    armPos.y = hook->drawPos.y - 85.0f;
+    fn_1_20CD0(&hook->arm, &armPos);
+    if (hook->showItems) {
+        hook->itemTp += 1.0 / fn_1_11B8(0.2);
+        if (hook->itemTp > 1.0f) {
+            hook->itemTp = 1.0f;
+        }
+        fn_1_20F0C(&hook->itemL, hook->itemTp);
+        fn_1_20F0C(&hook->itemR, hook->itemTp);
+    }
+}
+
+void fn_1_55B8(M779_HOOK *hook, s32 no, u8 once)
+{
+    M779_HookMotSet(hook, no, once);
+}
+
+/* Lowering into place at the start. */
+void fn_1_5674(M779_HOOK *hook)
+{
+    s32 ch;
+
+    hook->pos.y -= 1000.0 / fn_1_11B8(4.0);
+    if (hook->pos.y < 85.0) {
+        hook->pos.y = 85.0f;
+    }
+    ch = fn_1_1F9F0();
+    if (ch == 2) {
+        hook->mode = 1;
+        hook->timer = fn_1_11CC(0.25f) + fn_1_23358() * fn_1_11CC(1.0f);
+        M779_SETSTATE(hook, lbl_1_data_D4);
+    }
+    M779_HookMotSet(hook, 0, 0);
+}
+
+/* Picks what to do next: at the end, go home; when told, swing out and drop; otherwise
+   wait, turn towards an item or the nearest swimmer, or turn at random. */
+void fn_1_580C(M779_HOOK *hook)
+{
+    s32 ch = fn_1_1F9F0();
+
+    if (ch == 3) {
+        fn_1_20BE8(&hook->itemL, 1);
+        fn_1_20BE8(&hook->itemR, 1);
+        hook->itemTp = 1.0f;
+        M779_SETSTATE(hook, lbl_1_data_E0);
+        return;
+    }
+    if (lbl_1_bss_388[hook->index]) {
+        hook->timer = 0;
+        lbl_1_bss_388[hook->index] = 0;
+        M779_SETSTATE(hook, lbl_1_data_EC);
+        return;
+    }
+    switch (hook->mode) {
+        case 0:
+            hook->mode = (fn_1_232D4() & 1) + 1;
+            break;
+        case 1:
+            hook->mode = (fn_1_232D4() & 1) * 2;
+            break;
+        case 2:
+            hook->mode = fn_1_232D4() & 1;
+            break;
+    }
+    switch (hook->mode) {
+        case 0:
+            hook->timer = 0;
+            hook->dropStep = 0;
+            M779_SETSTATE(hook, lbl_1_data_F8);
+            break;
+        case 1:
+            hook->timer = fn_1_11CC(0.5f) + fn_1_23358() * fn_1_11CC(0.75f);
+            M779_SETSTATE(hook, lbl_1_data_104);
+            break;
+        case 2: {
+            HuVecF target;
+            if (fn_1_BB14(&target, &hook->pos)) {
+                float dx = target.x - hook->pos.x;
+                float dz = target.z - hook->pos.z;
+                hook->targetAng = 180.0 * (atan2(dx, dz) / 3.141592653589793);
+            } else if ((fn_1_232D4() & 3) == 0) {
+                float dx;
+                float dz;
+                fn_1_BA60(&target);
+                dx = target.x - hook->pos.x;
+                dz = target.z - hook->pos.z;
+                hook->targetAng = 180.0 * (atan2(dx, dz) / 3.141592653589793);
+            } else {
+                hook->targetAng = hook->baseAng + (70.0f * fn_1_23358() - 35.0f);
+            }
+            hook->timer = fn_1_11CC(0.25f) + fn_1_23358() * fn_1_11CC(1.0f);
+            hook->turnSpeed = 0.016666666666666666 * (50.0 + 400.0 * fn_1_23358());
+            M779_SETSTATE(hook, lbl_1_data_110);
+            break;
+        }
+    }
+}
+
+/* Waiting. */
+void fn_1_5C58(M779_HOOK *hook)
+{
+    if (--hook->timer < 0) {
+        fn_1_580C(hook);
+    }
+    M779_HookMotSet(hook, 0, 0);
+}
+
+/* Turning towards targetAng. */
+void fn_1_5D14(M779_HOOK *hook)
+{
+    float d;
+    hook->rot.y += fn_1_1408(hook->targetAng, hook->rot.y, hook->turnSpeed);
+    d = fn_1_1350(hook->targetAng, hook->rot.y);
+    if (fabs(d) < 1.0 || --hook->timer < 0) {
+        fn_1_580C(hook);
+    }
+    M779_HookMotSet(hook, 0, 0);
+}
+
+const HuVecF lbl_1_rodata_2A8[4] = { { -1.0f, 0.0f, 1.0f }, { 1.0f, 0.0f, 1.0f }, { -1.0f, 0.0f, -1.0f }, { 1.0f, 0.0f, -1.0f } };
+
+/* Swinging out over the water, faster and faster, until 1000 out. */
+void fn_1_5E48(M779_HOOK *hook)
+{
+    s32 ch = fn_1_1F9F0();
+
+    if (ch == 3) {
+        fn_1_20BE8(&hook->itemL, 1);
+        fn_1_20BE8(&hook->itemR, 1);
+        hook->itemTp = 1.0f;
+        M779_SETSTATE(hook, lbl_1_data_11C);
+    } else {
+        if (fabs(hook->ofs.x) < 1000.0f) {
+            float step;
+            hook->timer++;
+            step = 100.0f * hook->timer / fn_1_11B8(1.0);
+            hook->ofs.x += step * lbl_1_rodata_2A8[hook->index].x;
+            hook->ofs.z += step * lbl_1_rodata_2A8[hook->index].z;
+        } else {
+            lbl_1_bss_38C[hook->index] = 1;
+            M779_SETSTATE(hook, lbl_1_data_128);
+        }
+        M779_HookMotSet(hook, 0, 0);
+    }
+}
+
+/* Out over the water, waiting until every hook is out; then coming back in. */
+void fn_1_60C4(M779_HOOK *hook)
+{
+    s32 ch = fn_1_1F9F0();
+
+    if (ch == 3) {
+        fn_1_20BE8(&hook->itemL, 1);
+        fn_1_20BE8(&hook->itemR, 1);
+        hook->itemTp = 1.0f;
+        M779_SETSTATE(hook, lbl_1_data_134);
+    } else if (!lbl_1_bss_38C[hook->index]) {
+        hook->ofs.x -= hook->ofs.x / fn_1_11CC(0.25f);
+        hook->ofs.z -= hook->ofs.z / fn_1_11CC(0.25f);
+        if (fabs(hook->ofs.x) < 1.0f && fabs(hook->ofs.z) < 1.0f) {
+            hook->ofs.z = hook->ofs.x = 0.0f;
+            fn_1_580C(hook);
+        }
+        M779_HookMotSet(hook, 0, 0);
+    }
+}
+
+/* Dropping: the right item at 1/3 s, the left at 17/30 s, as jets towards rot.y. */
+void fn_1_6308(M779_HOOK *hook)
+{
+    HuVecF posL;
+    HuVecF posR;
+
+    fn_1_22088(&hook->base);
+    fn_1_21A14(&hook->base, lbl_1_data_BC, &posL);
+    fn_1_21A14(&hook->base, lbl_1_data_C7, &posR);
+    switch (hook->dropStep) {
+        case 0:
+            hook->hookL0 = posL;
+            hook->hookR0 = posR;
+            hook->flag8D = hook->flag8C = 0;
+            hook->dropStep++;
+            break;
+        case 1:
+            if (hook->timer > fn_1_11B8(0.3333333333333333)) {
+                fn_1_20BB0(&hook->itemR, 1);
+                fn_1_2658(M779_Jets(), &posR, hook->rot.y);
+                fn_1_10B54(1, 0x788, &posR);
+                hook->dropStep++;
+            }
+            break;
+        case 2:
+            if (hook->timer > fn_1_11B8(0.5666666666666667)) {
+                fn_1_20BB0(&hook->itemL, 1);
+                fn_1_2658(M779_Jets(), &posL, hook->rot.y);
+                fn_1_10B54(1, 0x788, &posL);
+                hook->dropStep++;
+            }
+            break;
+        case 3: {
+            s32 mdlId = hook->base.id;
+            if (Hu3DMotionEndCheck(mdlId)) {
+                fn_1_20BE8(&hook->itemL, 1);
+                fn_1_20BE8(&hook->itemR, 1);
+                hook->itemTp = 1.0f;
+                hook->itemTp = 0.0f;
+                fn_1_580C(hook);
+            }
+            break;
+        }
+    }
+    hook->hookL = posL;
+    hook->hookR = posR;
+    hook->timer++;
+    M779_HookMotSet(hook, 1, 1);
+}
+
+/* Coming home at the end. */
+void fn_1_65F8(M779_HOOK *hook)
+{
+    hook->ofs.x -= hook->ofs.x / fn_1_11CC(0.25f);
+    hook->ofs.z -= hook->ofs.z / fn_1_11CC(0.25f);
+    if (fabs(hook->ofs.x) < 1.0f && fabs(hook->ofs.z) < 1.0f) {
+        hook->ofs.z = hook->ofs.x = 0.0f;
+        M779_HookMotSet(hook, 2, 0);
+    } else {
+        M779_HookMotSet(hook, 0, 0);
+    }
+}
+
+void fn_1_6818(HU3D_MODEL *model, Mtx *mtx)
+{
+    M779_HOOK *hook;
+    Hu3DModelObjDrawInit();
+    hook = model->hookData;
+    fn_1_6860(hook, mtx);
+}
+
+void fn_1_6860(M779_HOOK *hook, Mtx *mtx)
+{
+    fn_1_6890(hook, mtx);
+}
+
+/* Draws the ring under the hook's base, 15 above it. */
+void fn_1_6890(M779_HOOK *hook, Mtx *mtx)
+{
+    s32 i;
+    GXLoadPosMtxImm(*mtx, GX_PNMTX0);
+    GXSetNumTevStages(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    GXSetNumChans(1);
+    GXSetNumTexGens(0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevOp(GX_TEVSTAGE0, GX_PASSCLR);
+    GXSetCullMode(GX_CULL_NONE);
+    GXSetBlendMode(GX_BM_BLEND, GX_BL_SRCALPHA, GX_BL_INVSRCALPHA, GX_LO_CLEAR);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_FALSE);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_POS, GX_POS_XYZ, GX_F32, 0);
+    GXSetVtxAttrFmt(GX_VTXFMT0, GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA8, 0);
+    GXClearVtxDesc();
+    GXSetVtxDesc(GX_VA_POS, GX_DIRECT);
+    GXSetVtxDesc(GX_VA_CLR0, GX_DIRECT);
+    GXBegin(GX_TRIANGLEFAN, GX_VTXFMT0, 34);
+    {
+        float x;
+        float y;
+        float z;
+        z = hook->drawPos.z;
+        y = 15.0f + hook->drawPos.y;
+        x = hook->drawPos.x;
+        GXPosition3f32(x, y, z);
+        GXColor4u8(0, 0, 0, 0xA0);
+    }
+    for (i = 0; i < 33; i++) {
+        float x;
+        float y;
+        float z;
+        z = hook->drawPos.z + lbl_1_bss_1FC[i].z;
+        y = 15.0f + hook->drawPos.y;
+        x = hook->drawPos.x + lbl_1_bss_1FC[i].x;
+        GXPosition3f32(x, y, z);
+        GXColor4u8(0, 0, 0, 0);
+    }
+}
+
+M779_HOOKS *fn_1_6B1C(M779_HOOKS *hooks, s16 del)
+{
+    if (hooks) {
+        lbl_1_bss_38 = NULL;
+        if (del > 0) {
+            fn_1_13A6C(hooks);
+        }
+    }
+    return hooks;
+}
+
+M779_VECTOR *fn_1_6B78(M779_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (M779_VecData(vec)) {
+            M779_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_13A6C(vec);
+        }
+    }
+    return vec;
+}
+
+M779_LINKNODE *fn_1_6BFC(M779_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1EDC4(node, 0);
+        if (del > 0) {
+            fn_1_13A6C(node);
+        }
+    }
+    return node;
+}
+
+s16 *fn_1_6C54(M779_VECTOR *vec, u32 i)
+{
+    if (i >= vec->size) {
+        fprintf(M779_STDERR, "vector::at index out of range");
+        fn_800F6464();
+    }
+    return (s16 *)M779_VecData(vec) + i;
+}
+
+void fn_1_6CCC(M779_VECTOR *vec, s16 *pos, s32 num, s16 *value)
+{
+    M779_VectorInsert(vec, pos, num, value, sizeof(s16), 0x7FFFFFFF);
+}
+
+void fn_1_707C(M779_VECTOR *vec, u32 num)
+{
+    M779_VectorReserve(vec, num, sizeof(s16), 0x7FFFFFFF);
+}
+
+M779_LINKNODE *fn_1_71A4(M779_LINKNODE *node, s16 del)
+{
+    if (node) {
+        fn_1_1EDC4(node, 0);
+        if (del > 0) {
+            fn_1_13A6C(node);
+        }
+    }
+    return node;
+}
+
+void fn_1_71FC(M779_LINKNODE *head, void (*func)(void *))
+{
+    M779_LINKNODE *end = head;
+    M779_LINKNODE *first = head->prev;
+    M779_LINKNODE *f = first;
+    fn_1_725C(f, end, func);
+}
+
+void fn_1_725C(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *))
+{
+    while (it != end) {
+        func(it);
+        {
+            M779_LINKNODE *next = it->prev;
+            it = next;
+        }
+    }
+}
+
+s32 lbl_1_bss_1F0;
+s32 lbl_1_bss_1F4;
+s32 lbl_1_bss_1F8;
+
+void fn_1_72BC(void)
+{
+    M779_LINKNODE *head;
+
+    lbl_1_bss_1F0 = fn_1_22C0(2);
+    lbl_1_bss_1F4 = 210;
+    lbl_1_bss_1F8 = 210;
+    head = &lbl_1_bss_39C;
+    fn_1_1EDB8(head);
+    {
+        M779_LINKNODE *h = head;
+        fn_1_1379C(h, (void (*)(void *, s32))fn_1_71A4, &lbl_1_bss_390);
+    }
 }

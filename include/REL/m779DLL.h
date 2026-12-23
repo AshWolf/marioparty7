@@ -896,6 +896,55 @@ typedef struct M779_SPLASH2_s {
 
 extern M779_JETS *lbl_1_bss_34;
 
+/* The four hooks' controller (0x20, lbl_1_bss_38). */
+typedef struct M779_HOOKS_s {
+    M779_LISTENER listener; /* 0x00 */
+    M779_MODEL model; /* 0x10: the item model the hooks carry */
+    u8 pad12[2];
+    s32 state; /* 0x14 */
+    s32 timer; /* 0x18 */
+    s32 wait; /* 0x1C */
+} M779_HOOKS;
+
+/* One hook (0xC0, in the list at lbl_1_bss_39C): a crane at a corner of the pool. */
+typedef struct M779_HOOK_s {
+    M779_LINKNODE node; /* 0x00 */
+    M779_VECTOR mots; /* 0x08: vector<s16> of the base's joint motions */
+    M779_PTMF state; /* 0x14 */
+    s32 motNo; /* 0x20 */
+    M779_MODEL base; /* 0x24 */
+    M779_MODEL itemL; /* 0x26: on itemhook_L */
+    M779_MODEL itemR; /* 0x28: on itemhook_R */
+    M779_MODEL arm; /* 0x2A */
+    s16 ringMdl; /* 0x2C */
+    u8 pad2E[2];
+    s32 index; /* 0x30 */
+    HuVecF ofs; /* 0x34: how far it has swung out */
+    HuVecF pos; /* 0x40 */
+    HuVecF drawPos; /* 0x4C */
+    HuVecF rot; /* 0x58 */
+    float targetAng; /* 0x64 */
+    float baseAng; /* 0x68 */
+    float bob; /* 0x6C */
+    s32 frame; /* 0x70 */
+    s32 dropStep; /* 0x74 */
+    u8 showItems; /* 0x78 */
+    u8 pad79[3];
+    float itemTp; /* 0x7C */
+    s32 mode; /* 0x80 */
+    s32 timer; /* 0x84 */
+    float turnSpeed; /* 0x88 */
+    u8 flag8C; /* 0x8C */
+    u8 flag8D; /* 0x8D */
+    u8 pad8E[2];
+    HuVecF hookL0; /* 0x90 */
+    HuVecF hookR0; /* 0x9C */
+    HuVecF hookL; /* 0xA8 */
+    HuVecF hookR; /* 0xB4 */
+} M779_HOOK;
+
+extern M779_HOOKS *lbl_1_bss_38;
+
 extern M779_SPLASHMAN *lbl_1_bss_18;
 extern M779_DROPPER *lbl_1_bss_20;
 extern M779_LINKNODE lbl_1_bss_4DC; /* lib.c: the listener list */
@@ -912,7 +961,6 @@ typedef struct M779_GAME_s {
 /* Game functions used before their definitions are written. */
 void *fn_1_9AD8(void *obj);
 void *fn_1_7428(void *obj);
-void *fn_1_3988(void *obj);
 void *fn_1_82DC(void *obj);
 void fn_1_E904(s32 *order);
 void *fn_1_AF58(void *obj, s32 player, s32 team, BOOL first);
@@ -923,6 +971,8 @@ u8 fn_1_BEC0(void);
 u8 fn_1_B594(u8 noResult);
 void fn_1_27244(void);
 void fn_1_AEB4(void);
+u8 fn_1_BB14(HuVecF *out, HuVecF *pos);
+void fn_1_BA60(HuVecF *out);
 M779_SPLASH2 *fn_1_850C(M779_SPLASH2 *fx, HuVecF *pos);
 M779_SPLASH *fn_1_8A9C(M779_SPLASH *splash, HuVecF *pos);
 M779_CATCHFX *fn_1_9074(M779_CATCHFX *fx, HuVecF *pos);
@@ -1080,4 +1130,41 @@ void fn_1_3818(M779_LINKNODE *head, void (*func)(void *));
 void fn_1_3878(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *));
 void fn_1_38D8(void);
 M779_LINKNODE *fn_1_3930(M779_LINKNODE *node, s16 del);
+M779_HOOKS *fn_1_3988(M779_HOOKS *hooks);
+M779_HOOKS *fn_1_3CA8(M779_HOOKS *hooks, s16 del);
+void fn_1_3D6C(HuVecF *out);
+void fn_1_3E24(void);
+void fn_1_43B4(M779_HOOKS *hooks);
+void fn_1_4B24(M779_LISTENER *obj, s32 ch);
+M779_HOOK *fn_1_4B4C(M779_HOOK *hook, M779_MODEL *item, const HuVecF *pos, s32 index);
+M779_VECTOR *fn_1_4EB0(M779_VECTOR *vec, s16 del);
+M779_VECTOR *fn_1_4F44(M779_VECTOR *vec, s16 del);
+M779_HOOK *fn_1_4FD0(M779_HOOK *hook, s16 del);
+s16 fn_1_5124(M779_HOOK *hook, u32 dataNum);
+void fn_1_51BC(void);
+void fn_1_5350(void);
+void fn_1_5380(M779_HOOK *hook);
+void fn_1_53CC(M779_HOOK *hook);
+void fn_1_55B8(M779_HOOK *hook, s32 no, u8 once);
+void fn_1_5674(M779_HOOK *hook);
+void fn_1_580C(M779_HOOK *hook);
+void fn_1_5C58(M779_HOOK *hook);
+void fn_1_5D14(M779_HOOK *hook);
+void fn_1_5E48(M779_HOOK *hook);
+void fn_1_60C4(M779_HOOK *hook);
+void fn_1_6308(M779_HOOK *hook);
+void fn_1_65F8(M779_HOOK *hook);
+void fn_1_6818(HU3D_MODEL *model, Mtx *mtx);
+void fn_1_6860(M779_HOOK *hook, Mtx *mtx);
+void fn_1_6890(M779_HOOK *hook, Mtx *mtx);
+M779_HOOKS *fn_1_6B1C(M779_HOOKS *hooks, s16 del);
+M779_VECTOR *fn_1_6B78(M779_VECTOR *vec, s16 del);
+M779_LINKNODE *fn_1_6BFC(M779_LINKNODE *node, s16 del);
+s16 *fn_1_6C54(M779_VECTOR *vec, u32 i);
+void fn_1_6CCC(M779_VECTOR *vec, s16 *pos, s32 num, s16 *value);
+void fn_1_707C(M779_VECTOR *vec, u32 num);
+M779_LINKNODE *fn_1_71A4(M779_LINKNODE *node, s16 del);
+void fn_1_71FC(M779_LINKNODE *head, void (*func)(void *));
+void fn_1_725C(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *));
+void fn_1_72BC(void);
 #endif
