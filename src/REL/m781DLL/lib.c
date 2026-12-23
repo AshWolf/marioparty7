@@ -594,8 +594,8 @@ void fn_1_10C80(void *alloc, void *pair) { }
 
 /* ---- heap.cpp ---- */
 
-extern const s32 lbl_1_rodata_248; /* heap size */
-extern const s32 lbl_1_rodata_24C; /* heap kind */
+extern const s32 lbl_1_rodata_10; /* heap size (game.c) */
+const s32 lbl_1_rodata_3B8 = 1; /* heap kind */
 
 M781_MEMMAN *lbl_1_bss_F8;
 
@@ -603,7 +603,7 @@ M781_MEMMAN *lbl_1_bss_F8;
 static inline void *M781_HeapAlloc(s32 size)
 {
     void *ptr;
-    switch (lbl_1_rodata_24C) {
+    switch (lbl_1_rodata_3B8) {
         case 0:
             ptr = HuMemDirectMallocNum(HEAP_HEAP, size, 0x10000000);
             break;
@@ -622,7 +622,7 @@ void *fn_1_10C84(s32 size)
 void fn_1_10D08(void)
 {
     if (lbl_1_bss_F8 == NULL) {
-        s32 size = lbl_1_rodata_248;
+        s32 size = lbl_1_rodata_10;
         lbl_1_bss_F8 = fn_1_11200(M781_HeapAlloc(size), size);
     }
 }
@@ -4734,9 +4734,10 @@ void fn_1_2008C(M781_MODEL *model, char *objName)
     scale->z = 1.0f;
 }
 
-void fn_1_20120(M781_MODEL *model, char *objName, HuVecF *pos)
+HuVecF *fn_1_20120(M781_MODEL *model, char *objName, HuVecF *pos)
 {
     Hu3DModelObjPosGet(model->id, objName, pos);
+    return pos;
 }
 
 void fn_1_20170(M781_MODEL *model, float time)

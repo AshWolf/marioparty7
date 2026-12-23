@@ -833,7 +833,7 @@ void fn_1_1FF38(M781_MODEL *model, char *objName);
 void fn_1_1FF98(M781_MODEL *model, char *objName);
 void fn_1_1FFF8(M781_MODEL *model, char *objName);
 void fn_1_2008C(M781_MODEL *model, char *objName);
-void fn_1_20120(M781_MODEL *model, char *objName, HuVecF *pos);
+HuVecF *fn_1_20120(M781_MODEL *model, char *objName, HuVecF *pos);
 void fn_1_20170(M781_MODEL *model, float time);
 void fn_1_201A8(M781_MODEL *model, float time);
 void fn_1_201E0(M781_MODEL *model, float time);

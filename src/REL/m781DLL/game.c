@@ -3766,3 +3766,6 @@ M781_PTMF lbl_1_data_2E8 = { 0, -1, fn_1_B828 };
 M781_PTMF lbl_1_data_2F4 = { 0, -1, fn_1_B78C };
 M781_PTMF lbl_1_data_300 = { 0, -1, fn_1_B82C };
 void *lbl_1_data_31C[4] = { NULL, NULL, fn_1_AB50, fn_1_B038 };
+
+/* The library's heap size (read by lib.c). */
+const s32 lbl_1_rodata_10 = 0x20000;
