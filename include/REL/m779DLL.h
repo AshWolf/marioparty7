@@ -385,6 +385,22 @@ typedef struct M779_DTORLINK_s {
 } M779_DTORLINK;
 
 
+
+/* scorebox.cpp: a player's score box. */
+typedef struct M779_SCOREBOX_s {
+    void **vtbl; /* 0x00 */
+    s16 gid; /* 0x04 */
+    s32 chars; /* 0x08: number of character icons */
+    s32 w; /* 0x0C */
+    s32 h; /* 0x10 */
+    s32 xmin; /* 0x14: -1 for no bound */
+    s32 xmax; /* 0x18 */
+    s32 ymin; /* 0x1C */
+    s32 ymax; /* 0x20 */
+    float x; /* 0x24 */
+    float y; /* 0x28 */
+} M779_SCOREBOX;
+
 /* ---- The game (game.c) ---- */
 
 /* A member-function pointer: called through __ptmf_scall when func is set. */
@@ -848,4 +864,21 @@ void fn_1_25260(M779_VECTOR *vec, u32 *pos, M779_ITER *first, M779_ITER *last, u
 void fn_1_25758(M779_VECTOR *vec, u32 *pos, M779_ITER *first, M779_ITER *last, u8 *tag);
 M779_VECTOR *fn_1_25C50(M779_VECTOR *vec, M779_VECTOR *src);
 void fn_1_25CCC(M779_VECTOR *vec, u32 *first, u32 *last, u8 *tag);
+M779_SCOREBOX *fn_1_25E68(M779_SCOREBOX *box, s32 w, s32 h);
+M779_SCOREBOX *fn_1_25F24(M779_SCOREBOX *box, s32 w, s32 unused, s32 charNo);
+M779_SCOREBOX *fn_1_25FD8(M779_SCOREBOX *box, s32 w, s32 unused, u8 *charTbl, s32 num);
+void fn_1_260BC(M779_SCOREBOX *box);
+M779_SCOREBOX *fn_1_26154(M779_SCOREBOX *box, s16 del);
+float fn_1_261B8(M779_SCOREBOX *box);
+float fn_1_261C0(M779_SCOREBOX *box);
+float fn_1_2628C(M779_SCOREBOX *box);
+s32 fn_1_262E4(M779_SCOREBOX *box);
+void fn_1_26354(M779_SCOREBOX *box, float x, float y);
+void fn_1_265A8(M779_SCOREBOX *box, s32 x0, s32 x1, s32 y0, s32 y1);
+void fn_1_26610(M779_SCOREBOX *box, s32 x);
+void fn_1_2664C(M779_SCOREBOX *box, s32 x);
+void fn_1_2668C(M779_SCOREBOX *box, s32 y);
+void fn_1_266CC(M779_SCOREBOX *box, s32 y);
+void fn_1_2670C(M779_SCOREBOX *box, s32 charNo);
+void fn_1_2674C(M779_SCOREBOX *box, float tpLvl);
 #endif
