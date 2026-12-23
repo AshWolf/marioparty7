@@ -7,7 +7,7 @@ import re,subprocess,sys,os
 from collections import Counter
 rel,f=sys.argv[1:3]; lo=int(sys.argv[3],16) if len(sys.argv)>3 else 0; hi=int(sys.argv[4],16) if len(sys.argv)>4 else 1<<30
 root=str(__import__('pathlib').Path(__file__).resolve().parent.parent)
-asm=subprocess.run(['python3','tools/fasm.py',rel,f,'.text'],cwd=root,capture_output=True,text=True).stdout
+asm=subprocess.run([__import__('sys').executable,'tools/fasm.py',rel,f,'.text'],cwd=root,capture_output=True,text=True).stdout
 calls={};cur=None
 for l in asm.split('\n'):
     m=re.match(r'\.fn (\S+),',l)

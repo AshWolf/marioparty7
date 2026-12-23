@@ -35,7 +35,7 @@ if not sys.argv[3:]:
     # Function order check: matching functions in the wrong order still break the REL.
     import os, tempfile
     tmp = os.path.join(tempfile.gettempdir(), f"fchk_{rel}_{name}.s")
-    subprocess.run(["build/tools/dtk", "elf", "disasm", f"build/GP7E01/src/REL/{rel}/{name}.o", tmp],
+    subprocess.run([__import__("os").path.abspath("build/tools/dtk") + (".exe" if __import__("os").name == "nt" else ""), "elf", "disasm", f"build/GP7E01/src/REL/{rel}/{name}.o", tmp],
                    capture_output=True)
     if os.path.exists(tmp):
         got = [f for f in re.findall(r"^\.fn (\S+?),", open(tmp).read(), re.M) if f in fns]

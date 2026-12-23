@@ -30,7 +30,7 @@ target = (ROOT / f"build/GP7E01/{rel}/asm/REL/{rel}/{unit}.s").read_text()
 obj = ROOT / f"build/GP7E01/src/REL/{rel}/{unit}.o"
 with tempfile.TemporaryDirectory() as td:
     out = Path(td) / "base.s"
-    subprocess.run([str(ROOT / "build/tools/dtk"), "elf", "disasm", str(obj), str(out)],
+    subprocess.run([str(ROOT / "build/tools/dtk") + (".exe" if __import__("os").name == "nt" else ""), "elf", "disasm", str(obj), str(out)],
                    check=True, capture_output=True)
     base = out.read_text()
 
