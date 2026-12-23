@@ -2065,6 +2065,19 @@ M777_GAME *fn_1_3C6C(M777_EVRECV *recv, s16 del)
 }
 #endif
 
+/* The minigame entry: makes the game object and starts its process. */
+void ObjectSetup(void)
+{
+    M777_GAME *game = fn_1_E6E0(sizeof(M777_GAME));
+    M777_GAME *p;
+
+    if (game) {
+        game = fn_1_34D0(game);
+    }
+    p = game;
+    fn_1_1B910(&p->core, 1, 0x2000);
+}
+
 s32 lbl_1_bss_88;
 s32 lbl_1_bss_8C;
 s32 lbl_1_bss_90;
