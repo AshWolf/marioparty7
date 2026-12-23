@@ -876,6 +876,12 @@ typedef M779_EFFECT M779_SPLASH2; /* spray from a jet */
 
 extern M779_SPRITES *lbl_1_bss_1C;
 
+/* bind2nd(less<s32>(), *pivot) and its negation for the group-order sort's partitions. */
+typedef struct M779_PIVOT_s {
+    u8 op;
+    s32 *pivot;
+} M779_PIVOT;
+
 typedef struct M779_SPLASHMAN_s M779_SPLASHMAN;
 
 /* A water jet (0x50, in the list at lbl_1_bss_1E8). */
@@ -986,7 +992,6 @@ typedef struct M779_GAME_s {
 
 /* Game functions used before their definitions are written. */
 void *fn_1_9AD8(void *obj);
-void fn_1_E904(s32 *order);
 void *fn_1_AF58(void *obj, s32 player, s32 team, BOOL first);
 void fn_1_B498(void);
 void fn_1_B930(void);
@@ -1244,4 +1249,17 @@ void fn_1_9920(void);
 M779_LINKNODE *fn_1_99D0(M779_LINKNODE *head, s16 del);
 M779_LINKNODE *fn_1_9A28(M779_LINKNODE *head, s16 del);
 M779_LINKNODE *fn_1_9A80(M779_LINKNODE *head, s16 del);
+M779_LINKNODE *fn_1_E4A4(M779_LINKNODE *head, s16 del);
+void fn_1_E4FC(M779_LINKNODE *head, void (*func)(void *));
+void fn_1_E55C(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *));
+void fn_1_E5BC(s32 *order, s32 num);
+void fn_1_E670(s32 *out);
+void fn_1_E74C(s32 *out);
+void fn_1_E828(s32 *out);
+void fn_1_E904(s32 *order);
+void fn_1_E9C0(s32 *first, s32 *last);
+void fn_1_EC24(s32 *a, s32 *b, s32 *c);
+s32 *fn_1_ED14(s32 *first, s32 *last, M779_PIVOT *pred);
+s32 *fn_1_F040(s32 *first, s32 *last, M779_PIVOT *pred);
+void fn_1_F428(s32 *first, s32 *last);
 #endif

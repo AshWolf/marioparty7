@@ -3122,3 +3122,334 @@ M779_LINKNODE *fn_1_9A80(M779_LINKNODE *head, s16 del)
     }
     return head;
 }
+M779_LINKNODE *fn_1_E4A4(M779_LINKNODE *head, s16 del)
+{
+    if (head) {
+        fn_1_1EDC4(head, 0);
+        if (del > 0) {
+            fn_1_13A6C(head);
+        }
+    }
+    return head;
+}
+
+void fn_1_E4FC(M779_LINKNODE *head, void (*func)(void *))
+{
+    M779_LINKNODE *end = head;
+    M779_LINKNODE *first = head->prev;
+    M779_LINKNODE *f = first;
+    fn_1_E55C(f, end, func);
+}
+
+void fn_1_E55C(M779_LINKNODE *it, M779_LINKNODE *end, void (*func)(void *))
+{
+    while (it != end) {
+        func(it);
+        {
+            M779_LINKNODE *next = it->prev;
+            it = next;
+        }
+    }
+}
+
+/* ---- player order by group (ported from m777, same code) ---- */
+
+
+s32 lbl_1_bss_4A0;
+s8 lbl_1_bss_4A4;
+
+
+static inline void M779_GroupOrder(s32 *order, s32 num)
+{
+    s32 i;
+    s32 j;
+    s32 k;
+
+    for (i = 0; i < num; i++) {
+        order[i] = i | (GwPlayerConf[i].grpNo << 16);
+    }
+    fn_1_E9C0(order, order + num);
+    for (j = 0; j < num; j++) {
+        order[j] &= 7;
+    }
+    for (k = 0; k < num; k++) { }
+}
+
+/* The first num player slots, ordered by their group. */
+void fn_1_E5BC(s32 *order, s32 num)
+{
+    M779_GroupOrder(order, num);
+}
+
+void fn_1_E670(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M779_GroupOrder(order, 4);
+    for (i = 0; i < 2; i++) {
+        out[i] = order[i];
+    }
+}
+
+void fn_1_E74C(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M779_GroupOrder(order, 4);
+    for (i = 0; i < 4; i++) {
+        out[i] = order[i];
+    }
+}
+
+void fn_1_E828(s32 *out)
+{
+    s32 order[4];
+    s32 i;
+
+    M779_GroupOrder(order, 4);
+    for (i = 0; i < 4; i++) {
+        out[i] = order[i];
+    }
+}
+
+/* All eight player slots ordered by their group: which two rowers share each boat. */
+void fn_1_E904(s32 *order)
+{
+    M779_GroupOrder(order, 8);
+}
+
+/* Quicksort with a jittered median of three; short runs go to a selection sort. */
+void fn_1_E9C0(s32 *first, s32 *last)
+{
+    s32 num;
+    s32 *a;
+    s32 *b;
+    s32 *c;
+    s32 *mid;
+    s32 tmp;
+    M779_PIVOT pred;
+
+    for (;;) {
+        num = last - first;
+        if (num <= 1) {
+            return;
+        }
+        if (num <= 20) {
+            fn_1_F428(first, last);
+            return;
+        }
+        if (!lbl_1_bss_4A4) {
+            lbl_1_bss_4A0 = -4;
+            lbl_1_bss_4A4 = 1;
+        }
+        a = first + (num / 4 + lbl_1_bss_4A0 % 5);
+        if (++lbl_1_bss_4A0 >= 5) {
+            lbl_1_bss_4A0 = -4;
+        }
+        b = first + (num * 3 / 4 + lbl_1_bss_4A0 % 5);
+        if (++lbl_1_bss_4A0 >= 5) {
+            lbl_1_bss_4A0 = -4;
+        }
+        c = last - 1;
+        fn_1_EC24(a, b, c);
+        pred.pivot = c;
+        mid = fn_1_ED14(first, c, &pred);
+        if (mid == first) {
+            tmp = *mid;
+            *mid = *c;
+            *c = tmp;
+            mid++;
+            pred.pivot = first;
+            first = fn_1_F040(mid, last, &pred);
+            continue;
+        }
+        if (mid - first < last - mid) {
+            fn_1_E9C0(first, mid);
+            first = mid;
+        }
+        else {
+            fn_1_E9C0(mid, last);
+            last = mid;
+        }
+    }
+}
+
+/* Puts the median of *a, *b and *c into *c. */
+void fn_1_EC24(s32 *a, s32 *b, s32 *c)
+{
+    u8 aLeC = *a <= *c;
+    u8 cLeB = *c <= *b;
+    s32 tmp;
+
+    if (aLeC && cLeB) {
+        return;
+    }
+    if (!aLeC && !cLeB) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+        return;
+    }
+    if (*b < *a) {
+        tmp = *a;
+        *a = *b;
+        *b = tmp;
+    }
+    if (aLeC) {
+        tmp = *b;
+        *b = *c;
+        *c = tmp;
+    }
+    else {
+        tmp = *a;
+        *a = *c;
+        *c = tmp;
+    }
+}
+
+#define M779_LESS(x, pred) ((x) < *(pred)->pivot)
+#define M779_NOTGREATER(x, pred) (!(*(pred)->pivot < (x)))
+
+/* partition(first, last, x < pivot) */
+s32 *fn_1_ED14(s32 *first, s32 *last, M779_PIVOT *pred)
+{
+    u8 inFirst;
+    u8 outLast;
+    s32 *i;
+    s32 *j;
+    s32 tmp;
+
+    if (first == last) {
+        return first;
+    }
+    inFirst = M779_LESS(*first, pred);
+    last--;
+    outLast = !M779_LESS(*last, pred);
+    if (!(inFirst && outLast)) {
+        if (outLast) {
+            if (first == last) {
+                return first;
+            }
+            while (--last != first && !M779_LESS(*last, pred)) { }
+            if (first == last) {
+                return first;
+            }
+        }
+        else if (inFirst) {
+            last++;
+            first++;
+            while (first != last && M779_LESS(*first, pred)) {
+                first++;
+            }
+            if (first == last) {
+                return first;
+            }
+            last--;
+        }
+        tmp = *first;
+        *first = *last;
+        *last = tmp;
+    }
+    j = last;
+    i = first + 1;
+    for (;;) {
+        while (M779_LESS(*i, pred)) {
+            i++;
+        }
+        while (!M779_LESS(*--j, pred)) { }
+        if (i >= j) {
+            return i;
+        }
+        tmp = *i;
+        *i = *j;
+        *j = tmp;
+        i++;
+    }
+}
+
+/* partition(first, last, !(pivot < x)) */
+s32 *fn_1_F040(s32 *first, s32 *last, M779_PIVOT *pred)
+{
+    u8 inFirst;
+    u8 outLast;
+    s32 *i;
+    s32 *j;
+    s32 tmp;
+
+    if (first == last) {
+        return first;
+    }
+    inFirst = M779_NOTGREATER(*first, pred);
+    last--;
+    outLast = !M779_NOTGREATER(*last, pred);
+    if (!(inFirst && outLast)) {
+        if (outLast) {
+            if (first == last) {
+                return first;
+            }
+            while (--last != first && !M779_NOTGREATER(*last, pred)) { }
+            if (first == last) {
+                return first;
+            }
+        }
+        else if (inFirst) {
+            last++;
+            first++;
+            while (first != last && M779_NOTGREATER(*first, pred)) {
+                first++;
+            }
+            if (first == last) {
+                return first;
+            }
+            last--;
+        }
+        tmp = *first;
+        *first = *last;
+        *last = tmp;
+    }
+    j = last;
+    i = first + 1;
+    for (;;) {
+        while (M779_NOTGREATER(*i, pred)) {
+            i++;
+        }
+        while (!M779_NOTGREATER(*--j, pred)) { }
+        if (i >= j) {
+            return i;
+        }
+        tmp = *i;
+        *i = *j;
+        *j = tmp;
+        i++;
+    }
+}
+
+/* Selection sort. */
+void fn_1_F428(s32 *first, s32 *last)
+{
+    s32 *end;
+    s32 *it;
+    s32 *min;
+    s32 tmp;
+
+    if (first == last) {
+        return;
+    }
+    for (end = last - 1; first < end; first++) {
+        min = first;
+        if (first != last) {
+            for (it = first + 1; it != last; it++) {
+                if (*it < *min) {
+                    min = it;
+                }
+            }
+        }
+        if (min != first) {
+            tmp = *min;
+            *min = *first;
+            *first = tmp;
+        }
+    }
+}
