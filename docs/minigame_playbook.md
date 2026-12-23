@@ -1165,6 +1165,11 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
+- m777 (Dec 22, started on Andrew's Windows PC): splits.txt, symbols and the configure.py entry
+  are in and the REL builds byte-identical. lib.c is ported from m784 and compiles (434 of 479
+  library functions mapped). Left: the other 45 library functions and the calls now named
+  `OLD_*`, then game.c (0-0xA23C), scorebox.c and post.c. Do not redo the setup.
+
 - Repair found Dec 20 (after m782): the old prototype clean-up script had also emptied about 20
   m702 library functions written later in the same session (model wrappers and their
   attribute init, the hooked model object, the player object, the pad check, vector frees and
