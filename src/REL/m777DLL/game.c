@@ -342,6 +342,20 @@ void fn_1_7E78(void);
 M777_WATER *fn_1_80D8(M777_WATER *water);
 M777_VECTOR *fn_1_8298(M777_VECTOR *vec, s16 del);
 M777_VECTOR *fn_1_832C(M777_VECTOR *vec, s16 del);
+M777_WATER *fn_1_83B8(M777_WATER *water, s16 del);
+void fn_1_8508(HuVecF *pos, float *far);
+void fn_1_8578(M777_WATER *water);
+void fn_1_8838(M777_WATER *water);
+void fn_1_88B8(M777_WATER *water, s32 texMap, s32 texMtx, Mtx *mtx);
+void fn_1_8970(M777_WATER *water, s32 texMap, s32 texMtx);
+void fn_1_89BC(M777_WATER *water, s32 texMap, s32 texMtx);
+void fn_1_8A14(M777_WATER *water, s32 stage, s32 texMap, s32 texCoord);
+void fn_1_8A64(M777_WATER *water, Mtx *view);
+void fn_1_9020(M777_WATER *water);
+M777_VECTOR *fn_1_90A8(M777_VECTOR *vec, s16 del);
+void fn_1_912C(M777_VECTOR *vec, u32 num, void *value);
+void fn_1_9224(void);
+void *fn_1_92C4(void *obj, s16 del);
 /* This file's globals. */
 extern const u32 lbl_1_rodata_10[];
 extern s32 lbl_1_bss_0;
@@ -440,6 +454,13 @@ extern float lbl_1_bss_124;
 extern float lbl_1_bss_128;
 extern float lbl_1_bss_12C;
 extern u32 lbl_1_data_2D0;
+extern s32 lbl_1_bss_140;
+extern s32 lbl_1_bss_144;
+extern float lbl_1_bss_148;
+extern float lbl_1_bss_14C;
+extern float lbl_1_bss_150;
+extern float lbl_1_bss_154;
+extern void * lbl_1_data_2D4[];
 
 /* Functions used before their definition. */
 #ifdef __MWERKS__
@@ -461,7 +482,6 @@ void fn_1_329C(M777_HOOKOBJ *hook, Mtx *mtx);
 M777_SPLASHES *fn_1_32A4(M777_HOOKOBJ *hook, s16 del);
 #endif
 extern M777_WATER *lbl_1_bss_50;
-void fn_1_88B8(M777_WATER *water, s32 texMap, s32 texMtx, Mtx *mtx);
 #ifdef __MWERKS__
 void fn_1_3C54(void);
 void fn_1_3C5C(void);
@@ -490,8 +510,13 @@ void fn_1_78B4(void);
 void fn_1_78AC(M777_LISTENER *listener);
 M777_RACE *fn_1_78B4(M777_LISTENER *listener, s16 del);
 #endif
-extern void *lbl_1_data_2D4[];
-void fn_1_912C(M777_VECTOR *vec, u32 num, void *value);
+#ifdef __MWERKS__
+void fn_1_9320(void);
+void fn_1_9328(void);
+#else
+void fn_1_9320(M777_HOOKOBJ *hook, Mtx *view);
+M777_WATER *fn_1_9328(M777_HOOKOBJ *hook, s16 del);
+#endif
 
 /* ==== the stage models and global timings ==== */
 
@@ -3399,6 +3424,10 @@ void fn_1_7E78(void)
 
 u32 lbl_1_data_2D0 = 0;
 
+/* Water mesh colors (RGBA4) and the ripple tint. */
+static const u16 lbl_1_rodata_4A0[2] = { 0x5740, 0x00F4 };
+static const GXColor lbl_1_rodata_4A4 = { 0x40, 0x48, 0x24, 0x2C };
+
 M777_WATER *fn_1_80D8(M777_WATER *water)
 {
     M777_WATER *base;
@@ -3461,4 +3490,386 @@ M777_VECTOR *fn_1_832C(M777_VECTOR *vec, s16 del)
     }
     return vec;
 }
+
+M777_WATER *fn_1_83B8(M777_WATER *water, s16 del)
+{
+    if (water) {
+        water->listener.vtbl = lbl_1_data_2D4;
+        water->hook.vtbl = lbl_1_data_2D4 + 4;
+        if (&water->rippleBuf && &water->rippleBuf && &water->rippleBuf && M777_VecData(&water->rippleBuf)) {
+            M777_VecFree(&water->rippleBuf);
+        }
+        if (&water->screenBuf && &water->screenBuf && &water->screenBuf && M777_VecData(&water->screenBuf)) {
+            M777_VecFree(&water->screenBuf);
+        }
+        if (&water->screenTex) {
+            lbl_1_bss_50 = NULL;
+        }
+        if (water) {
+            water->listener.vtbl = lbl_1_data_D0;
+            water->hook.vtbl = lbl_1_data_D0 + 4;
+            fn_1_1AB34(&water->hook, 0);
+            fn_1_18628(&water->listener, 0);
+        }
+        if (del > 0) {
+            fn_1_E7E0(water);
+        }
+    }
+    return water;
+}
+
+/* The camera's position and how far the water reaches (1.6 times the far plane). */
+void fn_1_8508(HuVecF *pos, float *far)
+{
+    HuVecF tmp;
+    float near;
+
+    Hu3DCameraPosGet(1, pos, &tmp, &tmp);
+    Hu3DCameraPerspectiveGet(1, &near, &near, far);
+    *far *= 1.6;
+}
+
+/* Keeps the water plane under the camera and scrolls the ripple layers. */
+void fn_1_8578(M777_WATER *water)
+{
+    HuVecF pos;
+    HuVecF tmp;
+    float far;
+    float near;
+    float scale;
+
+    Hu3DCameraPosGet(1, &pos, &tmp, &tmp);
+    Hu3DCameraPerspectiveGet(1, &near, &near, &far);
+    far *= 1.6;
+    PSMTXScale(water->mtx[0], far, 1.0f, far);
+    PSMTXTransApply(water->mtx[0], water->mtx[0], pos.x, lbl_1_bss_154, pos.z);
+    water->scrollX -= lbl_1_bss_150 / fn_1_380(7);
+    water->scrollY -= lbl_1_bss_150 / fn_1_380(17);
+    scale = far / lbl_1_bss_150;
+    PSMTXScale(water->mtx[1], -scale, -scale, 1.0f);
+    PSMTXTransApply(water->mtx[1], water->mtx[1], -(pos.x + 0.5 * water->scrollX) / lbl_1_bss_150, -(pos.z + 0.8 * water->scrollY) / lbl_1_bss_150, 0.0f);
+    PSMTXScale(water->mtx[2], scale, scale, 1.0f);
+    PSMTXTransApply(water->mtx[2], water->mtx[2], (pos.x - water->scrollX) / lbl_1_bss_150, (pos.z + water->scrollY) / lbl_1_bss_150, 0.0f);
+    PSMTXScale(water->mtx[3], scale, scale, 1.0f);
+    PSMTXTransApply(water->mtx[3], water->mtx[3], pos.x / lbl_1_bss_150, pos.z / lbl_1_bss_150, 0.0f);
+}
+
+/* Copies the frame drawn so far into the screen texture. */
+void fn_1_8838(M777_WATER *water)
+{
+    GXSetTexCopySrc(0, 0, 640, 480);
+    GXSetTexCopyDst(320, 240, GX_TF_RGB565, GX_TRUE);
+    GXCopyTex(M777_VecData(&water->screenBuf), GX_FALSE);
+    GXPixModeSync();
+}
+
+/* Screen texture projected from the camera. */
+void fn_1_88B8(M777_WATER *water, s32 texMap, s32 texMtx, Mtx *mtx)
+{
+    float fov;
+    float tmp;
+    Mtx texM;
+
+    fn_1_1AD4C(&water->screenTex, texMap);
+    Hu3DCameraPerspectiveGet(1, &fov, &tmp, &tmp);
+    C_MTXLightPerspective(texM, fov, 1.2f, 0.5f, -0.5f, 0.5f, 0.5f);
+    PSMTXConcat(texM, *mtx, texM);
+    GXLoadTexMtxImm(texM, texMtx, GX_MTX3x4);
+}
+
+void fn_1_8970(M777_WATER *water, s32 texMap, s32 texMtx)
+{
+    fn_1_1AD4C(&water->rippleTex, texMap);
+    GXLoadTexMtxImm(water->mtx[2], texMtx, GX_MTX2x4);
+}
+
+void fn_1_89BC(M777_WATER *water, s32 texMap, s32 texMtx)
+{
+    fn_1_D354(0x9B0013, 0, texMap, 1, 1);
+    GXLoadTexMtxImm(water->mtx[3], texMtx, GX_MTX2x4);
+}
+
+void fn_1_8A14(M777_WATER *water, s32 stage, s32 texMap, s32 texCoord)
+{
+    GXSetIndTexOrder(stage, texCoord, texMap);
+    GXSetIndTexCoordScale(stage, GX_ITS_1, GX_ITS_1);
+}
+
+/* Inline copies of the four helpers above, as the draw function expands them. */
+static inline void M777_WaterCopyScreen(M777_WATER *water)
+{
+    GXSetTexCopySrc(0, 0, 640, 480);
+    GXSetTexCopyDst(320, 240, GX_TF_RGB565, GX_TRUE);
+    GXCopyTex(M777_VecData(&water->screenBuf), GX_FALSE);
+    GXPixModeSync();
+}
+
+static inline void M777_WaterScreenTex(M777_WATER *water, s32 texMap, s32 texMtx, Mtx *mtx)
+{
+    float fov;
+    float tmp;
+    Mtx texM;
+
+    fn_1_1AD4C(&water->screenTex, texMap);
+    Hu3DCameraPerspectiveGet(1, &fov, &tmp, &tmp);
+    C_MTXLightPerspective(texM, fov, 1.2f, 0.5f, -0.5f, 0.5f, 0.5f);
+    PSMTXConcat(texM, *mtx, texM);
+    GXLoadTexMtxImm(texM, texMtx, GX_MTX3x4);
+}
+
+static inline void M777_WaterRippleTex(M777_WATER *water, s32 texMap, s32 texMtx)
+{
+    fn_1_1AD4C(&water->rippleTex, texMap);
+    GXLoadTexMtxImm(water->mtx[2], texMtx, GX_MTX2x4);
+}
+
+static inline void M777_WaterRipple2Tex(M777_WATER *water, s32 texMap, s32 texMtx)
+{
+    fn_1_D354(0x9B0013, 0, texMap, 1, 1);
+    GXLoadTexMtxImm(water->mtx[3], texMtx, GX_MTX2x4);
+}
+
+static const float lbl_1_rodata_4E4[3][2][3] = {
+    { { 0.015f, 0.0f, 0.0f }, { 0.0f, 0.015f, 0.0f } },
+    { { 0.02f, 0.0f, 0.0f }, { 0.0f, 0.02f, 0.0f } },
+    { { 0.03f, 0.0f, 0.0f }, { 0.0f, 0.03f, 0.0f } },
+};
+
+/* Draws the water: the screen copy bent by two scrolling ripple layers. */
+void fn_1_8A64(M777_WATER *water, Mtx *view)
+{
+    Mtx mv;
+
+    PSMTXConcat(*view, water->mtx[0], mv);
+    GXLoadPosMtxImm(mv, GX_PNMTX0);
+    GXSetNumChans(1);
+    GXSetChanCtrl(GX_COLOR0A0, GX_FALSE, GX_SRC_VTX, GX_SRC_VTX, GX_LIGHT_NULL, GX_DF_NONE, GX_AF_NONE);
+    M777_WaterCopyScreen(water);
+    M777_WaterScreenTex(water, GX_TEXMAP0, GX_TEXMTX0, &mv);
+    M777_WaterRippleTex(water, GX_TEXMAP1, GX_TEXMTX1);
+    M777_WaterRipple2Tex(water, GX_TEXMAP2, GX_TEXMTX2);
+    GXLoadTexMtxImm(water->mtx[1], GX_TEXMTX3, GX_MTX2x4);
+    GXSetNumTexGens(4);
+    GXSetTexCoordGen2(GX_TEXCOORD0, GX_TG_MTX3x4, GX_TG_POS, GX_TEXMTX0, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD1, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX3, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD2, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX1, GX_FALSE, GX_PTIDENTITY);
+    GXSetTexCoordGen2(GX_TEXCOORD3, GX_TG_MTX2x4, GX_TG_TEX0, GX_TEXMTX2, GX_FALSE, GX_PTIDENTITY);
+    GXSetIndTexMtx(GX_ITM_0, (float (*)[3])lbl_1_rodata_4E4[0], 0);
+    GXSetIndTexMtx(GX_ITM_1, (float (*)[3])lbl_1_rodata_4E4[1], 0);
+    GXSetIndTexMtx(GX_ITM_2, (float (*)[3])lbl_1_rodata_4E4[2], 0);
+    GXSetNumIndStages(2);
+    GXSetIndTexOrder(GX_INDTEXSTAGE0, GX_TEXCOORD2, GX_TEXMAP1);
+    GXSetIndTexCoordScale(GX_INDTEXSTAGE0, GX_ITS_1, GX_ITS_1);
+    GXSetIndTexOrder(GX_INDTEXSTAGE1, GX_TEXCOORD3, GX_TEXMAP2);
+    GXSetIndTexCoordScale(GX_INDTEXSTAGE1, GX_ITS_1, GX_ITS_1);
+    GXSetTevKColor(GX_KCOLOR0, lbl_1_rodata_4A4);
+    GXSetNumTevStages(4);
+    GXSetTevIndWarp(GX_TEVSTAGE0, GX_INDTEXSTAGE0, GX_TRUE, GX_FALSE, GX_ITM_0);
+    GXSetTevOrder(GX_TEVSTAGE0, GX_TEXCOORD0, GX_TEXMAP0, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE0, GX_CC_ZERO, GX_CC_ZERO, GX_CC_ZERO, GX_CC_TEXC);
+    GXSetTevColorOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE0, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE0, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevIndWarp(GX_TEVSTAGE1, GX_INDTEXSTAGE1, GX_TRUE, GX_FALSE, GX_ITM_1);
+    GXSetTevKColorSel(GX_TEVSTAGE1, GX_TEV_KCSEL_K0);
+    GXSetTevOrder(GX_TEVSTAGE1, GX_TEXCOORD1, GX_TEXMAP1, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE1, GX_CC_ZERO, GX_CC_KONST, GX_CC_TEXA, GX_CC_CPREV);
+    GXSetTevColorOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE1, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE1, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevOrder(GX_TEVSTAGE2, GX_TEXCOORD_NULL, GX_TEXMAP_NULL, GX_COLOR0A0);
+    GXSetTevColorIn(GX_TEVSTAGE2, GX_CC_CPREV, GX_CC_RASC, GX_CC_RASA, GX_CC_ZERO);
+    GXSetTevColorOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE2, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO);
+    GXSetTevAlphaOp(GX_TEVSTAGE2, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevIndWarp(GX_TEVSTAGE3, GX_INDTEXSTAGE1, GX_TRUE, GX_FALSE, GX_ITM_2);
+    GXSetTevKColorSel(GX_TEVSTAGE3, GX_TEV_KCSEL_K0_A);
+    GXSetTevOrder(GX_TEVSTAGE3, GX_TEXCOORD2, GX_TEXMAP1, GX_COLOR_NULL);
+    GXSetTevColorIn(GX_TEVSTAGE3, GX_CC_ZERO, GX_CC_KONST, GX_CC_TEXC, GX_CC_CPREV);
+    GXSetTevColorOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetTevAlphaIn(GX_TEVSTAGE3, GX_CA_ZERO, GX_CA_ZERO, GX_CA_ZERO, GX_CA_KONST);
+    GXSetTevAlphaOp(GX_TEVSTAGE3, GX_TEV_ADD, GX_TB_ZERO, GX_CS_SCALE_1, GX_TRUE, GX_TEVPREV);
+    GXSetCullMode(GX_CULL_BACK);
+    GXSetColorUpdate(GX_TRUE);
+    GXSetAlphaUpdate(GX_FALSE);
+    GXSetZCompLoc(GX_TRUE);
+    GXSetZMode(GX_TRUE, GX_LESS, GX_TRUE);
+    GXSetAlphaCompare(GX_ALWAYS, 255, GX_AOP_OR, GX_ALWAYS, 255);
+    GXSetBlendMode(GX_BM_NONE, GX_BL_ONE, GX_BL_ZERO, GX_LO_NOOP);
+    fn_1_9020(water);
+    GXSetTevDirect(GX_TEVSTAGE0);
+    GXSetTevDirect(GX_TEVSTAGE1);
+    GXSetTevDirect(GX_TEVSTAGE2);
+    GXSetTevDirect(GX_TEVSTAGE3);
+    GXSetNumIndStages(0);
+}
+
+/* The water mesh: a fan of 31 vertices. */
+static GXVtxDescList lbl_1_rodata_52C[] = {
+    { GX_VA_POS, GX_INDEX8 },
+    { GX_VA_CLR0, GX_INDEX8 },
+    { GX_VA_TEX0, GX_INDEX8 },
+    { GX_VA_NULL, GX_NONE },
+};
+
+static GXVtxAttrFmtList lbl_1_rodata_54C[5] = {
+    { GX_VA_POS, GX_POS_XYZ, GX_S16, 14 },
+    { GX_VA_CLR0, GX_CLR_RGBA, GX_RGBA4, 0 },
+    { GX_VA_TEX0, GX_TEX_ST, GX_S16, 14 },
+    { GX_VA_NULL },
+};
+
+static const s16 lbl_1_rodata_5A0[90] ATTRIBUTE_ALIGN(32) = {
+    0, 0, 0, 0, 0, 8192,
+    -1761, 0, 8000, -3439, 0, 7434,
+    -4957, 0, 6521, -6243, 0, 5303,
+    -7237, 0, 3837, -7893, 0, 2191,
+    -8179, 0, 443, -8084, 0, -1325,
+    -7610, 0, -3032, -6780, 0, -4597,
+    -5633, 0, -5947, -4223, 0, -7019,
+    -2615, 0, -7763, -885, 0, -8143,
+    885, 0, -8143, 2615, 0, -7763,
+    4223, 0, -7019, 5633, 0, -5947,
+    6780, 0, -4597, 7610, 0, -3032,
+    8084, 0, -1325, 8179, 0, 443,
+    7893, 0, 2191, 7237, 0, 3837,
+    6243, 0, 5303, 4957, 0, 6521,
+    3439, 0, 7434, 1761, 0, 8000,
+};
+
+static const s16 lbl_1_rodata_660[60] ATTRIBUTE_ALIGN(32) = {
+    8192, 8192, 8192, 16384, 6430, 16192, 4752, 15626,
+    3234, 14713, 1948, 13495, 954, 12029, 298, 10383,
+    12, 8635, 107, 6866, 581, 5159, 1411, 3594,
+    2558, 2244, 3968, 1172, 5576, 428, 7306, 48,
+    9077, 48, 10807, 428, 12415, 1172, 13825, 2244,
+    14972, 3594, 15802, 5159, 16276, 6866, 16371, 8635,
+    16085, 10383, 15429, 12029, 14435, 13495, 13149, 14713,
+    11631, 15626, 9953, 16192,
+};
+
+static const u8 lbl_1_rodata_6E0[0x60] ATTRIBUTE_ALIGN(32) = {
+    0xA0, 0x00, 0x1F, 0x00, 0x00, 0x00, 0x01, 0x01, 0x01, 0x02, 0x01, 0x02,
+    0x03, 0x01, 0x03, 0x04, 0x01, 0x04, 0x05, 0x01, 0x05, 0x06, 0x01, 0x06,
+    0x07, 0x01, 0x07, 0x08, 0x01, 0x08, 0x09, 0x01, 0x09, 0x0A, 0x01, 0x0A,
+    0x0B, 0x01, 0x0B, 0x0C, 0x01, 0x0C, 0x0D, 0x01, 0x0D, 0x0E, 0x01, 0x0E,
+    0x0F, 0x01, 0x0F, 0x10, 0x01, 0x10, 0x11, 0x01, 0x11, 0x12, 0x01, 0x12,
+    0x13, 0x01, 0x13, 0x14, 0x01, 0x14, 0x15, 0x01, 0x15, 0x16, 0x01, 0x16,
+    0x17, 0x01, 0x17, 0x18, 0x01, 0x18, 0x19, 0x01, 0x19, 0x1A, 0x01, 0x1A,
+    0x1B, 0x01, 0x1B, 0x1C, 0x01, 0x1C, 0x1D, 0x01, 0x1D, 0x01, 0x01, 0x01,
+};
+
+void fn_1_9020(M777_WATER *water)
+{
+    GXClearVtxDesc();
+    GXSetVtxDescv(lbl_1_rodata_52C);
+    GXSetVtxAttrFmtv(GX_VTXFMT0, lbl_1_rodata_54C);
+    GXSetArray(GX_VA_POS, lbl_1_rodata_5A0, 6);
+    GXSetArray(GX_VA_CLR0, lbl_1_rodata_4A0, 2);
+    GXSetArray(GX_VA_TEX0, lbl_1_rodata_660, 4);
+    GXCallDisplayList(lbl_1_rodata_6E0, 0x60);
+}
+
+M777_VECTOR *fn_1_90A8(M777_VECTOR *vec, s16 del)
+{
+    if (vec) {
+        if (M777_VecData(vec)) {
+            M777_VecFree(vec);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+static inline u32 M777_VecMaxU8(M777_VECTOR *vec)
+{
+    return (u32)-1;
+}
+
+/* vector<u8>(num, *value) into an empty vector. */
+void fn_1_912C(M777_VECTOR *vec, u32 num, void *value)
+{
+    u8 *data;
+    s8 *p;
+    u32 n;
+
+    if (num == 0) {
+        return;
+    }
+    if (num > M777_VecMaxU8(vec)) {
+        fprintf(M777_STDERR, "vector length error\n");
+        fn_800F6464();
+    }
+    data = fn_1_E6E0(num);
+    if (data == NULL) {
+        fprintf(M777_STDERR, "Memory allocation failure");
+        fn_800F6464();
+    }
+    vec->data = data;
+    vec->size = num;
+    vec->cap = num;
+    for (n = num, p = vec->data; n != 0; n--) {
+        *p++ = *(s8 *)value;
+    }
+}
+
+s32 lbl_1_bss_140;
+s32 lbl_1_bss_144;
+float lbl_1_bss_148;
+float lbl_1_bss_14C;
+float lbl_1_bss_150;
+float lbl_1_bss_154;
+
+void fn_1_9224(void)
+{
+    static const float lbl_1_rodata_748[3][2] = { { 1200.0f, 0.0f }, { 1.75f, 0.0f }, { 2.125f, 0.0f } };
+
+    lbl_1_bss_140 = fn_1_354(5);
+    lbl_1_bss_144 = 1800;
+    lbl_1_bss_148 = 5700.0f;
+    lbl_1_bss_14C = 0.27240694f;
+    lbl_1_bss_150 = lbl_1_rodata_748[0][0];
+    lbl_1_bss_154 = 0.0f;
+}
+
+void *fn_1_92C4(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_50 = NULL;
+        if (del > 0) {
+            fn_1_E7E0(obj);
+        }
+    }
+    return obj;
+}
+
+#ifdef __MWERKS__
+asm void fn_1_9320(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_8A64
+}
+
+asm void fn_1_9328(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_83B8
+}
+#else
+void fn_1_9320(M777_HOOKOBJ *hook, Mtx *view)
+{
+    fn_1_8A64((M777_WATER *)((u8 *)hook - 0x10), view);
+}
+
+M777_WATER *fn_1_9328(M777_HOOKOBJ *hook, s16 del)
+{
+    return fn_1_83B8((M777_WATER *)((u8 *)hook - 0x10), del);
+}
+#endif
+
+void *lbl_1_data_2D4[9] = { NULL, NULL, fn_1_83B8, fn_1_8578, NULL, NULL, fn_1_9328, fn_1_9320, fn_1_8A64 };
 
