@@ -7,19 +7,19 @@ Sections:
 	.bss        type:bss align:8
 
 REL/m779DLL/game.c:
-	.text       start:0x00000000 end:0x0000E4A4
+	.text       start:0x00000000 end:0x0000F4C8
 	.ctors      start:0x00000000 end:0x00000020
 	.rodata     start:0x00000000 end:0x000006D8
 	.data       start:0x00000000 end:0x000004F0
-	.bss        start:0x00000000 end:0x000004A0
+	.bss        start:0x00000000 end:0x000004A8
 
 REL/m779DLL/lib.c:
-	.text       start:0x0000E4A4 end:0x00023434
+	.text       start:0x0000F4C8 end:0x00023434
 	.ctors      start:0x00000020 end:0x0000002C
 	.dtors      start:0x00000000 end:0x00000004
 	.rodata     start:0x000006D8 end:0x00000B28
 	.data       start:0x000004F0 end:0x000008A0
-	.bss        start:0x000004A0 end:0x00000EC8
+	.bss        start:0x000004A8 end:0x00000EC8
 
 REL/m779DLL/runtime.c:
 	.text       start:0x00023434 end:0x00023E78
