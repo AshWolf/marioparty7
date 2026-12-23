@@ -133,6 +133,22 @@ typedef struct M777_GAME_s {
     M777_GAMESYS *sys; /* 0x36C */
 } M777_GAME;
 
+/* The stage (lbl_1_bss_58): eleven models and the scrolling water. */
+typedef struct M777_STAGE_s {
+    M777_LISTENER listener; /* 0x00 */
+    M777_EVRECV recv; /* 0x10 */
+    M777_MODEL models[11]; /* 0x14 */
+    float scroll; /* 0x2C: rotation of the water models */
+} M777_STAGE;
+
+/* A rower: the player's character and the flag model behind them. */
+typedef struct M777_ROWER_s {
+    M777_PLAYER player; /* 0x00 */
+    M777_FLAG flag; /* 0x18 */
+    u8 wave[0x10]; /* 0x2C: fn_1_7194 */
+    s32 waveTime; /* 0x3C */
+} M777_ROWER;
+
 /* Prototypes of this file's functions. */
 M777_MODEL *fn_1_0(M777_MODEL *model, s32 no);
 M777_MODEL *fn_1_64(M777_MODEL *model, s16 del);
@@ -202,12 +218,34 @@ M777_SPLASHES *fn_1_3184(M777_SPLASHES *sp, s16 del);
 void *fn_1_3204(void *obj, s16 del);
 M777_TEXHOLD *fn_1_32AC(M777_TEXHOLD *tex);
 M777_TEXHOLD *fn_1_32F8(M777_TEXHOLD *tex, s16 del);
-void fn_1_3360(void);
-void fn_1_33A4(void);
-void fn_1_3410(void);
-void fn_1_3454(void);
+void fn_1_3360(M777_TEXHOLD *tex);
+void fn_1_33A4(M777_TEXHOLD *tex);
+void fn_1_3410(M777_TEXHOLD *tex);
+void fn_1_3454(M777_TEXHOLD *tex);
 M777_TEXHOLD *fn_1_3474(M777_TEXHOLD *tex, s16 del);
 M777_GAME *fn_1_34D0(M777_GAME *game);
+M777_GAME *fn_1_3600(M777_GAME *game, s16 del);
+void fn_1_36F4(M777_GAME *game);
+void fn_1_3788(M777_GAME *game);
+void fn_1_37C0(M777_GAME *game);
+void fn_1_37C4(M777_GAME *game, M777_EVMSG *msg);
+void fn_1_3854(M777_GAME *game);
+u8 fn_1_39E8(M777_GAME *game);
+void fn_1_3A74(M777_GAME *game);
+M777_GAMESYS **fn_1_3AE4(M777_GAMESYS **ptr, s16 del);
+void fn_1_3B7C(void);
+void fn_1_3CD4(void);
+M777_STAGE *fn_1_3D54(M777_STAGE *stage);
+M777_STAGE *fn_1_415C(M777_STAGE *stage, s16 del);
+void fn_1_4380(M777_STAGE *stage);
+void fn_1_43A8(M777_STAGE *stage, M777_EVMSG *msg);
+void fn_1_43F8(M777_STAGE *stage);
+void *fn_1_4500(void *obj, s16 del);
+double fn_1_455C(double x);
+void fn_1_4570(void);
+M777_ROWER *fn_1_45F4(M777_ROWER *rower, s32 playerNo);
+M777_ROWER *fn_1_46DC(M777_ROWER *rower, s16 del);
+void fn_1_4740(M777_ROWER *rower, Mtx mtx);
 /* This file's globals. */
 extern const u32 lbl_1_rodata_10[];
 extern s32 lbl_1_bss_0;
@@ -248,6 +286,28 @@ extern void * lbl_1_data_AC[];
 extern void * lbl_1_data_D0[];
 extern M777_TEXHOLD * lbl_1_bss_5C;
 extern const u32 lbl_1_rodata_258[];
+extern void * lbl_1_data_128[];
+extern s32 lbl_1_bss_60;
+extern s32 lbl_1_bss_64;
+extern s32 lbl_1_bss_68;
+extern s32 lbl_1_bss_6C;
+extern s32 lbl_1_bss_70;
+extern float lbl_1_bss_74;
+extern float lbl_1_bss_78;
+extern s32 lbl_1_bss_88;
+extern s32 lbl_1_bss_8C;
+extern s32 lbl_1_bss_90;
+extern M777_STAGE * lbl_1_bss_58;
+extern char lbl_1_data_168[];
+extern void * lbl_1_data_174[];
+extern const HuVecF lbl_1_rodata_2A8;
+extern const HuVecF lbl_1_rodata_2B4;
+extern s32 lbl_1_bss_98;
+extern s32 lbl_1_bss_9C;
+extern float lbl_1_bss_A0;
+extern float lbl_1_bss_A4;
+extern const u32 lbl_1_rodata_300[];
+extern const HuVecF lbl_1_rodata_318;
 
 /* Functions used before their definition. */
 #ifdef __MWERKS__
@@ -271,12 +331,27 @@ M777_SPLASHES *fn_1_32A4(M777_HOOKOBJ *hook, s16 del);
 typedef struct M777_WATER_s M777_WATER;
 extern M777_WATER *lbl_1_bss_50;
 void fn_1_88B8(M777_WATER *water, s32 texMap, s32 texMtx, Mtx *mtx);
-void *fn_1_3D54(void *stage);
 void *fn_1_80D8(void *boats);
 void fn_1_507C(void);
-extern void *lbl_1_data_128[];
-extern s32 lbl_1_bss_6C;
-extern s32 lbl_1_bss_70;
+#ifdef __MWERKS__
+void fn_1_3C54(void);
+void fn_1_3C5C(void);
+void fn_1_3C64(void);
+void fn_1_3C6C(void);
+void fn_1_45E4(void);
+void fn_1_45EC(void);
+#else
+void fn_1_3C54(M777_THREAD *th);
+M777_GAME *fn_1_3C5C(M777_THREAD *th, s16 del);
+void fn_1_3C64(M777_EVRECV *recv, M777_EVMSG *msg);
+M777_GAME *fn_1_3C6C(M777_EVRECV *recv, s16 del);
+void fn_1_45E4(M777_EVRECV *recv, M777_EVMSG *msg);
+M777_STAGE *fn_1_45EC(M777_EVRECV *recv, s16 del);
+#endif
+void *fn_1_22BD8(void *shadow, s32 a, HuVecF *dir, float dist);
+void fn_1_22EAC(void *shadow, s32 a);
+void fn_1_23A90(s32 a);
+void fn_1_7194(void *obj, float a, float b, float c);
 
 /* ==== the stage models and global timings ==== */
 
@@ -1490,7 +1565,7 @@ M777_TEXHOLD *fn_1_32F8(M777_TEXHOLD *tex, s16 del)
 
 /* ==== object factories ==== */
 
-void fn_1_3360(void)
+void fn_1_3360(M777_TEXHOLD *tex)
 {
     M777_CAMDIR *dir = fn_1_E6E0(sizeof(M777_CAMDIR));
     if (dir) {
@@ -1498,9 +1573,9 @@ void fn_1_3360(void)
     }
 }
 
-void fn_1_33A4(void)
+void fn_1_33A4(M777_TEXHOLD *tex)
 {
-    void *stage = fn_1_E6E0(0x30);
+    M777_STAGE *stage = fn_1_E6E0(sizeof(M777_STAGE));
     void *boats;
     if (stage) {
         stage = fn_1_3D54(stage);
@@ -1511,7 +1586,7 @@ void fn_1_33A4(void)
     }
 }
 
-void fn_1_3410(void)
+void fn_1_3410(M777_TEXHOLD *tex)
 {
     M777_SPLASHES *sp = fn_1_E6E0(sizeof(M777_SPLASHES));
     if (sp) {
@@ -1519,7 +1594,7 @@ void fn_1_3410(void)
     }
 }
 
-void fn_1_3454(void)
+void fn_1_3454(M777_TEXHOLD *tex)
 {
     fn_1_507C();
 }
@@ -1565,5 +1640,518 @@ M777_GAME *fn_1_34D0(M777_GAME *game)
     fn_1_13D98(&game->recv, 0);
     fn_1_13D98(&game->recv, 1);
     return game;
+}
+
+void *lbl_1_data_128[16] = {
+    NULL, NULL, fn_1_3600, fn_1_36F4, fn_1_3788, fn_1_37C0,
+    NULL, NULL, fn_1_3C5C, fn_1_3C54,
+    NULL, NULL, fn_1_3C6C, fn_1_3C64, fn_1_37C4, fn_1_3854,
+};
+
+static inline void M777_GameSysDelete(M777_GAMESYS *sys)
+{
+    fn_1_32F8(&sys->tex, -1);
+    fn_1_24F08(&sys->timer, -1);
+    fn_1_187A4(&sys->objMan, -1);
+    fn_1_13638(sys, -1);
+    fn_1_E7E0(sys);
+}
+
+M777_GAME *fn_1_3600(M777_GAME *game, s16 del)
+{
+    M777_GAMESYS *sys;
+    if (game) {
+        game->core.vtbl = lbl_1_data_128;
+        game->thread.vtbl = lbl_1_data_128 + 6;
+        game->recv.vtbl = lbl_1_data_128 + 10;
+        if (&game->sys) {
+            sys = game->sys;
+            if (sys) {
+                M777_GameSysDelete(sys);
+            }
+        }
+        fn_1_13CAC(&game->recv, 0);
+        fn_1_24844(&game->thread, 0);
+        fn_1_1B808(&game->core, 0);
+        if (del > 0) {
+            fn_1_E7E0(game);
+        }
+    }
+    return game;
+}
+
+/* Creates the camera, stage, boats, splashes and score display. */
+void fn_1_36F4(M777_GAME *game)
+{
+    M777_GAMESYS *sys;
+    M777_TEXHOLD *tex;
+
+    fn_1_21C58(OSGetTick());
+    sys = game->sys;
+    tex = &sys->tex;
+    fn_1_3360(tex);
+    fn_1_33A4(tex);
+    fn_1_3410(tex);
+    fn_1_3454(tex);
+    fn_1_A71C(0);
+    fn_1_A68C(0x68, 0x7F, 8010.0f, 175.0f);
+}
+
+void fn_1_3788(M777_GAME *game)
+{
+    fn_1_248F0(&game->thread, 0);
+    fn_1_1373C();
+    fn_1_18C58();
+}
+
+void fn_1_37C0(M777_GAME *game) { }
+
+void fn_1_37C4(M777_GAME *game, M777_EVMSG *msg)
+{
+    M777_GAMESYS *sys = game->sys;
+    s32 *busy = &sys->unk40;
+    switch (msg->p1) {
+        case 2:
+            game->sys->unk44 = TRUE;
+            break;
+        case 5:
+            (*busy)++;
+            break;
+        case 6:
+            if (--*busy < 0) {
+                *busy = 0;
+            }
+            break;
+    }
+}
+
+/* The minigame's thread: wipe in, start, race until someone finishes or time runs out,
+   finish, jingle, then wait to be killed. */
+void fn_1_3854(M777_GAME *game)
+{
+    s32 *time = &game->sys->time;
+    M777_TIMER *timer = &game->sys->timer;
+    s32 se;
+    s32 bgm;
+    u8 tick;
+
+    se = fn_1_A63C(0x784);
+    fn_1_1C0A0();
+    while (WipeStatGet()) {
+        fn_1_24974(&game->thread, 0);
+    }
+    fn_1_140B0(0, 0, 0.0f);
+    fn_1_3A74(game);
+    bgm = HuAudBGMPlay(0x3C);
+    fn_1_1BD04();
+    fn_1_3A74(game);
+    fn_1_140B0(0, 1, 0.0f);
+    while (!fn_1_39E8(game)) {
+        tick = FALSE;
+        if (*time > 0 && --*time == 0) {
+            tick = TRUE;
+        }
+        if (tick) {
+            fn_1_25104(timer, 1);
+        }
+        fn_1_24974(&game->thread, 0);
+    }
+    if (*time <= 0) {
+        fn_1_251B8(timer);
+    }
+    fn_1_1BD64();
+    HuAudSStreamFadeOut(bgm, 1000);
+    fn_1_3A74(game);
+    fn_1_140B0(0, 4, 0.0f);
+    fn_1_1BE40();
+    HuAudJinglePlay(game->sys->unk44 ? 0x68 : 0x6A);
+    fn_1_3A74(game);
+    fn_1_1C0F8();
+    while (TRUE) {
+        fn_1_24974(&game->thread, -1);
+    }
+}
+
+/* TRUE once the timer has run out or a boat has finished. */
+u8 fn_1_39E8(M777_GAME *game)
+{
+    u8 timeUp = fn_1_25250(&game->sys->timer);
+    u8 done;
+    if (timeUp) {
+        fn_1_140B0(0, 3, 0.0f);
+    }
+    done = TRUE;
+    if (!timeUp && !game->sys->unk44) {
+        done = FALSE;
+    }
+    return done;
+}
+
+/* Waits for the start or finish sequence, then for everything busy to be done. */
+void fn_1_3A74(M777_GAME *game)
+{
+    while (!fn_1_1BDC4()) {
+        fn_1_24974(&game->thread, 0);
+    }
+    while (game->sys->unk40 > 0) {
+        fn_1_24974(&game->thread, 0);
+    }
+}
+
+M777_GAMESYS **fn_1_3AE4(M777_GAMESYS **ptr, s16 del)
+{
+    M777_GAMESYS *sys;
+    if (ptr) {
+        sys = *ptr;
+        if (sys) {
+            M777_GameSysDelete(sys);
+        }
+        if (del > 0) {
+            fn_1_E7E0(ptr);
+        }
+    }
+    return ptr;
+}
+
+s32 lbl_1_bss_60;
+s32 lbl_1_bss_64;
+s32 lbl_1_bss_68;
+s32 lbl_1_bss_6C;
+s32 lbl_1_bss_70;
+float lbl_1_bss_74;
+float lbl_1_bss_78;
+
+void fn_1_3B7C(void)
+{
+    lbl_1_bss_60 = fn_1_380(2);
+    lbl_1_bss_64 = fn_1_2CC(3.5);
+    lbl_1_bss_68 = fn_1_2CC(3.5);
+    lbl_1_bss_6C = fn_1_354(5);
+    lbl_1_bss_70 = fn_1_380(30);
+    lbl_1_bss_74 = 5700.0f;
+    lbl_1_bss_78 = 0.27240694f;
+}
+
+/* Thunks for the thread at 0x30 and the receiver at 0x368. */
+#ifdef __MWERKS__
+asm void fn_1_3C54(void)
+{
+    nofralloc
+    subi r3, r3, 0x30
+    b fn_1_3854
+}
+
+asm void fn_1_3C5C(void)
+{
+    nofralloc
+    subi r3, r3, 0x30
+    b fn_1_3600
+}
+
+asm void fn_1_3C64(void)
+{
+    nofralloc
+    subi r3, r3, 0x368
+    b fn_1_37C4
+}
+
+asm void fn_1_3C6C(void)
+{
+    nofralloc
+    subi r3, r3, 0x368
+    b fn_1_3600
+}
+#else
+void fn_1_3C54(M777_THREAD *th)
+{
+    fn_1_3854((M777_GAME *)((u8 *)th - 0x30));
+}
+
+M777_GAME *fn_1_3C5C(M777_THREAD *th, s16 del)
+{
+    return fn_1_3600((M777_GAME *)((u8 *)th - 0x30), del);
+}
+
+void fn_1_3C64(M777_EVRECV *recv, M777_EVMSG *msg)
+{
+    fn_1_37C4((M777_GAME *)((u8 *)recv - 0x368), msg);
+}
+
+M777_GAME *fn_1_3C6C(M777_EVRECV *recv, s16 del)
+{
+    return fn_1_3600((M777_GAME *)((u8 *)recv - 0x368), del);
+}
+#endif
+
+s32 lbl_1_bss_88;
+s32 lbl_1_bss_8C;
+s32 lbl_1_bss_90;
+
+void fn_1_3CD4(void)
+{
+    lbl_1_bss_88 = fn_1_380(2);
+    lbl_1_bss_8C = fn_1_2CC(3.5);
+    lbl_1_bss_90 = fn_1_2CC(3.5);
+}
+
+/* ==== the stage (lbl_1_bss_58) ==== */
+
+M777_STAGE *lbl_1_bss_58;
+
+char lbl_1_data_168[12] = "inf_light1";
+void *lbl_1_data_174[9] = { NULL, NULL, fn_1_415C, fn_1_4380, NULL, NULL, fn_1_45EC, fn_1_45E4, fn_1_43A8 };
+
+const HuVecF lbl_1_rodata_2A8 = { 3.5f, 2.1f, 3.5f };
+const HuVecF lbl_1_rodata_2B4 = { 0.0f, 0.0f, 0.0f };
+
+M777_STAGE *fn_1_3D54(M777_STAGE *stage)
+{
+    HuVecF scale;
+    HuVecF pos;
+    HuVecF lightPos;
+    HuVecF lightDir;
+    GXColor lightColor;
+    void *shadow;
+
+    lbl_1_bss_58 = stage;
+    fn_1_1854C(&stage->listener, 3);
+    fn_1_13C90(&stage->recv);
+    stage->listener.vtbl = lbl_1_data_174;
+    stage->recv.vtbl = lbl_1_data_174 + 4;
+    fn_1_1CC48(&stage->models[0], 0x9B0000);
+    fn_1_1CC48(&stage->models[1], 0x9B0001);
+    fn_1_1CC48(&stage->models[2], 0x9B000A);
+    fn_1_1CC48(&stage->models[3], 0x9B0002);
+    fn_1_1CC48(&stage->models[4], 0x9B0003);
+    fn_1_1CC48(&stage->models[5], 0x9B0004);
+    fn_1_1CC48(&stage->models[6], 0x9B0005);
+    fn_1_1CC48(&stage->models[7], 0x9B0006);
+    fn_1_1CC48(&stage->models[8], 0x9B0007);
+    fn_1_1CC48(&stage->models[9], 0x9B0008);
+    fn_1_1CC48(&stage->models[10], 0x9B0009);
+    stage->scroll = 0.0f;
+    fn_1_1D488(&stage->models[0], 6);
+    fn_1_1D0F4(&stage->models[0], 0x4000);
+    fn_1_1D0F4(&stage->models[0], HU3D_MOTATTR | 1);
+    fn_1_1D488(&stage->models[1], 0);
+    fn_1_1D0F4(&stage->models[1], 0x4000);
+    fn_1_1D0F4(&stage->models[1], HU3D_MOTATTR | 1);
+    fn_1_1D488(&stage->models[2], 1);
+    fn_1_1D0F4(&stage->models[2], 0x4000);
+    fn_1_1D0F4(&stage->models[2], HU3D_MOTATTR | 1);
+    fn_1_1E250(&stage->models[2], 0.6666667f, 1);
+    fn_1_1D488(&stage->models[3], 5);
+    fn_1_1D408(&stage->models[3], 3.5f);
+    scale = lbl_1_rodata_2A8;
+    fn_1_1D488(&stage->models[4], 2);
+    fn_1_1D3C0(&stage->models[4], &scale);
+    fn_1_1D450(&stage->models[4], 0.2f);
+    fn_1_1D0F4(&stage->models[4], 0x400000);
+    pos = lbl_1_rodata_2B4;
+    pos.y = 100.0f;
+    fn_1_1D214(&stage->models[5], &pos);
+    fn_1_1D488(&stage->models[5], 3);
+    fn_1_1D0F4(&stage->models[5], 0x400000);
+    fn_1_1D450(&stage->models[5], 0.4f);
+    fn_1_1D488(&stage->models[6], 6);
+    fn_1_1D0F4(&stage->models[6], 0x4000);
+    fn_1_1D0F4(&stage->models[6], HU3D_MOTATTR | 0x40);
+    fn_1_1D488(&stage->models[7], 0);
+    fn_1_1D0F4(&stage->models[7], HU3D_MOTATTR | 1);
+    fn_1_1D0F4(&stage->models[7], 0x4000);
+    fn_1_1D488(&stage->models[8], 0);
+    fn_1_1D0F4(&stage->models[8], HU3D_MOTATTR | 1);
+    fn_1_1D0F4(&stage->models[8], 0x4000);
+    fn_1_1D488(&stage->models[9], 0);
+    fn_1_1D0F4(&stage->models[9], HU3D_MOTATTR | 1);
+    fn_1_1D0F4(&stage->models[9], 0x4000);
+    fn_1_1D488(&stage->models[10], 6);
+    fn_1_1D0F4(&stage->models[10], 0x4000);
+    fn_1_1D0F4(&stage->models[10], HU3D_MOTATTR | 2);
+    if (fn_1_1D5AC(&stage->models[0], 0) <= 0) {
+        return stage;
+    }
+    fn_1_1D544(&stage->models[0], lbl_1_data_168, &lightPos, &lightDir, &lightColor);
+    shadow = fn_1_E6E0(0x1C4);
+    if (shadow) {
+        shadow = fn_1_22BD8(shadow, 1, &lightDir, 5.0f);
+    }
+    fn_1_22EAC(shadow, 1);
+    fn_1_23A90(0);
+    fn_1_13D98(&stage->recv, 0);
+    return stage;
+}
+
+static inline void M777_ModelKill(M777_MODEL *model)
+{
+    if (model) {
+        if (model) {
+            fn_1_1D0AC(model, -1);
+        }
+    }
+}
+
+M777_STAGE *fn_1_415C(M777_STAGE *stage, s16 del)
+{
+    if (stage) {
+        stage->listener.vtbl = lbl_1_data_174;
+        stage->recv.vtbl = lbl_1_data_174 + 4;
+        M777_ModelKill(&stage->models[10]);
+        M777_ModelKill(&stage->models[9]);
+        M777_ModelKill(&stage->models[8]);
+        M777_ModelKill(&stage->models[7]);
+        M777_ModelKill(&stage->models[6]);
+        M777_ModelKill(&stage->models[5]);
+        M777_ModelKill(&stage->models[4]);
+        M777_ModelKill(&stage->models[3]);
+        M777_ModelKill(&stage->models[2]);
+        M777_ModelKill(&stage->models[1]);
+        M777_ModelKill(&stage->models[0]);
+        fn_1_13CAC(&stage->recv, 0);
+        fn_1_18628(&stage->listener, 0);
+        if (stage) {
+            lbl_1_bss_58 = NULL;
+        }
+        if (del > 0) {
+            fn_1_E7E0(stage);
+        }
+    }
+    return stage;
+}
+
+void fn_1_4380(M777_STAGE *stage)
+{
+    fn_1_43F8(stage);
+}
+
+void fn_1_43A8(M777_STAGE *stage, M777_EVMSG *msg)
+{
+    switch (msg->p1) {
+        case 2:
+            fn_1_1D12C(&stage->models[10], HU3D_MOTATTR | 2);
+            break;
+    }
+}
+
+/* Keeps the water under the camera and turns it slowly. */
+void fn_1_43F8(M777_STAGE *stage)
+{
+    M777_CAMDIR *dir;
+    HuVecF pos;
+
+    if (lbl_1_bss_20) {
+        dir = lbl_1_bss_20;
+        fn_1_5BC(dir, &pos);
+        pos.y = 0.0f;
+        pos.x *= 0.8;
+        pos.z *= 0.8;
+        fn_1_1D214(&stage->models[3], &pos);
+        fn_1_1D214(&stage->models[4], &pos);
+        fn_1_1D334(&stage->models[3], stage->scroll);
+        fn_1_1D334(&stage->models[4], stage->scroll);
+        stage->scroll += fn_1_455C(0.24);
+    }
+}
+
+void *fn_1_4500(void *obj, s16 del)
+{
+    if (obj) {
+        lbl_1_bss_58 = NULL;
+        if (del > 0) {
+            fn_1_E7E0(obj);
+        }
+    }
+    return obj;
+}
+
+/* Per second to per frame. */
+double fn_1_455C(double x)
+{
+    return 0.016666666666666666 * x;
+}
+
+s32 lbl_1_bss_98;
+s32 lbl_1_bss_9C;
+float lbl_1_bss_A0;
+float lbl_1_bss_A4;
+
+void fn_1_4570(void)
+{
+    lbl_1_bss_98 = fn_1_354(5);
+    lbl_1_bss_9C = fn_1_380(30);
+    lbl_1_bss_A0 = 5700.0f;
+    lbl_1_bss_A4 = 0.27240694f;
+}
+
+#ifdef __MWERKS__
+asm void fn_1_45E4(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_43A8
+}
+
+asm void fn_1_45EC(void)
+{
+    nofralloc
+    subi r3, r3, 0x10
+    b fn_1_415C
+}
+#else
+void fn_1_45E4(M777_EVRECV *recv, M777_EVMSG *msg)
+{
+    fn_1_43A8((M777_STAGE *)((u8 *)recv - 0x10), msg);
+}
+
+M777_STAGE *fn_1_45EC(M777_EVRECV *recv, s16 del)
+{
+    return fn_1_415C((M777_STAGE *)((u8 *)recv - 0x10), del);
+}
+#endif
+
+/* ==== a rower ==== */
+
+const u32 lbl_1_rodata_300[3] = { 0xAA0096, 0xAA0097, 0xAA0098 };
+
+M777_ROWER *fn_1_45F4(M777_ROWER *rower, s32 playerNo)
+{
+    s32 frames;
+    fn_1_20754(&rower->player, playerNo, 4);
+    fn_1_12C(&rower->flag);
+    fn_1_7194(rower->wave, 0.0f, 1.0f, 0.75f);
+    frames = fn_1_380(1);
+    rower->waveTime = frames;
+    fn_1_1D488(&rower->player.chr.model, 6);
+    fn_1_11FD4(&rower->player.chr, (u32 *)lbl_1_rodata_300, 3);
+    fn_1_1224C(&rower->player.chr, 0xAA0098, 1);
+    fn_1_1208C(&rower->player.chr, 0xAA0096, HU3D_MOTATTR | 1);
+    fn_1_1D0F4(&rower->flag.mm.model, HU3D_MOTATTR | 2);
+    return rower;
+}
+
+M777_ROWER *fn_1_46DC(M777_ROWER *rower, s16 del)
+{
+    if (rower) {
+        fn_1_1A8(&rower->flag, -1);
+        fn_1_207BC(&rower->player, 0);
+        if (del > 0) {
+            fn_1_E7E0(rower);
+        }
+    }
+    return rower;
+}
+
+const HuVecF lbl_1_rodata_318 = { 0.0f, 0.0f, 0.0f };
+
+/* Places the rower and flag by mtx and plays the rower's voice from there. */
+void fn_1_4740(M777_ROWER *rower, Mtx mtx)
+{
+    HuVecF pos;
+    fn_1_1D674(&rower->player.chr.model, mtx);
+    fn_1_1D674(&rower->flag.mm.model, mtx);
+    pos = lbl_1_rodata_318;
+    pos.y = 50.0f;
+    PSMTXMultVec(mtx, &pos, &pos);
+    fn_1_C988(1, fn_1_20884(&rower->player), &pos);
 }
 

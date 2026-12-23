@@ -4700,9 +4700,10 @@ s16 fn_1_1D544(M777_MODEL *model, char *objName, Vec *pos, Vec *dir, GXColor *co
     return Hu3DGLightParamGet(lightId, pos, dir, color);
 }
 
-void fn_1_1D5AC(M777_MODEL *model, u8 dynamic)
+/* Returns the number of lights the model has. */
+s32 fn_1_1D5AC(M777_MODEL *model, u8 dynamic)
 {
-    Hu3DModelLightInfoSet(model->id, !dynamic);
+    return Hu3DModelLightInfoSet(model->id, !dynamic);
 }
 
 void fn_1_1D5F0(M777_MODEL *model, HuVecF *amb)

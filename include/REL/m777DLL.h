@@ -278,7 +278,8 @@ s32 OSSignalSemaphore(OSSemaphore *sem);
 
 /* thread.cpp: an OS thread with its own stack, filled with 0xDEADBABE to measure use. */
 typedef struct M777_OSTHREAD_s {
-    OSThread thread; /* 0x000 */
+    OSThread thread; /* 0x000: 0x310 in this SDK's header, 0x318 in the game's */
+    u32 threadPad[2]; /* 0x310 */
     u32 *stack; /* 0x318: allocated here, or NULL */
 } M777_OSTHREAD;
 
@@ -791,7 +792,7 @@ void fn_1_1D488(M777_MODEL *model, s16 layer);
 void fn_1_1D4C0(M777_MODEL *model, u16 camBit);
 u8 fn_1_1D4F8(M777_MODEL *model, u16 camBit);
 s16 fn_1_1D544(M777_MODEL *model, char *objName, Vec *pos, Vec *dir, GXColor *color);
-void fn_1_1D5AC(M777_MODEL *model, u8 dynamic);
+s32 fn_1_1D5AC(M777_MODEL *model, u8 dynamic);
 void fn_1_1D5F0(M777_MODEL *model, HuVecF *amb);
 void fn_1_1D634(M777_MODEL *model, void *hookData);
 MtxPtr fn_1_1D654(M777_MODEL *model);
