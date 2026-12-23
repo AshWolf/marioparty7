@@ -298,6 +298,12 @@ typedef struct M777_THREAD_s {
     s32 value; /* 0x334 */
 } M777_THREAD;
 
+/* A loaded joint motion: its data number and Hu3D motion id. */
+typedef struct M777_MOTENT_s {
+    u32 dataNum; /* 0x00 */
+    s16 motId; /* 0x04 */
+} M777_MOTENT;
+
 /* timer.cpp: a minigame timer. */
 typedef struct M777_TIMER_s {
     MGTIMER *timer; /* 0x00 */
@@ -307,6 +313,12 @@ typedef struct M777_TIMER_s {
 typedef struct M777_MODEL_s {
     s16 id; /* 0x00 */
 } M777_MODEL;
+
+/* A model with the joint motions loaded for it (vector of M777_MOTENT at 0x4). */
+typedef struct M777_MOTMODEL_s {
+    M777_MODEL model; /* 0x00 */
+    M777_VECTOR mots; /* 0x04 */
+} M777_MOTMODEL;
 
 /* game_object.cpp: a model drawn by its own hook. */
 typedef struct M777_HOOKOBJ_s {
@@ -1101,6 +1113,24 @@ void fn_1_1E6AC(M777_MODEL *model);
 void fn_1_1E6DC(M777_MODEL *model, char *objName, s16 id);
 void fn_1_1E730(void);
 void fn_1_1E744(void);
+M777_MOTMODEL *fn_1_1E758(M777_MOTMODEL *mm, u32 dataNum);
+M777_VECTOR *fn_1_1E7C4(M777_VECTOR *vec, s16 del);
+M777_VECTOR *fn_1_1E824(M777_VECTOR *vec, s16 del);
+M777_MOTMODEL *fn_1_1E87C(M777_MOTMODEL *mm, M777_MODEL *src);
+M777_MOTMODEL *fn_1_1E8E8(M777_MOTMODEL *mm, s16 del);
+void fn_1_1E974(M777_MOTMODEL *mm, u32 dataNum);
+void fn_1_1EA10(M777_MOTMODEL *mm, u32 *list, s32 num);
+void fn_1_1EAD4(M777_MOTMODEL *mm, u32 dataNum, u32 attr);
+void fn_1_1EBC8(M777_MOTMODEL *mm, u32 dataNum, float start, float end, u32 attr);
+void fn_1_1ECDC(M777_MOTMODEL *mm, u32 dataNum);
+void fn_1_1ED54(M777_MOTMODEL *mm, u32 dataNum, u32 attr);
+void fn_1_1EE24(M777_MOTMODEL *mm, u32 dataNum, u16 attr);
+u8 fn_1_1EE60(M777_MOTMODEL *mm);
+u8 fn_1_1EEA4(M777_MOTENT *ent, u32 dataNum);
+s16 fn_1_1EEB8(M777_MOTMODEL *mm, u32 dataNum);
+void fn_1_1F034(M777_VECTOR *vec, M777_MOTENT *pos, u32 num, M777_MOTENT *value);
+M777_VECTOR *fn_1_1F66C(M777_VECTOR *vec, s16 del);
+void fn_1_1F6F8(M777_VECTOR *vec);
 void fn_1_1F754(M777_MT *mt, u32 seed);
 void fn_1_1F7C8(M777_MT *mt, u32 *key, u32 keyLen);
 u32 fn_1_1F98C(M777_MT *mt);

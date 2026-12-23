@@ -5073,6 +5073,202 @@ void fn_1_1E744(void)
     lbl_1_bss_1A1 = 1;
 }
 
+
+/* ---- a model with its own loaded motions (M777_MOTMODEL) ---- */
+M777_MOTMODEL *fn_1_1E758(M777_MOTMODEL *mm, u32 dataNum)
+{
+    fn_1_1CC48(&mm->model, dataNum);
+    mm->mots.cap = 0;
+    mm->mots.size = 0;
+    mm->mots.data = NULL;
+    return mm;
+}
+
+M777_VECTOR *fn_1_1E7C4(M777_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        if (vec != NULL) {
+            fn_1_1F66C(vec, 0);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+M777_VECTOR *fn_1_1E824(M777_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        fn_1_1F66C(vec, 0);
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+M777_MOTMODEL *fn_1_1E87C(M777_MOTMODEL *mm, M777_MODEL *src)
+{
+    fn_1_1CFF8(&mm->model, src);
+    mm->mots.cap = 0;
+    mm->mots.size = 0;
+    mm->mots.data = NULL;
+    return mm;
+}
+
+M777_MOTMODEL *fn_1_1E8E8(M777_MOTMODEL *mm, s16 del)
+{
+    if (mm != NULL) {
+        if (&mm->mots != NULL) {
+            fn_1_1F66C(&mm->mots, 0);
+        }
+        if (mm != NULL) {
+            fn_1_1D0AC(&mm->model, -1);
+        }
+        if (del > 0) {
+            fn_1_E7E0(mm);
+        }
+    }
+    return mm;
+}
+
+/* Loads a joint motion for the model and remembers it. */
+void fn_1_1E974(M777_MOTMODEL *mm, u32 dataNum)
+{
+    void *data = HuDataSelHeapReadNum(dataNum, 0x10000000, HEAP_MODEL);
+    s16 motId = Hu3DJointMotion(mm->model.id, data);
+    M777_MOTENT ent;
+    ent.dataNum = dataNum;
+    ent.motId = motId;
+    fn_1_1F034(&mm->mots, (M777_MOTENT *)mm->mots.data + mm->mots.size, 1, &ent);
+}
+
+void fn_1_1EA10(M777_MOTMODEL *mm, u32 *list, s32 num)
+{
+    u32 *end = list + num;
+    u32 *p;
+    for (p = list; p != end; p++) {
+        u32 dataNum = *p;
+        void *data = HuDataSelHeapReadNum(dataNum, 0x10000000, HEAP_MODEL);
+        s16 motId = Hu3DJointMotion(mm->model.id, data);
+        M777_MOTENT ent;
+        ent.dataNum = dataNum;
+        ent.motId = motId;
+        fn_1_1F034(&mm->mots, (M777_MOTENT *)mm->mots.data + mm->mots.size, 1, &ent);
+    }
+}
+
+/* Plays the motion (loading it first if needed) unless it is already playing. */
+void fn_1_1EAD4(M777_MOTMODEL *mm, u32 dataNum, u32 attr)
+{
+    s16 cur = Hu3DMotionEndCheck(mm->model.id) ? -1 : Hu3DMotionIDGet(mm->model.id);
+    s16 motId = fn_1_1EEB8(mm, dataNum);
+    if (motId != cur) {
+        u32 set;
+        u32 reset;
+        Hu3DMotionSet(mm->model.id, motId);
+        Hu3DMotionSpeedSet(mm->model.id, 1.0f);
+        set = attr & (HU3D_MOTATTR | 7);
+        reset = (~attr & (HU3D_MOTATTR | 7)) | HU3D_MOTATTR;
+        fn_1_1D12C(&mm->model, reset);
+        fn_1_1D0F4(&mm->model, set);
+    }
+}
+
+/* Blends into the motion unless it is already playing or being blended to. */
+void fn_1_1EBC8(M777_MOTMODEL *mm, u32 dataNum, float start, float end, u32 attr)
+{
+    s16 cur = Hu3DMotionEndCheck(mm->model.id) ? -1 : Hu3DMotionIDGet(mm->model.id);
+    s16 shift = Hu3DMotionShiftIDGet(mm->model.id);
+    s16 target = shift > 0 ? shift : cur;
+    s16 motId = fn_1_1EEB8(mm, dataNum);
+    if (motId != target) {
+        fn_1_1D0F4(&mm->model, HU3D_MOTATTR | 2);
+        Hu3DMotionShiftSet(mm->model.id, motId, end, start, attr);
+        Hu3DMotionShiftSpeedSet(mm->model.id, 1.0f);
+    }
+}
+
+void fn_1_1ECDC(M777_MOTMODEL *mm, u32 dataNum)
+{
+    Hu3DMotionOverlaySet(mm->model.id, fn_1_1EEB8(mm, dataNum));
+    Hu3DMotionOverlaySpeedSet(mm->model.id, 1.0f);
+}
+
+void fn_1_1ED54(M777_MOTMODEL *mm, u32 dataNum, u32 attr)
+{
+    Hu3DMotionShapeSet(mm->model.id, fn_1_1EEB8(mm, dataNum));
+    Hu3DMotionShapeSpeedSet(mm->model.id, 1.0f);
+    fn_1_1D12C(&mm->model, HU3D_MOTATTR | 0x1C0);
+    fn_1_1D0F4(&mm->model, attr & (HU3D_MOTATTR | 0x1C0));
+    if ((attr & ~HU3D_MOTATTR) & (HU3D_MOTATTR | 0x100)) {
+        fn_1_1E018(&mm->model, fn_1_1E21C(&mm->model));
+    }
+}
+
+void fn_1_1EE24(M777_MOTMODEL *mm, u32 dataNum, u16 attr)
+{
+    Hu3DMotionAttrSet(fn_1_1EEB8(mm, dataNum), attr);
+}
+
+u8 fn_1_1EE60(M777_MOTMODEL *mm)
+{
+    return Hu3DMotionShiftIDGet(mm->model.id) < 0;
+}
+
+/* find_if predicate: the entry for this data number. */
+u8 fn_1_1EEA4(M777_MOTENT *ent, u32 dataNum)
+{
+    return ent->dataNum == dataNum;
+}
+
+/* The motion id for a data number, loading the motion the first time. */
+s16 fn_1_1EEB8(M777_MOTMODEL *mm, u32 dataNum)
+{
+    M777_MOTENT *ent = mm->mots.data;
+    M777_MOTENT *end = (M777_MOTENT *)mm->mots.data + mm->mots.size;
+    u8 (*pred)(M777_MOTENT *, u32) = fn_1_1EEA4;
+
+    while (ent != end && !pred(ent, dataNum)) {
+        ent++;
+    }
+    if (ent == end) {
+        void *data = HuDataSelHeapReadNum(dataNum, 0x10000000, HEAP_MODEL);
+        M777_MOTENT newEnt;
+        newEnt.dataNum = dataNum;
+        newEnt.motId = Hu3DJointMotion(mm->model.id, data);
+        fn_1_1F034(&mm->mots, (M777_MOTENT *)mm->mots.data + mm->mots.size, 1, &newEnt);
+        return ((M777_MOTENT *)mm->mots.data)[mm->mots.size - 1].motId;
+    }
+    return ent->motId;
+}
+
+/* vector<M777_MOTENT>::insert(pos, num, value) */
+void fn_1_1F034(M777_VECTOR *vec, M777_MOTENT *pos, u32 num, M777_MOTENT *value)
+{
+    M777_VectorInsert(vec, pos, num, value, sizeof(M777_MOTENT), 0x1FFFFFFF);
+}
+
+M777_VECTOR *fn_1_1F66C(M777_VECTOR *vec, s16 del)
+{
+    if (vec != NULL) {
+        fn_1_1F6F8(vec);
+        if (vec->data != NULL) {
+            fn_1_E7E0(vec->data);
+        }
+        if (del > 0) {
+            fn_1_E7E0(vec);
+        }
+    }
+    return vec;
+}
+
+void fn_1_1F6F8(M777_VECTOR *vec)
+{
+    vec->size = 0;
+}
+
 /* vector<char *>::erase */
 
 /* ---- mt19937.cpp ---- */
