@@ -5,3 +5,37 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m781DLL/game.c:
+	.text       start:0x00000000 end:0x0000D0D0
+	.ctors      start:0x00000000 end:0x0000000C
+	.rodata     start:0x00000000 end:0x00000348
+	.data       start:0x00000000 end:0x00000368
+	.bss        start:0x00000000 end:0x000000F0
+
+REL/m781DLL/lib.c:
+	.text       start:0x0000D0D0 end:0x00023124
+	.ctors      start:0x0000000C end:0x00000014
+	.dtors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000348 end:0x00000890
+	.data       start:0x00000368 end:0x00001338
+	.bss        start:0x000000F0 end:0x00000AF8
+
+REL/m781DLL/runtime.c:
+	.text       start:0x00023124 end:0x00023B68
+	.rodata     start:0x00000890 end:0x000008A8
+
+REL/m781DLL/scorebox.c:
+	.text       start:0x00023B68 end:0x00025B58
+	.rodata     start:0x000008A8 end:0x000009D8
+	.data       start:0x00001338 end:0x000013A0
+	.bss        start:0x00000AF8 end:0x00000B08
+
+REL/executor_c.c:
+	.text       start:0x00025B58 end:0x00025BAC
+
+REL/m781DLL/post.c:
+	.text       start:0x00025BAC end:0x00026780
+	.rodata     start:0x000009D8 end:0x00000A5C
+	.data       start:0x000013A0 end:0x00001421
+	.bss        start:0x00000B08 end:0x00000B09
