@@ -443,7 +443,7 @@ void *fn_1_2AB4(void *obj, s16 del);
 M716_HOST *fn_1_2B10(M716_HOST *host, u32 dataNum);
 M716_HOST *fn_1_2C90(M716_HOST *host, s16 del);
 void fn_1_2D10(M716_HOST *host);
-void fn_1_2D98(M716_HOST *host, u32 motion, u8 loop);
+void fn_1_2D98(M716_HOST *host, u32 motion, u8 loop, float shift);
 void fn_1_2E2C(M716_HOST *host);
 void fn_1_2E88(M716_HOST *host, u8 loop);
 void fn_1_2F34(M716_HOST *host, u8 loop);
@@ -1026,7 +1026,7 @@ void fn_1_1130(M716_FACTORY *factory)
     up.z = 0.0f;
     Hu3DShadowMultiPosSet(&pos, &up, &target, 1);
     Hu3DShadowMultiColSet(0, 0, 0x40, 1);
-    Hu3DShadowMultiTPLvlSet(1, 0.3f);
+    Hu3DShadowMultiTPLvlSet(0.3f, 1);
     Hu3DShadowMultiSizeSet(0x80, 1);
 }
 
@@ -1635,7 +1635,7 @@ const u32 lbl_1_rodata_D0[3] = { 0x5F0003, 0x5F0004, 0x5F0005 };
 
 HuVecF fn_1_3EE0(struct M716_STAGE_s *stage);
 float fn_1_C93C(HuVecF *dir);
-void fn_1_2D98(M716_HOST *host, u32 motion, u8 loop);
+void fn_1_2D98(M716_HOST *host, u32 motion, u8 loop, float shift);
 
 M716_HOST *fn_1_2B10(M716_HOST *host, u32 dataNum)
 {
@@ -1657,7 +1657,7 @@ M716_HOST *fn_1_2B10(M716_HOST *host, u32 dataNum)
     PSVECSubtract(&camPos, &host->pos, &dir);
     host->rotY = fn_1_C93C(&dir);
     fn_1_202D8(&host->mm.model);
-    fn_1_2D98(host, 0x5F0003, 1);
+    fn_1_2D98(host, 0x5F0003, 1, 8.0f);
     fn_1_1F9A0(&host->mm.model, &host->pos);
     fn_1_1FAC0(&host->mm.model, host->rotY);
     fn_1_1FC14(&host->mm.model, 4);
@@ -1684,13 +1684,13 @@ void fn_1_2D10(M716_HOST *host)
     if (host->busy) {
         s16 id = host->mm.model.id;
         if (Hu3DMotionEndCheck(id)) {
-            fn_1_2D98(host, 0x5F0003, 1);
+            fn_1_2D98(host, 0x5F0003, 1, 8.0f);
             host->busy = 0;
         }
     }
 }
 
-void fn_1_2D98(M716_HOST *host, u32 motion, u8 loop)
+void fn_1_2D98(M716_HOST *host, u32 motion, u8 loop, float shift)
 {
     u32 attr;
 
@@ -3332,11 +3332,13 @@ static inline M716_TAG *M716_TagInit(M716_TAG *tag, s32 no, s16 charNo, s16 mode
     s16 icon;
     HuVecF p;
     M716_MODEL *model;
+    M716_FACTORY *factory;
     s32 i;
 
     fn_1_1B810(&tag->listener, 4);
     tag->listener.vtbl = lbl_1_data_5C0;
     tag->model = NULL;
+    factory = lbl_1_bss_18;
     data = HuDataSelHeapReadNum(0x5F0006, HU_MEMNUM_OVL, HEAP_MODEL);
     for (i = 0; i < 6; i++) {
         tag->anims[i] = Hu3DAnimCreate(data, modelId, lbl_1_data_4E0[no * 6 + i]);
@@ -5082,3 +5084,8 @@ M716_PTMF lbl_1_data_7B4 = { 0, -1, fn_1_C064 };
 char *lbl_1_data_7D4[4] = { "mota", "motb", "motc", "motd" };
 void *lbl_1_data_7E4[4] = { NULL, NULL, fn_1_B7A4, fn_1_B8EC };
 void *lbl_1_data_7F4[5] = { NULL, NULL, fn_1_CE68, fn_1_CED4, NULL };
+
+/* The game's static inits, in .ctors order. */
+__declspec(section ".ctors") static void (*const lbl_1_ctors[])(void) = {
+    fn_1_23A0, fn_1_3BA4, fn_1_CF20,
+};
