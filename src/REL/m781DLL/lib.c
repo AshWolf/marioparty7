@@ -5430,3 +5430,11 @@ void fn_1_230F8(void)
 {
     fn_1_209B0(&lbl_1_bss_130, 5489);
 }
+
+/* The library's static initialisers and its one finaliser, in target order. */
+__declspec(section ".ctors") static void (*const lbl_1_lib_ctors[])(void) = {
+    fn_1_1E918, fn_1_230F8,
+};
+__declspec(section ".dtors") static void (*const lbl_1_lib_dtors[])(void) = {
+    fn_1_10DFC,
+};

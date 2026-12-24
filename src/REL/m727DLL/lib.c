@@ -5669,3 +5669,11 @@ void fn_1_21734(void)
 {
     fn_1_1F0CC(&lbl_1_bss_F8, 5489);
 }
+
+/* The library's static initialisers and its one finaliser, in target order. */
+__declspec(section ".ctors") static void (*const lbl_1_lib_ctors[])(void) = {
+    fn_1_1B5A0, fn_1_1C178, fn_1_21734,
+};
+__declspec(section ".dtors") static void (*const lbl_1_lib_dtors[])(void) = {
+    fn_1_E14C,
+};

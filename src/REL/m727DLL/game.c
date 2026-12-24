@@ -3404,3 +3404,8 @@ s8 lbl_1_bss_84;
 u8 lbl_1_bss_88;
 MGSCORE *lbl_1_bss_8C[2];
 s16 lbl_1_bss_94[2];
+
+/* The game's static initialisers (the timings), in target order. */
+__declspec(section ".ctors") static void (*const lbl_1_ctors[])(void) = {
+    fn_1_60, fn_1_1298,
+};

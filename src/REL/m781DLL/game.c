@@ -3769,3 +3769,8 @@ void *lbl_1_data_31C[4] = { NULL, NULL, fn_1_AB50, fn_1_B038 };
 
 /* The library's heap size (read by lib.c). */
 const s32 lbl_1_rodata_10 = 0x20000;
+
+/* The game's static initialisers, in target order. */
+__declspec(section ".ctors") static void (*const lbl_1_ctors[])(void) = {
+    fn_1_60, fn_1_2C38, fn_1_6EC4,
+};
