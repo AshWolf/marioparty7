@@ -408,11 +408,100 @@ struct M727_TIMEROBJ_s {
     M727_PTMF state; /* 0x20 */
 };
 
-void fn_1_1033C(M727_VECTOR *vec, s32 num, void *value);
-char **fn_1_1E040(M727_VECTOR *vec, char **pos);
-void fn_1_10434(M727_VECTOR *vec, u32 *pos, s32 num, u32 *value);
 double fn_1_E0(double sec);
 s32 fn_1_F4(s32 sec);
+void fn_1_3260(M727_TREENODE *x, M727_TREENODE *root);
+float fn_1_1280(float frames);
+void fn_1_24B90(void);
+s32 fn_1_24B94(void);
+M727_THREAD *fn_1_24BB8(M727_THREAD *th, u32 stackSize);
+M727_THREAD *fn_1_24C34(M727_THREAD *th, s16 del);
+u8 fn_1_24C98(M727_THREAD *th);
+s32 fn_1_24CE0(M727_THREAD *th, s32 value);
+s32 fn_1_24D64(M727_THREAD *th, s32 value);
+void *fn_1_24DC4(void *arg);
+M727_OSTHREAD *fn_1_24E20(M727_OSTHREAD *th, void *(*func)(void *), void *arg, u32 stackSize, s32 prio, u16 attr);
+M727_OSTHREAD *fn_1_24EA8(M727_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 stackSize, s32 prio, u16 attr);
+void fn_1_24F24(M727_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 words, s32 prio, u16 attr);
+M727_OSTHREAD *fn_1_24FE8(M727_OSTHREAD *th, s16 del);
+u32 fn_1_25100(M727_OSTHREAD *th);
+BOOL fn_1_251A0(u32 *stack, s32 mode);
+void fn_1_25214(u32 *stack, u32 words);
+M727_TIMER *fn_1_25260(M727_TIMER *timer, s32 type);
+M727_TIMER *fn_1_252F8(M727_TIMER *timer, s16 del);
+void fn_1_2534C(M727_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
+s32 fn_1_25394(M727_TIMER *timer);
+void fn_1_253C4(M727_TIMER *timer, float x, float y);
+void fn_1_25404(M727_TIMER *timer, s32 x, s32 y);
+void fn_1_254B4(M727_TIMER *timer, float *x, float *y);
+void fn_1_254F4(M727_TIMER *timer, s32 offType);
+void fn_1_25578(M727_TIMER *timer);
+void fn_1_255A8(M727_TIMER *timer);
+void fn_1_255D4(M727_TIMER *timer);
+void fn_1_25604(M727_TIMER *timer);
+u8 fn_1_25640(M727_TIMER *timer);
+void fn_1_25680(M727_TIMER *timer, s32 recordTime);
+void fn_1_256CC(M727_TIMER *timer, u8 r, u8 g, u8 b);
+HuVecF *fn_1_221A4(HuVecF *dir, HuVecF *up);
+float fn_1_22240(HuVecF *eye, HuVecF *dir, HuVecF *target, float half, float ang);
+void fn_1_222E4(s16 bit, HuVecF *dir, HuVecF *target, float w, float h, float fov);
+M727_SHADOW *fn_1_22550(M727_SHADOW *shadow, u16 bits, HuVecF *dir, float fov);
+M727_SHADOW *fn_1_22768(M727_SHADOW *shadow, s16 del);
+void fn_1_227FC(M727_SHADOW *shadow);
+void fn_1_22810(M727_SHADOW *shadow);
+void fn_1_22824(M727_SHADOW *shadow, u8 half);
+void fn_1_22880(M727_SHADOW *shadow, GXColor *col);
+void fn_1_22910(M727_SHADOW *shadow, u8 r, u8 g, u8 b, u8 a);
+void fn_1_229A4(M727_SHADOW *shadow, float lvl);
+void fn_1_229E0(M727_SHADOW *shadow, HuVecF *dir);
+void fn_1_22A14(M727_SHADOW *shadow, M727_VECTOR *src, u16 mask);
+void fn_1_22BB4(M727_SHADOW *shadow, u32 point, u16 mask);
+void fn_1_22C64(M727_SHADOW *shadow, u32 id, u16 mask);
+void fn_1_22D1C(M727_SHADOW *shadow, M727_VECTOR *ids, u16 mask);
+void fn_1_22DC8(M727_SHADOW *shadow, u32 id, u16 mask);
+void fn_1_22E8C(M727_SHADOW *shadow, M727_VECTOR *ids, u16 mask);
+void fn_1_2302C(M727_SHADOW *shadow);
+void fn_1_23408(void *unused);
+M727_VECTOR *fn_1_2340C(M727_VECTOR *vec);
+M727_VECTOR *fn_1_2343C(M727_VECTOR *vec, s16 del);
+M727_VECTOR *fn_1_234D0(M727_VECTOR *vec);
+M727_VECTOR *fn_1_23500(M727_VECTOR *vec, s16 del);
+void fn_1_2358C(M727_VECTOR *vec, u32 *pos, M727_ITER *first, M727_ITER *last, u8 *tag);
+void fn_1_23A84(M727_VECTOR *vec, u32 *pos, M727_ITER *first, M727_ITER *last, u8 *tag);
+M727_VECTOR *fn_1_23F7C(M727_VECTOR *vec, M727_VECTOR *src);
+void fn_1_23FF8(M727_VECTOR *vec, u32 *first, u32 *last, u8 *tag);
+/* scorebox.cpp (as m782): a score box sprite group that stays inside its bounds. */
+typedef struct M727_SCOREBOX_s {
+    void **vtbl; /* 0x00 */
+    s16 gid; /* 0x04 */
+    s32 chars; /* 0x08: number of character icons */
+    s32 w; /* 0x0C */
+    s32 h; /* 0x10 */
+    s32 xmin; /* 0x14: -1 for no bound */
+    s32 xmax; /* 0x18 */
+    s32 ymin; /* 0x1C */
+    s32 ymax; /* 0x20 */
+    float x; /* 0x24 */
+    float y; /* 0x28 */
+} M727_SCOREBOX;
+
+M727_SCOREBOX *fn_1_24194(M727_SCOREBOX *box, s32 w, s32 h);
+M727_SCOREBOX *fn_1_24250(M727_SCOREBOX *box, s32 w, s32 unused, s32 charNo);
+M727_SCOREBOX *fn_1_24304(M727_SCOREBOX *box, s32 w, s32 unused, u8 *charTbl, s32 num);
+void fn_1_243E8(M727_SCOREBOX *box);
+M727_SCOREBOX *fn_1_24480(M727_SCOREBOX *box, s16 del);
+float fn_1_244E4(M727_SCOREBOX *box);
+float fn_1_244EC(M727_SCOREBOX *box);
+float fn_1_245B8(M727_SCOREBOX *box);
+s32 fn_1_24610(M727_SCOREBOX *box);
+void fn_1_24680(M727_SCOREBOX *box, float x, float y);
+void fn_1_248D4(M727_SCOREBOX *box, s32 x0, s32 x1, s32 y0, s32 y1);
+void fn_1_2493C(M727_SCOREBOX *box, s32 x);
+void fn_1_24978(M727_SCOREBOX *box, s32 x);
+void fn_1_249B8(M727_SCOREBOX *box, s32 y);
+void fn_1_249F8(M727_SCOREBOX *box, s32 y);
+void fn_1_24A38(M727_SCOREBOX *box, s32 charNo);
+void fn_1_24A78(M727_SCOREBOX *box, float tpLvl);
 HU3D_CAMERA *fn_1_A420(u16 mask);
 M727_PANINFO *fn_1_A484(u16 mask);
 float fn_1_A4E8(HuVecF *pos, HuVecF *out, HU3D_CAMERA *cam, M727_PANINFO *info);
@@ -454,7 +543,6 @@ void *fn_1_DD90(M727_TREE *tree);
 void *fn_1_DD98(M727_TREE *tree);
 M727_TREE *fn_1_DD9C(M727_TREE *tree, u8 *comp, u8 *alloc);
 M727_TREENODE *fn_1_DDDC(M727_TREE *tree, M727_TREENODE *parent, u8 left, u8 leftmost, M727_TREEPAIR *pair);
-void fn_1_3260(M727_TREENODE *x, M727_TREENODE *root);
 M727_TREE *fn_1_DF44(M727_TREE *tree, s16 del);
 void fn_1_DFA0(void *alloc);
 void fn_1_DFA4(M727_TREE *tree);
@@ -501,6 +589,8 @@ M727_CAMFIT *fn_1_F0D8(M727_CAMFIT *fit, s16 del);
 M727_VECTOR *fn_1_F1A4(M727_VECTOR *vec, s16 del);
 M727_VECTOR *fn_1_F238(M727_VECTOR *vec, s16 del);
 float fn_1_F2C4(M727_CAMERA *cam, M727_FITVIEW *view, M727_FITTARGET *target);
+M727_VECTOR *fn_1_F400(M727_VECTOR *vec, s16 del);
+M727_VECTOR *fn_1_F494(M727_VECTOR *vec, s16 del);
 void fn_1_F520(M727_CAMFIT *fit, M727_CAMERA *cam, M727_FITVIEW *view, M727_VECTOR *targets);
 s32 fn_1_F5B0(M727_CAMFIT *fit, M727_CAMERA *cam, M727_VECTOR *targets);
 void fn_1_F778(M727_CAMFIT *fit, M727_FITVIEW *view);
@@ -511,8 +601,11 @@ void fn_1_FFD4(M727_CAMFIT *fit, M727_CAMERA *cam);
 void fn_1_1009C(M727_FITVIEW *view);
 void fn_1_10130(M727_FITVIEW *view, u16 bit);
 void fn_1_101A8(M727_FITVIEW *view, u16 bit);
+M727_VECTOR *fn_1_10200(M727_VECTOR *vec, s16 del);
 M727_VECTOR *fn_1_10284(M727_VECTOR *vec, s16 del);
 M727_VECTOR *fn_1_102E4(M727_VECTOR *vec, s16 del);
+void fn_1_1033C(M727_VECTOR *vec, s32 num, void *value);
+void fn_1_10434(M727_VECTOR *vec, u32 *pos, s32 num, u32 *value);
 void fn_1_107EC(M727_VECTOR *vec, u32 num);
 void fn_1_10920(M727_VECTOR *vec, HuVecF *pos, s32 num, HuVecF *value);
 void fn_1_10F14(M727_VECTOR *vec, u32 num);
@@ -620,7 +713,6 @@ void *fn_1_16FC0(void *pair, s32 ch, M727_SET *set);
 M727_SET *fn_1_17018(M727_SET *set, s16 del);
 void *fn_1_1709C(void *owner, s16 del);
 M727_EVRECV *fn_1_170F8(M727_EVRECV *recv, s16 del);
-float fn_1_1280(float frames);
 void fn_1_17150(void *alloc);
 void fn_1_17154(void *alloc);
 void fn_1_17158(void *alloc);
@@ -704,6 +796,15 @@ void fn_1_1AAD4(M727_LINKNODE *list, u8 (*comp)(M727_LINKNODE *, M727_LINKNODE *
 M727_LINKNODE *fn_1_1AB8C(u8 (*comp)(M727_LINKNODE *, M727_LINKNODE *), M727_LINKNODE *list);
 M727_LINKNODE *fn_1_1B234(M727_LINKNODE **list);
 M727_LINKNODE *fn_1_1B288(u8 (*comp)(M727_LINKNODE *, M727_LINKNODE *), M727_LINKNODE *a, M727_LINKNODE *b);
+void fn_1_1B334(s32 ch);
+BOOL fn_1_1B3CC(void);
+void fn_1_1B458(void);
+void fn_1_1B4C8(void);
+s32 fn_1_1B590(void);
+void fn_1_1B5A0(void);
+M727_LINKNODE *fn_1_1B5F8(M727_LINKNODE *vec, s16 del);
+void fn_1_1B650(void);
+M727_LISTENER *fn_1_1B654(M727_LISTENER *obj, s16 del);
 M727_MGCORE *fn_1_1B6C0(M727_MGCORE *core);
 M727_MGCORE *fn_1_1B744(M727_MGCORE *core, s16 del);
 void fn_1_1B84C(M727_MGCORE *core, s32 objMax, s32 prio);
@@ -728,6 +829,8 @@ void fn_1_1C0BC(M727_THREAD *thread);
 void *fn_1_1C11C(void *obj, s16 del);
 void fn_1_1C178(void);
 void fn_1_1C1F8(M727_MGCORE *core);
+float fn_1_1C1FC(float a, float b);
+float fn_1_1C2B4(float a, float b, float max);
 void fn_1_1C418(M727_MODEL *model);
 M727_MODEL *fn_1_1C494(M727_MODEL *model, void *data);
 M727_MODEL *fn_1_1C530(M727_MODEL *model, u32 dataNum);
@@ -803,6 +906,7 @@ void fn_1_1DF94(M727_MODEL *model);
 void fn_1_1DFC4(M727_MODEL *model, char *objName, s16 id);
 void fn_1_1E018(void);
 void fn_1_1E02C(void);
+char **fn_1_1E040(M727_VECTOR *vec, char **pos);
 M727_MOTMODEL *fn_1_1E0D0(M727_MOTMODEL *mm, u32 dataNum);
 M727_VECTOR *fn_1_1E13C(M727_VECTOR *vec, s16 del);
 M727_VECTOR *fn_1_1E19C(M727_VECTOR *vec, s16 del);
@@ -868,94 +972,4 @@ float fn_1_21684(void);
 float fn_1_216AC(float max);
 float fn_1_216E4(float min, float max);
 void fn_1_21734(void);
-void fn_1_24B90(void);
-s32 fn_1_24B94(void);
-M727_THREAD *fn_1_24BB8(M727_THREAD *th, u32 stackSize);
-M727_THREAD *fn_1_24C34(M727_THREAD *th, s16 del);
-u8 fn_1_24C98(M727_THREAD *th);
-s32 fn_1_24CE0(M727_THREAD *th, s32 value);
-s32 fn_1_24D64(M727_THREAD *th, s32 value);
-void *fn_1_24DC4(void *arg);
-M727_OSTHREAD *fn_1_24E20(M727_OSTHREAD *th, void *(*func)(void *), void *arg, u32 stackSize, s32 prio, u16 attr);
-M727_OSTHREAD *fn_1_24EA8(M727_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 stackSize, s32 prio, u16 attr);
-void fn_1_24F24(M727_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 words, s32 prio, u16 attr);
-M727_OSTHREAD *fn_1_24FE8(M727_OSTHREAD *th, s16 del);
-u32 fn_1_25100(M727_OSTHREAD *th);
-BOOL fn_1_251A0(u32 *stack, s32 mode);
-void fn_1_25214(u32 *stack, u32 words);
-M727_TIMER *fn_1_25260(M727_TIMER *timer, s32 type);
-M727_TIMER *fn_1_252F8(M727_TIMER *timer, s16 del);
-void fn_1_2534C(M727_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
-s32 fn_1_25394(M727_TIMER *timer);
-void fn_1_253C4(M727_TIMER *timer, float x, float y);
-void fn_1_25404(M727_TIMER *timer, s32 x, s32 y);
-void fn_1_254B4(M727_TIMER *timer, float *x, float *y);
-void fn_1_254F4(M727_TIMER *timer, s32 offType);
-void fn_1_25578(M727_TIMER *timer);
-void fn_1_255A8(M727_TIMER *timer);
-void fn_1_255D4(M727_TIMER *timer);
-void fn_1_25604(M727_TIMER *timer);
-u8 fn_1_25640(M727_TIMER *timer);
-void fn_1_25680(M727_TIMER *timer, s32 recordTime);
-void fn_1_256CC(M727_TIMER *timer, u8 r, u8 g, u8 b);
-HuVecF *fn_1_221A4(HuVecF *dir, HuVecF *up);
-float fn_1_22240(HuVecF *eye, HuVecF *dir, HuVecF *target, float half, float ang);
-void fn_1_222E4(s16 bit, HuVecF *dir, HuVecF *target, float w, float h, float fov);
-M727_SHADOW *fn_1_22550(M727_SHADOW *shadow, u16 bits, HuVecF *dir, float fov);
-M727_SHADOW *fn_1_22768(M727_SHADOW *shadow, s16 del);
-void fn_1_227FC(M727_SHADOW *shadow);
-void fn_1_22810(M727_SHADOW *shadow);
-void fn_1_22824(M727_SHADOW *shadow, u8 half);
-void fn_1_22880(M727_SHADOW *shadow, GXColor *col);
-void fn_1_22910(M727_SHADOW *shadow, u8 r, u8 g, u8 b, u8 a);
-void fn_1_229A4(M727_SHADOW *shadow, float lvl);
-void fn_1_229E0(M727_SHADOW *shadow, HuVecF *dir);
-void fn_1_22A14(M727_SHADOW *shadow, M727_VECTOR *src, u16 mask);
-void fn_1_22BB4(M727_SHADOW *shadow, u32 point, u16 mask);
-void fn_1_22C64(M727_SHADOW *shadow, u32 id, u16 mask);
-void fn_1_22D1C(M727_SHADOW *shadow, M727_VECTOR *ids, u16 mask);
-void fn_1_22DC8(M727_SHADOW *shadow, u32 id, u16 mask);
-void fn_1_22E8C(M727_SHADOW *shadow, M727_VECTOR *ids, u16 mask);
-void fn_1_2302C(M727_SHADOW *shadow);
-void fn_1_23408(void *unused);
-M727_VECTOR *fn_1_2340C(M727_VECTOR *vec);
-M727_VECTOR *fn_1_2343C(M727_VECTOR *vec, s16 del);
-M727_VECTOR *fn_1_234D0(M727_VECTOR *vec);
-M727_VECTOR *fn_1_23500(M727_VECTOR *vec, s16 del);
-void fn_1_2358C(M727_VECTOR *vec, u32 *pos, M727_ITER *first, M727_ITER *last, u8 *tag);
-void fn_1_23A84(M727_VECTOR *vec, u32 *pos, M727_ITER *first, M727_ITER *last, u8 *tag);
-M727_VECTOR *fn_1_23F7C(M727_VECTOR *vec, M727_VECTOR *src);
-void fn_1_23FF8(M727_VECTOR *vec, u32 *first, u32 *last, u8 *tag);
-/* scorebox.cpp (as m782): a score box sprite group that stays inside its bounds. */
-typedef struct M727_SCOREBOX_s {
-    void **vtbl; /* 0x00 */
-    s16 gid; /* 0x04 */
-    s32 chars; /* 0x08: number of character icons */
-    s32 w; /* 0x0C */
-    s32 h; /* 0x10 */
-    s32 xmin; /* 0x14: -1 for no bound */
-    s32 xmax; /* 0x18 */
-    s32 ymin; /* 0x1C */
-    s32 ymax; /* 0x20 */
-    float x; /* 0x24 */
-    float y; /* 0x28 */
-} M727_SCOREBOX;
-
-M727_SCOREBOX *fn_1_24194(M727_SCOREBOX *box, s32 w, s32 h);
-M727_SCOREBOX *fn_1_24250(M727_SCOREBOX *box, s32 w, s32 unused, s32 charNo);
-M727_SCOREBOX *fn_1_24304(M727_SCOREBOX *box, s32 w, s32 unused, u8 *charTbl, s32 num);
-void fn_1_243E8(M727_SCOREBOX *box);
-M727_SCOREBOX *fn_1_24480(M727_SCOREBOX *box, s16 del);
-float fn_1_244E4(M727_SCOREBOX *box);
-float fn_1_244EC(M727_SCOREBOX *box);
-float fn_1_245B8(M727_SCOREBOX *box);
-s32 fn_1_24610(M727_SCOREBOX *box);
-void fn_1_24680(M727_SCOREBOX *box, float x, float y);
-void fn_1_248D4(M727_SCOREBOX *box, s32 x0, s32 x1, s32 y0, s32 y1);
-void fn_1_2493C(M727_SCOREBOX *box, s32 x);
-void fn_1_24978(M727_SCOREBOX *box, s32 x);
-void fn_1_249B8(M727_SCOREBOX *box, s32 y);
-void fn_1_249F8(M727_SCOREBOX *box, s32 y);
-void fn_1_24A38(M727_SCOREBOX *box, s32 charNo);
-void fn_1_24A78(M727_SCOREBOX *box, float tpLvl);
 #endif
