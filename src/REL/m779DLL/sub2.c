@@ -26,6 +26,8 @@ M779_PTMF lbl_1_data_9A0 = { 0, -1, fn_1_2900C };
 M779_PTMF lbl_1_data_9AC = { 0, -1, fn_1_29188 };
 void *lbl_1_data_9B8[4] = { NULL, NULL, fn_1_28458, fn_1_284F8 };
 
+#define M779_CALLPTMF1(ptmf, obj) ((void (*)(void *))(ptmf).func)(obj)
+
 #define M779_SWAP(a, b)   \
     do {                  \
         void *t_ = *(a);  \
@@ -764,3 +766,7 @@ M779_SPR2D **fn_1_2A170(M779_VECTOR *vec, M779_SPR2D **first, M779_SPR2D **last)
     vec->size -= last - first;
     return first;
 }
+
+__declspec(section ".ctors") static void (*const lbl_1_sub2_ctors[])(void) = {
+    fn_1_29F58,
+};

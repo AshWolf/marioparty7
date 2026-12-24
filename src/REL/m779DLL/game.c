@@ -796,7 +796,7 @@ void fn_1_2174(M779_GAME *game)
 u8 fn_1_2238(M779_GAME *game)
 {
     u8 done = TRUE;
-    if (!fn_1_2AA38(&game->timer) && !fn_1_B594(game->noResult)) {
+    if (!fn_1_2AA38(&game->timer) && !(u8)fn_1_B594(game->noResult)) {
         done = FALSE;
     }
     return done;
@@ -4817,3 +4817,8 @@ void fn_1_F428(s32 *first, s32 *last)
         }
     }
 }
+
+/* The game's static initialisers, in target order. */
+__declspec(section ".ctors") static void (*const lbl_1_ctors[])(void) = {
+    fn_1_12A0, fn_1_22C8, fn_1_38D8, fn_1_72BC, fn_1_73A8, fn_1_829C, fn_1_9920, fn_1_E418,
+};

@@ -1169,6 +1169,21 @@ that behaves like the original, with its data in C. Byte-matching comes after.
   m783 (port the lib from m784 with `tools/portlib.sh`), or m779 (lib from m748). See the
   m777 lessons below.
 
+- Engine REL lessons from m779 (Dec 24):
+  - `obj->eventId &= ~(u32)(1 << ch);` compiles to `andc` like the target; without the u32 cast
+    MWCC emits nor/and (m748, m756 and m777 still have the uncast form in their channel-off
+    functions).
+  - Singleton constructors that store `(this+0x10)-0x10` and list loops match once every copy
+    the asm shows is a separate local: `M779_SPRITES *self = spr; M779_LISTENER *base =
+    &self->listener;`, and for list walks `{ LINKNODE *f0 = head.prev; LINKNODE *f1 = f0; it = f1; }`
+    with the loop's next step in its own block. Initialise flags and counters after those copies.
+  - A 3-float vector filled from a double expression (atan2/sin results) matches through a
+    `static inline void VecSet(HuVecF *v, double x, double y, double z)` helper.
+  - Particle hooks: give the init loop and the update loop separate data pointers.
+  - The library tail of an engine REL can hold more files than m777's: m779 has shadow,
+    scorebox, sub1 (score box icon row), executor_c, post, sub2 (2D sprite manager) and
+    thread; the startup and subthread $Id strings end sub1's rodata.
+
 - Engine REL lessons from m777 (Dec 23):
   - m777 (four boats race, two rowers per boat sharing one pad: the lower player number on
     the main stick, the other on the C stick) is the sixth engine REL and the first with eight
