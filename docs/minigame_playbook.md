@@ -1165,9 +1165,11 @@ that behaves like the original, with its data in C. Byte-matching comes after.
 
 ## Next run starts here
 
-- m777 is all-C (Dec 23): 746 of 746 functions in C, data in C, 247 match. Next: m781 or
-  m783 (port the lib from m784 with `tools/portlib.sh`), or m779 (lib from m748). See the
-  m777 lessons below.
+- m777 is all-C (Dec 23): 746 of 746 functions in C, data in C, 247 match. Fixed Dec 24 like
+  m779/m781: the game (9) and library (2) static inits and the library finaliser are
+  registered in .ctors/.dtors, the heap size is game rodata 0x290 (0x80000) and the heap kind
+  lib rodata 0x7D0 (1) instead of m702's leftovers, and the Hu3DModelObjPosGet wrapper
+  (fn_1_1DF58) returns pos. m756 game.c still does not register its static inits.
 
 - Engine REL lessons from m779 (Dec 24):
   - `obj->eventId &= ~(u32)(1 << ch);` compiles to `andc` like the target; without the u32 cast

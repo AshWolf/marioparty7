@@ -683,8 +683,8 @@ void fn_1_E3BC(void *alloc, void *pair) { }
 
 /* ---- heap.cpp ---- */
 
-extern const s32 lbl_1_rodata_248; /* heap size */
-extern const s32 lbl_1_rodata_24C; /* heap kind */
+extern const s32 lbl_1_rodata_290; /* heap size (game.c) */
+const s32 lbl_1_rodata_7D0 = 1; /* heap kind */
 
 M777_MEMMAN *lbl_1_bss_168;
 
@@ -692,7 +692,7 @@ M777_MEMMAN *lbl_1_bss_168;
 static inline void *M777_HeapAlloc(s32 size)
 {
     void *ptr;
-    switch (lbl_1_rodata_24C) {
+    switch (lbl_1_rodata_7D0) {
         case 0:
             ptr = HuMemDirectMallocNum(HEAP_HEAP, size, 0x10000000);
             break;
@@ -711,7 +711,7 @@ void *fn_1_E3C0(s32 size)
 void fn_1_E444(void)
 {
     if (lbl_1_bss_168 == NULL) {
-        s32 size = lbl_1_rodata_248;
+        s32 size = lbl_1_rodata_290;
         lbl_1_bss_168 = fn_1_E93C(M777_HeapAlloc(size), size);
     }
 }
@@ -4899,9 +4899,10 @@ void fn_1_1DEC4(M777_MODEL *model, char *objName)
     scale->z = 1.0f;
 }
 
-void fn_1_1DF58(M777_MODEL *model, char *objName, HuVecF *pos)
+HuVecF *fn_1_1DF58(M777_MODEL *model, char *objName, HuVecF *pos)
 {
     Hu3DModelObjPosGet(model->id, objName, pos);
+    return pos;
 }
 
 void fn_1_1DFA8(M777_MODEL *model, float time)
@@ -5735,3 +5736,11 @@ void fn_1_21DBC(void)
 {
     fn_1_1F754(&lbl_1_bss_1A8, 5489);
 }
+
+/* The library's static initialisers and its one finaliser, in target order. */
+__declspec(section ".ctors") static void (*const lbl_1_lib_ctors[])(void) = {
+    fn_1_1C23C, fn_1_21DBC,
+};
+__declspec(section ".dtors") static void (*const lbl_1_lib_dtors[])(void) = {
+    fn_1_E538,
+};

@@ -479,6 +479,7 @@ extern float lbl_1_bss_154;
 extern void * lbl_1_data_2D4[];
 extern s32 lbl_1_bss_158;
 extern s8 lbl_1_bss_15C;
+extern const s32 lbl_1_rodata_290;
 
 /* Functions used before their definition. */
 #ifdef __MWERKS__
@@ -4200,4 +4201,12 @@ void fn_1_A19C(s32 *first, s32 *last)
         }
     }
 }
+
+/* The library's heap size (read by lib.c). */
+const s32 lbl_1_rodata_290 = 0x80000;
+
+/* The game's static initialisers, in target order. */
+__declspec(section ".ctors") static void (*const lbl_1_ctors[])(void) = {
+    fn_1_2E0, fn_1_1724, fn_1_1E28, fn_1_3110, fn_1_3B7C, fn_1_3CD4, fn_1_4570, fn_1_7E78, fn_1_9224,
+};
 

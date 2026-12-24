@@ -833,7 +833,7 @@ void fn_1_1DD70(M777_MODEL *model, char *objName);
 void fn_1_1DDD0(M777_MODEL *model, char *objName);
 void fn_1_1DE30(M777_MODEL *model, char *objName);
 void fn_1_1DEC4(M777_MODEL *model, char *objName);
-void fn_1_1DF58(M777_MODEL *model, char *objName, HuVecF *pos);
+HuVecF *fn_1_1DF58(M777_MODEL *model, char *objName, HuVecF *pos);
 void fn_1_1DFA8(M777_MODEL *model, float time);
 void fn_1_1DFE0(M777_MODEL *model, float time);
 void fn_1_1E018(M777_MODEL *model, float time);
