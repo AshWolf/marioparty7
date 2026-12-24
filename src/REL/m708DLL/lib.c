@@ -1005,8 +1005,8 @@ void fn_1_C020(void *alloc, void *pair) { }
 
 /* ---- heap.cpp ---- */
 
-const s32 lbl_1_rodata_748 = 0xC0000; /* heap size */
-const s32 lbl_1_rodata_750 = 1; /* heap kind */
+extern const s32 lbl_1_rodata_190; /* heap size (game rodata 0x190, 0x10000) */
+const s32 lbl_1_rodata_3A0 = 1; /* heap kind */
 
 M708_MEMMAN *lbl_1_bss_B0;
 
@@ -1014,7 +1014,7 @@ M708_MEMMAN *lbl_1_bss_B0;
 static inline void *M708_HeapAlloc(s32 size)
 {
     void *ptr;
-    switch (lbl_1_rodata_750) {
+    switch (lbl_1_rodata_3A0) {
         case 0:
             ptr = HuMemDirectMallocNum(HEAP_HEAP, size, 0x10000000);
             break;
@@ -1033,7 +1033,7 @@ void *fn_1_C024(s32 size)
 void fn_1_C0A8(void)
 {
     if (lbl_1_bss_B0 == NULL) {
-        s32 size = lbl_1_rodata_748;
+        s32 size = lbl_1_rodata_190;
         lbl_1_bss_B0 = fn_1_C5A0(M708_HeapAlloc(size), size);
     }
 }
@@ -1600,7 +1600,7 @@ float fn_1_D314(M708_CAMERA *cam, M708_FITVIEW *view, M708_FITTARGET *target)
     targets.cap = 0;
     targets.size = 0;
     targets.data = NULL;
-    fn_1_15810(&targets, 1, &target);
+    fn_1_4AD4(&targets, 1, &target);
     M708_CamFitInit(&fit);
     fn_1_D570(&fit, cam, view, &targets);
     dist = fit.dist;
@@ -1668,7 +1668,7 @@ s32 fn_1_D600(M708_CAMFIT *fit, M708_CAMERA *cam, M708_VECTOR *targets)
     fn_1_EB20(&fit->pts);
     fit->rad.size = 0;
     fn_1_E8FC(&fit->pts, num);
-    fn_1_15908(&fit->rad, num);
+    fn_1_6A48(&fit->rad, num);
     for (i = 0; i < num; i++) {
         M708_FITTARGET *target = ((M708_FITTARGET **)targets->data)[i];
         float radius = target->radius;
@@ -4964,7 +4964,7 @@ void fn_1_1A930(M708_MODEL *model, M708_VECTOR *out, char *exclude)
     names.cap = 0;
     names.size = 0;
     names.data = NULL;
-    fn_1_15810(&names, 1, &exclude);
+    fn_1_4AD4(&names, 1, &exclude);
     fn_1_1AAE8(model, out, &names);
     if (names.data) {
         fn_1_C444(names.data);
