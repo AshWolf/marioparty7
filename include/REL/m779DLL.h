@@ -1107,7 +1107,6 @@ typedef struct M779_GAME_s {
 } M779_GAME;
 
 /* Game functions used before their definitions are written. */
-void fn_1_27244(void);
 
 /* Game and post functions the library calls (m777 names: 2D58, 2CC, 380, 247A0, 24974). */
 HuVecF *fn_1_23E78(HuVecF *dir, HuVecF *up);
@@ -1466,4 +1465,27 @@ void fn_1_29F58(void);
 M779_VECTOR *fn_1_2A050(M779_VECTOR *vec, s16 del);
 M779_VECTOR *fn_1_2A0E4(M779_VECTOR *vec, s16 del);
 M779_SPR2D **fn_1_2A170(M779_VECTOR *vec, M779_SPR2D **first, M779_SPR2D **last);
+M779_ICONROW *fn_1_267C0(M779_ICONROW *row, s32 num, u32 *dataNums);
+M779_VECTOR *fn_1_26878(M779_VECTOR *vec, s16 del);
+M779_VECTOR *fn_1_268D8(M779_VECTOR *vec, s16 del);
+M779_ICONROW *fn_1_26930(M779_ICONROW *row, s32 num, s32 charNo, u32 *dataNums);
+M779_ICONROW *fn_1_269F0(M779_ICONROW *row, s32 num, u8 *charTbl, s32 charNum, u32 *dataNums);
+void fn_1_26AB8(M779_ICONROW *row, s32 num, u32 *dataNums);
+M779_ICON *fn_1_26BE8(M779_ICON *icon, s16 del);
+M779_ICONROW *fn_1_26C4C(M779_ICONROW *row, s16 del);
+s32 fn_1_26CF0(M779_ICONROW *row);
+s32 fn_1_26CF8(M779_ICONROW *row, s32 n);
+s32 fn_1_26E24(M779_ICONROW *row);
+s32 fn_1_26F54(M779_ICONROW *row);
+void fn_1_27084(M779_ICONROW *row, float x, float y);
+BOOL fn_1_27214(M779_ICONROW *row);
+BOOL fn_1_27230(M779_ICONROW *row);
+void fn_1_27244(void);
+void fn_1_2727C(void);
+void fn_1_272B4(M779_ICONROW *row);
+void fn_1_273A0(M779_VECTOR *vec, M779_ICON *pos, u32 num, M779_ICON *value);
+void fn_1_27CE0(M779_VECTOR *vec, u32 num);
+void fn_1_27F2C(M779_VECTOR *vec);
+M779_VECTOR *fn_1_27FAC(M779_VECTOR *vec, s16 del);
+asm void fn_1_28070(void);
 #endif
