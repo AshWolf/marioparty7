@@ -5,3 +5,58 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m708DLL/game.c:
+	.text       start:0x00000000 end:0x00006C70
+	.ctors      start:0x00000000 end:0x00000020
+	.rodata     start:0x00000000 end:0x000002D8
+	.data       start:0x00000000 end:0x00000390
+	.bss        start:0x00000000 end:0x000000A0
+
+REL/m708DLL/lib.c:
+	.text       start:0x00006C70 end:0x0001EF00
+	.ctors      start:0x00000020 end:0x00000028
+	.dtors      start:0x00000000 end:0x00000004
+	.rodata     start:0x000002D8 end:0x000007E0
+	.data       start:0x00000390 end:0x000013E8
+	.bss        start:0x000000A0 end:0x00000AB0
+
+REL/m708DLL/runtime.c:
+	.text       start:0x0001EF00 end:0x0001F944
+	.rodata     start:0x000007E0 end:0x000007F8
+
+REL/m708DLL/shadow.c:
+	.text       start:0x0001F944 end:0x00021814
+	.rodata     start:0x000007F8 end:0x00000878
+	.data       start:0x000013E8 end:0x00001450
+	.bss        start:0x00000AB0 end:0x00000AC0
+
+REL/m708DLL/scorebox.c:
+	.text       start:0x00021814 end:0x0002216C
+	.rodata     start:0x00000878 end:0x00000890
+	.data       start:0x00001450 end:0x00001460
+
+REL/m708DLL/sub1.c:
+	.text       start:0x0002216C end:0x00023A24
+	.rodata     start:0x00000890 end:0x00000948
+	.data       start:0x00001460 end:0x000014D8
+
+REL/executor_c.c:
+	.text       start:0x00023A24 end:0x00023A78
+
+REL/m708DLL/post.c:
+	.text       start:0x00023A78 end:0x00023D58
+	.data       start:0x000014D8 end:0x000014E8
+
+REL/m708DLL/sub2.c:
+	.text       start:0x00023D58 end:0x00025A6C
+	.ctors      start:0x00000028 end:0x0000002C
+	.rodata     start:0x00000948 end:0x00000A10
+	.data       start:0x000014E8 end:0x00001548
+	.bss        start:0x00000AC0 end:0x00000AF8
+
+REL/m708DLL/thread.c:
+	.text       start:0x00025A6C end:0x00026360
+	.rodata     start:0x00000A10 end:0x00000A94
+	.data       start:0x00001548 end:0x000015B9
+	.bss        start:0x00000AF8 end:0x00000AF9
