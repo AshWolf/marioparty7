@@ -403,8 +403,6 @@ typedef struct M732_SCOREBOX_s {
     float x; /* 0x24 */
     float y; /* 0x28 */
 } M732_SCOREBOX;
-void fn_1_271C4(void);
-s32 fn_1_27398(M732_THREAD *th, s32 value);
 /* ---- The game (game.c) ---- */
 
 double fn_1_2384(double sec);
@@ -898,4 +896,34 @@ void fn_1_266B0(void);
 /* game.c: erase one entry from a string vector, returning the next */
 char **fn_1_91E4(M732_VECTOR *vec, char **pos);
 
+void fn_1_271C4(void);
+s32 fn_1_271C8(void);
+M732_THREAD *fn_1_271EC(M732_THREAD *th, u32 stackSize);
+M732_THREAD *fn_1_27268(M732_THREAD *th, s16 del);
+u8 fn_1_272CC(M732_THREAD *th);
+s32 fn_1_27314(M732_THREAD *th, s32 value);
+s32 fn_1_27398(M732_THREAD *th, s32 value);
+void *fn_1_273F8(void *arg);
+M732_OSTHREAD *fn_1_27454(M732_OSTHREAD *th, void *(*func)(void *), void *arg, u32 stackSize, s32 prio, u16 attr);
+M732_OSTHREAD *fn_1_274DC(M732_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 stackSize, s32 prio, u16 attr);
+void fn_1_27558(M732_OSTHREAD *th, void *(*func)(void *), void *arg, u32 *stack, u32 words, s32 prio, u16 attr);
+M732_OSTHREAD *fn_1_2761C(M732_OSTHREAD *th, s16 del);
+u32 fn_1_27734(M732_OSTHREAD *th);
+BOOL fn_1_277D4(u32 *stack, s32 mode);
+void fn_1_27848(u32 *stack, u32 words);
+M732_TIMER *fn_1_27894(M732_TIMER *timer, s32 type);
+M732_TIMER *fn_1_2792C(M732_TIMER *timer, s16 del);
+void fn_1_27980(M732_TIMER *timer, s32 maxTime, s32 endTime, s32 recordTime);
+s32 fn_1_279C8(M732_TIMER *timer);
+void fn_1_279F8(M732_TIMER *timer, float x, float y);
+void fn_1_27A38(M732_TIMER *timer, s32 x, s32 y);
+void fn_1_27AE8(M732_TIMER *timer, float *x, float *y);
+void fn_1_27B28(M732_TIMER *timer, s32 offType);
+void fn_1_27BAC(M732_TIMER *timer);
+void fn_1_27BDC(M732_TIMER *timer);
+void fn_1_27C08(M732_TIMER *timer);
+void fn_1_27C38(M732_TIMER *timer);
+u8 fn_1_27C74(M732_TIMER *timer);
+void fn_1_27CB4(M732_TIMER *timer, s32 recordTime);
+void fn_1_27D00(M732_TIMER *timer, u8 r, u8 g, u8 b);
 #endif
