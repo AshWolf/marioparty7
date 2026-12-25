@@ -149,6 +149,7 @@ void fn_1_756C(M704_PLAYER *this)
         param.type = 0;
         param.attr = 0;
         param.narrowHook = (COL_NARROW_HOOK)fn_1_7A68;
+        param.correctHookParam = (int)this;
         param.correctHook = (MGACTOR_CORRECT_HOOK)fn_1_7B98;
         this->mgPlayer = MgPlayerCreate(this->no, &param, 16, 1 << this->no, 0xFFFFFFE3, lbl_1_data_1A8);
         this->mdl = this->mgPlayer->actor->mdlId;
