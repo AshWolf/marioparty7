@@ -2327,13 +2327,13 @@ void fn_1_6D34(M781_TREENODE *x, M781_TREENODE **root)
 /* from m777DLL/lib:fn_1_E1A0 */
 void fn_1_6DFC(M781_TREENODE *x, M781_TREENODE **root)
 {
-    M781_TREENODE *y = x->left;
+    M781_TREENODE *y = x->right;
     if (*root == x) {
         *root = y;
     }
-    x->left = y->right;
-    if (y->right) {
-        y->right->parentColor = (u32)x | (y->right->parentColor & 1);
+    x->right = y->left;
+    if (y->left) {
+        y->left->parentColor = (u32)x | (y->left->parentColor & 1);
     }
     y->parentColor = (x->parentColor & ~1) | (y->parentColor & 1);
     if (x == M781_TREE_PARENT(x)->left) {
@@ -2342,7 +2342,7 @@ void fn_1_6DFC(M781_TREENODE *x, M781_TREENODE **root)
     else {
         M781_TREE_PARENT(x)->right = y;
     }
-    y->right = x;
+    y->left = x;
     x->parentColor = (u32)y | (x->parentColor & 1);
 }
 
