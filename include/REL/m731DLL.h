@@ -764,7 +764,7 @@ void fn_1_216DC(M731_MODEL *model, char *objName);
 void fn_1_2173C(M731_MODEL *model, char *objName);
 void fn_1_2179C(M731_MODEL *model, char *objName);
 void fn_1_21830(M731_MODEL *model, char *objName);
-void fn_1_218C4(M731_MODEL *model, char *objName, HuVecF *pos);
+HuVecF *fn_1_218C4(M731_MODEL *model, char *objName, HuVecF *pos);
 void fn_1_21914(M731_MODEL *model, float time);
 void fn_1_2194C(M731_MODEL *model, float time);
 void fn_1_21984(M731_MODEL *model, float time);
