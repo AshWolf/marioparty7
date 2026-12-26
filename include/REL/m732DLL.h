@@ -301,7 +301,8 @@ s32 OSSignalSemaphore(OSSemaphore *sem);
 
 /* thread.cpp: an OS thread with its own stack, filled with 0xDEADBABE to measure use. */
 typedef struct M732_OSTHREAD_s {
-    OSThread thread; /* 0x000 */
+    OSThread thread; /* 0x000: 0x310 in this SDK's header, 0x318 in the game's */
+    u32 threadPad[2]; /* 0x310 */
     u32 *stack; /* 0x318: allocated here, or NULL */
 } M732_OSTHREAD;
 
@@ -745,7 +746,7 @@ void fn_1_212D4(s32 player);
 BOOL fn_1_21348(s32 player);
 void fn_1_213BC(void);
 void fn_1_2141C(void);
-BOOL fn_1_2147C(void);
+u8 fn_1_2147C(void);
 void fn_1_214F8(void);
 void fn_1_216D8(s32 mes);
 void fn_1_21758(void);

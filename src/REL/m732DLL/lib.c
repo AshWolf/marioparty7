@@ -4399,10 +4399,10 @@ void fn_1_2141C(void)
     core->gmesId = GMesCreate(2, 1);
 }
 
-BOOL fn_1_2147C(void)
+u8 fn_1_2147C(void)
 {
     M732_MGCORE *core = lbl_1_bss_C;
-    BOOL done = FALSE;
+    u8 done = FALSE;
     if (!GMesStatGet(-1) && core->timer == 0) {
         done = TRUE;
     }
