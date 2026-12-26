@@ -3762,19 +3762,13 @@ void fn_1_1EA34(void)
 }
 void fn_1_1EAA4(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_3B4.prev == &lbl_1_bss_3B4 && lbl_1_bss_3B4.prev == lbl_1_bss_3B4.next)) {
         M711_LINKNODE *node = lbl_1_bss_3B4.next;
         M711_LISTENER *last = (M711_LISTENER *)node;
         if (last) {
             last = ((M711_LISTENER * (*)(M711_LISTENER *, s16)) last->vtbl[2])(last, 1);
         }
-        empty = 0;
-        if (lbl_1_bss_3B4.prev == &lbl_1_bss_3B4 && lbl_1_bss_3B4.prev == lbl_1_bss_3B4.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 s32 fn_1_1EB6C(void)
 {

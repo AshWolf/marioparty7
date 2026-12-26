@@ -4022,19 +4022,13 @@ void fn_1_1B458(void)
 /* from m756DLL/lib:fn_1_1E0B8 */
 void fn_1_1B4C8(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_D4.prev == &lbl_1_bss_D4 && lbl_1_bss_D4.prev == lbl_1_bss_D4.next)) {
         M727_LINKNODE *node = lbl_1_bss_D4.next;
         M727_LISTENER *last = (M727_LISTENER *)node;
         if (last) {
             last = ((M727_LISTENER * (*)(M727_LISTENER *, s16)) last->vtbl[2])(last, 1);
         }
-        empty = 0;
-        if (lbl_1_bss_D4.prev == &lbl_1_bss_D4 && lbl_1_bss_D4.prev == lbl_1_bss_D4.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 
 /* from m784DLL/lib:fn_1_F724 */

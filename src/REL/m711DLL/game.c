@@ -1207,20 +1207,14 @@ void fn_1_1020(void)
 /* Deletes every goomba on the stage. */
 void fn_1_1034(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_1D4.prev == &lbl_1_bss_1D4 && lbl_1_bss_1D4.prev == lbl_1_bss_1D4.next)) {
         M711_LINKNODE *node = lbl_1_bss_1D4.next;
         M711_GOOMBA *goomba = (M711_GOOMBA *)node;
         if (goomba) {
             M711_GoombaDelete(goomba);
             fn_1_12CF4(goomba);
         }
-        empty = 0;
-        if (lbl_1_bss_1D4.prev == &lbl_1_bss_1D4 && lbl_1_bss_1D4.prev == lbl_1_bss_1D4.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 void fn_1_1128(void)
 {
@@ -2039,20 +2033,14 @@ M711_SPRAY *fn_1_4854(M711_SPRAY *spray, s16 del)
 /* Deletes every spray. */
 void fn_1_48BC(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_244.prev == &lbl_1_bss_244 && lbl_1_bss_244.prev == lbl_1_bss_244.next)) {
         M711_LINKNODE *node = lbl_1_bss_244.next;
         M711_SPRAY *spray = (M711_SPRAY *)node;
         if (spray) {
             M711_SprayDelete(spray);
             fn_1_12CF4(spray);
         }
-        empty = 0;
-        if (lbl_1_bss_244.prev == &lbl_1_bss_244 && lbl_1_bss_244.prev == lbl_1_bss_244.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 void fn_1_498C(void)
 {
@@ -2149,20 +2137,14 @@ M711_SPRAY *fn_1_4D80(M711_SPRAY *spray, s16 del)
 /* Deletes every spray. */
 void fn_1_4DE8(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_260.prev == &lbl_1_bss_260 && lbl_1_bss_260.prev == lbl_1_bss_260.next)) {
         M711_LINKNODE *node = lbl_1_bss_260.next;
         M711_SPRAY *spray = (M711_SPRAY *)node;
         if (spray) {
             M711_SprayDelete(spray);
             fn_1_12CF4(spray);
         }
-        empty = 0;
-        if (lbl_1_bss_260.prev == &lbl_1_bss_260 && lbl_1_bss_260.prev == lbl_1_bss_260.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 void fn_1_4EB8(void)
 {
@@ -2265,20 +2247,14 @@ M711_SPRAY *fn_1_5324(M711_SPRAY *spray, s16 del)
 /* Deletes every spray. */
 void fn_1_538C(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_27C.prev == &lbl_1_bss_27C && lbl_1_bss_27C.prev == lbl_1_bss_27C.next)) {
         M711_LINKNODE *node = lbl_1_bss_27C.next;
         M711_SPRAY *spray = (M711_SPRAY *)node;
         if (spray) {
             M711_SprayDelete(spray);
             fn_1_12CF4(spray);
         }
-        empty = 0;
-        if (lbl_1_bss_27C.prev == &lbl_1_bss_27C && lbl_1_bss_27C.prev == lbl_1_bss_27C.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 void fn_1_545C(void)
 {
@@ -2382,20 +2358,14 @@ void fn_1_5970(HU3D_MODEL *model, Mtx *mtx)
 /* Deletes every ripple. */
 void fn_1_59B4(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_290.prev == &lbl_1_bss_290 && lbl_1_bss_290.prev == lbl_1_bss_290.next)) {
         M711_LINKNODE *node = lbl_1_bss_290.next;
         M711_RIPPLE *ripple = (M711_RIPPLE *)node;
         if (ripple) {
             M711_RippleDelete(ripple);
             fn_1_12CF4(ripple);
         }
-        empty = 0;
-        if (lbl_1_bss_290.prev == &lbl_1_bss_290 && lbl_1_bss_290.prev == lbl_1_bss_290.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 void fn_1_5AA0(void)
 {
@@ -2809,16 +2779,10 @@ void fn_1_6C80(HuVecF *pos, s32 no)
 /* Deletes every player. */
 void fn_1_6CF8(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_2F8.prev == &lbl_1_bss_2F8 && lbl_1_bss_2F8.prev == lbl_1_bss_2F8.next)) {
         M711_LINKNODE *node = lbl_1_bss_2F8.next;
         fn_1_7260((M711_RIDER *)node, 1);
-        empty = 0;
-        if (lbl_1_bss_2F8.prev == &lbl_1_bss_2F8 && lbl_1_bss_2F8.prev == lbl_1_bss_2F8.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 
 static inline void M711_VecCopy(HuVecF *dst, HuVecF *src)

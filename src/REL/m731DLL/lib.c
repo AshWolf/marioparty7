@@ -3695,19 +3695,13 @@ void fn_1_1F768(void)
 
 void fn_1_1F7D8(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_1AC.prev == &lbl_1_bss_1AC && lbl_1_bss_1AC.prev == lbl_1_bss_1AC.next)) {
         M731_LINKNODE *node = lbl_1_bss_1AC.next;
         M731_LISTENER *last = (M731_LISTENER *)node;
         if (last) {
             last = ((M731_LISTENER * (*)(M731_LISTENER *, s16)) last->vtbl[2])(last, 1);
         }
-        empty = 0;
-        if (lbl_1_bss_1AC.prev == &lbl_1_bss_1AC && lbl_1_bss_1AC.prev == lbl_1_bss_1AC.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 
 s32 fn_1_1F8A0(void)

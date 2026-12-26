@@ -964,19 +964,13 @@ static inline void M756_KuriDelete(M756_KURI *kuri)
 /* Deletes every goomba of the crowd. */
 void fn_1_EF4(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_44.prev == &lbl_1_bss_44 && lbl_1_bss_44.prev == lbl_1_bss_44.next)) {
         M756_LINKNODE *node = lbl_1_bss_44.next;
         M756_KURI *kuri = (M756_KURI *)node;
         if (kuri) {
             M756_KuriDelete(kuri);
         }
-        empty = 0;
-        if (lbl_1_bss_44.prev == &lbl_1_bss_44 && lbl_1_bss_44.prev == lbl_1_bss_44.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 
 void fn_1_175C(M756_LINKNODE *head, void (*func)(void *));
@@ -1394,20 +1388,14 @@ M756_GOOMBA *fn_1_2178(M756_GOOMBA *goomba, s16 del)
 /* Deletes every goomba on the stage. */
 void fn_1_2204(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_1F8.prev == &lbl_1_bss_1F8 && lbl_1_bss_1F8.prev == lbl_1_bss_1F8.next)) {
         M756_LINKNODE *node = lbl_1_bss_1F8.next;
         M756_GOOMBA *goomba = (M756_GOOMBA *)node;
         if (goomba) {
             M756_GoombaDelete(goomba);
             fn_1_12308(goomba);
         }
-        empty = 0;
-        if (lbl_1_bss_1F8.prev == &lbl_1_bss_1F8 && lbl_1_bss_1F8.prev == lbl_1_bss_1F8.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 
 void fn_1_3E84(M756_LINKNODE *head, void (*func)(void *));
@@ -2433,20 +2421,14 @@ M756_SPRAY *fn_1_601C(M756_SPRAY *spray, s16 del)
 /* Deletes every spray. */
 void fn_1_6084(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_30C.prev == &lbl_1_bss_30C && lbl_1_bss_30C.prev == lbl_1_bss_30C.next)) {
         M756_LINKNODE *node = lbl_1_bss_30C.next;
         M756_SPRAY *spray = (M756_SPRAY *)node;
         if (spray) {
             M756_SprayDelete(spray);
             fn_1_12308(spray);
         }
-        empty = 0;
-        if (lbl_1_bss_30C.prev == &lbl_1_bss_30C && lbl_1_bss_30C.prev == lbl_1_bss_30C.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 
 void fn_1_6E20(M756_LINKNODE *head, void (*func)(void *));
@@ -2577,20 +2559,14 @@ void fn_1_6704(HU3D_MODEL *model, Mtx *mtx)
 /* Deletes every ripple. */
 void fn_1_6748(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_330.prev == &lbl_1_bss_330 && lbl_1_bss_330.prev == lbl_1_bss_330.next)) {
         M756_LINKNODE *node = lbl_1_bss_330.next;
         M756_RIPPLE *ripple = (M756_RIPPLE *)node;
         if (ripple) {
             M756_RippleDelete(ripple);
             fn_1_12308(ripple);
         }
-        empty = 0;
-        if (lbl_1_bss_330.prev == &lbl_1_bss_330 && lbl_1_bss_330.prev == lbl_1_bss_330.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 
 void fn_1_6E80(M756_LINKNODE *list, void (*func)(M756_LINKNODE *));
@@ -2963,20 +2939,14 @@ static inline void M756_FloaterDelete(M756_FLOATER *floater)
 /* Deletes every floater. */
 void fn_1_7AD0(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_344.prev == &lbl_1_bss_344 && lbl_1_bss_344.prev == lbl_1_bss_344.next)) {
         M756_LINKNODE *node = lbl_1_bss_344.next;
         M756_FLOATER *floater = (M756_FLOATER *)node;
         if (floater) {
             M756_FloaterDelete(floater);
             fn_1_12308(floater);
         }
-        empty = 0;
-        if (lbl_1_bss_344.prev == &lbl_1_bss_344 && lbl_1_bss_344.prev == lbl_1_bss_344.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 
 void fn_1_7E34(M756_LINKNODE *head, void (*func)(void *));
@@ -3157,16 +3127,10 @@ M756_JUMPER *fn_1_87D0(M756_JUMPER *jumper, s16 del);
 /* Deletes every player. */
 void fn_1_8220(void)
 {
-    u8 empty;
-
-    do {
+    while (!(lbl_1_bss_36C.prev == &lbl_1_bss_36C && lbl_1_bss_36C.prev == lbl_1_bss_36C.next)) {
         M756_LINKNODE *node = lbl_1_bss_36C.next;
         fn_1_87D0((M756_JUMPER *)node, 1);
-        empty = 0;
-        if (lbl_1_bss_36C.prev == &lbl_1_bss_36C && lbl_1_bss_36C.prev == lbl_1_bss_36C.next) {
-            empty = 1;
-        }
-    } while (!empty);
+    }
 }
 
 s16 fn_1_891C(M756_JUMPER *jumper, u32 dataNum);
