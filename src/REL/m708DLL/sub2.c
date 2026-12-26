@@ -369,7 +369,7 @@ void fn_1_249B8(M708_SPR2D *spr)
 
 BOOL fn_1_249E4(M708_SPR2D *a, M708_SPR2D *b)
 {
-    return a->prio < b->prio;
+    return a->prio > b->prio;
 }
 
 /* The GX state for the sprites: screen space, texture times color. */
