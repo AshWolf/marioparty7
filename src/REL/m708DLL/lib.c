@@ -4402,7 +4402,7 @@ M708_LINKNODE *fn_1_19060(u8 (*comp)(M708_LINKNODE *, M708_LINKNODE *), M708_LIN
 
 /* ---- minigame_core.cpp ---- */
 
-M708_MGCORE *lbl_1_bss_44;
+extern M708_MGCORE *lbl_1_bss_44; /* game.c */
 u8 lbl_1_bss_DC;
 u8 lbl_1_bss_DD;
 s32 lbl_1_bss_D4;
