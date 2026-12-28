@@ -1548,6 +1548,23 @@ config.libs = [
         ],
     ),
     Rel(
+        "m741DLL",  # Minigame m741
+        objects=[
+            Object(NonMatching, "REL/m741DLL/game.c"),
+            Object(NonMatching, "REL/m741DLL/lib.c", cflags=cflags_rel_opt),
+            Object(
+                Matching,
+                "REL/m741DLL/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+            Object(NonMatching, "REL/m741DLL/shadow.c"),
+            Object(NonMatching, "REL/m741DLL/scorebox.c"),
+            Object(NonMatching, "REL/m741DLL/post.c"),
+            Object(NonMatching, "REL/m741DLL/thread.c"),
+        ],
+    ),
+    Rel(
         "m779DLL",  # Minigame m779
         objects=[
             Object(NonMatching, "REL/m779DLL/game.c"),

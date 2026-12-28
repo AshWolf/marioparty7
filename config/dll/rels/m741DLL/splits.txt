@@ -5,3 +5,46 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m741DLL/game.c:
+	.text       start:0x00000000 end:0x0000B688
+	.ctors      start:0x00000000 end:0x00000014
+	.rodata     start:0x00000000 end:0x00000448
+	.data       start:0x00000000 end:0x000001C0
+	.bss        start:0x00000000 end:0x000000C8
+
+REL/m741DLL/lib.c:
+	.text       start:0x0000B688 end:0x000246FC
+	.ctors      start:0x00000014 end:0x00000020
+	.dtors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000448 end:0x000009E8
+	.data       start:0x000001C0 end:0x00001230
+	.bss        start:0x000000C8 end:0x00000AF0
+
+REL/m741DLL/runtime.c:
+	.text       start:0x000246FC end:0x00025140
+	.rodata     start:0x000009E8 end:0x00000A00
+
+REL/m741DLL/shadow.c:
+	.text       start:0x00025140 end:0x00027130
+	.rodata     start:0x00000A00 end:0x00000A80
+	.data       start:0x00001230 end:0x00001298
+	.bss        start:0x00000AF0 end:0x00000B00
+
+REL/m741DLL/scorebox.c:
+	.text       start:0x00027130 end:0x00027A88
+	.rodata     start:0x00000A80 end:0x00000B48
+	.data       start:0x00001298 end:0x000012A8
+
+REL/executor_c.c:
+	.text       start:0x00027A88 end:0x00027ADC
+
+REL/m741DLL/post.c:
+	.text       start:0x00027ADC end:0x00027DBC
+	.data       start:0x000012A8 end:0x000012B8
+
+REL/m741DLL/thread.c:
+	.text       start:0x00027DBC end:0x000286B0
+	.rodata     start:0x00000B48 end:0x00000BCC
+	.data       start:0x000012B8 end:0x00001329
+	.bss        start:0x00000B00 end:0x00000B01
