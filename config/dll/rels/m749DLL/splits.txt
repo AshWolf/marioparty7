@@ -5,3 +5,35 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m749DLL/game.c:
+	.text       start:0x00000000 end:0x0000FA10
+	.ctors      start:0x00000000 end:0x00000014
+	.rodata     start:0x00000000 end:0x00000818
+	.data       start:0x00000000 end:0x000006D0
+	.bss        start:0x00000000 end:0x00000098
+
+REL/m749DLL/lib.c:
+	.text       start:0x0000FA10 end:0x00026DBC
+	.ctors      start:0x00000014 end:0x0000001C
+	.rodata     start:0x00000818 end:0x00000D78
+	.data       start:0x000006D0 end:0x000016C8
+	.bss        start:0x00000098 end:0x00000A90
+
+REL/m749DLL/runtime.c:
+	.text       start:0x00026DBC end:0x00027800
+	.rodata     start:0x00000D78 end:0x00000D90
+
+REL/m749DLL/scorebox.c:
+	.text       start:0x00027800 end:0x00028158
+	.rodata     start:0x00000D90 end:0x00000DA8
+	.data       start:0x000016C8 end:0x000016D8
+
+REL/executor_c.c:
+	.text       start:0x00028158 end:0x000281AC
+
+REL/m749DLL/post.c:
+	.text       start:0x000281AC end:0x00028D80
+	.rodata     start:0x00000DA8 end:0x00000EDC
+	.data       start:0x000016D8 end:0x00001759
+	.bss        start:0x00000A90 end:0x00000A91
