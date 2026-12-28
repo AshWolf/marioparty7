@@ -4489,9 +4489,10 @@ void fn_1_20110(M756_MODEL *model, char *objName)
     scale->z = 1.0f;
 }
 
-void fn_1_201A4(M756_MODEL *model, char *objName, HuVecF *pos)
+HuVecF *fn_1_201A4(M756_MODEL *model, char *objName, HuVecF *pos)
 {
     Hu3DModelObjPosGet(model->id, objName, pos);
+    return pos;
 }
 
 void fn_1_201F4(M756_MODEL *model, float time)
@@ -4863,3 +4864,7 @@ void fn_1_21B98(void)
 {
     fn_1_20A34(&lbl_1_bss_3D8, 5489);
 }
+
+/* The library's static initialisers and finaliser, in target order. */
+__declspec(section ".ctors") static void (*const lbl_1_lib_ctors[])(void) = { fn_1_1E190, fn_1_1ECF8, fn_1_21B98, };
+__declspec(section ".dtors") static void (*const lbl_1_lib_dtors[])(void) = { fn_1_12060, };

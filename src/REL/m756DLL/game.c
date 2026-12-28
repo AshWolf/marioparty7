@@ -4890,3 +4890,8 @@ void *fn_1_DD08(void *obj, s16 del)
 void *lbl_1_data_410[5] = { NULL, NULL, fn_1_C82C, fn_1_C9F4, fn_1_C8E8 };
 void *lbl_1_data_424[5] = { NULL, NULL, fn_1_CA1C, fn_1_C4D0, fn_1_C424 };
 void *lbl_1_data_43C[5] = { NULL, NULL, fn_1_CEA0, fn_1_CFBC, fn_1_D044 };
+
+/* The game's static initialisers, in target order. */
+__declspec(section ".ctors") static void (*const lbl_1_ctors[])(void) = {
+    fn_1_88C, fn_1_181C, fn_1_3F44, fn_1_4054, fn_1_5C10, fn_1_7028, fn_1_7EF4, fn_1_BBD0,
+};

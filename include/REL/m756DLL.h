@@ -772,7 +772,7 @@ void fn_1_1FFBC(M756_MODEL *model, char *objName);
 void fn_1_2001C(M756_MODEL *model, char *objName);
 void fn_1_2007C(M756_MODEL *model, char *objName);
 void fn_1_20110(M756_MODEL *model, char *objName);
-void fn_1_201A4(M756_MODEL *model, char *objName, HuVecF *pos);
+HuVecF *fn_1_201A4(M756_MODEL *model, char *objName, HuVecF *pos);
 void fn_1_201F4(M756_MODEL *model, float time);
 void fn_1_2022C(M756_MODEL *model, float time);
 void fn_1_20264(M756_MODEL *model, float time);
