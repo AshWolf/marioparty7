@@ -642,7 +642,7 @@ void fn_1_16FD4(void *alloc, void *pair) { }
 
 /* ---- heap.cpp ---- */
 
-extern const s32 lbl_1_rodata_C8; /* heap size (game.c) */
+extern const s32 lbl_1_rodata_6A0; /* heap size (game.c) */
 const s32 lbl_1_rodata_B00 = 1; /* heap kind */
 
 M735_MEMMAN *lbl_1_bss_180;
@@ -669,7 +669,7 @@ void *fn_1_16FD8(s32 size)
 void fn_1_1705C(void)
 {
     if (lbl_1_bss_180 == NULL) {
-        s32 size = lbl_1_rodata_C8;
+        s32 size = lbl_1_rodata_6A0;
         lbl_1_bss_180 = fn_1_17554(M735_HeapAlloc(size), size);
     }
 }
