@@ -983,23 +983,23 @@ void fn_1_29258(M722_PLANE *plane, HuVecF *normal, HuVecF *point);
 
 
 /* A display list recorded in the cache's buffer. */
-typedef struct M722_DLIST_s {
+typedef struct M722_GXLIST_s {
     void *buf; /* 0x00 */
     u32 size; /* 0x04 */
-} M722_DLIST;
+} M722_GXLIST;
 
-typedef struct M722_DLENTRY_s {
+typedef struct M722_GXENTRY_s {
     u32 key; /* 0x00 */
-    M722_DLIST dl; /* 0x04 */
-} M722_DLENTRY;
+    M722_GXLIST dl; /* 0x04 */
+} M722_GXENTRY;
 
 /* Display list cache (lib 1FB88): lists recorded once into one buffer, replayed by key. */
-typedef struct M722_DLCACHE_s {
+typedef struct M722_GXCACHE_s {
     u8 *base; /* 0x00 */
-    M722_VECTOR list; /* 0x04: M722_DLENTRY */
+    M722_VECTOR list; /* 0x04: M722_GXENTRY */
     u8 *cur; /* 0x10 */
     u32 remain; /* 0x14 */
-} M722_DLCACHE;
+} M722_GXCACHE;
 
 /* Shared, reference-counted text of a string. */
 typedef struct M722_STRREP_s {
@@ -1030,12 +1030,12 @@ static inline char *M722_StrData(M722_STRING *str)
     return data;
 }
 
-M722_DLCACHE *fn_1_1FB88(M722_DLCACHE *cache, u32 size);
-M722_DLCACHE *fn_1_1FCE4(M722_DLCACHE *cache, s16 del);
-BOOL fn_1_1FD64(M722_DLCACHE *cache, u32 key);
-void fn_1_1FE5C(M722_DLIST *dl);
-void fn_1_1FE90(M722_DLCACHE *cache);
-void fn_1_1FF60(M722_VECTOR *vec, M722_DLENTRY *pos, u32 num, M722_DLENTRY *value);
+M722_GXCACHE *fn_1_1FB88(M722_GXCACHE *cache, u32 size);
+M722_GXCACHE *fn_1_1FCE4(M722_GXCACHE *cache, s16 del);
+BOOL fn_1_1FD64(M722_GXCACHE *cache, u32 key);
+void fn_1_1FE5C(M722_GXLIST *dl);
+void fn_1_1FE90(M722_GXCACHE *cache);
+void fn_1_1FF60(M722_VECTOR *vec, M722_GXENTRY *pos, u32 num, M722_GXENTRY *value);
 M722_OBJMTX *fn_1_27034(M722_OBJMTX *obj, s16 model, char *name);
 M722_OBJMTX *fn_1_27120(M722_OBJMTX *obj, s16 del);
 void fn_1_27214(M722_OBJMTX *obj, Mtx *dst);

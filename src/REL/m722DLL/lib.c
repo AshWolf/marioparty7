@@ -3972,7 +3972,7 @@ u32 lbl_1_data_12A4 = 0;
     }
 
 /* Display list cache: one buffer, carved into lists that are recorded once and replayed by key. */
-M722_DLCACHE *fn_1_1FB88(M722_DLCACHE *cache, u32 size)
+M722_GXCACHE *fn_1_1FB88(M722_GXCACHE *cache, u32 size)
 {
     M722_VECTOR *list;
     u8 *end;
@@ -4018,7 +4018,7 @@ M722_VECTOR *fn_1_1FC8C(M722_VECTOR *vec, s16 del)
     return vec;
 }
 
-M722_DLCACHE *fn_1_1FCE4(M722_DLCACHE *cache, s16 del)
+M722_GXCACHE *fn_1_1FCE4(M722_GXCACHE *cache, s16 del)
 {
     if (cache) {
         if (&cache->list) {
@@ -4037,12 +4037,12 @@ M722_DLCACHE *fn_1_1FCE4(M722_DLCACHE *cache, s16 del)
 }
 
 /* Replays the list recorded under key, or starts recording a new one (TRUE: the caller draws it). */
-BOOL fn_1_1FD64(M722_DLCACHE *cache, u32 key)
+BOOL fn_1_1FD64(M722_GXCACHE *cache, u32 key)
 {
-    M722_DLENTRY *it = cache->list.data;
-    M722_DLENTRY *end = (M722_DLENTRY *)cache->list.data + cache->list.size;
-    M722_DLIST dl;
-    M722_DLENTRY entry;
+    M722_GXENTRY *it = cache->list.data;
+    M722_GXENTRY *end = (M722_GXENTRY *)cache->list.data + cache->list.size;
+    M722_GXLIST dl;
+    M722_GXENTRY entry;
 
     for (; it != end; it++) {
         if (it->key == key) {
@@ -4054,23 +4054,23 @@ BOOL fn_1_1FD64(M722_DLCACHE *cache, u32 key)
     dl.size = lbl_1_data_12A4;
     entry.key = key;
     entry.dl = dl;
-    fn_1_1FF60(&cache->list, (M722_DLENTRY *)cache->list.data + cache->list.size, 1, &entry);
+    fn_1_1FF60(&cache->list, (M722_GXENTRY *)cache->list.data + cache->list.size, 1, &entry);
     DCInvalidateRange(cache->cur, cache->remain);
     GXBeginDisplayList(cache->cur, cache->remain);
     GXResetWriteGatherPipe();
     return TRUE;
 }
 
-void fn_1_1FE5C(M722_DLIST *dl)
+void fn_1_1FE5C(M722_GXLIST *dl)
 {
     GXCallDisplayList(dl->buf, dl->size);
 }
 
 /* Ends the list being recorded, keeps it and draws it. */
-void fn_1_1FE90(M722_DLCACHE *cache)
+void fn_1_1FE90(M722_GXCACHE *cache)
 {
     u32 size = GXEndDisplayList();
-    M722_DLIST *dl = &((M722_DLENTRY *)cache->list.data + cache->list.size - 1)->dl;
+    M722_GXLIST *dl = &((M722_GXENTRY *)cache->list.data + cache->list.size - 1)->dl;
 
     dl->size = size;
     cache->cur += size;
@@ -4105,10 +4105,10 @@ static inline void M722_VecFree(M722_VECTOR *vec)
     fn_1_1379C(data);
 }
 
-/* vector<M722_DLENTRY>::insert(pos, num, value) */
-void fn_1_1FF60(M722_VECTOR *vec, M722_DLENTRY *pos, u32 num, M722_DLENTRY *value)
+/* vector<M722_GXENTRY>::insert(pos, num, value) */
+void fn_1_1FF60(M722_VECTOR *vec, M722_GXENTRY *pos, u32 num, M722_GXENTRY *value)
 {
-    M722_OBJ_INSERT(M722_DLENTRY, vec, pos, num, value, 0x15555555, fn_1_20738);
+    M722_OBJ_INSERT(M722_GXENTRY, vec, pos, num, value, 0x15555555, fn_1_20738);
 }
 
 /* from m761DLL/game:fn_1_777C */
