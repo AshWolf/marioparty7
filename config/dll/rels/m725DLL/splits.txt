@@ -5,3 +5,58 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m725DLL/game.c:
+	.text       start:0x00000000 end:0x0001746C
+	.ctors      start:0x00000000 end:0x00000024
+	.rodata     start:0x00000000 end:0x00000820
+	.data       start:0x00000000 end:0x00000480
+	.bss        start:0x00000000 end:0x000001C8
+
+REL/m725DLL/lib.c:
+	.text       start:0x0001746C end:0x0002B2CC
+	.ctors      start:0x00000024 end:0x00000030
+	.dtors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000820 end:0x00000C70
+	.data       start:0x00000480 end:0x00000820
+	.bss        start:0x000001C8 end:0x00000BE8
+
+REL/m725DLL/runtime.c:
+	.text       start:0x0002B2CC end:0x0002BD10
+	.rodata     start:0x00000C70 end:0x00000C88
+
+REL/m725DLL/shadow.c:
+	.text       start:0x0002BD10 end:0x0002DD00
+	.rodata     start:0x00000C88 end:0x00000D08
+	.data       start:0x00000820 end:0x00000888
+	.bss        start:0x00000BE8 end:0x00000BF8
+
+REL/m725DLL/scorebox.c:
+	.text       start:0x0002DD00 end:0x0002E658
+	.rodata     start:0x00000D08 end:0x00000D20
+	.data       start:0x00000888 end:0x00000898
+
+REL/m725DLL/sub1.c:
+	.text       start:0x0002E658 end:0x0002FF10
+	.rodata     start:0x00000D20 end:0x00000DD8
+	.data       start:0x00000898 end:0x00000910
+
+REL/executor_c.c:
+	.text       start:0x0002FF10 end:0x0002FF64
+
+REL/m725DLL/post.c:
+	.text       start:0x0002FF64 end:0x00030244
+	.data       start:0x00000910 end:0x00000920
+
+REL/m725DLL/sub2.c:
+	.text       start:0x00030244 end:0x000320B0
+	.ctors      start:0x00000030 end:0x00000034
+	.rodata     start:0x00000DD8 end:0x00000EA0
+	.data       start:0x00000920 end:0x00000980
+	.bss        start:0x00000BF8 end:0x00000C30
+
+REL/m725DLL/thread.c:
+	.text       start:0x000320B0 end:0x000329A4
+	.rodata     start:0x00000EA0 end:0x00000F24
+	.data       start:0x00000980 end:0x000009F1
+	.bss        start:0x00000C30 end:0x00000C31
