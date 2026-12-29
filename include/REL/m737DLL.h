@@ -474,6 +474,10 @@ typedef struct M737_ICONROW_s {
 
 /* ---- The game (game.c) ---- */
 
+/* Left out of the SDK and actman headers (implicit there for other games' matches). */
+void GXSetTevIndWarp(GXTevStageID tev_stage, GXIndTexStageID ind_stage, GXBool signed_offsets, GXBool replace_mode, GXIndTexMtxID matrix_sel);
+void MgActorPosSetHit(MGPLAYER *player, HuVecF *pos);
+
 void fn_1_54BC(M737_VECTOR *vec, u32 *pos, s32 num, u32 *value);
 double fn_1_626C(double sec);
 s32 fn_1_6280(s32 sec);
