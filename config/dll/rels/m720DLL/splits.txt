@@ -5,3 +5,30 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m720DLL/game.c:
+	.text       start:0x00000000 end:0x00010B64
+	.ctors      start:0x00000000 end:0x00000010
+	.rodata     start:0x00000000 end:0x00000CC8
+	.data       start:0x00000000 end:0x00000790
+	.bss        start:0x00000000 end:0x00000078
+
+REL/m720DLL/lib.c:
+	.text       start:0x00010B64 end:0x0002883C
+	.ctors      start:0x00000010 end:0x00000018
+	.rodata     start:0x00000CC8 end:0x000011C8
+	.data       start:0x00000790 end:0x000017A8
+	.bss        start:0x00000078 end:0x00000A70
+
+REL/m720DLL/runtime.c:
+	.text       start:0x0002883C end:0x00029280
+	.rodata     start:0x000011C8 end:0x000011E0
+
+REL/executor_c.c:
+	.text       start:0x00029280 end:0x000292D4
+
+REL/m720DLL/post.c:
+	.text       start:0x000292D4 end:0x00029EA8
+	.rodata     start:0x000011E0 end:0x00001314
+	.data       start:0x000017A8 end:0x00001829
+	.bss        start:0x00000A70 end:0x00000A71
