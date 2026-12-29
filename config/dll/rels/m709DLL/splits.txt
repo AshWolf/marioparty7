@@ -5,3 +5,30 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m709DLL/game.c:
+	.text       start:0x00000000 end:0x00019184
+	.ctors      start:0x00000000 end:0x00000030
+	.rodata     start:0x00000000 end:0x000028E8
+	.data       start:0x00000000 end:0x000016B8
+	.bss        start:0x00000000 end:0x000000B8
+
+REL/m709DLL/lib.c:
+	.text       start:0x00019184 end:0x00030848
+	.ctors      start:0x00000030 end:0x00000038
+	.rodata     start:0x000028E8 end:0x00002E28
+	.data       start:0x000016B8 end:0x00002698
+	.bss        start:0x000000B8 end:0x00000AB8
+
+REL/m709DLL/runtime.c:
+	.text       start:0x00030848 end:0x0003128C
+	.rodata     start:0x00002E28 end:0x00002E40
+
+REL/executor_c.c:
+	.text       start:0x0003128C end:0x000312E0
+
+REL/m709DLL/post.c:
+	.text       start:0x000312E0 end:0x00031A00
+	.rodata     start:0x00002E40 end:0x00002F00
+	.data       start:0x00002698 end:0x00002719
+	.bss        start:0x00000AB8 end:0x00000AB9
