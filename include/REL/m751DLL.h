@@ -10,6 +10,7 @@
  */
 
 #include "REL/nomath.h"
+double tan(double x); /* nomath.h leaves tan out; without this MWCC calls it as an int function */
 #include "string.h"
 #include "math.h"
 #include "dolphin.h"
