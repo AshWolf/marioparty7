@@ -4,6 +4,8 @@
 #include "game/mic.h"
 #include "game/mg/colman.h"
 void fn_800821B0(void);
+/* lib.c's quaternion that turns from onto to (from m749; not in the header). */
+void fn_1_2732C(Quaternion *q, HuVecF *from, HuVecF *to);
 
 /* m751: an engine REL (see lib.c). The game code below is the minigame itself: a two-team boat
  * race down a river, rowed with the L and R triggers (each trigger pulls one oar). The screen
