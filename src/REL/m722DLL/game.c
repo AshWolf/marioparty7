@@ -612,6 +612,7 @@ M722_LISTENER **fn_1_19C0(M722_LISTENER **ptr, s16 del);
 struct M722_BIG_s *fn_1_1A3C(struct M722_BIG_s *big, s16 del);
 M722_LISTENER **fn_1_1AD0(M722_LISTENER **ptr, s16 del);
 M722_WORLD **fn_1_1B4C(M722_WORLD **owner, s16 del);
+void fn_1_1E44(void *slot, void *value);
 M722_MODEL *fn_1_1E4C(M722_MODEL *model);
 M722_MODEL *fn_1_1E58(M722_MODEL *model, s16 del);
 float fn_1_1EB0(float frames);
@@ -683,7 +684,9 @@ void fn_1_5B8C(M722_MOVER *mv, float dt);
 void fn_1_5C4C(M722_MOVER *mv, HuVecF *at, u8 snap);
 void fn_1_5CE4(M722_MOVER *mv, u8 snap, float deg);
 void fn_1_5E08(M722_MOVER *mv, M722_MODEL *model);
+M722_SCREEN *fn_1_5E54(M722_SCREEN *scr);
 M722_SCREEN *fn_1_5F14(M722_SCREEN *scr, s16 del);
+void fn_1_5F68(M722_SCREEN *scr, u8 clear);
 M722_BIG *fn_1_6064(M722_BIG *big, u32 texA, M722_SCREEN *scrA, M722_SCREEN *scrB, u32 texB);
 M722_MODEL *fn_1_6344(M722_MODEL *model, s16 del);
 void fn_1_63A4(M722_BIG *big);
@@ -821,9 +824,6 @@ void fn_1_EFAC(s32 *a, s32 *b, s32 *c);
 s32 *fn_1_F09C(s32 *first, s32 *last, M722_PIVOT *pred);
 s32 *fn_1_F3C8(s32 *first, s32 *last, M722_PIVOT *pred);
 void fn_1_F7B0(s32 *first, s32 *last);
-void *fn_1_1E44();
-void *fn_1_5E54();
-void *fn_1_5F68();
 
 /* list::clear for each kind of list (ported from m727, m735, m749 and m761) */
 static inline u8 M722_StateLess(u8 *comp, s32 *a, s32 *b)
@@ -1814,6 +1814,12 @@ M722_WORLD **fn_1_1B4C(M722_WORLD **owner, s16 del)
         }
     }
     return owner;
+}
+
+/* Sets a pointer slot. */
+void fn_1_1E44(void *slot, void *value)
+{
+    *(void **)slot = value;
 }
 
 /* from m727DLL/game:fn_1_5688 */
@@ -2921,6 +2927,17 @@ void fn_1_5E08(M722_MOVER *mv, M722_MODEL *model)
     fn_1_24B84(model, mv->yaw);
 }
 
+/* A screen-sized (320x240) RGB565 texture to copy the screen into. */
+M722_SCREEN *fn_1_5E54(M722_SCREEN *scr)
+{
+    u32 size = GXGetTexBufferSize(320, 240, GX_TF_RGB565, GX_FALSE, 0);
+
+    scr->buf = fn_1_1371C(size);
+    GXInitTexObj(&scr->tex, scr->buf, 320, 240, GX_TF_RGB565, GX_CLAMP, GX_CLAMP, GX_FALSE);
+    GXInitTexObjLOD(&scr->tex, GX_LINEAR, GX_LINEAR, 0.0f, 0.0f, 0.0f, GX_FALSE, GX_FALSE, GX_ANISO_1);
+    return scr;
+}
+
 /* Deletes a screen copy. */
 M722_SCREEN *fn_1_5F14(M722_SCREEN *scr, s16 del)
 {
@@ -2931,6 +2948,31 @@ M722_SCREEN *fn_1_5F14(M722_SCREEN *scr, s16 del)
         }
     }
     return scr;
+}
+
+/* Copies the 640x480 screen into the texture (halved), clearing it if asked. */
+void fn_1_5F68(M722_SCREEN *scr, u8 clear)
+{
+    GXTexFmt fmt;
+    u16 height;
+    GXBool doClear;
+    GXColor black = { 0, 0, 0, 0 };
+    GXColor color;
+
+    GXSetTexCopySrc(0, 0, 640, 480);
+    fmt = GXGetTexObjFmt(&scr->tex);
+    height = GXGetTexObjHeight(&scr->tex);
+    GXSetTexCopyDst(GXGetTexObjWidth(&scr->tex), height, fmt, GX_TRUE);
+    if (clear) {
+        doClear = GX_TRUE;
+    }
+    else {
+        doClear = GX_FALSE;
+    }
+    GXCopyTex(GXGetTexObjData(&scr->tex), doClear);
+    GXPixModeSync();
+    color = black;
+    GXSetCopyClear(color, 0xFFFFFF);
 }
 
 /* The water ring: a strip of 64 segments from radius lbl_1_bss_80 to lbl_1_bss_84. */
