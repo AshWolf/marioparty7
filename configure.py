@@ -1757,6 +1757,18 @@ config.libs = [
             Object(NonMatching, "REL/m761DLL/post.c"),
         ],
     ),
+    Rel(
+        "m775dll",  # Minigame m775
+        objects=[
+            Object(NonMatching, "REL/m775dll/main.c"),
+            Object(
+                Matching,
+                "REL/m775dll/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+        ],
+    ),
 ]
 
 
