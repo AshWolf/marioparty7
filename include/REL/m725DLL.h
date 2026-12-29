@@ -839,7 +839,7 @@ float fn_1_29B3C(M725_MODEL *model);
 float fn_1_29B70(M725_MODEL *model);
 void fn_1_29BA4(M725_MODEL *model, float speed, u8 perSecond);
 void fn_1_29CAC(M725_MODEL *model, float speed, u8 perSecond);
-BOOL fn_1_29D4C(M725_MODEL *model);
+u8 fn_1_29D4C(M725_MODEL *model);
 u8 fn_1_29DB4(M725_MODEL *model);
 u8 fn_1_29EDC(M725_MODEL *model);
 void fn_1_29F20(M725_MODEL *model);
@@ -1005,7 +1005,7 @@ void fn_1_3295C(M725_TIMER *timer, u8 r, u8 g, u8 b);
 
 /* m725's own additions (event list from m741, two vector destructors in shadow, the ease in sub2) */
 void fn_1_2762C(s32 ch);
-BOOL fn_1_276C4(void);
+u8 fn_1_276C4(void);
 void fn_1_27750(void);
 void fn_1_277C0(void);
 s32 fn_1_27888(void);

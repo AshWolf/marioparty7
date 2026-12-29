@@ -3875,7 +3875,7 @@ void fn_1_2762C(s32 ch)
     }
 }
 
-BOOL fn_1_276C4(void)
+u8 fn_1_276C4(void)
 {
     M725_LISTENER *it = M725_ListFirst();
     M725_LINKNODE *end = &lbl_1_bss_1FC;
@@ -4727,7 +4727,7 @@ void fn_1_29CAC(M725_MODEL *model, float speed, u8 perSecond)
     Hu3DMotionShapeSpeedSet(model->id, s);
 }
 
-BOOL fn_1_29D4C(M725_MODEL *model)
+u8 fn_1_29D4C(M725_MODEL *model)
 {
     BOOL end = FALSE;
     if (Hu3DMotionShiftIDGet(model->id) < 0 && Hu3DMotionEndCheck(model->id)) {
