@@ -6456,3 +6456,5 @@ s32 lbl_1_bss_44;
 s32 lbl_1_bss_48;
 s32 lbl_1_bss_50;
 u8 lbl_1_bss_54;
+
+__declspec(section ".ctors") static void (*const lbl_1_ctors[])(void) = { fn_1_733C, fn_1_BE68, fn_1_FF90 };

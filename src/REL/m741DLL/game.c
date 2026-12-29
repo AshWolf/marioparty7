@@ -3781,3 +3781,5 @@ float lbl_1_bss_B8;
 float lbl_1_bss_BC;
 s32 lbl_1_bss_C0;
 s8 lbl_1_bss_C4;
+
+__declspec(section ".ctors") static void (*const lbl_1_ctors[])(void) = { fn_1_60, fn_1_1790, fn_1_9154 };

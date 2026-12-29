@@ -5217,3 +5217,5 @@ void fn_1_28590(void)
 {
     fn_1_2742C(&lbl_1_bss_88, 5489);
 }
+
+__declspec(section ".ctors") static void (*const lbl_1_lib_ctors[])(void) = { fn_1_246F4, fn_1_28590 };
