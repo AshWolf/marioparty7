@@ -514,7 +514,7 @@ void fn_1_1B194(M761_VECTOR *vec, u32 num);
 void fn_1_71CC(M761_VECTOR *vec, HuVecF *pos, s32 num, HuVecF *value);
 void fn_1_1B2C8(M761_VECTOR *vec, u32 num);
 void fn_1_7808(M761_VECTOR *vec);
-void *fn_1_777C(M761_VECTOR *vec, s16 del);
+M761_VECTOR *fn_1_777C(M761_VECTOR *vec, s16 del);
 M761_CAMMOTION *fn_1_1B4EC(M761_CAMMOTION *cam, u32 dataNum, u16 camBit);
 M761_CAMMOTION *fn_1_1B584(M761_CAMMOTION *cam, s16 del);
 void fn_1_1B614(M761_CAMMOTION *cam, u16 camBit);

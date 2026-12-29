@@ -1022,6 +1022,27 @@ void fn_1_19880(M761_CAMERA *cam, float pitch)
     PSVECSubtract(&cam->pos, &back, &cam->target);
 }
 
+/* Rolls the camera about its view direction. */
+void fn_1_19AD8(M761_CAMERA *cam, float roll)
+{
+    HuVecF dir;
+    Mtx rot;
+    PSVECSubtract(&cam->target, &cam->pos, &dir);
+    PSMTXRotAxisRad(rot, &dir, 0.017453292f * roll);
+    PSMTXMultVec(rot, &cam->up, &cam->up);
+}
+
+/* Levels the camera: up becomes perpendicular to the right axis in the horizontal plane. */
+void fn_1_19B44(M761_CAMERA *cam)
+{
+    HuVecF right;
+    HuVecF up;
+    HuVecF back;
+    fn_1_19BA0(cam, &right, &up, &back);
+    right.y = 0.0f;
+    PSVECCrossProduct(&back, &right, &cam->up);
+}
+
 void fn_1_19BA0(M761_CAMERA *cam, HuVecF *right, HuVecF *up, HuVecF *back)
 {
     Mtx lookAt;
