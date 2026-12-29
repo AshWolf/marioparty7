@@ -1758,6 +1758,22 @@ config.libs = [
         ],
     ),
     Rel(
+        "m722DLL",  # Minigame m722
+        objects=[
+            Object(NonMatching, "REL/m722DLL/game.c"),
+            Object(NonMatching, "REL/m722DLL/lib.c", cflags=cflags_rel_opt),
+            Object(
+                Matching,
+                "REL/m722DLL/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+            Object(NonMatching, "REL/m722DLL/shadow.c"),
+            Object(NonMatching, "REL/m722DLL/math.c"),
+            Object(NonMatching, "REL/m722DLL/post.c"),
+        ],
+    ),
+    Rel(
         "m753DLL",  # Minigame m753
         objects=[
             Object(NonMatching, "REL/m753DLL/game.c"),
