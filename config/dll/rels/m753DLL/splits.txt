@@ -5,3 +5,30 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m753DLL/game.c:
+	.text       start:0x00000000 end:0x00016320
+	.ctors      start:0x00000000 end:0x00000034
+	.rodata     start:0x00000000 end:0x00000AA0
+	.data       start:0x00000000 end:0x000009D0
+	.bss        start:0x00000000 end:0x00000148
+
+REL/m753DLL/lib.c:
+	.text       start:0x00016320 end:0x0002B948
+	.ctors      start:0x00000034 end:0x0000003C
+	.rodata     start:0x00000AA0 end:0x00000F80
+	.data       start:0x000009D0 end:0x00000DB8
+	.bss        start:0x00000148 end:0x00000B40
+
+REL/m753DLL/runtime.c:
+	.text       start:0x0002B948 end:0x0002C38C
+	.rodata     start:0x00000F80 end:0x00000F98
+
+REL/executor_c.c:
+	.text       start:0x0002C38C end:0x0002C3E0
+
+REL/m753DLL/post.c:
+	.text       start:0x0002C3E0 end:0x0002CFB4
+	.rodata     start:0x00000F98 end:0x000010CC
+	.data       start:0x00000DB8 end:0x00000E39
+	.bss        start:0x00000B40 end:0x00000B41
