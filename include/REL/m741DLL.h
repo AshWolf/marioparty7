@@ -461,6 +461,23 @@ typedef struct M741_PTMF_s {
     void *func;
 } M741_PTMF;
 
+/* A particle model with a per-frame callback (hook): the particle's work pointer is this
+   object, and the model hook calls the callback, then flushes the particle data. */
+typedef struct M741_PARTICLES_s {
+    M741_MODEL model; /* 0x00 */
+    HU3D_PARTICLE_HOOK hook; /* 0x04 */
+    void *user; /* 0x08 */
+} M741_PARTICLES;
+
+M741_PARTICLES *fn_1_22D68(M741_PARTICLES *obj, HU3D_PARTICLE_HOOK hook, ANIMDATA *anim, s32 maxCnt);
+M741_PARTICLES *fn_1_22E04(M741_PARTICLES *obj, s16 del);
+HU3D_PARTICLE *fn_1_22E7C(M741_PARTICLES *obj);
+void fn_1_22FC4(M741_PARTICLES *obj, float scale);
+void fn_1_23008(M741_PARTICLES *obj, float tpLvl);
+HU3D_PARTICLE_DATA *fn_1_22EB4(M741_PARTICLES *obj);
+HU3D_PARTICLE_DATA *fn_1_22F04(M741_PARTICLES *obj);
+void *fn_1_2304C(HU3D_PARTICLE *particle);
+
 void fn_1_12C00(M741_VECTOR *vec, s32 num, void *value);
 void fn_1_130B0(M741_VECTOR *vec, u32 num);
 /* Game and post functions the library calls (m779 names 22214, 2811C, 282F0, 11B8, 22C0, 7EE4). */
@@ -1030,4 +1047,19 @@ void fn_1_285A0(M741_TIMER *timer);
 u8 fn_1_285DC(M741_TIMER *timer);
 void fn_1_2861C(M741_TIMER *timer, s32 recordTime);
 void fn_1_28668(M741_TIMER *timer, u8 r, u8 g, u8 b);
+
+/* Grafted from m727's library (event list, angle helpers, vectors). */
+void fn_1_12C00(M741_VECTOR *vec, s32 num, void *value);
+void fn_1_12CF8(M741_VECTOR *vec, u32 *pos, s32 num, u32 *value);
+void fn_1_130B0(M741_VECTOR *vec, u32 num);
+void fn_1_1DFD0(s32 ch);
+BOOL fn_1_1E068(void);
+void fn_1_1E0F4(void);
+void fn_1_1E164(void);
+s32 fn_1_1E22C(void);
+void fn_1_1E23C(void);
+float fn_1_1EE98(float a, float b);
+float fn_1_1EF50(float a, float b, float max);
+char **fn_1_20CDC(M741_VECTOR *vec, char **pos);
+
 #endif

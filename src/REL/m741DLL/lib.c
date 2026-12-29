@@ -2568,7 +2568,7 @@ M741_CAMERA *fn_1_159A4(M741_CAMERA *dst, M741_CAMERA *src)
 /* ---- event.cpp: CEventBroadcaster and its std::map / std::set / priority_queue code ---- */
 
 M741_BROADCASTER *lbl_1_bss_F0;
-void *lbl_1_bss_C;
+extern void *lbl_1_bss_C; /* game.c */
 
 /* CEventReceiver vtables: slot 3 is OnEvent, pure in the base. */
 void *lbl_1_data_1020[4] = { NULL, NULL, fn_1_167D8, NULL };
@@ -3690,7 +3690,7 @@ void fn_1_1AF30(M741_EVENT *first, s32 len, s32 hole, M741_EVENT *value, u8 *com
 
 /* ---- game_object.cpp / game_object_man.cpp / linknode.cpp ---- */
 
-M741_GOBJMAN *lbl_1_bss_68;
+extern M741_GOBJMAN *lbl_1_bss_68; /* game.c */
 
 
 void *lbl_1_data_10B0[4] = { NULL, NULL, fn_1_1B13C, NULL };
@@ -5808,13 +5808,6 @@ s16 lbl_1_data_11E2 = 0;
 
 u8 lbl_1_data_11E0 = TRUE;
 
-/* A particle model with a per-frame callback (hook): the particle's work pointer is this
-   object, and the model hook calls the callback, then flushes the particle data. */
-typedef struct M741_PARTICLES_s {
-    M741_MODEL model; /* 0x00 */
-    HU3D_PARTICLE_HOOK hook; /* 0x04 */
-    void *user; /* 0x08 */
-} M741_PARTICLES;
 
 void fn_1_22F60(HU3D_MODEL *modelP, HU3D_PARTICLE *particleP, Mtx mtx);
 HU3D_PARTICLE *fn_1_22E7C(M741_PARTICLES *obj);
