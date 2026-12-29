@@ -5,3 +5,52 @@ Sections:
 	.rodata     type:rodata align:32
 	.data       type:data align:8
 	.bss        type:bss align:8
+
+REL/m737DLL/game.c:
+	.text       start:0x00000000 end:0x00013B88
+	.ctors      start:0x00000000 end:0x00000010
+	.rodata     start:0x00000000 end:0x00000578
+	.data       start:0x00000000 end:0x00000810
+	.bss        start:0x00000000 end:0x00000078
+
+REL/m737DLL/lib.c:
+	.text       start:0x00013B88 end:0x000299B0
+	.ctors      start:0x00000010 end:0x00000018
+	.dtors      start:0x00000000 end:0x00000004
+	.rodata     start:0x00000578 end:0x00000A20
+	.data       start:0x00000810 end:0x00000BF8
+	.bss        start:0x00000078 end:0x00000A78
+
+REL/m737DLL/runtime.c:
+	.text       start:0x000299B0 end:0x0002A3F4
+	.rodata     start:0x00000A20 end:0x00000A38
+
+REL/m737DLL/scorebox.c:
+	.text       start:0x0002A3F4 end:0x0002AD4C
+	.rodata     start:0x00000A38 end:0x00000A50
+	.data       start:0x00000BF8 end:0x00000C08
+
+REL/m737DLL/sub1.c:
+	.text       start:0x0002AD4C end:0x0002C604
+	.rodata     start:0x00000A50 end:0x00000B08
+	.data       start:0x00000C08 end:0x00000C80
+
+REL/executor_c.c:
+	.text       start:0x0002C604 end:0x0002C658
+
+REL/m737DLL/post.c:
+	.text       start:0x0002C658 end:0x0002C938
+	.data       start:0x00000C80 end:0x00000C90
+
+REL/m737DLL/sub2.c:
+	.text       start:0x0002C938 end:0x0002E7A4
+	.ctors      start:0x00000018 end:0x0000001C
+	.rodata     start:0x00000B08 end:0x00000BD0
+	.data       start:0x00000C90 end:0x00000CF0
+	.bss        start:0x00000A78 end:0x00000AB0
+
+REL/m737DLL/thread.c:
+	.text       start:0x0002E7A4 end:0x0002F098
+	.rodata     start:0x00000BD0 end:0x00000C54
+	.data       start:0x00000CF0 end:0x00000D61
+	.bss        start:0x00000AB0 end:0x00000AB1

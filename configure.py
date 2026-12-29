@@ -1821,6 +1821,24 @@ config.libs = [
         ],
     ),
     Rel(
+        "m737DLL",  # Minigame m737
+        objects=[
+            Object(NonMatching, "REL/m737DLL/game.c"),
+            Object(NonMatching, "REL/m737DLL/lib.c", cflags=cflags_rel_opt),
+            Object(
+                Matching,
+                "REL/m737DLL/runtime.c",
+                source="Runtime.PPCEABI.H/runtime.c",
+                mw_version=config.linker_version,
+            ),
+            Object(NonMatching, "REL/m737DLL/scorebox.c"),
+            Object(NonMatching, "REL/m737DLL/sub1.c"),
+            Object(NonMatching, "REL/m737DLL/post.c"),
+            Object(NonMatching, "REL/m737DLL/sub2.c"),
+            Object(NonMatching, "REL/m737DLL/thread.c"),
+        ],
+    ),
+    Rel(
         "m775dll",  # Minigame m775
         objects=[
             Object(NonMatching, "REL/m775dll/main.c"),
